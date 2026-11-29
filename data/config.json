@@ -1095,6 +1095,62 @@
    ]
   },
   {
+   "slug": "black-opium-3-oz-deal",
+   "title": "Black Opium 3 oz Deal",
+   "title_tag": "Buy the Black Opium 3 oz Deal",
+   "noun": "perfume",
+   "who": "women's",
+   "scope": "around Black Opium",
+   "lead_id": "fs-ysl-black-opium-edp-3-0",
+   "rule": "the bottle is Black Opium 3.0 oz, Black Opium 1.6 oz, or Libre, and it is still in the price check",
+   "lead": "The 3.0 oz Black Opium is a separate size from the 1.6 oz. Both are the same Yves Saint Laurent eau de parfum. Libre is the other Yves Saint Laurent perfume kept on this short list. The Black Opium deal page leads with the 1.6 oz.",
+   "meta_lead": "Black Opium 3.0 oz, the 1.6 oz, and Libre.",
+   "items": [
+    {"id": "fs-ysl-black-opium-edp-3-0", "notes": "Eau de parfum, 3.0 oz. The same perfume as the 1.6 oz, in the larger bottle."},
+    {"id": "fs-ysl-black-opium-edp-1-6", "notes": "Eau de parfum, 1.6 oz. Coffee and vanilla in the stored comparison. Not the 3.0 oz."},
+    {"id": "fs-ysl-libre-edp-3", "notes": "A different Yves Saint Laurent eau de parfum. Not another size of Black Opium."}
+   ],
+   "links": [
+    {"href": "/best/black-opium-deal/", "label": "Black Opium deal"},
+    {"href": "/brands/yves-saint-laurent/", "label": "Yves Saint Laurent deals"},
+    {"href": "/women/", "label": "Women's perfume deals"},
+    {"href": "/gifts/perfume-gifts-for-wife-under-100/", "label": "Perfume gifts for wife under $100"}
+   ],
+   "faq": [
+    ["Is the 3.0 oz a different perfume from the 1.6 oz?", "No. Both are Black Opium eau de parfum. The 3.0 oz is the larger bottle. Libre is a different Yves Saint Laurent perfume."],
+    ["How is this different from the Black Opium deal?", "That page leads with the 1.6 oz and lists Good Girl and La Vie Est Belle. This page leads with the 3.0 oz and lists the 1.6 oz and Libre."],
+    ["Is this a separate sale price?", "No. Each price is the one already in the daily price check."]
+   ]
+  },
+  {
+   "slug": "most-wanted-3-4-deal",
+   "title": "Most Wanted 3.4 oz Deal",
+   "title_tag": "Buy the Most Wanted 3.4 oz Deal",
+   "noun": "cologne",
+   "who": "men's",
+   "scope": "around The Most Wanted",
+   "lead_id": "fs-azzaro-most-wanted-parfum-3-4",
+   "rule": "the bottle is The Most Wanted Parfum 3.4 oz, the 1.7 oz of the same parfum, or The Most Wanted Intense, and it is still in the price check",
+   "lead": "The 3.4 oz is The Most Wanted parfum. The 1.7 oz is the same parfum in a smaller bottle. Intense is the eau de parfum flanker. The Most Wanted deal page leads with the 1.7 oz.",
+   "meta_lead": "The Most Wanted Parfum 3.4 oz, the 1.7 oz, and Intense.",
+   "items": [
+    {"id": "fs-azzaro-most-wanted-parfum-3-4", "notes": "Parfum, 3.4 oz. The same parfum as the 1.7 oz, in the larger bottle."},
+    {"id": "the-most-wanted-parfum-cologne", "notes": "Parfum, 1.7 oz. Not Intense, and not the 3.4 oz."},
+    {"id": "fs-azzaro-most-wanted-intense-edp-3-4", "notes": "Eau de parfum. The Intense flanker, not another size of the parfum."}
+   ],
+   "links": [
+    {"href": "/best/most-wanted-parfum-deal/", "label": "The Most Wanted deal"},
+    {"href": "/vs/most-wanted-vs-stronger-with-you/", "label": "Most Wanted vs Stronger With You"},
+    {"href": "/brands/azzaro/", "label": "Azzaro deals"},
+    {"href": "/men/", "label": "Men's cologne deals"}
+   ],
+   "faq": [
+    ["Is the 3.4 oz the same perfume as the 1.7 oz?", "Yes. Both are The Most Wanted parfum. Intense is a different eau de parfum."],
+    ["How is this different from the Most Wanted deal?", "That page leads with the 1.7 oz parfum and lists Wanted by Night. This page leads with the 3.4 oz and lists Intense."],
+    ["Is this a separate sale price?", "No. Each price is the one already in the daily price check."]
+   ]
+  },
+  {
    "slug": "le-male-le-parfum-deal",
    "title": "Le Male Le Parfum Deal",
    "title_tag": "Buy the Le Male Le Parfum Deal",
