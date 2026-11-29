@@ -42,6 +42,24 @@ if _sku_n:
     print(f"image sku: {_sku_n} rows tagged from an fs###### photo")
 CFG=json.load(open(f"{ROOT}/data/config.json"))
 BRAND_GUIDES=json.load(open(f"{ROOT}/data/brand_guides.json"))
+def _load_gift_noindex():
+    """Slugs that stay live but are too thin to index. A missing file is a build error."""
+    raw=json.load(open(f"{ROOT}/data/noindex_gifts.json"))
+    slugs=raw.get("slugs") if isinstance(raw, dict) else raw
+    if not isinstance(slugs, list) or not all(isinstance(s, str) and s and "/" not in s for s in slugs):
+        raise SystemExit("data/noindex_gifts.json needs a slugs list of page slugs")
+    return frozenset(slugs)
+GIFT_NOINDEX=_load_gift_noindex()
+def gift_noindex(slug):
+    return bool(slug) and slug in GIFT_NOINDEX
+# Related-link rail on each /gifts/ page. Indexed, proven, or Search Console pages only.
+GIFT_RELATED_RAIL=(
+    "for-him","for-her","le-male-christmas-gifts","la-vie-est-belle-christmas-gifts",
+    "good-girl-perfume-gift-deals","best-selling-colognes-2026","christmas-cologne-gifts-under-100",
+    "christmas-perfume-gifts-under-100","luxury-fragrance-gifts","stocking-stuffer-minis",
+    "veterans-day-cologne-gifts","holiday-gift-sets","fragrance-gifts-for-teens",
+    "perfume-gifts-for-mother-in-law","black-friday-gift-sets",
+)
 e=html.escape
 CJ_PM="https://www.tkqlhce.com/click-101905413-15733833"
 CJ_FS="https://www.anrdoezrs.net/click-101905413-16941523"
@@ -1002,7 +1020,12 @@ def _fold_blob(d):
     size=re.sub(r"\s+","",(d.get("size") or "").lower())
     return brand, name, size
 def _fold_match(d, needle):
-    """A string needle matches the brand or the name. A dict can require the size and the exact name."""
+    """A string needle matches the brand or the name. A dict can require the size and the exact name.
+
+    A dict with sku matches that deals.json sku only. A different size of the same name does not.
+    """
+    if isinstance(needle, dict) and needle.get("sku"):
+        return (d.get("sku") or "") == needle["sku"]
     brand, name, size=_fold_blob(d)
     blob=f"{brand} {name}"
     if isinstance(needle, str):
@@ -1546,7 +1569,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         "afternoon delight",
     )}.get(g, ())
     hub_lead=proven_bottle(ds, g) if g in ("men","women") else None
-    gchip="".join(f"<a href='{PREFIX}/gifts/{gu['slug']}/'>{e(gu.get('chip') or gu['title'])}</a>" for gu in GIFT_GUIDES if any(d["gender"]==g for d in gu["picks"]))
+    gchip="".join(f"<a href='{PREFIX}/gifts/{gu['slug']}/'>{e(gu.get('chip') or gu['title'])}</a>" for gu in GIFT_GUIDES if any(d["gender"]==g for d in gu["picks"]) and not gift_noindex(gu["slug"]))
     mx=max(d['pct_off'] for d in ds)
     lo=min(ds, key=lambda d:(d["price"], -(d.get("pct_off") or 0), d["id"]))
     lo_p=lo["price"]
@@ -3127,6 +3150,12 @@ _CM_LEAD_PINS=(
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
     {"brand":"armani","name_is":"acqua di gio cologne","size":"3.4"},
     {"brand":"montblanc","name_is":"legend cologne","size":"6.7"},
+    # Nov 28-29 orders. Exact deals.json sku only. A missing sku is skipped.
+    {"sku":"FS42082"},
+    {"sku":"FS1191490"},
+    {"sku":"FS36327"},
+    {"sku":"FS16013"},
+    {"sku":"FS191812"},
 )
 BF_U30_PATH="/black-friday-fragrance-deals-under-30/"
 # _PROVEN_GRID is defined with the homepage. Good Girl is the exact name, so Blush and Very Good Girl stay in discount order.
@@ -3224,7 +3253,7 @@ for _spec in _BF_CANDIDATES:
 def gift_nav(skip_hub=False):
     """Gift-page chips, plus the Black Friday hub and the seasonal pages this build is publishing."""
     chips="" if skip_hub else f"<a href='{PREFIX}{BF_HUB_PATH}'>Black Friday hub</a>"
-    chips+="".join(f"<a href='{PREFIX}/gifts/{slug+'/' if slug else ''}'>{e(label)}</a>" for slug,label in GIFT_LINKS)
+    chips+="".join(f"<a href='{PREFIX}/gifts/{slug+'/' if slug else ''}'>{e(label)}</a>" for slug,label in GIFT_LINKS if not gift_noindex(slug))
     chips+=f"<a href='{PREFIX}{BF_PATH}'>{e('Black Friday & Cyber Monday')}</a>"
     for spec in BF_LANDINGS:
         chips+=f"<a href='{PREFIX}{spec['path']}'>{e(spec['chip'])}</a>"
@@ -3253,13 +3282,14 @@ def bf_seasonal_note():
 FILLED_GIFT_SLUGS={"","for-him","for-her","under-50","perfume-gifts-for-her-under-50","best-mens-cologne-under-40"} | {g["slug"] for g in GIFT_GUIDES if g["picks"]}
 def check_back_note(sentence):
     """Calm empty state. No table, no invented price, links only to guides that have bottles."""
-    links="".join(f"<a href='{PREFIX}/gifts/{slug+'/' if slug else ''}'>{e(label)}</a>" for slug,label in GIFT_LINKS if slug in FILLED_GIFT_SLUGS)
+    links="".join(f"<a href='{PREFIX}/gifts/{slug+'/' if slug else ''}'>{e(label)}</a>" for slug,label in GIFT_LINKS if slug in FILLED_GIFT_SLUGS and not gift_noindex(slug))
     return f"<div class='box'><h2 style='margin-top:0'>Check back soon</h2><p>{e(sentence)}</p><p class='chips'>{links}</p></div>"
 GIFT_DISC="<p>Affiliate disclosure: some links on this page earn us a commission if you buy, at no extra cost to you. Prices are the ones we checked at authorized retailers.</p>"
 eligible=[d for d in deals if gift_ok(d)]
 by_off=sorted(eligible, key=lambda d:(-(d.get("pct_off") or 0), d["price"], d["id"]))
 def _filled_guide_link(slug):
-    """Anchor for a gift guide this build is keeping. Empty when the page was skipped."""
+    """Anchor for a gift guide this build is keeping. Empty when the page was skipped or noindexed."""
+    if gift_noindex(slug): return ""
     g=next((x for x in GIFT_GUIDES if x["slug"]==slug and x.get("picks")), None)
     if not g: return ""
     return f"<a href='{PREFIX}/gifts/{slug}/'>{e(g['title'])}</a>"
@@ -3427,10 +3457,11 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
     _hub_sale=""
     if path=="gifts/index.html" and cm_title_on() and CM_ROWS:
         _hub_sale=f" <a href='{PREFIX}{CM_PATH}'>Cyber Monday fragrance deals</a>."
+    _index=not gift_noindex(sid_slug)
     page(path, titles,
       desc,
       f"<h1>{e(title)}</h1><p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.{_hub_sale}</p>{top}{mark}{gift_nav()}{rest_html}{hub_extra}{who_extra}{top_mark}{GIFT_DISC}{form}{bot_mark}<p class='meta'>Each name links to that bottle's price comparison. We do not list testers, decants, or Amazon.</p>",
-      ld, image=image, feed=bool(picks))
+      ld, image=image, feed=bool(picks), index=_index, robots=None if _index else "noindex,follow")
     extra=short.lower()
     KW+=[title.lower(), extra if "fragrance" in extra else f"fragrance {extra}"]
 def by_price(rows):
@@ -3512,9 +3543,10 @@ def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, fill
             f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a> · ${d['price']:.2f}" for d in picks)+"</p>"
     top, rest_html=fold_offer((lead_offer(picks) if picks else "")+also+row+banner, intro, listing)
     sub_extra=(f" {season_links_text()}." if slug_s in ("stocking-stuffer-minis","perfume-gifts-for-mother-in-law","veterans-day-cologne-gifts") else "")
+    _index=not gift_noindex(slug_s)
     page(f"gifts/{slug_s}/index.html", title, desc,
       f"<h1>{e(h1)}</h1><p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.{sub_extra}</p>{top}{gift_nav()}{rest_html}{GIFT_DISC}{extra}{extra_html}{faqhtml(faqs)}{BREVO_FORM}{GIFT_MORE_MARK}<p class='meta'>Prices are the ones we checked. A name links to a price comparison only when that same size already has a deal page. We do not invent a price, and we do not list testers, decants, or Amazon.</p>",
-      ld, image=image, feed=bool(picks))
+      ld, image=image, feed=bool(picks), index=_index, robots=None if _index else "noindex,follow")
     KW.append(h1.lower())
 her_under_50=by_price([d for d in eligible if d["gender"]=="women" and d["price"]<50])
 men_under_40=by_price([d for d in eligible if d["gender"]=="men" and d["price"]<40])
@@ -4072,6 +4104,7 @@ def general_gift_guides(ds, by_slug, picks_by):
     unisex_only=not has_men and not has_women
     order=[]
     def add(slug):
+        if gift_noindex(slug): return False
         if slug in order or slug not in by_slug: return False
         if not picks_by.get(slug): return False
         order.append(slug)
@@ -4091,7 +4124,8 @@ def general_gift_guides(ds, by_slug, picks_by):
         add("perfume-gifts-for-her-under-50")
         if any(d.get("gender")=="women" and _price_under(d, 40) for d in ds):
             add("perfume-gifts-for-her-under-40")
-    fillers=("for-him","for-her","under-50","cologne-gifts-for-him-under-50",
+    fillers=("for-him","for-her","under-50","holiday-gift-sets","gift-sets","stocking-stuffer-minis",
+             "luxury-fragrance-gifts","cologne-gifts-for-him-under-50",
              "perfume-gifts-for-her-under-50","best-mens-cologne-under-40","perfume-gifts-for-her-under-40")
     for slug in fillers:
         if len(order)>=3: break
@@ -4110,6 +4144,7 @@ def _guides_featuring(brand_deals):
     keys={_deal_key(d) for d in brand_deals}
     found=[]
     for slug, title, picks in GIFT_PAGE_PICKS:
+        if gift_noindex(slug): continue
         if any(_deal_key(p) in keys for p in picks):
             found.append((slug, title))
     return found
@@ -4242,7 +4277,7 @@ def gift_links_for_dupe(d, by_slug):
     """2–4 gift guides. Gender from the dupe record; a price cap only when today's price is under it."""
     aud, price=dupe_audience(d), dupe_price(d)
     filled={slug for slug, _title, picks in GIFT_PAGE_PICKS if picks}
-    rules=[r for r in _gift_rule_rows() if r["slug"] in by_slug and r["slug"] in filled and _audience_fits(aud, r)]
+    rules=[r for r in _gift_rule_rows() if r["slug"] in by_slug and r["slug"] in filled and not gift_noindex(r["slug"]) and _audience_fits(aud, r)]
     def ok(r, allow_missing=False):
         return _price_fits(price, r, allow_missing)
     hubs=[r for r in rules if r["slug"] in _GIFT_HUB_SLUGS and ok(r)]
@@ -4331,6 +4366,7 @@ def guides_featuring_deal(deal):
     """Gift pages whose rendered list includes this bottle, in the order the pages were built."""
     found=[]
     for gslug, _title, picks in GIFT_PAGE_PICKS:
+        if gift_noindex(gslug): continue
         if picks and any(_pick_features_deal(p, deal) for p in picks):
             found.append(gslug)
     return found
@@ -4366,7 +4402,7 @@ def _gender_price_guides(d, by_slug, picks_by):
     seen=set(); ranked=[]
     for rule in sorted(rules, key=sort_key):
         gslug=rule["slug"]
-        if gslug in seen or not picks_by.get(gslug): continue
+        if gift_noindex(gslug) or gslug in seen or not picks_by.get(gslug): continue
         if not _guide_rule_fits(rule, d): continue
         seen.add(gslug)
         ranked.append((gslug, by_slug[gslug]))
@@ -4718,20 +4754,25 @@ def apply_gift_guide_links():
         slug=u[len(root):].strip("/")
         if slug: sitemap_slugs.append(slug)
     registered=[slug for slug,_ in GIFT_SUBPAGES]
-    if registered!=sitemap_slugs:
-        raise SystemExit("gift guide links drifted from the sitemap: registered "+repr(registered)+" sitemap "+repr(sitemap_slugs))
+    indexed=[(slug, title) for slug, title in GIFT_SUBPAGES if not gift_noindex(slug)]
+    indexed_slugs=[slug for slug,_ in indexed]
+    if indexed_slugs!=sitemap_slugs:
+        raise SystemExit("gift guide links drifted from the sitemap: indexed "+repr(indexed_slugs)+" sitemap "+repr(sitemap_slugs))
+    if any(gift_noindex(slug) for slug in sitemap_slugs):
+        raise SystemExit("a noindexed gift page is still in the sitemap")
     for slug, title in GIFT_SUBPAGES:
         h1=_page_h1(f"gifts/{slug}/index.html")
         if h1!=title:
             raise SystemExit(f"gift guide {slug}: link title {title!r} is not the page h1 {h1!r}")
     by_slug=dict(GIFT_SUBPAGES)
-    hub_html=gift_guide_section("Gift guides", GIFT_SUBPAGES)
+    hub_html=gift_guide_section("Gift guides", indexed)
     _splice_mark("gifts/index.html", GIFT_HUB_MARK, hub_html)
     def _gender_holiday_pairs(gender):
         pairs=[]; seen=set()
         by_slug=dict(GIFT_SUBPAGES)
         picks_by={slug: picks for slug, _title, picks in GIFT_PAGE_PICKS}
         def add(slug):
+            if gift_noindex(slug): return
             if slug in seen or slug not in by_slug or not picks_by.get(slug): return
             seen.add(slug)
             pairs.append((slug, by_slug[slug]))
@@ -4753,9 +4794,25 @@ def apply_gift_guide_links():
         _extra=((f"{PREFIX}/gifts/", "All holiday gift guides"), (f"{PREFIX}{BF_HUB_PATH}", "Black Friday hub"))
         _splice_mark(_rel, GENDER_GIFT_MARK, gift_guide_section("Holiday gift guides", _pairs, extra=_extra))
         print(f"/{_g}/ holiday gift guides: {len(_pairs)} guides")
+    def gift_related_rail(slug):
+        """8 to 12 indexed gift links. Proven and Search Console pages come first."""
+        pairs=[]
+        for s in GIFT_RELATED_RAIL:
+            if s==slug or gift_noindex(s) or s not in by_slug: continue
+            pairs.append((s, by_slug[s]))
+            if len(pairs)>=10: break
+        if len(pairs)<8:
+            for s, t in indexed:
+                if s==slug or any(s==x for x,_ in pairs): continue
+                pairs.append((s, t))
+                if len(pairs)>=8: break
+        if not (8<=len(pairs)<=12):
+            raise SystemExit(f"{slug}: related gift rail has {len(pairs)} links")
+        return pairs
+    rails={}
     for slug, title in GIFT_SUBPAGES:
-        others=[(s, t) for s, t in GIFT_SUBPAGES if s!=slug]
-        _splice_mark(f"gifts/{slug}/index.html", GIFT_MORE_MARK, gift_guide_section("More gift guides", others))
+        rails[slug]=gift_related_rail(slug)
+        _splice_mark(f"gifts/{slug}/index.html", GIFT_MORE_MARK, gift_guide_section("More gift guides", rails[slug]))
     apply_brand_gift_guides()
     apply_dupe_gift_guides()
     apply_fragrance_gift_guides()
@@ -4769,18 +4826,34 @@ def apply_gift_guide_links():
                 if mark in text:
                     raise SystemExit(f"{os.path.relpath(path, OUT)}: still contains {mark}")
     hub_links=_section_anchors("gifts/index.html", "Gift guides")
-    expect=[(f"{PREFIX}/gifts/{slug}/", title) for slug, title in GIFT_SUBPAGES]
+    expect=[(f"{PREFIX}/gifts/{slug}/", title) for slug, title in indexed]
     if hub_links!=expect:
-        raise SystemExit("hub Gift guides section does not list every gift page by its title")
+        raise SystemExit("hub Gift guides section does not list every indexed gift page by its title")
+    for href, _title in hub_links:
+        slug=href.rstrip("/").split("/")[-1]
+        if gift_noindex(slug):
+            raise SystemExit(f"gifts hub links noindexed /gifts/{slug}/")
     home_text=open(f"{OUT}/index.html", encoding="utf-8").read()
     if ">Holiday gift guides</h2>" in home_text:
         raise SystemExit("homepage still has the duplicate Holiday gift guides block")
+    home_text_nav=open(f"{OUT}/index.html", encoding="utf-8").read()
     for slug, title in GIFT_SUBPAGES:
         more=_section_anchors(f"gifts/{slug}/index.html", "More gift guides")
-        more_expect=[(f"{PREFIX}/gifts/{s}/", t) for s, t in GIFT_SUBPAGES if s!=slug]
+        more_expect=[(f"{PREFIX}/gifts/{s}/", t) for s, t in rails[slug]]
         if more!=more_expect:
-            raise SystemExit(f"{slug}: More gift guides does not link the other gift pages")
-    print(f"gift guide links: {len(GIFT_SUBPAGES)} subpages listed on /gifts/ by page title; homepage uses the short chip row")
+            raise SystemExit(f"{slug}: More gift guides is not the curated rail")
+        if not (8<=len(more)<=12):
+            raise SystemExit(f"{slug}: More gift guides has {len(more)} links")
+        for href, _label in more:
+            other=href.rstrip("/").split("/")[-1]
+            if gift_noindex(other):
+                raise SystemExit(f"{slug}: related rail links noindexed /gifts/{other}/")
+    nav=re.search(r"<nav>(.*?)</nav>", home_text_nav, re.S)
+    if nav and "/gifts/" in nav.group(1):
+        for slug in GIFT_NOINDEX:
+            if f"/gifts/{slug}/" in nav.group(1):
+                raise SystemExit(f"homepage nav links noindexed /gifts/{slug}/")
+    print(f"gift guide links: {len(indexed)} indexed subpages on /gifts/; {len(GIFT_SUBPAGES)-len(indexed)} noindex,follow; related rails are 8-12")
 apply_gift_guide_links()
 # ---------- Black Friday & Cyber Monday (/black-friday-fragrance-deals/) ----------
 # Generated from deals.json on every build, including the daily refresh, so the
@@ -5024,7 +5097,10 @@ def render_cyber_monday():
     price=f"${lo['price']:.2f}"
     lead_names=[]
     cm_prefer=None
+    present_skus={d.get("sku") for d in rows}
     for spec in _CM_LEAD_PINS:
+        if isinstance(spec, dict) and spec.get("sku") and spec["sku"] not in present_skus:
+            print(f"cyber monday: skip sold sku {spec['sku']}, not an exact deals.json sku")
         hit=next((d for d in rows if _fold_match(d, spec)), None)
         if not hit: continue
         lead_names.append(_pick_label(hit) if hit.get("brand") else fullname(hit))
@@ -5256,7 +5332,7 @@ render_cm_budget(CM_PERFUME_PATH, CM_PERFUME, "Cyber Monday Perfume Deals 2026",
 def apply_top_holiday_links():
     """Four holiday hubs: the new pages sit directly under the lead Buy button."""
     by=dict(GIFT_SUBPAGES)
-    pairs=[(slug, by[slug]) for slug in NEW_HOLIDAY_SLUGS if slug in by]
+    pairs=[(slug, by[slug]) for slug in NEW_HOLIDAY_SLUGS if slug in by and not gift_noindex(slug)]
     block=("<p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in pairs)+"</p>") if pairs else ""
     found=0
     for dirpath, _, files in os.walk(OUT):
@@ -5274,7 +5350,7 @@ def apply_top_holiday_links():
                 raise SystemExit(f"{fp}: new holiday links are not under the lead Buy button")
             rel=os.path.relpath(fp, OUT).replace(os.sep,"/")
             if rel=="index.html":
-                today=[(slug, by[slug]) for slug in _NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by]
+                today=[(slug, by[slug]) for slug in _NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug)]
                 use=("<p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p>") if today else ""
             else:
                 use=block
@@ -5385,6 +5461,7 @@ def _seasonal_hub_links():
         add(f"/{name}/", _page_h1(f"{name}/index.html"))
     keys=("black-friday","black friday","cyber-monday","cyber monday","christmas","stocking","holiday")
     for slug, title in GIFT_SUBPAGES:
+        if gift_noindex(slug): continue
         blob=f"{slug} {title}".lower()
         if any(k in blob for k in keys):
             add(f"/gifts/{slug}/", title)
@@ -6026,10 +6103,13 @@ def apply_money_chips():
         (CM_PATH, "Cyber Monday"),
         ("/gifts/black-friday-gift-sets/", "Black Friday gift sets"),
     ]
+    def _home_chip_ok(href):
+        if not href.startswith("/gifts/") or href.strip("/")=="gifts": return True
+        return not gift_noindex(href.strip("/").split("/")[-1])
     links=[]
     for href, label in specs:
         rel=href.strip("/")+"/index.html"
-        if os.path.isfile(f"{OUT}/{rel}"):
+        if os.path.isfile(f"{OUT}/{rel}") and _home_chip_ok(href):
             links.append((href, label))
     if len(links)<4:
         raise SystemExit(f"homepage money chips: only {len(links)} of the Black Friday and Cyber Monday pages exist")
@@ -6053,7 +6133,7 @@ def apply_money_chips():
     for href, label in home_specs:
         rel=href.strip("/")
         fp_page=f"{OUT}/{rel}/index.html"
-        if os.path.isfile(fp_page):
+        if os.path.isfile(fp_page) and _home_chip_ok(href):
             bits.append(f"<a href='{PREFIX}{href if href.endswith('/') else href+'/'}'>{e(label)}</a>")
     if len(bits)>12:
         bits=bits[:12]
@@ -6087,7 +6167,7 @@ def write_404():
            (f"{PREFIX}/men/","Men's deals"),(f"{PREFIX}/women/","Women's deals")]
     start=("<section class='box'><h2 style='margin-top:0'>Start here</h2><div class='chips'>"
            +"".join(f"<a href='{href}'>{e(label)}</a>" for href,label in entry)+"</div></section>")
-    guides=gift_guide_section("Gift guides", GIFT_SUBPAGES)
+    guides=gift_guide_section("Gift guides", [(slug, title) for slug, title in GIFT_SUBPAGES if not gift_noindex(slug)])
     top=[d for d in deals if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool)
          and isinstance(d.get("was"),(int,float)) and not isinstance(d.get("was"),bool)
          and d.get("url") and d.get("retailer")][:4]
@@ -6126,7 +6206,7 @@ def write_404():
         was=f"${d['was']:.2f}"
         if price not in text or was not in text:
             raise SystemExit(f"404 card missing the checked price for {d.get('id')}")
-    print(f"404.html: {len(GIFT_SUBPAGES)} gift guides, {len(top)} top deals, noindex")
+    print(f"404.html: {len([s for s,_ in GIFT_SUBPAGES if not gift_noindex(s)])} indexed gift guides, {len(top)} top deals, noindex")
 write_404()
 def assert_404_unlisted():
     """sitemap.xml and llms.txt are what crawlers and IndexNow read. The feed is the same set."""
@@ -6840,6 +6920,12 @@ def audit_gift_pins():
     for rel in built:
         if rel not in sitemap_rels:
             if rel in ALIAS_RELS: continue
+            slug=rel.split("/")[1] if rel.startswith("gifts/") else ""
+            if gift_noindex(slug):
+                head=open(os.path.join(OUT, rel), encoding="utf-8").read().split("</head>",1)[0]
+                if 'content="noindex,follow"' not in head:
+                    bad.append(f"{rel}: thin gift page is off the sitemap without noindex,follow")
+                continue
             bad.append(f"{rel}: gift page missing from the sitemap")
     for dirpath,_,files in os.walk(OUT):
         for fn in files:
@@ -7095,6 +7181,9 @@ def audit_holiday_additions():
         if f"<a href='{PREFIX}{gpath}'>" not in hub:
             raise SystemExit(f"gifts hub missing {gpath}")
         for href in hrefs:
+            back_slug=href.strip("/").split("/")[-1]
+            if gift_noindex(back_slug):
+                continue
             if f"href='{PREFIX}{href}'" not in text:
                 raise SystemExit(f"{gpath}: missing link to {href}")
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
@@ -7103,6 +7192,8 @@ def audit_holiday_additions():
             raise SystemExit(f"{gpath}: title or meta description is not unique")
         seen_desc[title]=desc
         for back in backs:
+            if gift_noindex(back):
+                continue
             back_text=open(f"{OUT}/gifts/{back}/index.html", encoding="utf-8").read()
             if f"href='{PREFIX}{gpath}'" not in back_text:
                 raise SystemExit(f"/gifts/{back}/: missing the link back to {gpath}")

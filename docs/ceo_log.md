@@ -1,5 +1,25 @@
 # ScentDealsDaily CEO log
 
+## 2026-11-29 (Sun) — RM-02 indexation hygiene + Cyber Monday sold-bottle rows
+
+**Refresh status:** origin/main at the start of this pass was the daily refresh (deals stamped 2026-11-29T06:07:17Z). This pass did not edit data/deals.json prices and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
+
+**Muse result:** muse_deals.json is unchanged since Nov 25 (sha1 26cbc2509317eb00083be99cb218afc8c4359a31). Nothing was merged. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**Indexation:** Search Console for the week of Nov 15–21 showed indexed pages 73, down from 138 on Nov 9, with 171 "crawled - currently not indexed", and impressions 7/week, down from 186. The thin pages are templated `/gifts/` lists. Scored every generated gift page on unique copy, distinct priced bottles, and bottle-list overlap. 69 pages shared 60% or more of their bottles with another gift page. Several pairs were the same list.
+
+Sitemap URLs before this pass: 374, of which 130 were `/gifts/` (the hub plus 129 indexable subpages; the stocking-stuffers-under-25 alias was already noindex). After: 304 sitemap URLs, of which 60 are `/gifts/` (the hub plus 59 subpages). 70 gift URLs are now `noindex,follow`, still live, still with a Buy button, and absent from sitemap.xml, llms.txt, and feed.xml. The full list and the keep reasons are in docs/rm02-noindex.md. `/`, `/men/`, `/women/`, `/unisex/`, `/gifts/`, `/best-sellers/`, `/black-friday-fragrance-deals/`, `/cyber-monday-fragrance-deals/`, every `/fragrance/` page, every `/best/` page, every `/black-friday/` brand page that has 3 or more bottles, and every Search Console or proven-seller page named in the task stay indexed. The "More gift guides" rail is 8–12 indexed links. The homepage fold and the header nav do not link a noindexed gift page.
+
+Three proven guides are not in this build because a required bottle is already out of the check (Paco Rabanne Christmas needs 4 and has 3, 1 Million Christmas needs 2 and has 1, Replica Christmas needs 3 and has 2). They are not in the noindex list. The daily refresh publishes them again when the bottles return.
+
+**Cyber Monday:** `/cyber-monday-fragrance-deals/` still leads with Le Male Elixir, Le Male Le Parfum, Good Girl, La Vie Est Belle, Acqua di Gio, and Montblanc Legend. The Nov 28–29 orders were mapped by exact `sku` in data/deals.json. FS36327 Invictus, FS16013 Armani Code, and FS191812 Very Good Girl are the next three cards. FS42082 (Black Opium) is not in deals.json. The Black Opium row is FS42081, so it was not pinned. FS1191490 (The Most Wanted Parfum orders) is not in deals.json. The Most Wanted deal has no sku field, so it was not pinned. A missing sku is skipped. The page still builds.
+
+**Checks:** local build on the 2026-11-29T06:07:17Z deals file. Sitemap 304 URLs, down from 374. JSON-LD parsed (1220 blocks). Noindexed gift URLs are absent from the sitemap, llms.txt, and the feed. Kept-page titles are the same templates. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. A second build with FS191152 (Le Male Elixir) removed from deals.json exited 0. `/best/le-male-elixir-deal/` was not generated. The Cyber Monday list led with Le Male Le Parfum. The file was restored and the full build was run again. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. The noindexed URLs are not in that sitemap. This pass did not send a separate ping.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-11-29 (Sun) — Cyber Monday titles start today
 
 The Cyber Monday title and banner window now opens Sunday, November 29, 2026, 12:00 AM America/New_York, and still runs through December 1, 2026, 11:59:59 PM ET. Nov 28 stays Black Friday in those titles. The Dec 2 rebuild drops the Cyber Monday title. The clock is still read at build time.
