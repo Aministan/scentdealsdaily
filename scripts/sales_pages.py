@@ -448,9 +448,16 @@ def _write_best(ns, groups, linked):
         f"Buy best sellers for Black Friday 2026 from {lo_bit}. Prices checked {when_short}.",
         f"Shop the FragranceShop and FragranceNet lists from {lo_bit}. Prices checked {when_short}.",
     ], 160)
+    if ns["cm_title_on"]():
+        sale_links = (
+            f"<a href='{ns['PREFIX']}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
+            f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
+        )
+    else:
+        sale_links = f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
     parts = [
         "<h1>Best sellers</h1>",
-        f"<p class='sub'>Prices checked {ns['e'](when_short)}. <a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>.</p>",
+        f"<p class='sub'>Prices checked {ns['e'](when_short)}. {sale_links}.</p>",
         ns["shopper_lead"](),
         ns["proven_picks_html"](),
         "<p>Ranked the way FragranceShop and FragranceNet list them. A bottle with no sealed-spray price is listed without one. This page does not add ratings.</p>",
