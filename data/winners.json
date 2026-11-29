@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-11-28",
+  "period": "2026-10-15/2026-11-29",
   "merchant": "FragranceShop",
-  "orders": 47,
-  "commission": 230.569,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only.",
+  "orders": 50,
+  "commission": 242.26,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders.",
   "winners": [
     {
       "sku": "FS191154",
@@ -150,13 +150,13 @@
     },
     {
       "sku": "FS42082",
-      "orders": 1,
+      "orders": 2,
       "unit_price": null,
-      "sale": 101.95,
-      "commission": 5.097,
+      "sale": 203.9,
+      "commission": 10.194,
       "deal_id": null,
       "slug": null,
-      "note": "Posted 2026-11-23. Not in deals.json. Not the same SKU as FS42081."
+      "note": "Posted 2026-11-23 and 2026-11-29T00:01:28Z. Two orders at $101.95, commission $5.097 each ($10.194). Not in deals.json. Not the same SKU as FS42081."
     },
     {
       "sku": "FS191156",
@@ -196,13 +196,13 @@
     },
     {
       "sku": "FS1191490",
-      "orders": 2,
+      "orders": 3,
       "unit_price": null,
-      "sale": 135.9,
-      "commission": 6.794,
+      "sale": 203.85,
+      "commission": 10.191,
       "deal_id": null,
       "slug": null,
-      "note": "Posted 2026-11-26 and 2026-11-27. Not in deals.json."
+      "note": "Posted 2026-11-26, 2026-11-27, and 2026-11-29T00:03:15Z. Not in deals.json. The third order is sale $67.95 and commission $3.397. Combined sale $203.85 and commission $10.191."
     },
     {
       "sku": "FS190074",
@@ -363,6 +363,16 @@
       "deal_id": null,
       "slug": null,
       "note": "Posted 2026-11-28. Not in deals.json."
+    },
+    {
+      "sku": "FS36327",
+      "orders": 1,
+      "unit_price": 63.95,
+      "sale": 63.95,
+      "commission": 3.197,
+      "deal_id": "fs-paco-invictus-edt-3-4",
+      "slug": "paco-rabanne-invictus-cologne",
+      "note": "Exact sku match in deals.json: Paco Rabanne Invictus Cologne, 3.4 oz, Eau de Toilette. Posted 2026-11-28T20:03:07Z. Sale $63.95 matches the checked price."
     }
   ]
 }
