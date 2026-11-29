@@ -1,5 +1,11 @@
 # ScentDealsDaily CEO log
 
+## 2026-11-29 (Sun) — Cyber Monday titles start today
+
+The Cyber Monday title and banner window now opens Sunday, November 29, 2026, 12:00 AM America/New_York, and still runs through December 1, 2026, 11:59:59 PM ET. Nov 28 stays Black Friday in those titles. The Dec 2 rebuild drops the Cyber Monday title. The clock is still read at build time.
+
+During that window the site banner says "Cyber Monday fragrance deals" and links /cyber-monday-fragrance-deals/. The homepage hero and the nav do too. The same link is in the sub line on /men/, /women/, /unisex/, /gifts/, and /best-sellers/. Perfumania code dates in data/promos.json are unchanged. Those codes keep the merchant windows already stored. No price or code was added.
+
 ## 2026-11-28 (Sat) — Le Male Elixir fold, three sold-bottle pages, reader favorites
 
 **Refresh status:** origin/main at the start of this pass was 2c5a3d3f "daily refresh", after 477236a0 recorded the later Nov 27 orders. data/deals.json is stamped 2026-11-28T01:29:44Z. The built pages print that check as Nov 28, 2026. This pass did not edit data/deals.json and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.

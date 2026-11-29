@@ -441,6 +441,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
     if simpletics_for(path):
         body=body+simpletics_html()
     img=share_image(path, image)
+    cm_nav=(f'<a href="{p}/cyber-monday-fragrance-deals/">Cyber Monday</a>' if cm_title_on() else "")
     social=(f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">'
              f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
              f'<meta property="og:url" content="{canon_url}">'
@@ -455,7 +456,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
 {social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
-<header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a><a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
+<header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a>{cm_nav}<a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, and FragranceNet. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
@@ -1253,14 +1254,15 @@ def cm_hook_on(now=None):
     end=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
 def cm_title_on(now=None):
-    """Cyber Monday in titles: Nov 30 through Dec 1, 2026, Eastern Time.
+    """Cyber Monday titles and banners: Nov 29 through Dec 1, 2026, Eastern Time.
 
-    Nov 30 is Cyber Monday. Dec 1 is included through 11:59:59 PM. Nov 29 does
-    not use the title. The Dec 2 rebuild drops it. The daily refresh reads the
-    clock, so the wording survives that rebuild.
+    The window opens Sunday, November 29, at 12:00 AM ET and runs through
+    December 1, 11:59:59 PM ET. Nov 28 does not use the title. The Dec 2
+    rebuild drops it. The daily refresh reads the clock, so the wording
+    survives that rebuild. Cyber Monday itself is still November 30.
     """
     now=now or _promo_now()
-    start=datetime.datetime(2026, 11, 30, 0, 0, 0, tzinfo=ET)
+    start=datetime.datetime(2026, 11, 29, 0, 0, 0, tzinfo=ET)
     end=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
 def promo_groups(now=None):
@@ -1324,8 +1326,14 @@ def promo_upcoming():
         items.append(f"<li><span class='meta'>{e(_promo_dates(row))}</span> "+ext_a(landing, e(row["text"].strip()), placement="link")+where_bit+"</li>")
     return "<section class='box' id='perfumania-offers'><h2 style='margin-top:0'>Upcoming Perfumania offers</h2><ul>"+"".join(items)+"</ul></section>"
 def fs_sale_banner():
-    """Slim sitewide link. Hidden after December 1, 2026, 11:59 PM ET."""
+    """Slim sitewide link. Hidden after December 1, 2026, 11:59 PM ET.
+
+    During the Cyber Monday title window the banner names that page.
+    Before November 29 it stays the Black Friday picks link.
+    """
     if _promo_now()>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
+    if cm_title_on():
+        return f"<p class='bf-banner'><a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a></p>"
     return f"<p class='bf-banner'><a href='{PREFIX}/black-friday-fragrance-deals/'>FragranceShop Black Friday picks</a></p>"
 def fs_bf_picks(limit=12):
     """Proven FragranceShop sellers, then designer bottles by bestseller rank and percent off."""
@@ -1393,9 +1401,14 @@ _home_titles+=[
     f"Buy Fragrance Deals Today: From ${_home_lo:.2f} ({_home_mx}% Off)",
     f"Fragrance Deals Today: From ${_home_lo:.2f} ({_home_mx}% Off)",
 ]
+if cm_title_on():
+    _home_sale=(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
+                f"<a href='{PREFIX}/black-friday/'>Black Friday perfume and cologne deals</a>")
+else:
+    _home_sale=f"<a href='{PREFIX}/black-friday/'>Black Friday perfume and cologne deals</a>"
 page("index.html",fit(_home_titles),
  _home_desc,
- f"<h1>Today's best designer fragrance deals</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · <a href='{PREFIX}/black-friday/'>Black Friday perfume and cologne deals</a></p>"
+ f"<h1>Today's best designer fragrance deals</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
  +lead_offer(deals, prefer=proven_bottle(deals))
  +proven_picks_html()
@@ -1492,7 +1505,10 @@ def holiday_ctr_meta(blurb, rows):
         raise SystemExit(f"Black Friday meta for {blurb} does not fit ({[len(c) for c in cands]})")
     return desc
 def season_links_text():
-    return (f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
+    cm=""
+    if cm_title_on():
+        cm=f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
+    return (cm+f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
             f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>")
 def veterans_banner():
     """Veterans Day has passed. The same bottles still shop Black Friday and Christmas."""
@@ -1618,7 +1634,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     faq_html="<section class='box'><h2 style='margin-top:0'>FAQ</h2>"+"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in faqs)+"</section>"
     focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs]
     focus_html=("<p>"+" ".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(text)}</a>." for slug, text in focus)+"</p>") if focus else ""
-    sub_links=(f" {season_links_text()}." if g=="men" else "")
+    sub_links=(f" {season_links_text()}." if g=="men" or cm_title_on() else "")
     fold_html=fs_fold_html(ds, _gender_pins)
     if hub_lead:
         button_line=f"The button above is {fullname(hub_lead)} at ${hub_lead['price']:.2f}, a bottle shoppers have bought here."
@@ -3408,9 +3424,12 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
     top, rest_html=fold_offer(lead_offer(picks, prefer=gift_lead), intro, listing)
     mark=NEW_HOLIDAY_MARK if path=="gifts/index.html" else ""
     form=BREVO_FORM if picks else ""
+    _hub_sale=""
+    if path=="gifts/index.html" and cm_title_on() and CM_ROWS:
+        _hub_sale=f" <a href='{PREFIX}{CM_PATH}'>Cyber Monday fragrance deals</a>."
     page(path, titles,
       desc,
-      f"<h1>{e(title)}</h1><p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.</p>{top}{mark}{gift_nav()}{rest_html}{hub_extra}{who_extra}{top_mark}{GIFT_DISC}{form}{bot_mark}<p class='meta'>Each name links to that bottle's price comparison. We do not list testers, decants, or Amazon.</p>",
+      f"<h1>{e(title)}</h1><p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.{_hub_sale}</p>{top}{mark}{gift_nav()}{rest_html}{hub_extra}{who_extra}{top_mark}{GIFT_DISC}{form}{bot_mark}<p class='meta'>Each name links to that bottle's price comparison. We do not list testers, decants, or Amazon.</p>",
       ld, image=image, feed=bool(picks))
     extra=short.lower()
     KW+=[title.lower(), extra if "fragrance" in extra else f"fragrance {extra}"]
@@ -6028,6 +6047,8 @@ def apply_money_chips():
         ("/gifts/la-vie-est-belle-christmas-gifts/","La Vie Est Belle"),
         ("/gifts/le-male-christmas-gifts/","Le Male"),
     )
+    if cm_title_on():
+        home_specs=((CM_PATH,"Cyber Monday"),)+tuple(item for item in home_specs if item[0]!=CM_PATH)
     bits=[]
     for href, label in home_specs:
         rel=href.strip("/")
@@ -7182,7 +7203,7 @@ def audit_conversion_order():
     lead_at=home.find("lead-offer")
     form_at=home.find('id="newsletter"')
     for href in ("/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/","/gifts/black-friday-gift-sets/"):
-        at=home.find(f"href='{PREFIX}{href}'")
+        at=home.find(f"href='{PREFIX}{href}'", lead_at)
         if not (0<=lead_at<at<form_at):
             raise SystemExit(f"homepage money link {href} is not between the lead Buy and the newsletter")
     samples=(
@@ -7435,6 +7456,19 @@ def audit_holiday_hub_links():
     hero=re.search(r"<p class='sub'>(.*?)</p>", home, re.S)
     if not hero or not has(hero.group(1), f"{PREFIX}{BF_HUB_PATH}"):
         raise SystemExit("homepage hero does not link /black-friday/")
+    if cm_title_on():
+        if "/cyber-monday-fragrance-deals/" not in hero.group(1):
+            raise SystemExit("homepage hero does not link Cyber Monday during the window")
+        banner=home.split("<main>",1)[0]
+        if "href='"+PREFIX+"/cyber-monday-fragrance-deals/'" not in banner or ">Cyber Monday fragrance deals</a>" not in banner:
+            raise SystemExit("site banner does not point at Cyber Monday during the window")
+        if ">Cyber Monday</a>" not in (nav.group(1) if nav else ""):
+            raise SystemExit("site nav does not link Cyber Monday during the window")
+        for rel in ("men/index.html","women/index.html","unisex/index.html","gifts/index.html","best-sellers/index.html"):
+            text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+            head=text.split("<article",1)[0]
+            if "/cyber-monday-fragrance-deals/" not in head:
+                raise SystemExit(f"{rel}: Cyber Monday link is not above the cards")
     for rel in ("men/index.html","women/index.html","unisex/index.html"):
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         if ">Holiday gift guides</h2>" not in text or not has(text, f"{PREFIX}{BF_HUB_PATH}"):
@@ -8434,6 +8468,12 @@ def audit_promos_and_picks():
                 raise SystemExit(f"{rel}: pick price drifted for {d.get('id')}")
     if now<=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET) and "class='bf-banner'" not in home:
         raise SystemExit("the FragranceShop banner is missing before December 1")
+    banner=home.split("<main>",1)[0]
+    if cm_title_on():
+        if ">Cyber Monday fragrance deals</a></p>" not in banner:
+            raise SystemExit("Cyber Monday banner copy is missing during the title window")
+    elif now<=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET) and "FragranceShop Black Friday picks" not in banner:
+        raise SystemExit("Black Friday banner copy is missing before the Cyber Monday window")
     pins=json.load(open(os.path.join(ROOT, "data", "pin_posts.json"), encoding="utf-8"))
     products=[p for p in pins.get("posts") or [] if p.get("kind")=="product"][:4]
     want={
@@ -8521,11 +8561,12 @@ def audit_nov21_pages():
     cm_before=datetime.datetime(2026, 11, 26, 23, 59, tzinfo=ET)
     if not (cm_hook_on(cm_on) and cm_hook_on(cm_edge) and not cm_hook_on(cm_before) and not cm_hook_on(after)):
         raise SystemExit("Cyber Monday hook is not Nov 27 through Dec 1 ET")
-    cm_title_day=datetime.datetime(2026, 11, 30, 0, 0, tzinfo=ET)
+    cm_title_day=datetime.datetime(2026, 11, 29, 0, 0, tzinfo=ET)
+    cm_title_noon=datetime.datetime(2026, 11, 29, 12, 0, tzinfo=ET)
     cm_title_edge=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET)
-    cm_title_before=datetime.datetime(2026, 11, 29, 23, 59, tzinfo=ET)
-    if not (cm_title_on(cm_title_day) and cm_title_on(cm_title_edge) and not cm_title_on(cm_title_before) and not cm_title_on(after)):
-        raise SystemExit("Cyber Monday title window is not Nov 30 through Dec 1 ET")
+    cm_title_before=datetime.datetime(2026, 11, 28, 23, 59, tzinfo=ET)
+    if not (cm_title_on(cm_title_day) and cm_title_on(cm_title_noon) and cm_title_on(cm_title_edge) and not cm_title_on(cm_title_before) and not cm_title_on(after)):
+        raise SystemExit("Cyber Monday title window is not Nov 29 through Dec 1 ET")
     on=bf_week_on()
     for rel, d in SELLER_PAGES:
         if d.get("id") not in PROVEN_IDS: continue
@@ -8974,7 +9015,8 @@ def audit_nov27_pages():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
-        _hub_hook="Cyber Monday" if cm_title_on() else "Black Friday"
+        # The Black Friday fragrance page keeps its own title. The other hubs switch.
+        _hub_hook="Black Friday" if rel=="black-friday-fragrance-deals/index.html" else ("Cyber Monday" if cm_title_on() else "Black Friday")
         if _hub_hook not in title or "2026" not in title or len(title)>60:
             raise SystemExit(f"{rel}: title missed {_hub_hook} 2026 ({len(title)}) {title}")
         if ("Black Friday" not in desc or "2026" not in desc) or not (70<=len(desc)<=160):
