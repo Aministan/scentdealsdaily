@@ -1295,6 +1295,86 @@
     {"q": "Is Bubble Bath the same as Jazz Club?", "a": "No. Bubble Bath is soap and clean musk. Jazz Club is tobacco and rum. Both are Maison Margiela Replica, and they are different bottles."},
     {"q": "Are Replica fragrances for men or women?", "a": "Jazz Club, Bubble Bath, and Afternoon Delight are sold as unisex. The grid shows the bottle we checked, not a separate men's and women's version."}
    ]
+  },
+  "Abercrombie & Fitch": {
+   "intro": [
+    "Abercrombie & Fitch fragrance is best known for Fierce, the men's cologne the store still sells in more than one size. The checked bottle on this page is the 6.7 oz cologne spray. A smaller Fierce is a different size, not a different name.",
+    "The house also sells other men's colognes. This page prices the bottle in the grid and does not turn a different Abercrombie name into Fierce."
+   ],
+   "known": [
+    {"name": "Fierce", "text": "The Abercrombie & Fitch cologne with a checked price on this page. The store text calls the opening fresh citrus and fir. This grid is the 6.7 oz cologne spray.", "deal_id": "fs-abercrombie-fierce-cologne-6-7"},
+    {"name": "Fierce in another size", "text": "The same cologne name in a smaller bottle is not the 6.7 oz. Buy the size written on the card. This page does not borrow the 6.7 oz price for a different size."},
+    {"name": "Other Abercrombie colognes", "text": "First Instinct and the rest of the men's line are different colognes. They are named here so a Fierce purchase stays Fierce. They are not priced on this page."}
+   ],
+   "choose": [
+    "Give Fierce when the person asked for the Abercrombie cologne by that name. Read the ounces on the card. The checked bottle is the 6.7 oz.",
+    "Skip it when they named a different Abercrombie cologne. The grid does not cover those."
+   ],
+   "faqs": [
+    {"q": "Which Fierce size is priced here?", "a": "The 6.7 oz cologne spray. The price and size on the card are the ones we checked."},
+    {"q": "What does the store say Fierce opens with?", "a": "The FragranceShop description calls the opening fresh citrus and fir. The checked bottle is the one in the grid."},
+    {"q": "Is every Abercrombie cologne Fierce?", "a": "No. Fierce is one cologne. Other Abercrombie names are different bottles, and this page does not price them."}
+   ]
+  },
+  "Barakkat": {
+   "intro": [
+    "Barakkat Rouge 540 is the 3.4 oz spray in this check. The store description names Fragrance World as the maker. It is not a bottle from Maison Francis Kurkdjian, and the grid does not price that designer perfume.",
+    "The page shows the sealed spray we checked. It does not add a tester, an oil, or a second Barakkat name."
+   ],
+   "known": [
+    {"name": "Barakkat Rouge 540", "text": "The bottle with a checked price on this page. A 3.4 oz spray. The store description names Fragrance World as the maker. It is not the Maison Francis Kurkdjian perfume.", "deal_id": "fs-barakkat-rouge-540-edp-3-4"},
+    {"name": "Baccarat Rouge 540", "text": "The designer perfume people compare with Barakkat. It is a different house. This page does not price it."},
+    {"name": "Other Barakkat bottles", "text": "Fragrance World sells more than one Barakkat name. Only the bottle in the grid has a checked price here."}
+   ],
+   "choose": [
+    "Buy Barakkat Rouge 540 when that is the bottle you meant, and read it as a Fragrance World spray. Do not treat the card as a price for the designer Baccarat Rouge 540.",
+    "If you wanted the designer bottle, this page does not have it."
+   ],
+   "faqs": [
+    {"q": "Is Barakkat Rouge 540 the designer Baccarat Rouge 540?", "a": "No. The checked bottle is Barakkat Rouge 540 by Fragrance World. The designer perfume is a different house and is not priced here."},
+    {"q": "What size did we check?", "a": "The 3.4 oz spray in the grid. The price on the card is that bottle."},
+    {"q": "Does this page list other Barakkat names?", "a": "It names them so they are not confused with Rouge 540. Only the grid bottle has a checked price."}
+   ]
+  },
+  "Lattafa": {
+   "intro": [
+    "Lattafa is the house on Yara, the 3.4 oz eau de parfum in this check. Yara is one Lattafa perfume. Khamrah and Asad are other Lattafa names, and they are not Yara.",
+    "This page prices the Yara bottle we checked. A Lattafa gift set is a different product from the single spray."
+   ],
+   "known": [
+    {"name": "Yara", "text": "The Lattafa bottle with a checked price on this page. Eau de parfum, 3.4 oz. It is the single spray, not a gift set.", "deal_id": "fs-lattafa-yara-edp-3-4"},
+    {"name": "Khamrah", "text": "A different Lattafa perfume. It is not Yara. This brand page does not price it."},
+    {"name": "Asad", "text": "Another Lattafa perfume, separate from both Yara and Khamrah. This page does not price it."}
+   ],
+   "choose": [
+    "Give Yara when Yara is the name they asked for. The checked bottle is the 3.4 oz eau de parfum.",
+    "Do not substitute Khamrah or Asad. Those names are here so the Yara card stays Yara."
+   ],
+   "faqs": [
+    {"q": "What Yara bottle is priced here?", "a": "The 3.4 oz eau de parfum. The price on the card is that spray."},
+    {"q": "Is Yara the same as Khamrah?", "a": "No. Both are Lattafa, and they are different perfumes. This page prices Yara."},
+    {"q": "Is a Yara gift set this bottle?", "a": "No. The grid is the single 3.4 oz spray. A boxed set is a different product."}
+   ]
+  },
+  "Mackie": {
+   "intro": [
+    "Mackie on this page is the sealed eau de toilette spray we checked, 3.4 oz. The store file for the same name also lists oils and testers. Those are not this bottle, and they are not in the grid.",
+    "Buy the spray on the card. The price is that sealed bottle."
+   ],
+   "known": [
+    {"name": "Mackie eau de toilette", "text": "The Mackie bottle with a checked price on this page. A 3.4 oz eau de toilette spray.", "deal_id": "fs-mackie-edt-3-4"},
+    {"name": "Mackie oil", "text": "The store also files a perfume oil under the Mackie name. An oil is not the eau de toilette spray. This page does not price it."},
+    {"name": "Mackie tester", "text": "A tester listing is not the sealed spray. This page leaves testers off."}
+   ],
+   "choose": [
+    "The checked bottle is the 3.4 oz eau de toilette. Use that card when you want the sealed spray.",
+    "Leave the oil and the tester. They are different listings, and this page does not give them a price."
+   ],
+   "faqs": [
+    {"q": "What Mackie bottle is priced here?", "a": "The 3.4 oz eau de toilette spray. The price on the card is that bottle."},
+    {"q": "Is the Mackie oil the same purchase?", "a": "No. The oil is a different listing. This page prices the sealed eau de toilette spray."},
+    {"q": "Are testers included?", "a": "No. The grid is the sealed spray. Tester listings stay off this page."}
+   ]
   }
  }
 }

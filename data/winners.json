@@ -57,8 +57,8 @@
       "unit_price": 122.95,
       "sale": null,
       "commission": null,
-      "deal_id": "fs-paco-1-million-lucky-edt-3-4",
-      "slug": "paco-rabanne-1-million-lucky-cologne",
+      "deal_id": "fs-paco-1-million-lucky-edt-6-7",
+      "slug": "paco-rabanne-1-million-lucky-cologne-6-7-oz",
       "note": "1 Million Lucky EDT 6.7 oz at $122.95 in the export. Same fragrance as the 3.4 oz deal. The site price stays the checked 3.4 oz price in deals.json. One order shared with FS190011."
     },
     {
@@ -69,8 +69,8 @@
       "unit_price": 57.95,
       "sale": null,
       "commission": null,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-abercrombie-fierce-cologne-6-7",
+      "slug": "abercrombie-fitch-fierce-cologne-6-7-oz",
       "note": "Abercrombie & Fitch Fierce cologne 6.7 oz at $57.95 in the export. Not in deals.json. The FragranceShop store API did not return a product, so no price was added."
     },
     {
@@ -144,8 +144,8 @@
       "unit_price": null,
       "sale": 70.95,
       "commission": 3.547,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "stronger-with-you-intensely-cologne-for-men",
+      "slug": "giorgio-armani-stronger-with-you-intensely-cologne",
       "note": "Posted 2026-11-23. Not in deals.json. No bottle name assigned."
     },
     {
@@ -154,8 +154,8 @@
       "unit_price": null,
       "sale": 203.9,
       "commission": 10.194,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-ysl-black-opium-edp-3-0",
+      "slug": "yves-saint-laurent-black-opium-perfume-3-0-oz",
       "note": "Posted 2026-11-23 and 2026-11-29T00:01:28Z. Two orders at $101.95, commission $5.097 each ($10.194). Not in deals.json. Not the same SKU as FS42081."
     },
     {
@@ -177,8 +177,8 @@
       "sale": null,
       "group_sale": 53.9,
       "commission": null,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "calvin-klein-eternity-womens-eau-de-parfum-spray",
+      "slug": "calvin-klein-eternity-perfume",
       "note": "One order with FS190120, posted 2026-11-25. Sale $53.90 and commission $2.694 belong to the pair. Not in deals.json."
     },
     {
@@ -190,8 +190,8 @@
       "sale": null,
       "group_sale": 53.9,
       "commission": null,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-ck-eternity-air-men-edt-3-4",
+      "slug": "calvin-klein-eternity-air-cologne",
       "note": "One order with FS1719, posted 2026-11-25. Sale $53.90 and commission $2.694 belong to the pair. Not in deals.json."
     },
     {
@@ -200,8 +200,8 @@
       "unit_price": null,
       "sale": 203.85,
       "commission": 10.191,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-azzaro-most-wanted-parfum-3-4",
+      "slug": "azzaro-the-most-wanted-parfum-cologne-3-4-oz",
       "note": "Posted 2026-11-26, 2026-11-27, and 2026-11-29T00:03:15Z. Not in deals.json. The third order is sale $67.95 and commission $3.397. Combined sale $203.85 and commission $10.191."
     },
     {
@@ -210,8 +210,8 @@
       "unit_price": null,
       "sale": 133.9,
       "commission": 6.695,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
+      "slug": "azzaro-the-most-wanted-intense-cologne",
       "note": "Posted 2026-11-26. Not in deals.json."
     },
     {
@@ -220,8 +220,8 @@
       "unit_price": null,
       "sale": 171.9,
       "commission": 8.595,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-paco-one-million-edt-6-7",
+      "slug": "paco-rabanne-one-million-cologne",
       "note": "Posted 2026-11-26. Not in deals.json."
     },
     {
@@ -230,8 +230,8 @@
       "unit_price": null,
       "sale": 122.95,
       "commission": 6.147,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-armani-acqua-di-gio-profondo-edp-6-7",
+      "slug": "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz",
       "note": "Posted 2026-11-26. Not in deals.json."
     },
     {
@@ -240,8 +240,8 @@
       "unit_price": null,
       "sale": 66.95,
       "commission": 3.347,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
+      "slug": "giorgio-armani-acqua-di-gio-cologne",
       "note": "Posted 2026-11-27. Not in deals.json."
     },
     {
@@ -280,8 +280,8 @@
       "unit_price": null,
       "sale": 241.9,
       "commission": 12.095,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-ch-good-girl-edp-5-1",
+      "slug": "carolina-herrera-good-girl-perfume-5-1-oz",
       "note": "Posted 2026-11-27. Not in deals.json."
     },
     {
@@ -330,8 +330,8 @@
       "unit_price": null,
       "sale": 75.95,
       "commission": 3.797,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "fs-paco-1-million-lucky-edt-3-4",
+      "slug": "paco-rabanne-1-million-lucky-cologne",
       "note": "Posted 2026-11-28. Not in deals.json."
     },
     {
@@ -340,8 +340,8 @@
       "unit_price": null,
       "sale": 117.95,
       "commission": 5.897,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "uomo-intense-by-valentino-for-men-eau-de-parfum-spray",
+      "slug": "valentino-uomo-born-in-roma-intense-cologne",
       "note": "Posted 2026-11-28. Not in deals.json."
     },
     {
@@ -360,8 +360,8 @@
       "unit_price": null,
       "sale": 104.85,
       "commission": 5.242,
-      "deal_id": null,
-      "slug": null,
+      "deal_id": "billie-eilish-no-2-eau-de-parfum-perfume-for-women",
+      "slug": "billie-eilish-eilish-no-2-perfume",
       "note": "Posted 2026-11-28. Not in deals.json."
     },
     {

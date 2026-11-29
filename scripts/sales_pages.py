@@ -466,6 +466,8 @@ def _write_best(ns, groups, linked):
         {"brand":"margiela","name_is":"replica jazz club","size":"3.4"},
         "le male elixir",
         "le male le parfum",
+        {"sku":"FS1191490"},
+        {"sku":"FS42082"},
     )))
     parts.append(ns["reader_favorites_html"]())
     ld_rows = []

@@ -211,6 +211,20 @@ def money(prices):
     return price, regular
 
 
+_ITEM_SKU = re.compile(r"^(?:FS|FL)\d+$", re.I)
+
+
+def payload_sku(raw):
+    """Product SKU already on the variation, as CJ writes it (FS191154, FL608).
+
+    Empty when the payload has no FS/FL sku. Does not invent one from the name.
+    """
+    sku = str((raw or {}).get("sku") or "").strip().upper()
+    if _ITEM_SKU.fullmatch(sku):
+        return sku
+    return ""
+
+
 def size_oz(text):
     t = (text or "").lower().replace("–", "-").replace("—", "-")
     m = re.search(r"(\d+)\.(\d+)\s*oz", t)
@@ -486,7 +500,7 @@ def variation(client, vid):
         url = re.sub(r"[&?](variation_id|add-to-cart)=[^&]*", "", url).rstrip("?&")
     if not url.startswith(STORE):
         return None
-    return {
+    offer = {
         "retailer": RETAILER,
         "price": price,
         "was": regular,
@@ -496,6 +510,10 @@ def variation(client, vid):
         "name": data.get("name") or "",
         "id": data.get("id"),
     }
+    sku = payload_sku(data)
+    if sku:
+        offer["sku"] = sku
+    return offer
 
 
 def lookup(client, deal):
@@ -649,6 +667,14 @@ def _apply(d, offer):
         "name": offer.get("matched") or offer.get("name"),
         "variation": offer.get("variation"),
     }
+    # The photo often stays the other store's file, so the image name has no FS sku.
+    # The variation's own sku is still the one CJ recorded. An image sku for a different
+    # file is left for attach_image_skus.
+    sku = (offer.get("sku") or "").strip().upper()
+    if _ITEM_SKU.fullmatch(sku):
+        imaged = links.image_sku(d.get("image") or "")
+        if not imaged or imaged == sku:
+            d["sku"] = sku
 
 
 def _catalog_items():
@@ -734,6 +760,11 @@ def _deal_from_variation(spec, client, now):
     }
     if spec.get("url_size"):
         row["url_size"] = True
+    # Image file wins when it is already fs######. Otherwise keep the variation's product sku
+    # (the 1 Million Lucky photo is a webp and would otherwise stay untagged).
+    sku = links.image_sku(image) or payload_sku(raw)
+    if sku:
+        row["sku"] = sku
     return row
 
 

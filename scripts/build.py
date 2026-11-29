@@ -1235,6 +1235,8 @@ _PROVEN_GRID=(
     "afternoon delight",
     "bubble bath",
     {"brand":"margiela","name_is":"replica jazz club","size":"3.4"},
+    {"sku":"FS42082"},
+    {"sku":"FS1191490"},
 )
 PM_HOME="https://www.perfumania.com/"
 _DUPE_HOUSES=("afnan","lattafa","armaf","rasasi","al haramain","barakkat","club de nuit")
@@ -1439,7 +1441,8 @@ page("index.html",fit(_home_titles),
  +fs_fold_html(deals, (
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
     {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
-    "le male elixir", "le male le parfum", _LUCKY_PIN, "afternoon delight", "free cologne"))
+    "le male elixir", "le male le parfum", _LUCKY_PIN, "afternoon delight", "free cologne",
+    {"sku":"FS1191490"}, {"sku":"FS42082"}))
  +reader_favorites_html()
  +fs_bf_section()
  +MONEY_MARK
@@ -1955,7 +1958,7 @@ _CONVERTER_SPECS=(
     {"brand": "paco", "name": "1 million lucky", "size": "3.4"},
     {"brand": "margiela", "name": "jazz club", "size": "3.4"},
     {"brand": "jean paul gaultier", "name_is": "ultra male cologne"},
-    {"brand": "azzaro", "name": "most wanted parfum"},
+    {"brand": "azzaro", "name": "most wanted parfum", "size": "1.7"},
     {"brand": "juicy", "name": "peace love"},
     {"brand": "burberry", "name_is": "london perfume", "size": "1.0"},
     {"brand": "calvin klein", "name_is": "beauty perfume"},
@@ -3156,6 +3159,25 @@ _CM_LEAD_PINS=(
     {"sku":"FS36327"},
     {"sku":"FS16013"},
     {"sku":"FS191812"},
+    {"sku":"FS190074"},
+    {"sku":"FS23395"},
+    {"sku":"FS190162"},
+    {"sku":"FS254"},
+    {"sku":"FS190120"},
+    {"sku":"FS1719"},
+    {"sku":"FS89601"},
+    {"sku":"FS88837"},
+    {"sku":"FS190011"},
+    {"sku":"FS90358"},
+    {"sku":"FS192138"},
+    {"sku":"FS90297"},
+    {"sku":"FS90529"},
+    {"sku":"FS2119"},
+    {"sku":"FS9668"},
+    {"sku":"FS89509"},
+    {"sku":"FS90184"},
+    {"sku":"FS190082"},
+    {"sku":"FS1191403"},
 )
 BF_U30_PATH="/black-friday-fragrance-deals-under-30/"
 # _PROVEN_GRID is defined with the homepage. Good Girl is the exact name, so Blush and Very Good Girl stay in discount order.
@@ -7592,6 +7614,7 @@ def audit_fs_fold():
         {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
         {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
         "le male elixir", "le male le parfum", _LUCKY_PIN, "afternoon delight", "free cologne",
+        {"sku":"FS1191490"}, {"sku":"FS42082"},
     )
     women_pins=(
         {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
