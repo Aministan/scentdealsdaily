@@ -1416,6 +1416,54 @@
   "date": "2026-11-29"
  },
  {
+  "sku": "FS1191403",
+  "merchant": "FragranceShop",
+  "price": 117.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1191403",
+  "merchant": "Perfumania",
+  "price": 132.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1191489",
+  "merchant": "FragranceShop",
+  "price": 55.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1191489",
+  "merchant": "Perfumania",
+  "price": 88.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1191490",
+  "merchant": "FragranceShop",
+  "price": 67.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1380",
+  "merchant": "FragranceShop",
+  "price": 27.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1380",
+  "merchant": "Perfumania",
+  "price": 29.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS14026",
+  "merchant": "FragranceShop",
+  "price": 57.95,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS16013",
   "merchant": "FragranceShop",
   "price": 70.95,
@@ -1452,9 +1500,99 @@
   "date": "2026-11-29"
  },
  {
+  "sku": "FS16290",
+  "merchant": "FragranceShop",
+  "price": 30.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS16290",
+  "merchant": "Perfumania",
+  "price": 57.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS17148",
+  "merchant": "FragranceShop",
+  "price": 21.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS17148",
+  "merchant": "Perfumania",
+  "price": 29.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "FragranceNet",
+  "price": 52.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "FragranceShop",
+  "price": 29.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "Perfumania",
+  "price": 90.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS17277",
+  "merchant": "FragranceShop",
+  "price": 22.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS17277",
+  "merchant": "Perfumania",
+  "price": 62.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS190011",
+  "merchant": "FragranceShop",
+  "price": 57.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS190074",
+  "merchant": "FragranceShop",
+  "price": 66.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS190082",
+  "merchant": "FragranceShop",
+  "price": 34.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS190082",
+  "merchant": "Perfumania",
+  "price": 68.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS190120",
+  "merchant": "FragranceShop",
+  "price": 23.95,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS190134",
   "merchant": "FragranceShop",
   "price": 159.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS190162",
+  "merchant": "FragranceShop",
+  "price": 122.95,
   "date": "2026-11-29"
  },
  {
@@ -1473,6 +1611,18 @@
   "sku": "FS191120",
   "merchant": "FragranceShop",
   "price": 95.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS191149",
+  "merchant": "FragranceShop",
+  "price": 78.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS191149",
+  "merchant": "Perfumania",
+  "price": 114.95,
   "date": "2026-11-29"
  },
  {
@@ -1500,6 +1650,18 @@
   "date": "2026-11-29"
  },
  {
+  "sku": "FS191220",
+  "merchant": "FragranceShop",
+  "price": 45.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS191220",
+  "merchant": "Perfumania",
+  "price": 87.99,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS191249",
   "merchant": "FragranceShop",
   "price": 70.95,
@@ -1512,9 +1674,147 @@
   "date": "2026-11-29"
  },
  {
+  "sku": "FS192138",
+  "merchant": "FragranceShop",
+  "price": 13.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS192762",
+  "merchant": "FragranceShop",
+  "price": 20.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS192762",
+  "merchant": "Perfumania",
+  "price": 28.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS193349",
+  "merchant": "FragranceNet",
+  "price": 154.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS193349",
+  "merchant": "FragranceShop",
+  "price": 94.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS193349",
+  "merchant": "Perfumania",
+  "price": 120.95,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS1948",
   "merchant": "FragranceShop",
   "price": 128.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS2119",
+  "merchant": "FragranceShop",
+  "price": 16.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS21361",
+  "merchant": "FragranceNet",
+  "price": 30.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS21361",
+  "merchant": "FragranceShop",
+  "price": 20.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS21361",
+  "merchant": "Perfumania",
+  "price": 19.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "FragranceNet",
+  "price": 45.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "FragranceShop",
+  "price": 23.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "Perfumania",
+  "price": 34.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS23395",
+  "merchant": "FragranceShop",
+  "price": 85.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS23404",
+  "merchant": "FragranceShop",
+  "price": 61.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS23404",
+  "merchant": "Perfumania",
+  "price": 79.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "FragranceNet",
+  "price": 129.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "FragranceShop",
+  "price": 66.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "Perfumania",
+  "price": 108.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS25773",
+  "merchant": "FragranceShop",
+  "price": 52.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS25773",
+  "merchant": "Perfumania",
+  "price": 76.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS315",
+  "merchant": "FragranceShop",
+  "price": 17.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS315",
+  "merchant": "Perfumania",
+  "price": 38.95,
   "date": "2026-11-29"
  },
  {
@@ -1530,15 +1830,69 @@
   "date": "2026-11-29"
  },
  {
+  "sku": "FS371",
+  "merchant": "FragranceShop",
+  "price": 29.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS371",
+  "merchant": "Perfumania",
+  "price": 80.95,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS42081",
   "merchant": "FragranceShop",
   "price": 84.95,
   "date": "2026-11-29"
  },
  {
+  "sku": "FS42082",
+  "merchant": "FragranceShop",
+  "price": 101.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS43936",
+  "merchant": "FragranceShop",
+  "price": 31.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS43936",
+  "merchant": "Perfumania",
+  "price": 55.95,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS533",
   "merchant": "FragranceShop",
   "price": 101.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS7128",
+  "merchant": "FragranceShop",
+  "price": 25.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS7128",
+  "merchant": "Perfumania",
+  "price": 39.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS88115",
+  "merchant": "FragranceShop",
+  "price": 60.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS88115",
+  "merchant": "Perfumania",
+  "price": 86.99,
   "date": "2026-11-29"
  },
  {
@@ -1551,6 +1905,60 @@
   "sku": "FS88642",
   "merchant": "FragranceShop",
   "price": 75.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS88837",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS88923",
+  "merchant": "FragranceShop",
+  "price": 64.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS88923",
+  "merchant": "Perfumania",
+  "price": 115.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS89133",
+  "merchant": "FragranceShop",
+  "price": 52.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS89133",
+  "merchant": "Perfumania",
+  "price": 67.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS89185",
+  "merchant": "FragranceShop",
+  "price": 21.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS89185",
+  "merchant": "Perfumania",
+  "price": 29.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS89509",
+  "merchant": "FragranceShop",
+  "price": 120.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS89601",
+  "merchant": "FragranceShop",
+  "price": 122.95,
   "date": "2026-11-29"
  },
  {
@@ -1572,6 +1980,36 @@
   "date": "2026-11-29"
  },
  {
+  "sku": "FS90184",
+  "merchant": "FragranceShop",
+  "price": 74.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS90184",
+  "merchant": "Perfumania",
+  "price": 86.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS90297",
+  "merchant": "FragranceShop",
+  "price": 22.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS90358",
+  "merchant": "FragranceShop",
+  "price": 12.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS90529",
+  "merchant": "FragranceShop",
+  "price": 68.95,
+  "date": "2026-11-29"
+ },
+ {
   "sku": "FS90750",
   "merchant": "FragranceShop",
   "price": 54.95,
@@ -1587,6 +2025,30 @@
   "sku": "FS91077",
   "merchant": "FragranceShop",
   "price": 59.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS912083",
+  "merchant": "FragranceNet",
+  "price": 127.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS912083",
+  "merchant": "FragranceShop",
+  "price": 70.95,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS912083",
+  "merchant": "Perfumania",
+  "price": 115.99,
+  "date": "2026-11-29"
+ },
+ {
+  "sku": "FS9668",
+  "merchant": "FragranceShop",
+  "price": 88.95,
   "date": "2026-11-29"
  },
  {
