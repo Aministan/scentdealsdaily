@@ -1,5 +1,38 @@
 # ScentDealsDaily CEO log
 
+## 2026-11-30 (Mon) — Cyber Monday winners, hot-seller fold, Le Male hub v2
+
+**Refresh status:** The last daily-refresh on origin/main before this pass was schedule run [46299692049](https://github.com/Aministan/scentdealsdaily/actions/runs/46299692049). It started 2026-11-29T19:13:36Z, finished success at 2026-11-29T19:23:07Z, and produced commit 6cae5bea "daily refresh" (2026-11-29 19:22:44 UTC). data/deals.json is stamped 2026-11-29T19:13:44Z. No workflow run existed for 2026-11-30 when this pass started. The cron is 11:17 UTC. The Nov 26–29 schedule events have been landing about eight hours later, so today's schedule had not started. This pass did not edit prices in data/deals.json and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
+
+**Muse result:** The attached file is byte-identical to muse_deals.json (56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, every date_checked 2026-10-15). Nothing merged. No row is an approved retailer, and no row has a compare-at price, so none is a verified 15% discount. Skipped: 13 eBay, 1 Walmart (PerfumesAmerica), 1 Sephora reference, 9 Nordstrom Rack, 32 Ulta. No request was made to those URLs. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**Winners:** data/winners.json is now Oct 15 through Nov 30, 2026: 56 orders, $274.771 commission. The three actions through 2026-11-29T00:03:15Z were already in the file and were not added again. Six actions were new.
+- FS1191386 Good Girl Blush is now 2 orders, sale $209.90, commission $10.494. Exact SKU. Slug carolina-herrera-good-girl-blush-perfume.
+- FS191156 Ultra Male is now 2 solo orders, sale $155.90, commission $7.794. Exact SKU. Slug jean-paul-gaultier-ultra-male-cologne. The 2026-11-29T19:30:27Z order that also contains this SKU is not on this row.
+- FS1609853|FS191156 is that one order, sale $190.90, commission $9.544. Not split. FS1609853 is not an exact deals.json SKU. Slug null.
+- FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 is one order, sale $141.65, commission $7.079. Not split. None of those SKUs is an exact deals.json SKU. Slug null.
+- FS1191490 The Most Wanted Parfum 3.4 oz is now 4 orders, sale $271.80, commission $13.588. Exact SKU. Slug azzaro-the-most-wanted-parfum-cologne-3-4-oz.
+- FS190074 The Most Wanted Intense is now 2 orders, sale $200.85, commission $10.042. Exact SKU. Slug azzaro-the-most-wanted-intense-cologne.
+
+**Merchant order:** scripts/merchants.py was not changed. The build logged no buy-button move. No two approved prices were within $2.
+
+**Conversion (generator, so the daily refresh keeps it).** A missing SKU is skipped.
+- Homepage fold, in order when each SKU is still priced: Most Wanted Parfum 3.4 oz $67.95, Most Wanted Intense $66.95, Ultra Male $77.95, Le Male Elixir $94.95, Le Male Le Parfum $98.95, 1 Million Lucky, Good Girl $91.95, Good Girl Blush $104.95, Black Opium 3.0 oz $101.95, La Vie Est Belle 3.4 oz $92.95, Afternoon Delight, CK Free. The lead Buy stays Le Male Le Parfum $98.95.
+- /men/ fold: Elixir, Le Parfum, 1 Million Lucky, then Ultra Male, Most Wanted Parfum 3.4 oz, and Intense.
+- /women/ fold: La Vie Est Belle 3.4 oz, Good Girl, Good Girl Blush, Black Opium 3.0 oz, Very Good Girl. The lead Buy stays La Vie Est Belle $92.95.
+- /cyber-monday-fragrance-deals/ leads with Le Parfum, Elixir, Ultra Male, Most Wanted Parfum 3.4 oz, Intense, Good Girl, Good Girl Blush, Black Opium 3.0 oz, and La Vie Est Belle 3.4 oz, then the older sold SKUs. A SKU that is not an exact deals.json sku is skipped.
+- Also-popular rows add Most Wanted Parfum 3.4 oz, Intense, Good Girl Blush, and Black Opium 3.0 oz. Those deal pages use the Le Male price-and-Buy block above the photo. Smell lines are the brand copy already stored in this repo. Intense has no stored note line, and the page says so.
+
+**Search Console.** The homepage hero now links Cyber Monday fragrance deals from $12.95, Black Friday fragrance deals from $12.95, the Black Friday hub, and fragrance gifts from $13.95. Titles and metas on those hubs name the checked lowest price and drop the "Now" / "Shop now" line. Gift hub title: "Buy Fragrance Gifts Cyber Monday 2026: From $13.95" (50). Meta 125. Black Friday fragrance title: "Buy Black Friday Perfume Deals 2026: From $12.95" (48). Meta 131. Cyber Monday title: "Buy Cyber Monday Fragrance Deals 2026: From $12.95" (50). Meta 142. Cologne and perfume Cyber Monday titles are 48 characters and name the from-price. Indexed pages were 73 then 63 for the week of Nov 22–28, before the Nov 29 noindex. The remaining indexable gift lists still overlap 0.60–0.86 with another kept list. RM-02 kept each of them for a distinct reason. This pass did not noindex those pages and did not delete any URL.
+
+**RM-05.** /jean-paul-gaultier-le-male-deals/ is a chooser. This check prices four rows: Le Male Le Parfum, eau de parfum intense, 4.2 oz, $98.95; Le Male Elixir, parfum, 4.2 oz, $94.95; Ultra Male, eau de toilette intense, 4.2 oz, $77.95; Le Beau, eau de toilette, 4.2 oz, $78.95. Le Male eau de toilette is not in the price check, so it has no row and no price. Concentration and the note line are the headings on the linked Jean Paul Gaultier product page. The price and size are this price check. The page has a Product AggregateOffer, an ItemList, an FAQ, and a BreadcrumbList. Canonical is https://scentdealsdaily.com/jean-paul-gaultier-le-male-deals/. Title: "Buy Le Male Deals Cyber Monday: From $77.95" (43). Meta 95. Linked from the homepage, /men/, the Jean Paul Gaultier brand page, and the Le Male deal pages. It is in the sitemap, llms.txt, and the feed.
+
+**Checks:** local build on the 2026-11-29T19:13:44Z deals file. Sitemap 324 URLs, the same count as origin/main before this pass. Feed items 155, up from 154, the new item being the Le Male hub. JSON-LD parsed. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. data/deals.json was not edited. A second build with FS191154 (Le Male Le Parfum) removed from deals.json exited 0. The hub table kept Elixir, Ultra Male, and Le Beau and did not price Le Parfum. The file was restored and the full build was run again. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. This pass did not send a separate ping.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-11-29 (Sun) — RM-02 indexation hygiene + Cyber Monday sold-bottle rows
 
 **Refresh status:** origin/main at the start of this pass was the daily refresh (deals stamped 2026-11-29T06:07:17Z). This pass did not edit data/deals.json prices and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.

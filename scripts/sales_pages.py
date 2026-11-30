@@ -227,32 +227,76 @@ def gift_rows(ns, sales):
     return rows
 
 
+# Official Jean Paul Gaultier product pages. The note line is that page's ingredient
+# heading, and the concentration is the one printed on the same page. A variant with
+# no priced SKU is left out of the table.
+_LE_MALE_LINES = (
+    {
+        "label": "Le Male",
+        "test": lambda n: "le male" in n and "le parfum" not in n and "elixir" not in n and "ultra" not in n and "le beau" not in n,
+        "concentration": "Eau de Toilette",
+        "notes": "Mint, lavender, and vanilla.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/le-male-eau-de-toilette-000000000065241565",
+    },
+    {
+        "label": "Le Male Le Parfum",
+        "test": lambda n: "le male le parfum" in n,
+        "concentration": "Eau de Parfum Intense",
+        "notes": "Cardamom, lavender and iris, and vanilla.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/le-male-le-parfum-eau-de-parfum-intense-000000000065156533",
+    },
+    {
+        "label": "Le Male Elixir",
+        "test": lambda n: "le male" in n and "elixir" in n,
+        "concentration": "Parfum",
+        "notes": "Lavender, tonka bean, and benzoin.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male-elixir/le-male-elixir-parfum-000000000065241566",
+    },
+    {
+        "label": "Ultra Male",
+        "test": lambda n: "ultra male" in n,
+        "concentration": "Eau de Toilette Intense",
+        "notes": "Black lavender, pear, and woody vanilla.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/ultra-male-eau-de-toilette-intense-000000000065119981",
+    },
+    {
+        "label": "Le Beau",
+        "test": lambda n: "le beau" in n and "paradise" not in n and "parfum" not in n,
+        "concentration": "Eau de Toilette",
+        "notes": "Bergamot, coconut wood, and tonka bean.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-beau/le-beau-eau-de-toilette-000000000065241559",
+    },
+)
+_FAMILY_SPEC = {}
+
+
 def _family_deals(ns):
-    """Le Male Le Parfum first, then the other versions already in this price check."""
+    """Priced Le Male, Le Parfum, Elixir, Ultra Male, and Le Beau rows. A missing SKU is skipped."""
     deals = ns["deals"]
-    order = (
-        ("le male le parfum", lambda n: "le male le parfum" in n),
-        ("elixir", lambda n: "le male" in n and "elixir" in n),
-        ("le beau", lambda n: "le beau" in n and "paradise" not in n and "parfum" not in n),
-        ("ultra male", lambda n: "ultra male" in n),
-    )
     picked = []
     used = set()
-    for _key, test in order:
+    _FAMILY_SPEC.clear()
+    for spec in _LE_MALE_LINES:
         hits = []
         for deal in deals:
             if deal.get("id") in used:
                 continue
-            name = f"{deal.get('brand') or ''} {deal.get('name') or ''}".lower()
-            if "jean paul" not in name and "gaultier" not in name and "le male" not in name and "le beau" not in name:
+            price = deal.get("price")
+            if isinstance(price, bool) or not isinstance(price, (int, float)):
                 continue
-            if test(name):
+            if deal.get("in_stock") is False or not deal.get("url"):
+                continue
+            name = f"{deal.get('brand') or ''} {deal.get('name') or ''}".lower()
+            if "jean paul" not in name and "gaultier" not in name and "le male" not in name and "le beau" not in name and "ultra male" not in name:
+                continue
+            if spec["test"](name):
                 hits.append(deal)
         if not hits:
             continue
         hits.sort(key=lambda d: (d.get("retailer") != "FragranceShop", d.get("price") or 0))
         chosen = hits[0]
         used.add(chosen.get("id"))
+        _FAMILY_SPEC[chosen.get("id")] = spec
         picked.append(chosen)
     return picked
 
@@ -487,68 +531,160 @@ def _write_best(ns, groups, linked):
     print(f"best sellers: {sum(len(rows) for _s, rows in groups)} bottles, title {len(title)} chars")
 
 
+def _live_href(ns, href):
+    rel = href.strip("/") + "/index.html"
+    if os.path.isfile(os.path.join(ns["OUT"], rel)):
+        return href
+    return ""
+
+
 def _write_family(ns, family, sets):
+    """Chooser for the Le Male line. Only SKUs in this price check get a row."""
     ns["use_sid"]("best", "le-male")
-    if not family:
-        raise SystemExit("Le Male page: Le Male Le Parfum is not in today's deals")
-    lead = family[0]
     when = ns["upd_h"]
-    price = f"${lead['price']:.2f}"
-    title = ns["fit"]([
-        f"Le Male Deals: Le Parfum {price}",
-        f"Le Male Le Parfum Deals: {price}",
+    if not family:
+        title = "Le Male Deals"
+        desc = "Le Male, Le Parfum, Elixir, Ultra Male, and Le Beau are not in today's price check, so this page does not list a price."
+        body = (
+            "<h1>Jean Paul Gaultier Le Male deals</h1>"
+            f"<p class='sub'>Prices checked {ns['e'](when)}.</p>"
+            "<p>None of Le Male, Le Male Le Parfum, Le Male Elixir, Ultra Male, or Le Beau has a checked price today. "
+            "This page does not keep an old price. The row comes back on the next refresh that prices the bottle.</p>"
+            f"<p><a href='{ns['PREFIX']}/men/'>Men's cologne deals</a> · "
+            f"<a href='{ns['PREFIX']}/brands/jean-paul-gaultier/'>Jean Paul Gaultier deals</a></p>"
+        )
+        ns["page"]("jean-paul-gaultier-le-male-deals/index.html", title, desc, body, index=False, feed=False, image=ns["DEFAULT_SHARE"])
+        print("le male family: no priced SKU, page is noindex")
+        return
+    orders = ns.get("_deal_orders")
+    def _rank(deal):
+        count = orders(deal) if callable(orders) else 0
+        return (count, -deal["price"])
+    lead = max(family, key=_rank)
+    lo = min(family, key=lambda d: (d["price"], d.get("id") or ""))
+    floor = f"${lo['price']:.2f}"
+    title_cands = []
+    if ns["cm_title_on"]():
+        title_cands.append(f"Buy Le Male Deals Cyber Monday: From {floor}")
+    title_cands += [
+        f"Buy Le Male Deals: From {floor}",
+        f"Le Male Deals: From {floor}",
         "Le Male Deals",
-    ])
+    ]
+    title = ns["fit"](title_cands)
+    labels = ", ".join(_FAMILY_SPEC[d.get("id")]["label"] for d in family if d.get("id") in _FAMILY_SPEC)
     desc = ns["fit"]([
-        f"Jean Paul Gaultier Le Male Le Parfum is {price} ({ns['sz'](lead.get('size') or '')}) at {lead['retailer']}. Elixir, Le Beau, and the gift sets we priced. Checked {when}.",
-        f"Le Male Le Parfum is {price} at {lead['retailer']}. Other Le Male bottles in this price check are listed under it. Checked {when}.",
+        f"Compare priced Jean Paul Gaultier Le Male bottles from {floor}. {labels}. Notes are quoted from Jean Paul Gaultier. Checked {when}.",
+        f"Le Male deals from {floor} for the bottles in this price check. Checked {when}.",
     ], 160)
     thumb = ns["bottle_thumb"](lead, True)
+    lead_price = f"${lead['price']:.2f}"
+    rows_html = []
+    for deal in family:
+        spec = _FAMILY_SPEC.get(deal.get("id"))
+        if not spec:
+            continue
+        href = f"/fragrance/{_deal_slug(ns, deal)}/"
+        cite = f"<a href='{ns['e'](spec['source'])}' rel='noopener'>Jean Paul Gaultier</a>"
+        rows_html.append(
+            "<tr>"
+            f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](spec['label'])}</a></td>"
+            f"<td>{ns['e'](spec['concentration'])}</td>"
+            f"<td>{ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
+            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span></td>"
+            f"<td>{ns['e'](spec['notes'])} {cite}</td>"
+            "</tr>"
+        )
+    present = {_FAMILY_SPEC[d.get("id")]["label"] for d in family if d.get("id") in _FAMILY_SPEC}
+    missing = [spec["label"] for spec in _LE_MALE_LINES if spec["label"] not in present]
+    missing_bit = ""
+    if missing:
+        verb = "is" if len(missing) == 1 else "are"
+        pron = "it" if len(missing) == 1 else "them"
+        missing_bit = f"<p>{ns['e'](', '.join(missing))} {verb} not in this price check, so the table does not price {pron}.</p>"
+    compare = []
+    for href, label in (
+        ("/vs/le-male-le-parfum-vs-elixir/", "Le Male Le Parfum vs Elixir"),
+        ("/vs/le-beau-vs-versace-eros/", "Le Beau vs Versace Eros"),
+        ("/best/le-male-le-parfum-deal/", "Le Male Le Parfum deal"),
+        ("/best/le-male-elixir-deal/", "Le Male Elixir deal"),
+        ("/best/ultra-male-deal/", "Ultra Male deal"),
+        ("/men/", "Men's cologne deals"),
+        ("/brands/jean-paul-gaultier/", "Jean Paul Gaultier deals"),
+        ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
+    ):
+        if _live_href(ns, href):
+            compare.append(f"<a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a>")
     bits = [
         "<h1>Jean Paul Gaultier Le Male deals</h1>",
-        f"<p class='sub'>Le Male Le Parfum first. Prices checked {ns['e'](when)}.</p>",
+        f"<p class='sub'>Only bottles in this price check. Prices checked {ns['e'](when)}.</p>",
         f"{ns['_price_card_open']('lead-offer', thumb)}"
         f"<p class='lead-name'><b>{ns['e'](ns['fullname'](lead))}</b> · {ns['e'](ns['sz'](lead.get('size') or ''))}</p>"
-        f"<p class='lead-price'><span class='price'>{price}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span></p>"
+        f"<p class='lead-price'><span class='price'>{lead_price}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span></p>"
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + "</div>",
-        "<h2>The rest of the line</h2><div class='grid'>",
+        "<h2>Choose a bottle</h2>"
+        "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Official notes</th></tr></thead><tbody>"
+        + "".join(rows_html)
+        + "</tbody></table>",
+        missing_bit,
+        "<p>Concentration and the note line are the ones on the linked Jean Paul Gaultier product page. The price and size are this price check.</p>",
     ]
-    for deal in family:
-        href = f"/fragrance/{_deal_slug(ns, deal)}/"
-        bits.append(
-            "<article class='card'>"
-            + ns["card_img"](deal)
-            + f"<div class='nm'><a href='{ns['PREFIX']}{href}'>{ns['e'](ns['fullname'](deal))}</a> · {ns['e'](ns['sz'](deal.get('size') or ''))}</div>"
-            + f"<div><span class='price'>${deal['price']:.2f}</span> <span class='was'>${deal['was']:.2f}</span></div>"
-            + f"<div class='meta'>at {ns['e'](deal['retailer'])}</div>"
-            + ns["ext_a"](deal["url"], f"Buy at {ns['e'](deal['retailer'])}", cls="btn", placement="grid", product=_deal_slug(ns, deal))
-            + "</article>"
-        )
-    bits.append("</div>")
+    if compare:
+        bits.append("<p class='chips'>" + "".join(compare) + "</p>")
     gaultier_sets = [r for r in sets if "gaultier" in _label(r).lower() or "gaultier" in (r.get("url") or "")]
     if gaultier_sets:
         bits.append("<h2>Gift sets in stock</h2><div class='grid'>")
         for row in gaultier_sets:
             bits.append(_row_html(ns, row, ""))
         bits.append("</div>")
-    bits.append(
-        "<p>Le Beau Le Parfum and the original Le Male eau de toilette were not on the FragranceShop or FragranceNet product pages this check read, so they are not priced here.</p>"
-        f"<p><a href='{ns['PREFIX']}/men/'>Men's cologne deals</a> · "
-        f"<a href='{ns['PREFIX']}/black-friday/'>Black Friday deals</a> · "
-        f"<a href='{ns['PREFIX']}/cyber-monday-fragrance-deals/'>Cyber Monday deals</a></p>"
+    priced_bits = ", ".join(
+        f"{_FAMILY_SPEC[d.get('id')]['label']} ${d['price']:.2f}" for d in family if d.get("id") in _FAMILY_SPEC
     )
-    faqs = [(
-        "Why is Le Male Le Parfum listed first?",
-        f"It is the Jean Paul Gaultier bottle this site has sold. The checked price is {price} for {ns['sz'](lead.get('size') or '')} at {lead['retailer']}.",
-    )]
+    faqs = [
+        (
+            "Which Le Male bottles are priced here?",
+            f"This check prices {priced_bits}. A bottle that leaves the price check is dropped from the table.",
+        ),
+        (
+            "Where do the concentration and the notes come from?",
+            "Each row links the Jean Paul Gaultier product page for that bottle. The concentration and the note line are the ones on that page. This site does not add a note the brand page did not list.",
+        ),
+        (
+            "What is the lowest Le Male price in this check?",
+            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {when}.",
+        ),
+    ]
     ns["use_sid"]("deal", "le-male")
     shown = [dict(d, store=d.get("retailer"), brand=d.get("brand"), name=d.get("name")) for d in family]
     for row in shown:
         row["_until"] = ns["PRICE_UNTIL"]
+    prices = [d["price"] for d in family]
+    offers = []
+    for deal in family:
+        node = _offer_ld(dict(deal, store=deal.get("retailer")))
+        if not node:
+            continue
+        node["priceValidUntil"] = ns["PRICE_UNTIL"]
+        offers.append(node)
+    line_ld = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": "Jean Paul Gaultier Le Male",
+        "brand": {"@type": "Brand", "name": "Jean Paul Gaultier"},
+        "offers": {
+            "@type": "AggregateOffer",
+            "lowPrice": f"{min(prices):.2f}",
+            "highPrice": f"{max(prices):.2f}",
+            "offerCount": len(offers),
+            "priceCurrency": "USD",
+            "offers": offers,
+        },
+    }
     ld = _list_ld("Jean Paul Gaultier Le Male deals", shown, ns)
-    ns["page"]("jean-paul-gaultier-le-male-deals/index.html", title, desc, "".join(bits), [ld, ns["faqld"](faqs)] if ld else [ns["faqld"](faqs)], feed=False, image=ns["DEFAULT_SHARE"])
-    print(f"le male family: {len(family)} bottles, {len(gaultier_sets)} gift sets, title {len(title)} chars")
+    blocks = [b for b in (line_ld, ld, ns["faqld"](faqs)) if b]
+    ns["page"]("jean-paul-gaultier-le-male-deals/index.html", title, desc, "".join(bits) + ns["faqhtml"](faqs), blocks, feed=True, image=ns["DEFAULT_SHARE"])
+    print(f"le male family: {len(family)} bottles, {len(gaultier_sets)} gift sets, title {len(title)} chars, meta {len(desc)} chars")
 
 
 def _write_sets(ns, sets):
@@ -671,12 +807,13 @@ def build_pages(ns):
         + _price_drops(ns)
     )
     if family:
-        lead = family[0]
+        orders = ns.get("_deal_orders")
+        lead = max(family, key=lambda d: ((orders(d) if callable(orders) else 0), -d["price"]))
         block += (
             "<section class='box'><h2 style='margin-top:0'>Jean Paul Gaultier Le Male</h2>"
-            f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>Le Male Le Parfum</a> is "
+            f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>{ns['e'](ns['fullname'](lead))}</a> is "
             f"${lead['price']:.2f} for {ns['e'](ns['sz'](lead.get('size') or ''))} at {ns['e'](lead['retailer'])}. "
-            f"<a href='{ns['PREFIX']}{FAMILY_HREF}'>See the Le Male deals</a>.</p></section>"
+            f"<a href='{ns['PREFIX']}{FAMILY_HREF}'>Compare the Le Male line</a>.</p></section>"
         )
     if sets:
         lead = sets[0]
@@ -694,8 +831,9 @@ def build_pages(ns):
 
 
 def apply_links(ns):
-    """Cologne, Black Friday, and Cyber Monday pages point at the Le Male family."""
-    for rel in (
+    """Homepage, cologne, brand, and Le Male deal pages point at the family hub."""
+    rels = [
+        "index.html",
         "men/index.html",
         "black-friday/index.html",
         "black-friday-cologne-deals/index.html",
@@ -703,5 +841,17 @@ def apply_links(ns):
         "cyber-monday-cologne-deals/index.html",
         "brands/jean-paul-gaultier/index.html",
         "black-friday/jean-paul-gaultier/index.html",
-    ):
+        "best/le-male-le-parfum-deal/index.html",
+        "best/le-male-elixir-deal/index.html",
+        "best/ultra-male-deal/index.html",
+    ]
+    for deal in ns["deals"]:
+        name = f"{deal.get('brand') or ''} {deal.get('name') or ''}".lower()
+        if "le male" in name or "ultra male" in name or "le beau" in name:
+            rels.append(f"fragrance/{_deal_slug(ns, deal)}/index.html")
+    seen = set()
+    for rel in rels:
+        if rel in seen:
+            continue
+        seen.add(rel)
         _splice(ns, rel, FAMILY_HREF, "Jean Paul Gaultier Le Male deals")

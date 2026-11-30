@@ -489,6 +489,7 @@ PAGES=[]
 FEED=[]  # (kind, title, url, plain meta description) for deal and comparison pages
 def feed_kind(path):
     if path.startswith("fragrance/"): return "deal"
+    if path.startswith("jean-paul-gaultier-le-male-deals"): return "compare"
     if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
     if path.startswith("dupes/") and path!="dupes/index.html": return "hub"
     if path.startswith("dupe/"): return "dupe"
@@ -1428,9 +1429,13 @@ _home_titles+=[
 ]
 if cm_title_on():
     _home_sale=(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
-                f"<a href='{PREFIX}/black-friday/'>Black Friday perfume and cologne deals</a>")
+                f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
+                f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a> · "
+                f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
 else:
-    _home_sale=f"<a href='{PREFIX}/black-friday/'>Black Friday perfume and cologne deals</a>"
+    _home_sale=(f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
+                f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a> · "
+                f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
 page("index.html",fit(_home_titles),
  _home_desc,
  f"<h1>Today's best designer fragrance deals</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
@@ -1439,10 +1444,13 @@ page("index.html",fit(_home_titles),
  +proven_picks_html()
  +proven_deal_links_html()
  +fs_fold_html(deals, (
-    {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
+    {"sku":"FS1191490"}, {"sku":"FS190074"}, "ultra male",
+    "le male elixir", "le male le parfum", _LUCKY_PIN,
     {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
-    "le male elixir", "le male le parfum", _LUCKY_PIN, "afternoon delight", "free cologne",
-    {"sku":"FS1191490"}, {"sku":"FS42082"}))
+    {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
+    {"sku":"FS42082"},
+    {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
+    "afternoon delight", "free cologne"))
  +reader_favorites_html()
  +fs_bf_section()
  +MONEY_MARK
@@ -1562,11 +1570,15 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     if g=="men":
         ds.sort(key=lambda d:(d.get("in_stock") is False, d["price"], -(d.get("pct_off") or 0), d["id"]))
     use_sid(g)
-    _gender_pins={"men":("le male elixir", "le male le parfum", _LUCKY_PIN), "women":(
+    _gender_pins={"men":(
+        "le male elixir", "le male le parfum", _LUCKY_PIN,
+        "ultra male", {"sku":"FS1191490"}, {"sku":"FS190074"},
+    ), "women":(
         {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
         {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
-        {"brand":"carolina","name_is":"very good girl perfume","size":"1.7"},
         {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
+        {"sku":"FS42082"},
+        {"brand":"carolina","name_is":"very good girl perfume","size":"1.7"},
     ), "unisex":(
         {"brand":"margiela","name_is":"replica jazz club","size":"3.4"},
         "afternoon delight",
@@ -1959,6 +1971,10 @@ _CONVERTER_SPECS=(
     {"brand": "margiela", "name": "jazz club", "size": "3.4"},
     {"brand": "jean paul gaultier", "name_is": "ultra male cologne"},
     {"brand": "azzaro", "name": "most wanted parfum", "size": "1.7"},
+    {"sku": "FS1191490"},
+    {"sku": "FS190074"},
+    {"brand": "carolina", "name_is": "good girl blush perfume", "size": "2.7"},
+    {"sku": "FS42082"},
     {"brand": "juicy", "name": "peace love"},
     {"brand": "burberry", "name_is": "london perfume", "size": "1.0"},
     {"brand": "calvin klein", "name_is": "beauty perfume"},
@@ -2034,12 +2050,13 @@ def seller_line(d):
     if brand=="calvin klein": return "ck"
     if brand=="maison margiela" and "replica" in name: return "replica"
     if brand=="jean paul gaultier" and ("le male" in name or "ultra male" in name): return "le-male"
+    if brand=="azzaro" and "most wanted" in name: return "azzaro-wanted"
+    if "black opium" in name: return "ysl-black-opium"
     if brand=="lancome": return "lancome"
     if brand=="carolina herrera": return "carolina"
     if brand=="paco rabanne": return "paco"
     if d.get("id")=="peace-love-juicy-couture-by-juicy-couture-for-women-edp-spray": return "juicy-peace"
     if d.get("id")=="burberry-london-perfume-eau-de-parfum-for-women": return "burberry-london"
-    if d.get("id")=="the-most-wanted-parfum-cologne": return "azzaro-wanted"
     return ""
 def seller_short(d):
     full=fullname(d)
@@ -2052,6 +2069,11 @@ def seller_label(d):
         "peace-love-juicy-couture-by-juicy-couture-for-women-edp-spray": "Peace Love Perfume",
         "burberry-london-perfume-eau-de-parfum-for-women": "Burberry London",
         "the-most-wanted-parfum-cologne": "Most Wanted Parfum",
+        "fs-azzaro-most-wanted-parfum-3-4": "Most Wanted Parfum 3.4 oz",
+        "fs-azzaro-most-wanted-intense-edp-3-4": "Most Wanted Intense",
+        "fs-ch-good-girl-blush-edp-2-7": "Good Girl Blush",
+        "fs-ysl-black-opium-edp-1-6": "Black Opium",
+        "fs-ysl-black-opium-edp-3-0": "Black Opium 3.0 oz",
         "calvin-klein-beauty-perfume-eau-de-parfum-for-women": "CK Beauty Perfume",
         "fs-jpg-ultra-male-edt-4-2": "Ultra Male",
     }
@@ -2072,6 +2094,11 @@ PROVEN_IDS=frozenset({
     "fs-mm-jazz-club-edt-3-4",
     "fs-jpg-ultra-male-edt-4-2",
     "the-most-wanted-parfum-cologne",
+    "fs-azzaro-most-wanted-parfum-3-4",
+    "fs-azzaro-most-wanted-intense-edp-3-4",
+    "fs-ch-good-girl-blush-edp-2-7",
+    "fs-ysl-black-opium-edp-1-6",
+    "fs-ysl-black-opium-edp-3-0",
     "peace-love-juicy-couture-by-juicy-couture-for-women-edp-spray",
     "burberry-london-perfume-eau-de-parfum-for-women",
     "calvin-klein-beauty-perfume-eau-de-parfum-for-women",
@@ -2339,6 +2366,76 @@ PROVEN_COPY={
             ("/black-friday/calvin-klein/", "Calvin Klein Black Friday deals"),
         ),
     },
+    "fs-azzaro-most-wanted-parfum-3-4": {
+        "short": "Most Wanted Parfum 3.4 oz",
+        "size_note": "The retailer lists this bottle as a 3.4 oz parfum. The 1.7 oz is a different size of the same name and stays on its own page.",
+        "smell": "The stored brand copy calls The Most Wanted Parfum ginger, woods, and bourbon vanilla. That line is for this fragrance, not for The Most Wanted Intense.",
+        "occasion": "Buy this when the gift is the 3.4 oz Most Wanted Parfum. Intense is a different bottle.",
+        "set_q": "Is the 3.4 oz the same bottle as the 1.7 oz?",
+        "set_a": "No. Both are The Most Wanted Parfum, and each page keeps the size in this price check. The prices are not combined.",
+        "links": (
+            ("/best/most-wanted-parfum-deal/", "The Most Wanted Parfum deal"),
+            ("/fragrance/azzaro-the-most-wanted-parfum-cologne/", "Most Wanted Parfum 1.7 oz"),
+            ("/brands/azzaro/", "Azzaro deals"),
+            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
+        ),
+    },
+    "fs-azzaro-most-wanted-intense-edp-3-4": {
+        "short": "Most Wanted Intense",
+        "size_note": "The retailer lists this bottle as a 3.4 oz eau de parfum. The Most Wanted Parfum is a different concentration and stays on its own page.",
+        "smell": "The stored brand copy does not give The Most Wanted Intense its own note line. This page does not add one. The Most Wanted Parfum line, ginger, woods, and bourbon vanilla, is not copied onto Intense.",
+        "occasion": "Buy this when the person named Intense. The Parfum pages are the other Most Wanted bottles in this check.",
+        "set_q": "Is Intense the same as The Most Wanted Parfum?",
+        "set_a": "No. Intense is the eau de parfum in this check. The Parfum is a separate bottle, in 1.7 oz and 3.4 oz, when those sizes are priced.",
+        "links": (
+            ("/best/most-wanted-parfum-deal/", "The Most Wanted Parfum deal"),
+            ("/brands/azzaro/", "Azzaro deals"),
+            ("/men/", "Men's cologne deals"),
+            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
+        ),
+    },
+    "fs-ch-good-girl-blush-edp-2-7": {
+        "short": "Good Girl Blush",
+        "size_note": "The retailer lists this bottle as a 2.7 oz eau de parfum. Good Girl and Very Good Girl are other bottles, not other sizes of Blush.",
+        "smell": "The stored brand copy calls Good Girl Blush a lighter, fruitier flanker of Good Girl. It is not the original and it is not Very Good Girl.",
+        "occasion": "Buy this when the person named Blush. The original Good Girl is the cocoa and jasmine bottle.",
+        "set_q": "Is Good Girl Blush the same as Good Girl?",
+        "set_a": "No. Blush is the lighter flanker. Good Girl is the original. Very Good Girl is a third bottle. Each keeps its own price.",
+        "links": (
+            ("/best/good-girl-blush-deal/", "Good Girl Blush deal"),
+            ("/best/good-girl-deal/", "Good Girl deal"),
+            ("/brands/carolina-herrera/", "Carolina Herrera deals"),
+            ("/women/", "Women's perfume deals"),
+        ),
+    },
+    "fs-ysl-black-opium-edp-1-6": {
+        "short": "Black Opium",
+        "size_note": "The retailer lists this bottle as a 1.6 oz eau de parfum. The 3.0 oz is a different size and stays on its own page. Libre is a different perfume.",
+        "smell": "The stored brand copy calls Black Opium coffee, pear, vanilla, and white flowers. It calls the perfume sweet coffee and vanilla, and it says Black Opium is not Libre.",
+        "occasion": "Buy this when the gift is the 1.6 oz Black Opium. The 3.0 oz is the other size in this check.",
+        "set_q": "Is Black Opium the same as Libre?",
+        "set_a": "No. The stored brand copy separates them. Libre is lavender and orange blossom. This page is Black Opium, 1.6 oz.",
+        "links": (
+            ("/best/black-opium-deal/", "Black Opium deal"),
+            ("/brands/yves-saint-laurent/", "Yves Saint Laurent deals"),
+            ("/women/", "Women's perfume deals"),
+            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
+        ),
+    },
+    "fs-ysl-black-opium-edp-3-0": {
+        "short": "Black Opium 3.0 oz",
+        "size_note": "The retailer lists this bottle as a 3.0 oz eau de parfum. The 1.6 oz is a different size and stays on its own page.",
+        "smell": "The stored brand copy calls Black Opium coffee, pear, vanilla, and white flowers. It calls the perfume sweet coffee and vanilla, and it says Black Opium is not Libre.",
+        "occasion": "Buy this when the gift is the 3.0 oz Black Opium. The 1.6 oz is the other size in this check.",
+        "set_q": "Is the 3.0 oz the same price as the 1.6 oz?",
+        "set_a": "No. Each size keeps the price in this check. This page is the 3.0 oz.",
+        "links": (
+            ("/best/black-opium-deal/", "Black Opium deal"),
+            ("/brands/yves-saint-laurent/", "Yves Saint Laurent deals"),
+            ("/women/", "Women's perfume deals"),
+            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
+        ),
+    },
 }
 def _present_chips(pairs):
     """Internal links only. A guide that did not render this build is left off."""
@@ -2469,7 +2566,7 @@ def seller_family_links(d):
     others=[x for x in deals if x.get("id")!=d.get("id") and seller_line(x)==line]
     others.sort(key=lambda x:(x["price"], x["id"]))
     if not others: return ""
-    label={"ck":"Other Calvin Klein bottles","replica":"Other Replica scents","le-male":"Other Le Male colognes","lancome":"Other Lancôme perfumes","carolina":"Other Carolina Herrera bottles","paco":"Other Paco Rabanne bottles","juicy-peace":"Other Juicy Couture bottles","burberry-london":"Other Burberry bottles","azzaro-wanted":"Other Azzaro bottles"}[line]
+    label={"ck":"Other Calvin Klein bottles","replica":"Other Replica scents","le-male":"Other Le Male colognes","lancome":"Other Lancôme perfumes","carolina":"Other Carolina Herrera bottles","paco":"Other Paco Rabanne bottles","juicy-peace":"Other Juicy Couture bottles","burberry-london":"Other Burberry bottles","azzaro-wanted":"Other Azzaro bottles","ysl-black-opium":"Other Black Opium sizes"}[line]
     bits=[f"<a href='{PREFIX}/fragrance/{frag_slug(x)}/'>{e(fullname(x))} · ${x['price']:.2f}</a>" for x in others]
     return f"<p class='chips'><span class='meta'>{e(label)}</span>{''.join(bits)}</p>"
 def price_tracking_html(d):
@@ -3147,15 +3244,18 @@ CM_PATH="/cyber-monday-fragrance-deals/"
 CM_MIN_BOTTLES=6
 # Proven bottles first on the Cyber Monday list. A bottle that leaves the check is skipped.
 _CM_LEAD_PINS=(
-    "le male elixir",
     "le male le parfum",
+    "le male elixir",
+    "ultra male",
+    {"sku":"FS1191490"},
+    {"sku":"FS190074"},
     {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
+    {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
+    {"sku":"FS42082"},
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
     {"brand":"armani","name_is":"acqua di gio cologne","size":"3.4"},
     {"brand":"montblanc","name_is":"legend cologne","size":"6.7"},
-    # Nov 28-29 orders. Exact deals.json sku only. A missing sku is skipped.
-    {"sku":"FS42082"},
-    {"sku":"FS1191490"},
+    # Later orders. Exact deals.json sku only. A missing sku is skipped.
     {"sku":"FS36327"},
     {"sku":"FS16013"},
     {"sku":"FS191812"},
@@ -3389,7 +3489,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
             _gift_lead=f" Lead ${_gift_hub['price']:.2f}." if _gift_hub else ""
             _gift_desc=[]
             if cm_hook_on():
-                _gift_desc.append(f"Buy Black Friday 2026 and Cyber Monday fragrance gifts from {P}.{_gift_lead} {len(picks)} bottles, up to {hi}% off. Prices checked {upd:%b %-d, %Y}.")
+                _gift_desc.append(f"Buy fragrance gifts for Black Friday 2026 and Cyber Monday from {P}.{_gift_lead} {len(picks)} bottles. Prices checked {upd:%b %-d, %Y}.")
             _gift_desc+=[
                 f"Buy Black Friday 2026 fragrance gifts from {P} ({fullname(lo)}), up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
                 f"Buy holiday fragrance gifts for Black Friday 2026 from {P}. {len(picks)} bottles, up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
@@ -4926,13 +5026,13 @@ bf_lo=min(bf_rows, key=lambda d:d["price"])
 bf_mx=max(d["pct_off"] for d in bf_rows)
 bf_h1="Black Friday perfume deals 2026"
 bf_title=fit([
-    f"Buy Black Friday Perfume Deals 2026 Now: From ${bf_lo['price']:.2f}",
     f"Buy Black Friday Perfume Deals 2026: From ${bf_lo['price']:.2f}",
     f"Black Friday Perfume Deals 2026: From ${bf_lo['price']:.2f}",
 ])
 _bf_proven=proven_bottle(bf_singles)
 _bf_lead_bit=f" Lead ${_bf_proven['price']:.2f}." if _bf_proven else ""
 bf_desc_cands=[
+    f"Buy Black Friday perfume deals 2026 from ${bf_lo['price']:.2f}.{_bf_lead_bit} Cyber Monday cologne deals use this same check. Updated {bf_when}.",
     f"Buy Black Friday perfume deals 2026 and Cyber Monday cologne deals from ${bf_lo['price']:.2f}.{_bf_lead_bit} Updated {bf_when}.",
     f"Black Friday perfume deals 2026 and Cyber Monday cologne deals: {len(bf_ids)} {bf_noun} from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Shop now for November 27. Updated {bf_when}.",
     f"Shop now for Nov 27, 2026. Black Friday perfume deals 2026 and Cyber Monday cologne deals from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Updated {bf_when}.",
@@ -4966,7 +5066,7 @@ if CM_ROWS:
              "lists the checked bottles in one list, largest discount first, for November 30.</p>")
 use_sid("bfcm", "fragrance-deals")
 _bf_lead=(lead_offer(bf_singles, prefer=proven_bottle(bf_singles))+proven_picks_html()
-    +fs_fold_html(bf_singles, ("le male elixir", "le male le parfum", {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"}, {"brand":"carolina","name_is":"good girl perfume","size":"2.7"}, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}))
+    +fs_fold_html(bf_singles, ("le male le parfum", "le male elixir", "ultra male", {"sku":"FS1191490"}, {"sku":"FS190074"}, {"brand":"carolina","name_is":"good girl perfume","size":"2.7"}, {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"}, {"sku":"FS42082"}, {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"}, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}))
     +fs_bf_section()+promo_upcoming())
 _bf_top, _bf_rest=fold_offer(_bf_lead, bf_intro, "".join(bf_parts))
 page("black-friday-fragrance-deals/index.html", bf_title, bf_desc,
@@ -5000,9 +5100,9 @@ def bf_landing_desc(spec, rows, lo, when):
     price=f"${lo['price']:.2f}"
     lead=spec["h1"]
     cands=[
-        f"Shop now for November 27, 2026. {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
-        f"Shop now for Nov 27, 2026. {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change.",
-        f"{lead}: {len(rows)} {spec['noun']} from {price}. Shop now for November 27, 2026. Checked daily. Black Friday prices may change.",
+        f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Checked daily. Black Friday prices may change. Updated {when}.",
+        f"Buy {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change.",
+        f"{lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
         f"Shop {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
         f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Checked daily. Black Friday prices may change.",
     ]
@@ -5128,9 +5228,12 @@ def render_cyber_monday():
         lead_names.append(_pick_label(hit) if hit.get("brand") else fullname(hit))
         if cm_prefer is None: cm_prefer=hit
     lead_price=f"${cm_prefer['price']:.2f}" if cm_prefer else price
+    named_bit=""
+    if cm_prefer:
+        named_bit=f" {fullname(cm_prefer)} is {lead_price}."
     cands=[
-        f"Buy Cyber Monday fragrance deals from {price}. Lead {lead_price}. {len(rows)} bottles, up to {off}% off. Updated {bf_when}.",
-        f"Shop Cyber Monday fragrance deals for November 30, 2026 from {price}. Lead {lead_price}. Updated {bf_when}.",
+        f"Buy Cyber Monday fragrance deals from {price}.{named_bit} {len(rows)} bottles. Prices checked {bf_when}.",
+        f"Buy Cyber Monday fragrance deals from {price}. Lead {lead_price}. {len(rows)} bottles. Updated {bf_when}.",
         f"Buy Cyber Monday deals from {price}. Lead bottle {lead_price}. {len(rows)} bottles. Updated {bf_when}.",
     ]
     desc=next((c for c in cands if 70<=len(c)<=160 and lead_price in c), None)
@@ -5275,9 +5378,9 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
         raise SystemExit(f"{path}: title collides ({title})")
     off=max((d.get("pct_off") or 0) for d in rows)
     cands=[
-        f"Shop Cyber Monday {noun} under $50 for November 30, 2026. {len(rows)} bottles from {price} ({fullname(lo)}), up to {off}% off. Buy now. Checked {bf_when}.",
-        f"Buy Cyber Monday {noun} under $50. {len(rows)} bottles from {price}, up to {off}% off. Prices we already checked. Updated {bf_when}.",
-        f"Shop {h1} from {price}. {len(rows)} {noun} under $50, up to {off}% off. Checked {bf_when}.",
+        f"Buy Cyber Monday {noun} under $50 from {price} ({fullname(lo)}). {len(rows)} bottles. Prices checked {bf_when}.",
+        f"Buy {h1} from {price}. {len(rows)} {noun}. Prices checked {bf_when}.",
+        f"Buy Cyber Monday {noun} from {price}. {len(rows)} bottles under $50. Updated {bf_when}.",
     ]
     desc=next((c for c in cands if 70<=len(c)<=160), None)
     if not desc:
@@ -6013,8 +6116,14 @@ def audit_bf_brand_pages():
     print(f"black friday brand audit: {len(indexable)} in the sitemap, {sum(1 for p in BF_BRAND_PAGES if not p['index'])} noindex")
 _HUB_FOLD_PINS=(
     "le male le parfum",
+    "le male elixir",
+    "ultra male",
+    {"sku":"FS1191490"},
+    {"sku":"FS190074"},
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
     {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
+    {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
+    {"sku":"FS42082"},
     "afternoon delight",
     "free cologne",
 )
@@ -6057,9 +6166,9 @@ def render_black_friday_hub():
     off=max((d.get("pct_off") or 0) for d in shown)
     off_bit=f", up to {off}% off" if off else ""
     cands=[
-        f"Shop Black Friday perfume and cologne deals from {price}. {len(shown)} bottles by price band{off_bit}. Prices checked {when}.",
-        f"Buy Black Friday perfume and cologne from {price}. {len(shown)} bottles by price band{off_bit}. Prices checked {when}.",
-        f"Shop Black Friday deals from {price}. {len(shown)} checked bottles. Prices checked {when}.",
+        f"Buy Black Friday perfume and cologne from {price}. {len(shown)} bottles by price band. Prices checked {when}.",
+        f"Buy Black Friday perfume and cologne deals from {price}. {len(shown)} bottles{off_bit}. Prices checked {when}.",
+        f"Buy Black Friday deals from {price}. {len(shown)} checked bottles. Prices checked {when}.",
     ]
     desc=next((c for c in cands if 70<=len(c)<=160 and price in c and re.search(r"\b(Buy|Shop)\b", c)), None)
     if not desc:
@@ -6171,6 +6280,33 @@ def apply_money_chips():
         raise SystemExit("money chips are not between the lead Buy and the newsletter")
     open(fp, "w", encoding="utf-8").write(text.replace(MONEY_MARK, block, 1))
     print(f"homepage money chips: {len(links)} Black Friday and Cyber Monday links under the lead Buy")
+    def _title_from_price(rel):
+        page_fp=f"{OUT}/{rel}"
+        if not os.path.isfile(page_fp): return ""
+        page_text=open(page_fp, encoding="utf-8").read()
+        title_m=re.search(r"<title>(.*?)</title>", page_text, re.S)
+        if not title_m: return ""
+        hit=re.search(r"From (\$[0-9]+\.[0-9]{2})", html.unescape(title_m.group(1)))
+        return hit.group(1) if hit else ""
+    home_text=open(fp, encoding="utf-8").read()
+    hero_m=re.search(r"<p class='sub'>.*?</p>", home_text, re.S)
+    if not hero_m:
+        raise SystemExit("homepage hero sub line is missing")
+    hero=hero_m.group(0)
+    for href, rel, label in (
+        ("/cyber-monday-fragrance-deals/", "cyber-monday-fragrance-deals/index.html", "Cyber Monday fragrance deals"),
+        ("/black-friday-fragrance-deals/", "black-friday-fragrance-deals/index.html", "Black Friday fragrance deals"),
+        ("/gifts/", "gifts/index.html", "Fragrance gifts"),
+    ):
+        price=_title_from_price(rel)
+        if not price: continue
+        old=f"<a href='{PREFIX}{href}'>{label}</a>"
+        new=f"<a href='{PREFIX}{href}'>{label} from {price}</a>"
+        if old not in hero:
+            raise SystemExit(f"homepage hero is missing {label}")
+        hero=hero.replace(old, new, 1)
+    open(fp, "w", encoding="utf-8").write(home_text[:hero_m.start()]+hero+home_text[hero_m.end():])
+    print("homepage hero: Cyber Monday, Black Friday, and gift links include the checked from-price")
 apply_money_chips()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def write_404():
@@ -6332,7 +6468,7 @@ nfeed=write_feed()
 KEY=hashlib.md5(b"scentdealsdaily-indexnow").hexdigest(); open(f"{OUT}/{KEY}.txt","w").write(KEY)
 open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
-with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
+with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or "/jean-paul-gaultier-le-male-deals/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
 if _media_tmp:
@@ -7611,16 +7747,20 @@ def audit_fs_fold():
     """
     btn_re=re.compile(r"<a\b[^>]*class=\"btn\"[^>]*>.*?</a>", re.S)
     home_pins=(
-        {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
+        {"sku":"FS1191490"}, {"sku":"FS190074"}, "ultra male",
+        "le male elixir", "le male le parfum", _LUCKY_PIN,
         {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
-        "le male elixir", "le male le parfum", _LUCKY_PIN, "afternoon delight", "free cologne",
-        {"sku":"FS1191490"}, {"sku":"FS42082"},
+        {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
+        {"sku":"FS42082"},
+        {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
+        "afternoon delight", "free cologne",
     )
     women_pins=(
         {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
         {"brand":"carolina","name_is":"good girl perfume","size":"2.7"},
-        {"brand":"carolina","name_is":"very good girl perfume","size":"1.7"},
         {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
+        {"sku":"FS42082"},
+        {"brand":"carolina","name_is":"very good girl perfume","size":"1.7"},
     )
     home_expect=max(3, len(_fold_pins([d for d in deals if fs_fold_ok(d)], home_pins)))
     women_expect=max(3, len(_fold_pins([d for d in deals if fs_fold_ok(d) and d.get("gender")=="women"], women_pins)))
@@ -7948,14 +8088,18 @@ def audit_converter_fold():
                 raise SystemExit(f"{rel}: also popular price is not the deals.json price for {other['id']}")
         if f"${live['price']:.2f}" not in text:
             raise SystemExit(f"{rel}: offer price drifted from deals.json")
-    for i, name in enumerate(home_fold):
-        if "Le Male Le Parfum" in name:
-            nxt=home_fold[i+1] if i+1<len(home_fold) else ""
-            if "1 Million Lucky" not in nxt:
-                raise SystemExit(f"homepage fold: 1 Million Lucky is not next to Le Male Le Parfum ({home_fold})")
-            break
+    parfum_live=any(d.get("id")=="fs-jpg-le-male-le-parfum-4-2" and fs_fold_ok(d) for d in deals)
+    if parfum_live:
+        for i, name in enumerate(home_fold):
+            if "Le Male Le Parfum" in name:
+                nxt=home_fold[i+1] if i+1<len(home_fold) else ""
+                if "1 Million Lucky" not in nxt:
+                    raise SystemExit(f"homepage fold: 1 Million Lucky is not next to Le Male Le Parfum ({home_fold})")
+                break
+        else:
+            raise SystemExit(f"homepage fold: Le Male Le Parfum is missing ({home_fold})")
     else:
-        raise SystemExit(f"homepage fold: Le Male Le Parfum is missing ({home_fold})")
+        print("homepage fold: Le Male Le Parfum left the price check, so it is not pinned")
     print("converter fold: proven FragranceShop bottles are above the fold, with also-popular deal links")
 audit_product_sids()
 audit_converter_fold()
@@ -8146,8 +8290,13 @@ def audit_proven_grids():
     cyber=open(f"{OUT}/cyber-monday-fragrance-deals/index.html", encoding="utf-8").read()
     hub=open(f"{OUT}/black-friday/index.html", encoding="utf-8").read()
     cologne_names=_card_names(cologne)
-    if len(cologne_names)<2 or "Le Male Le Parfum" not in cologne_names[0] or "1 Million Lucky" not in cologne_names[1]:
-        raise SystemExit(f"black-friday-cologne-deals: expected Le Male Le Parfum then 1 Million Lucky ({cologne_names[:3]})")
+    parfum_live=any(_fold_match(d, "le male le parfum") and d.get("gender")=="men" and fs_fold_ok(d) for d in deals)
+    lucky_live=any(_fold_match(d, _LUCKY_PIN) and d.get("gender")=="men" and fs_fold_ok(d) for d in deals)
+    if parfum_live and lucky_live:
+        if len(cologne_names)<2 or "Le Male Le Parfum" not in cologne_names[0] or "1 Million Lucky" not in cologne_names[1]:
+            raise SystemExit(f"black-friday-cologne-deals: expected Le Male Le Parfum then 1 Million Lucky ({cologne_names[:3]})")
+    else:
+        print(f"black-friday-cologne-deals: a lead bottle left the price check ({cologne_names[:3]})")
     perfume_names=_card_names(perfume)
     perfume_lead=_first_proven(perfume_names, ("lveb","good girl"))
     if perfume_lead!=["lveb","good girl"]:
@@ -8344,12 +8493,17 @@ def audit_bf_ctr_pages():
     if not men_fold:
         raise SystemExit("men: missing the FragranceShop fold next to the price list")
     men_names=[html.unescape(n) for n in re.findall(r"lead-name'><b>(.*?)</b>", men_fold.group(1))]
-    elixir_live=any(d.get("id")=="fs-jpg-le-male-elixir-parfum-4-2" for d in deals)
-    if elixir_live:
+    elixir_live=any(d.get("id")=="fs-jpg-le-male-elixir-parfum-4-2" and fs_fold_ok(d) for d in deals)
+    parfum_live=any(d.get("id")=="fs-jpg-le-male-le-parfum-4-2" and fs_fold_ok(d) for d in deals)
+    lucky_live=any(fs_fold_ok(d) and _fold_match(d, _LUCKY_PIN) for d in deals)
+    if elixir_live and parfum_live and lucky_live:
         if len(men_names)<3 or "Le Male Elixir" not in men_names[0] or "Le Male Le Parfum" not in men_names[1] or "1 Million Lucky" not in men_names[2]:
             raise SystemExit(f"men: fold should show Le Male Elixir next to Le Male Le Parfum, then 1 Million Lucky ({men_names})")
-    elif len(men_names)<2 or "Le Male Le Parfum" not in men_names[0] or "1 Million Lucky" not in men_names[1]:
-        raise SystemExit(f"men: fold should lead with Le Male Le Parfum then 1 Million Lucky ({men_names})")
+    elif parfum_live and lucky_live:
+        if len(men_names)<2 or "Le Male Le Parfum" not in men_names[0] or "1 Million Lucky" not in men_names[1]:
+            raise SystemExit(f"men: fold should lead with Le Male Le Parfum then 1 Million Lucky ({men_names})")
+    else:
+        print(f"men fold: a pinned bottle left the price check ({men_names[:4]})")
     pages=(
         ("gifts/stocking-stuffer-minis/index.html", True),
         ("gifts/perfume-gifts-for-mother-in-law/index.html", True),
@@ -8570,7 +8724,9 @@ def audit_promos_and_picks():
     picks=fs_bf_picks()
     if not 8<=len(picks)<=12:
         raise SystemExit(f"FragranceShop picks are {len(picks)}, need 8 to 12")
-    if "Le Male Le Parfum" not in fullname(picks[0]) or "Jazz Club" not in " ".join(fullname(d) for d in picks[:6]):
+    if any(d.get("id")=="fs-jpg-le-male-le-parfum-4-2" and fs_fold_ok(d) for d in deals) and "Le Male Le Parfum" not in fullname(picks[0]):
+        raise SystemExit("proven sellers are not leading the picks")
+    if any(fs_fold_ok(d) and _fold_match(d, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}) for d in deals) and "Jazz Club" not in " ".join(fullname(d) for d in picks[:6]):
         raise SystemExit("proven sellers are not leading the picks")
     for rel in ("index.html", "black-friday-fragrance-deals/index.html"):
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
@@ -8889,7 +9045,10 @@ def audit_nov23_pages():
     when_re=re.compile(r"Black Friday week price, checked [A-Z][a-z]{2} \d{1,2}, 2026 ")
     by_id={d["id"]: d for d in deals}
     for deal_id in _SOLD_DEAL_IDS:
-        d=by_id[deal_id]
+        d=by_id.get(deal_id)
+        if not d:
+            print(f"{deal_id}: left the price check, skip the week-line audit")
+            continue
         rel=f"fragrance/{frag_slug(d)}/index.html"
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         lead_at=text.find("class='lead-offer'")
@@ -8921,7 +9080,9 @@ def audit_nov23_pages():
             raise SystemExit(f"{rel}: deal-page links are not above the first photo")
         head=text[row:img_at]
         for deal_id in _SOLD_DEAL_IDS:
-            d=by_id[deal_id]
+            d=by_id.get(deal_id)
+            if not d:
+                continue
             href=f"{PREFIX}/fragrance/{frag_slug(d)}/"
             best_slug=_SOLD_BEST[deal_id]
             best_href=f"{PREFIX}/best/{best_slug}/"
@@ -9399,17 +9560,20 @@ def audit_nov28_pages():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         fold=_fold_block(text)
         names=re.findall(r"lead-name'><b>(.*?)</b>", fold)
-        if "fs-jpg-le-male-elixir-parfum-4-2" not in BYID:
-            if not any("Le Male Le Parfum" in n for n in names):
-                raise SystemExit(f"{rel}: fold is missing Le Male Le Parfum after Elixir left the check")
-            continue
-        try:
-            pi=next(i for i, n in enumerate(names) if "Le Male Le Parfum" in n)
-            ei=next(i for i, n in enumerate(names) if "Le Male Elixir" in n)
-        except StopIteration:
-            raise SystemExit(f"{rel}: fold is missing Le Male Le Parfum beside Le Male Elixir")
-        if abs(pi-ei)!=1:
-            raise SystemExit(f"{rel}: Le Male Elixir is not next to Le Male Le Parfum ({names})")
+        elixir_here="fs-jpg-le-male-elixir-parfum-4-2" in BYID
+        parfum_here="fs-jpg-le-male-le-parfum-4-2" in BYID
+        if elixir_here and parfum_here:
+            try:
+                pi=next(i for i, n in enumerate(names) if "Le Male Le Parfum" in n)
+                ei=next(i for i, n in enumerate(names) if "Le Male Elixir" in n)
+            except StopIteration:
+                raise SystemExit(f"{rel}: fold is missing Le Male Le Parfum beside Le Male Elixir")
+            if abs(pi-ei)!=1:
+                raise SystemExit(f"{rel}: Le Male Elixir is not next to Le Male Le Parfum ({names})")
+        elif parfum_here and not any("Le Male Le Parfum" in n for n in names):
+            raise SystemExit(f"{rel}: fold is missing Le Male Le Parfum")
+        else:
+            print(f"{rel}: a Le Male pin left the price check")
     women=open(f"{OUT}/women/index.html", encoding="utf-8").read()
     wfold=_fold_block(women)
     women_need=(
@@ -9429,7 +9593,7 @@ def audit_nov28_pages():
         block=text.split("id='reader-favorites'",1)[1].split("</section>",1)[0]
         if "commission" in block.lower() or re.search(r"\b\d+ orders\b", block):
             raise SystemExit(f"{rel}: reader favorites shows an order amount or count")
-        if "Le Male Le Parfum" not in block:
+        if "fs-jpg-le-male-le-parfum-4-2" in BYID and "Le Male Le Parfum" not in block:
             raise SystemExit(f"{rel}: reader favorites is missing Le Male Le Parfum")
         if "fs-jpg-le-male-elixir-parfum-4-2" in BYID and "Le Male Elixir" not in block:
             raise SystemExit(f"{rel}: reader favorites is missing Le Male Elixir")

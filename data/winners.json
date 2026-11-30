@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-11-29",
+  "period": "2026-10-15/2026-11-30",
   "merchant": "FragranceShop",
-  "orders": 50,
-  "commission": 242.26,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders.",
+  "orders": 56,
+  "commission": 274.771,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs.",
   "winners": [
     {
       "sku": "FS191154",
@@ -160,13 +160,13 @@
     },
     {
       "sku": "FS191156",
-      "orders": 1,
+      "orders": 2,
       "unit_price": 77.95,
-      "sale": 77.95,
-      "commission": 3.897,
+      "sale": 155.9,
+      "commission": 7.794,
       "deal_id": "fs-jpg-ultra-male-edt-4-2",
       "slug": "jean-paul-gaultier-ultra-male-cologne",
-      "note": "Exact sku match in deals.json: Jean Paul Gaultier Ultra Male Cologne, 4.2 oz, Eau de Toilette. Posted 2026-11-24."
+      "note": "Exact sku match in deals.json: Jean Paul Gaultier Ultra Male Cologne, 4.2 oz, Eau de Toilette. Posted 2026-11-24 and 2026-11-30T00:30:25Z. Two orders at $77.95, commission $3.897 each ($7.794). A separate order posted 2026-11-29T19:30:27Z also includes this SKU with FS1609853. That sale stays on FS1609853|FS191156 and is not split onto this row."
     },
     {
       "sku": "FS1719",
@@ -196,23 +196,23 @@
     },
     {
       "sku": "FS1191490",
-      "orders": 3,
+      "orders": 4,
       "unit_price": null,
-      "sale": 203.85,
-      "commission": 10.191,
+      "sale": 271.8,
+      "commission": 13.588,
       "deal_id": "fs-azzaro-most-wanted-parfum-3-4",
       "slug": "azzaro-the-most-wanted-parfum-cologne-3-4-oz",
-      "note": "Posted 2026-11-26, 2026-11-27, and 2026-11-29T00:03:15Z. Not in deals.json. The third order is sale $67.95 and commission $3.397. Combined sale $203.85 and commission $10.191."
+      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Parfum Cologne, 3.4 oz, Parfum. Posted 2026-11-26, 2026-11-27, 2026-11-29T00:03:15Z, and 2026-11-30T16:01:07Z. The 2026-11-29 and 2026-11-30 orders are each sale $67.95 and commission $3.397. Combined sale $271.80 and commission $13.588."
     },
     {
       "sku": "FS190074",
-      "orders": 1,
+      "orders": 2,
       "unit_price": null,
-      "sale": 133.9,
-      "commission": 6.695,
+      "sale": 200.85,
+      "commission": 10.042,
       "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
       "slug": "azzaro-the-most-wanted-intense-cologne",
-      "note": "Posted 2026-11-26. Not in deals.json."
+      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Intense Cologne, 3.4 oz, Eau de Parfum. Posted 2026-11-26 (sale $133.90, commission $6.695) and 2026-11-30T16:01:07Z (sale $66.95, commission $3.347). Combined sale $200.85 and commission $10.042."
     },
     {
       "sku": "FS23395",
@@ -256,13 +256,13 @@
     },
     {
       "sku": "FS1191386",
-      "orders": 1,
+      "orders": 2,
       "unit_price": 104.95,
-      "sale": 104.95,
-      "commission": 5.247,
+      "sale": 209.9,
+      "commission": 10.494,
       "deal_id": "fs-ch-good-girl-blush-edp-2-7",
       "slug": "carolina-herrera-good-girl-blush-perfume",
-      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Blush Perfume, 2.7 oz, Eau de Parfum. Posted 2026-11-27. Sale $104.95 matches the checked price."
+      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Blush Perfume, 2.7 oz, Eau de Parfum. Posted 2026-11-27 and 2026-11-29T21:32:04Z. Two orders at $104.95, commission $5.247 each ($10.494). Each sale matches the checked price."
     },
     {
       "sku": "FS191152",
@@ -373,6 +373,26 @@
       "deal_id": "fs-paco-invictus-edt-3-4",
       "slug": "paco-rabanne-invictus-cologne",
       "note": "Exact sku match in deals.json: Paco Rabanne Invictus Cologne, 3.4 oz, Eau de Toilette. Posted 2026-11-28T20:03:07Z. Sale $63.95 matches the checked price."
+    },
+    {
+      "sku": "FS1609853|FS191156",
+      "orders": 1,
+      "unit_price": null,
+      "sale": 190.9,
+      "commission": 9.544,
+      "deal_id": null,
+      "slug": null,
+      "note": "Posted 2026-11-29T19:30:27Z. One order across these SKUs. Sale $190.90 and commission $9.544 belong to the order and are not split. FS191156 is also a solo row. FS1609853 is not an exact sku in deals.json, so this combined sku stays slug null."
+    },
+    {
+      "sku": "FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917",
+      "orders": 1,
+      "unit_price": null,
+      "sale": 141.65,
+      "commission": 7.079,
+      "deal_id": null,
+      "slug": null,
+      "note": "Posted 2026-11-30T01:03:57Z. One order across these SKUs. Sale $141.65 and commission $7.079 belong to the order and are not split. None of these SKUs is an exact sku in deals.json."
     }
   ]
 }
