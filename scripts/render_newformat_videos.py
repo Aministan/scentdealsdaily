@@ -5,8 +5,16 @@ Visuals follow the navy-and-gold bottle cards already on the site. Each short
 opens with an honest hook, states one checked price fact, and ends on the
 price plus scentdealsdaily.com. No affiliate URL is drawn or requested.
 
-Speech is CMU Flite's slt voice (BSD, from the Arctic recordings). The click
+Speech is a neural voice from edge-tts (free, no key; default
+en-US-AndrewNeural, calm rate). The whole line is synthesized in one pass with
+natural spoken prices, then cleaned up (high-pass, light de-ess, gentle
+compression, short fades). The music bed ducks under the voice and the final
+mix is loudness-normalized to about -14 LUFS. If edge-tts is unreachable, a
+local Piper voice (PIPER_MODEL, default en_US-ryan-high) or CMU Flite is used as a fallback. The click
 and the music bed are generated in this script, so both are original.
+
+Usage: render_newformat_videos.py [--only jazz] [--out-dir DIR]
+Env: SDD_TTS_ENGINE (edge|piper), SDD_TTS_VOICE (default en-US-AndrewNeural), SDD_TTS_RATE (default -4%).
 
 Prices were read on Nov 27, 2026 from the live ScentDealsDaily product pages,
 which matched data/deals.json (checked 2026-11-27T01:27:40Z):
@@ -14,12 +22,15 @@ which matched data/deals.json (checked 2026-11-27T01:27:40Z):
   1 Million Lucky 3.4 oz    $75.95 vs $92.00 compare-at
   Replica Jazz Club 3.4 oz  $81.95 vs $170.00 compare-at
 """
+import argparse
 import math
 import os
+import shutil
 import random
 import struct
 import subprocess
 import tempfile
+import time
 import wave
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -47,9 +58,9 @@ PRODUCTS = [
         "was": "$142.00",
         "knockout": True,
         "speech": (
-            "Jean Paul Gaultier Le Male Le Parfum, four point two ounces, "
-            "is ninety-eight dollars and ninety-five cents at Fragrance Shop. "
-            "The listed compare-at price is one hundred forty-two dollars."
+            "Jean Paul Gaultier Le Male Le Parfum, the four point two ounce bottle. "
+            "Fragrance Shop has it for ninety-eight ninety-five... "
+            "and the listed compare-at price is a hundred forty-two dollars."
         ),
     },
     {
@@ -61,9 +72,9 @@ PRODUCTS = [
         "was": "$92.00",
         "knockout": False,
         "speech": (
-            "Paco Rabanne One Million Lucky, three point four ounces, "
-            "is seventy-five dollars and ninety-five cents at Fragrance Shop. "
-            "The listed compare-at price is ninety-two dollars."
+            "Paco Rabanne One Million Lucky, the three point four ounce bottle. "
+            "Fragrance Shop has it for seventy-five ninety-five... "
+            "and the listed compare-at price is ninety-two dollars."
         ),
     },
     {
@@ -75,9 +86,9 @@ PRODUCTS = [
         "was": "$170.00",
         "knockout": True,
         "speech": (
-            "Maison Margiela Replica Jazz Club, three point four ounces, "
-            "is eighty-one dollars and ninety-five cents at Fragrance Shop. "
-            "The listed compare-at price is one hundred seventy dollars."
+            "Maison Margiela Replica Jazz Club, the three point four ounce bottle. "
+            "Fragrance Shop has it for eighty-one ninety-five... "
+            "and the listed compare-at price is a hundred seventy dollars."
         ),
     },
 ]
@@ -331,23 +342,67 @@ def synth_click(path):
     write_wav(path, out, rate)
 
 
+# Spoken once at the end of every short, matching the end card.
+OUTRO = "Price checked November twenty-seventh. More at Scent Deals Daily dot com."
+TTS_VOICE = os.environ.get("SDD_TTS_VOICE", "en-US-AndrewNeural")
+TTS_RATE = os.environ.get("SDD_TTS_RATE", "-4%")
+# Voice cleanup: drop rumble, tame harsh "s" sounds, even out level, soft edges.
+VOICE_CHAIN = (
+    "silenceremove=start_periods=1:start_threshold=-50dB,"
+    "areverse,silenceremove=start_periods=1:start_threshold=-50dB,areverse,"
+    "highpass=f=85,lowpass=f=12000,"
+    "deesser=i=0.35:m=0.5:f=0.5,"
+    "acompressor=threshold=-20dB:ratio=2.5:attack=8:release=120:makeup=2,"
+    "afade=t=in:d=0.04"
+)
+
+
+# Local neural fallback: download once from huggingface.co/rhasspy/piper-voices
+# (en/en_US/ryan/high) and `pip install piper-tts`.
+DEFAULT_PIPER = os.path.expanduser("~/.local/share/piper-voices/en_US-ryan-high.onnx")
+
+
+def _raw_tts(text, path):
+    """Synthesize the whole line in one pass. Returns the raw audio path."""
+    raw = path + ".raw.mp3"
+    if os.environ.get("SDD_TTS_ENGINE", "edge") == "edge" and shutil.which("edge-tts"):
+        for attempt in range(4):
+            try:
+                subprocess.check_call(
+                    ["edge-tts", "--voice", TTS_VOICE, f"--rate={TTS_RATE}",
+                     "--text", text, "--write-media", raw],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                )
+                return raw
+            except subprocess.CalledProcessError:
+                time.sleep(3 * (attempt + 1))  # service hiccup or rate limit
+        print("edge-tts failed 4 times; trying local fallback")
+    model = os.environ.get("PIPER_MODEL", DEFAULT_PIPER)
+    if model and os.path.exists(model):
+        raw = path + ".raw.wav"
+        subprocess.run(
+            ["piper", "--model", model, "--length_scale", "1.08",
+             "--sentence_silence", "0.25", "--output_file", raw],
+            input=text, text=True, check=True,
+        )
+        return raw
+    if shutil.which("flite"):
+        raw = path + ".raw.wav"
+        subprocess.check_call(["flite", "-voice", "slt", "--setf",
+                               "duration_stretch=1.12", "-t", text, "-o", raw])
+        return raw
+    raise SystemExit("no TTS engine available (pip install edge-tts)")
+
+
 def speak(text, path):
+    raw = _raw_tts(text, path)
     subprocess.check_call(
-        [
-            "flite",
-            "-voice",
-            "slt",
-            "--setf",
-            "duration_stretch=1.12",
-            "-t",
-            text,
-            "-o",
-            path,
-        ]
+        ["ffmpeg", "-y", "-v", "error", "-i", raw, "-af", VOICE_CHAIN,
+         "-ar", "44100", "-ac", "1", path]
     )
 
 
-def render_product(product, work):
+def render_product(product, work, out_dir=OUT_DIR):
     hook = card_hook(product)
     mid = card_product(product)
     end = card_end(product)
@@ -359,7 +414,7 @@ def render_product(product, work):
     mid.save(mid_p)
     end.save(end_p)
     voice = os.path.join(work, stem + "-voice.wav")
-    speak(product["speech"], voice)
+    speak(product["speech"] + " " + OUTRO, voice)
     voice_len = float(
         subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", voice],
@@ -378,25 +433,31 @@ def render_product(product, work):
     click = os.path.join(work, stem + "-click.wav")
     synth_bed(bed, total)
     synth_click(click)
-    out = os.path.join(OUT_DIR, product["file"])
+    out = os.path.join(out_dir, product["file"])
     filter_v = (
-        f"[0:v]scale={W}:{H},fps={FPS},format=yuv420p,setpts=PTS-STARTPTS[v0];"
-        f"[1:v]scale={W}:{H},fps={FPS},format=yuv420p,setpts=PTS-STARTPTS[v1];"
-        f"[2:v]scale={W}:{H},fps={FPS},format=yuv420p,setpts=PTS-STARTPTS[v2];"
+        f"[0:v]scale={W}:{H},format=yuv420p,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS}[v0];"
+        f"[1:v]scale={W}:{H},format=yuv420p,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS}[v1];"
+        f"[2:v]scale={W}:{H},format=yuv420p,setpts=PTS-STARTPTS,fps={FPS},settb=1/{FPS}[v2];"
         f"[v0][v1]xfade=transition=fade:duration={XFADE}:offset={first_offset:.3f}[vx];"
         f"[vx][v2]xfade=transition=fade:duration={XFADE}:offset={offset2:.3f}[v]"
     )
+    vs = int(voice_start * 1000)
     filter_a = (
-        f"[3:a]volume=0.22,aformat=channel_layouts=stereo,apad=whole_dur={total:.3f}[bed];"
-        f"[4:a]volume=0.9,adelay={int(voice_start*1000)}|{int(voice_start*1000)},aformat=channel_layouts=stereo,apad=whole_dur={total:.3f}[voice];"
-        f"[5:a]volume=0.45,adelay=280|280,aformat=channel_layouts=stereo,apad=whole_dur={total:.3f}[click];"
-        f"[bed][voice][click]amix=inputs=3:duration=first:normalize=0[a]"
+        # Warm the generated pad and keep it well under the voice.
+        f"[3:a]lowpass=f=1800,volume=0.30,aformat=channel_layouts=stereo,apad=whole_dur={total:.3f}[bedraw];"
+        f"[4:a]adelay={vs}|{vs},aformat=channel_layouts=stereo,apad=whole_dur={total:.3f},asplit=2[voice][vkey];"
+        # Duck the bed about 8-10 dB while the voice is talking, smooth release.
+        f"[bedraw][vkey]sidechaincompress=threshold=0.02:ratio=6:attack=40:release=450[bed];"
+        f"[5:a]volume=0.35,adelay=280|280,aformat=channel_layouts=stereo,apad=whole_dur={total:.3f}[click];"
+        f"[bed][voice][click]amix=inputs=3:duration=first:normalize=0,"
+        f"loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,"
+        f"afade=t=out:st={max(0.0, total - 0.6):.3f}:d=0.6[a]"
     )
     cmd = [
         "ffmpeg", "-y",
-        "-loop", "1", "-t", f"{HOOK_HOLD:.3f}", "-i", hook_p,
-        "-loop", "1", "-t", f"{product_span:.3f}", "-i", mid_p,
-        "-loop", "1", "-t", f"{END_HOLD:.3f}", "-i", end_p,
+        "-framerate", str(FPS), "-loop", "1", "-t", f"{HOOK_HOLD:.3f}", "-i", hook_p,
+        "-framerate", str(FPS), "-loop", "1", "-t", f"{product_span:.3f}", "-i", mid_p,
+        "-framerate", str(FPS), "-loop", "1", "-t", f"{END_HOLD:.3f}", "-i", end_p,
         "-i", bed, "-i", voice, "-i", click,
         "-filter_complex", filter_v + ";" + filter_a,
         "-map", "[v]", "-map", "[a]",
@@ -412,10 +473,15 @@ def render_product(product, work):
 
 
 def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--only", help="render products whose file name contains this")
+    parser.add_argument("--out-dir", default=OUT_DIR)
+    args = parser.parse_args()
+    os.makedirs(args.out_dir, exist_ok=True)
+    products = [p for p in PRODUCTS if not args.only or args.only in p["file"]]
     with tempfile.TemporaryDirectory(prefix="sdd-video-") as work:
-        for product in PRODUCTS:
-            render_product(product, work)
+        for product in products:
+            render_product(product, work, args.out_dir)
 
 
 if __name__ == "__main__":
