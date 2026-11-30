@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-11-29",
+  "period": "2026-10-15/2026-11-30",
   "merchant": "FragranceShop",
-  "orders": 50,
-  "commission": 242.26,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders.",
+  "orders": 54,
+  "commission": 268.027,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Four original actions posted 2026-11-29T19:30:27Z through 2026-11-30T01:03:57Z were added on top of those 50 orders.",
   "winners": [
     {
       "sku": "FS191154",
@@ -160,13 +160,16 @@
     },
     {
       "sku": "FS191156",
-      "orders": 1,
+      "orders": 2,
+      "orders_group": "fs191156-fs1609853",
+      "orders_group_count": 1,
       "unit_price": 77.95,
-      "sale": 77.95,
-      "commission": 3.897,
+      "sale": 155.9,
+      "group_sale": 190.9,
+      "commission": 7.794,
       "deal_id": "fs-jpg-ultra-male-edt-4-2",
       "slug": "jean-paul-gaultier-ultra-male-cologne",
-      "note": "Exact sku match in deals.json: Jean Paul Gaultier Ultra Male Cologne, 4.2 oz, Eau de Toilette. Posted 2026-11-24."
+      "note": "Exact sku match in deals.json: Jean Paul Gaultier Ultra Male Cologne, 4.2 oz, Eau de Toilette. Two solo orders at $77.95, commission $3.897 each ($7.794), posted 2026-11-24 and 2026-11-30T00:30:25Z. One shared order with FS1609853 posted 2026-11-29T19:30:27Z. Sale $190.90 and commission $9.544 belong to that pair and are not included in this row's sale or commission. FS1609853 is not in deals.json."
     },
     {
       "sku": "FS1719",
@@ -256,13 +259,13 @@
     },
     {
       "sku": "FS1191386",
-      "orders": 1,
+      "orders": 2,
       "unit_price": 104.95,
-      "sale": 104.95,
-      "commission": 5.247,
+      "sale": 209.9,
+      "commission": 10.494,
       "deal_id": "fs-ch-good-girl-blush-edp-2-7",
       "slug": "carolina-herrera-good-girl-blush-perfume",
-      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Blush Perfume, 2.7 oz, Eau de Parfum. Posted 2026-11-27. Sale $104.95 matches the checked price."
+      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Blush Perfume, 2.7 oz, Eau de Parfum. Two orders at $104.95, commission $5.247 each. Posted 2026-11-27 and 2026-11-29T21:32:04Z. Sale matches the checked price."
     },
     {
       "sku": "FS191152",
@@ -373,6 +376,29 @@
       "deal_id": "fs-paco-invictus-edt-3-4",
       "slug": "paco-rabanne-invictus-cologne",
       "note": "Exact sku match in deals.json: Paco Rabanne Invictus Cologne, 3.4 oz, Eau de Toilette. Posted 2026-11-28T20:03:07Z. Sale $63.95 matches the checked price."
+    },
+    {
+      "sku": "FS1609853",
+      "orders": null,
+      "orders_group": "fs191156-fs1609853",
+      "orders_group_count": 1,
+      "unit_price": null,
+      "sale": null,
+      "group_sale": 190.9,
+      "commission": null,
+      "deal_id": null,
+      "slug": null,
+      "note": "One order with FS191156, posted 2026-11-29T19:30:27Z. Sale $190.90 and commission $9.544 belong to the pair and are not split. Not in deals.json."
+    },
+    {
+      "sku": "FS1059|FS917|FSH33|FS192864|FL3040|FL3247|FL3248",
+      "orders": 1,
+      "unit_price": null,
+      "sale": 141.65,
+      "commission": 7.079,
+      "deal_id": null,
+      "slug": null,
+      "note": "Posted 2026-11-30T01:03:57Z. One order across these SKUs. Sale $141.65 and commission $7.079 belong to the group and are not split. Not in deals.json."
     }
   ]
 }
