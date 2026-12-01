@@ -308,11 +308,15 @@ def _row_html(ns, row, href):
     link = f"<a href='{ns['PREFIX']}{href}'>{ns['e'](_label(row))}</a>" if href else ns["e"](_label(row))
     save = _savings(row)
     save_bit = f" <span class='meta'>save ${save:.2f}</span>" if save is not None else ""
+    key = ns["sort_key"](row) if callable(ns.get("sort_key")) else ""
+    unit = ns["unit_price_html"](row) if callable(ns.get("unit_price_html")) else ""
     return (
         "<article class='card'>"
+        + key
         + _img(ns, row)
         + f"<div class='nm'>{link}{size_bit}</div>"
         + f"<div class='price'>{price_html}</div>{save_bit}"
+        + unit
         + f"<div class='meta'>at {ns['e'](row.get('store') or '')} · checked {ns['e'](ns['checked_h'](row.get('checked')))}</div>"
         + _buy(ns, row)
         + "</article>"
@@ -369,6 +373,7 @@ def _new_deal_page(ns, row, href, taken):
         f"<p><b class='price'>${price:.2f}</b>"
         + (f" <span class='was'>${was:.2f}</span>" if was is not None and was > price else "")
         + f" at {ns['e'](store)}</p>"
+        + (ns["price_unit_note"](row) if callable(ns.get("price_unit_note")) else "")
         + _buy(ns, row)
         + f"<div class='box'>{_img(ns, row)}<p>This bottle is on the public {ns['e'](store)} bestseller list. "
         "The price above is the sealed size we read on that product page. We did not invent a rating.</p></div>"
@@ -514,6 +519,8 @@ def _write_best(ns, groups, linked):
         {"sku":"FS42082"},
     )))
     parts.append(ns["reader_favorites_html"]())
+    if callable(ns.get("sort_bar")):
+        parts.append(ns["sort_bar"]())
     ld_rows = []
     for store, rows in groups:
         cards = []
@@ -523,7 +530,7 @@ def _write_best(ns, groups, linked):
                 item = dict(row)
                 item["_until"] = ns["PRICE_UNTIL"]
                 ld_rows.append(item)
-        parts.append(f"<h2>{ns['e'](store)}</h2><div class='grid'>{''.join(cards)}</div>")
+        parts.append(f"<h2>{ns['e'](store)}</h2><div class='grid' data-sort-grid>{''.join(cards)}</div>")
     parts.append(f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>Jean Paul Gaultier Le Male deals</a> · <a href='{ns['PREFIX']}{SETS_HREF}'>Fragrance gift sets</a></p>")
     ns["use_sid"]("best", "sellers")
     ld = _list_ld("Best sellers", ld_rows, ns)

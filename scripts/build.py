@@ -220,10 +220,112 @@ def _fullname(d):
 def fullname(d):
     """Display name; drops a stray "Spray" before Cologne/Perfume ("Defy Spray Cologne" -> "Defy Cologne")."""
     return re.sub(r" Spray (Cologne|Perfume)$",r" \1",_fullname(d))
+# US fluid ounce. Used only after the size string itself parses as one volume.
+FL_OZ_ML=29.5735295625
+_OZ_UNIT=re.compile(r"(\d+(?:\.\d+)?)\s*(?:fl\.?\s*)?oz\b", re.I)
+_ML_UNIT=re.compile(r"(\d+(?:\.\d+)?)\s*ml\b", re.I)
+_AMBIGUOUS_SIZE=re.compile(r"\b(?:sets?|coffrets?|pieces|piece|pcs)\b", re.I)
+CHECKOUT_NOTE="The retailer's checkout price governs."
+def parse_volume(size):
+    """(ounces, milliliters) from one size string.
+
+    A missing size, a set, or two amounts is unparseable and returns None.
+    A single ounce fills milliliters by the fluid-ounce factor. A single
+    milliliter fills ounces the same way. Both units on one size are kept
+    as written.
+    """
+    text=size if isinstance(size, str) else ""
+    if not text.strip() or _AMBIGUOUS_SIZE.search(text): return None
+    ozs=_OZ_UNIT.findall(text)
+    mls=_ML_UNIT.findall(text)
+    if len(ozs)>1 or len(mls)>1 or (not ozs and not mls): return None
+    try:
+        oz_v=float(ozs[0]) if ozs else None
+        ml_v=float(mls[0]) if mls else None
+    except ValueError:
+        return None
+    if oz_v is not None and oz_v<=0: return None
+    if ml_v is not None and ml_v<=0: return None
+    if oz_v is None and ml_v is None: return None
+    if oz_v is None: oz_v=ml_v/FL_OZ_ML
+    if ml_v is None: ml_v=oz_v*FL_OZ_ML
+    return oz_v, ml_v
 def oz(size):
-    m=re.match(r"\s*([0-9]*\.?[0-9]+)\s*oz",size or "",re.I); return float(m.group(1)) if m else None
+    vol=parse_volume(size); return vol[0] if vol else None
+def _price_of(d):
+    if not isinstance(d, dict): return None
+    price=d.get("price")
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0: return None
+    return float(price)
+def _unit_rate(d, idx):
+    vol=parse_volume(d.get("size") if isinstance(d, dict) else "")
+    price=_price_of(d)
+    if not vol or price is None: return None
+    denom=vol[idx]
+    if not denom: return None
+    return price/denom
 def per_oz(d):
-    o=oz(d.get('size')); return d['price']/o if o else None
+    return _unit_rate(d, 0)
+def per_ml(d):
+    return _unit_rate(d, 1)
+def unit_money(value):
+    if value is None: return ""
+    if value<0.005: return f"${value:.3f}"
+    return f"${value:.2f}"
+def unit_pair(d):
+    po, pm=per_oz(d), per_ml(d)
+    if po is None or pm is None: return ""
+    return f"{unit_money(po)}/oz · {unit_money(pm)}/ml"
+def unit_price_html(d):
+    pair=unit_pair(d)
+    if not pair: return ""
+    return f"<p class='unit'>{pair}</p>"
+def price_unit_note(d):
+    """Unit prices when the size parses, and the checkout note either way."""
+    pair=unit_pair(d)
+    if pair: return f"<p class='unit'>{pair}. {CHECKOUT_NOTE}</p>"
+    return f"<p class='meta'>{CHECKOUT_NOTE}</p>"
+def unit_bits(d, note=False):
+    """Inline unit price for a grid price card. No extra grid item."""
+    pair=unit_pair(d)
+    bits=f" <span class='unit'>{pair}</span>" if pair else ""
+    if note: bits+=f" <span class='meta'>{CHECKOUT_NOTE}</span>"
+    return bits
+def sort_key(d):
+    """Hidden sort fields. Omitted when the price or the size cannot be used."""
+    if not isinstance(d, dict): return ""
+    bits=[]
+    price=_price_of(d)
+    if price is not None: bits.append(f'data-price="{price:.2f}"')
+    off=d.get("pct_off")
+    if isinstance(off, (int, float)) and not isinstance(off, bool): bits.append(f'data-off="{int(off)}"')
+    po=per_oz(d)
+    if po is not None: bits.append(f'data-oz="{po:.4f}"')
+    if not bits: return ""
+    return "<span class='sort-key' hidden "+" ".join(bits)+"></span>"
+def sort_bar():
+    return ("<div class='sortbar'>"
+            "<label class='meta' for='deal-sort'>Sort</label>"
+            "<select id='deal-sort'>"
+            "<option value='featured' selected>Featured</option>"
+            "<option value='price'>Price</option>"
+            "<option value='off'>% off</option>"
+            "<option value='oz'>$/oz</option>"
+            "</select>"
+            f"<span class='meta'>{CHECKOUT_NOTE}</span></div>")
+def _check_volume():
+    if oz("3.4 oz.")!=3.4 or oz("3.4 fl oz")!=3.4: raise SystemExit("ounce parser missed a single size")
+    if oz("Gift set") is not None or oz("") is not None or oz("3.4 oz and 1.7 oz") is not None:
+        raise SystemExit("unparseable size produced a volume")
+    ml=parse_volume("100 ml")
+    if not ml or abs(ml[1]-100)>0.001: raise SystemExit("milliliter parser missed a single size")
+    both=parse_volume("3.4 oz / 100 ml")
+    if not both or abs(both[0]-3.4)>0.001 or abs(both[1]-100)>0.001:
+        raise SystemExit("a size with both units was not kept as written")
+    if abs(per_oz({"price":34.0,"size":"3.4 oz."})-10)>0.01: raise SystemExit("per ounce math")
+    if per_oz({"price":10,"size":""}) is not None or per_oz({"size":"3.4 oz."}) is not None or per_ml({"price":"9.99","size":"3.4 oz."}) is not None:
+        raise SystemExit("a missing price or size invented a unit price")
+_check_volume()
 def money(x): return f"${x:,.2f}"
 def fit(cands,n=60):
     """First candidate that fits n chars (search-result width), else the shortest."""
@@ -251,6 +353,9 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7a7480;margin-top:6px}.nm{font-weight:650;margin:2px 0}
 .price{font-size:22px;font-weight:800}.was{color:#8d8791;text-decoration:line-through;margin-left:6px}.meta{font-size:12px;color:#7a7480}.also{font-size:12px;color:#7a7480;margin:6px 0 8px}
+.unit{font-size:13px;color:#5f5a66}.sort-key{display:none}
+.sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
+.sortbar select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid #e3ddd6;border-radius:8px;background:#fff;color:#1d1b20}
 .btn{display:block;text-align:center;background:#6b2d5c;color:#fff;border-radius:10px;padding:10px;margin-top:auto;text-decoration:none;font-weight:650}
 .lead-offer{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(29,27,32,.08)}
 .lead-offer .lead-name,.lead-offer .lead-price{margin:4px 0}.lead-offer .btn{margin-top:8px}
@@ -331,6 +436,47 @@ BREVO_JS="""<script>
 </script>
 <script defer src="https://sibforms.com/forms/end-form/build/main.js"></script>"""
 NL_FOOT=f'<p class="nl-foot"><a href="{BREVO_URL}">Weekly fragrance deals</a>, every Friday.</p>'
+SORT_JS="""<script defer>
+(function(){
+  var sel=document.getElementById("deal-sort");
+  if(!sel) return;
+  var grids=document.querySelectorAll("[data-sort-grid]");
+  function num(el, name){
+    var k=el.querySelector(".sort-key");
+    if(!k) return null;
+    var raw=k.getAttribute(name);
+    if(raw==null||raw==="") return null;
+    var v=parseFloat(raw);
+    return isNaN(v)?null:v;
+  }
+  for(var g=0;g<grids.length;g++){
+    var kids=grids[g].children;
+    for(var i=0;i<kids.length;i++) kids[i].setAttribute("data-order", String(i));
+  }
+  function rank(el, mode){
+    var order=parseFloat(el.getAttribute("data-order"))||0;
+    if(mode==="featured") return [0, order, 0];
+    var v=num(el, mode==="price"?"data-price":mode==="off"?"data-off":"data-oz");
+    if(v==null) return [1, order, 0];
+    if(mode==="off") v=-v;
+    return [0, v, order];
+  }
+  sel.addEventListener("change", function(){
+    var mode=sel.value;
+    for(var g=0;g<grids.length;g++){
+      var grid=grids[g];
+      var items=Array.prototype.slice.call(grid.children);
+      items.sort(function(a,b){
+        var ra=rank(a, mode), rb=rank(b, mode);
+        if(ra[0]!==rb[0]) return ra[0]-rb[0];
+        if(ra[1]!==rb[1]) return ra[1]<rb[1]?-1:1;
+        return ra[2]-rb[2];
+      });
+      for(var i=0;i<items.length;i++) grid.appendChild(items[i]);
+    }
+  });
+})();
+</script>"""
 MORE_JS="""<script>
 document.querySelectorAll(".more-grid").forEach(function(grid){
   var n=parseInt(grid.getAttribute("data-more")||"12",10);
@@ -459,6 +605,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
     if simpletics_for(path):
         body=body+simpletics_html()
     img=share_image(path, image)
+    sort_js=SORT_JS if path in ("men/index.html","women/index.html","best-sellers/index.html") else ""
     cm_nav=(f'<a href="{p}/cyber-monday-fragrance-deals/">Cyber Monday</a>' if cm_title_on() else "")
     social=(f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">'
              f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
@@ -479,7 +626,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="{p}/about/">About</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
-<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{MORE_JS}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -590,12 +737,19 @@ def _photo_at(text, start=0):
     return -1
 def card(d,eager=False):
     sold="<span class='badge best'>Best seller</span>" if _deal_orders(d)>0 else ""
-    return f"""<article class="card">{card_img(d, eager, alt=fullname(d))}
-<div><span class="badge">-{d['pct_off']}%</span>{sold}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d['size'])}</div>
-<div><span class="price">${d['price']:.2f}</span><span class="was">${d['was']:.2f}</span></div>
-<div class="meta">at {e(d['retailer'])} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else '"was" = retailer\'s listed compare-at price'}</div>
+    price=_price_of(d)
+    was=d.get("was")
+    price_html=f"${price:.2f}" if price is not None else ""
+    was_html=f'<span class="was">${was:.2f}</span>' if isinstance(was,(int,float)) and not isinstance(was,bool) else ""
+    off=d.get("pct_off")
+    off_html=f"<span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
+    return f"""<article class="card">{sort_key(d)}{card_img(d, eager, alt=fullname(d))}
+<div>{off_html}{sold}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
+<div><span class="price">{price_html}</span>{was_html}</div>
+{unit_price_html(d)}
+<div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else '"was" = retailer\'s listed compare-at price'}</div>
 {also_line(d)}
-{ext_a(d['url'], f"Buy at {e(d['retailer'])}", cls="btn", placement="grid", product=frag_slug(d))}</article>"""
+{ext_a(d['url'], f"Buy at {e(d.get('retailer') or '')}", cls="btn", placement="grid", product=frag_slug(d))}</article>"""
 def conc_name(t):
     """Concentration label from the stored type. Only the values we already record."""
     low=(t or "").strip().lower()
@@ -823,7 +977,9 @@ def guide_rows(spec):
         allow_set=set(allow)
         rows=[d for d in rows if d.get("id") in allow_set]
         if not rows:
-            raise SystemExit(f"gift guide {spec.get('slug')}: none of the listed ids are checked deals for this guide")
+            # Every curated id left the price check. Skip the guide. Do not fail the build.
+            print(f"gift guide {spec.get('slug')}: none of the listed ids are checked deals, skipped")
+            return []
         prices=[d["price"] for d in rows]
         print(f"gift guide {spec.get('slug')}: {len(rows)} curated picks, ${min(prices):.2f}–${max(prices):.2f}")
     rows.sort(key=lambda d:(d["price"], -(d.get("pct_off") or 0), d["id"]))
@@ -1003,7 +1159,7 @@ def lead_offer(rows, week_row=None, prefer=None):
     thumb=bottle_thumb(d, True)
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span></p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}</div>")
 def fs_fold_ok(d):
     """A sealed FragranceShop bottle with a checked price. Sets, testers, and decants stay out."""
@@ -1079,7 +1235,7 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
         bits.append(
             f"{_price_card_open('fold-deal', thumb)}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span> <span class='meta'>at FragranceShop</span></p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span> <span class='meta'>at FragranceShop</span>{unit_bits(d)}</p>"
             f"{ext_a(d['url'], 'Buy at FragranceShop →', cls='btn', placement='cta', product=frag_slug(d))}"
             "</div>")
     return ("<div class='fold-deals' id='fs-deals'><p class='meta'>Top FragranceShop deals · Price checked "
@@ -1097,10 +1253,18 @@ _SHOPPER_SPECS=(
     _LUCKY_PIN,
 )
 def _winner_orders():
-    """Order counts from data/winners.json, keyed by FragranceShop SKU. A shared export group uses orders_group_count."""
+    """Order counts from data/winners.json, keyed by FragranceShop SKU. A shared export group uses orders_group_count.
+
+    A missing or unreadable file returns no orders. It does not fail the build.
+    """
     path=os.path.join(ROOT, "data", "winners.json")
     if not os.path.isfile(path): return {}
-    data=json.load(open(path, encoding="utf-8"))
+    try:
+        data=json.load(open(path, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        print("winners.json could not be read; order counts skipped")
+        return {}
+    if not isinstance(data, dict): return {}
     ranks={}
     for row in data.get("winners") or []:
         if not isinstance(row, dict): continue
@@ -1227,7 +1391,7 @@ def shopper_lead():
     thumb=bottle_thumb(d, True)
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span></p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
 _PROVEN_GRID=(
     "le male le parfum",
@@ -1394,7 +1558,7 @@ def fs_bf_section():
             "<article class='fs-pick'>"
             +f"<img loading='lazy' decoding='async' src='{e(photo)}' alt='{e(product_alt(d))}' width='400' height='400'>"
             +f"<p class='pick-name'><a href='{href}'>{e(fullname(d))}</a>{size_bit}</p>"
-            +f"<p class='pick-price'><span class='price'>${d['price']:.2f}</span> <span class='was'>${d['was']:.2f}</span></p>"
+            +f"<p class='pick-price'><span class='price'>${d['price']:.2f}</span> <span class='was'>${d['was']:.2f}</span>{unit_bits(d)}</p>"
             +ext_a(d["url"], "Buy at "+e(d["retailer"]), cls="btn", placement="grid", product=frag_slug(d))
             +"</article>")
     return ("<section class='fs-bf-picks' id='fs-bf-picks'><h2>FragranceShop Black Friday picks</h2>"
@@ -1679,6 +1843,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     else:
         button_line="The button above is the lowest price on this page."
     order_line=(" The rest of this page is lowest price first." if g=="men" else "")
+    sort_html=sort_bar() if g in ("men","women") else ""
+    grid_attr=" data-sort-grid" if g in ("men","women") else ""
     page(f"{g}/index.html",gtitle,
       gdesc,
       f"<h1>{label} deals</h1><p class='sub'>Prices checked {e(when)}.{sub_links}</p>"
@@ -1688,7 +1854,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
       +fold_html
       +(reader_favorites_html(("men","unisex")) if g=="men" else "")
       +f"<p>{e(sale.capitalize()+' on sale at authorized retailers. '+button_line+order_line)}</p>"
-      +f"<div class='grid'>{''.join(card(d) for d in ds)}</div>"
+      +sort_html
+      +f"<div class='grid'{grid_attr}>{''.join(card(d) for d in ds)}</div>"
       +(BF_BRAND_ROW_MARK if g in ("men","women") else "")
       +GENDER_GIFT_MARK
       +focus_html+faq_html+BREVO_FORM+bestchips()+(f"<p class='chips'>{gchip}</p>" if gchip else ""),
@@ -1939,18 +2106,40 @@ def plain_url(url):
     """Retailer or citation URL safe to publish where a bot will fetch every link."""
     return links.retailer_url(url) or url
 llms=[f"# {NAME}",f"> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated {D['updated']}.","",
- "## Today's deals (price USD, size, retailer, % off listed compare-at)"]+[f"- {d['brand']} {d['name']} {d['size']}: ${d['price']:.2f} (was ${d['was']:.2f}, -{d['pct_off']}%) at {d['retailer']}: {plain_url(d['url'])}" for d in deals]+["","## Dupes (designer original -> alternative)"]+[f"- {d['original']} -> {d['dupe']}"+(f": ${d['price']:.2f} {d['size']} at {d['retailer']} {plain_url(d['url'])}" if d['price'] else "")+f" (sources: {', '.join(plain_url(s) for s in d['sources'])})" for d in D['dupes']]+["","## Pages",f"- Deals: {BASE}{PREFIX}/",f"- Dupes: {BASE}{PREFIX}/dupes/",f"- Raw data (JSON): {BASE}{PREFIX}/deals.json"]
+ "## Today's deals (price USD, size, retailer, % off listed compare-at)"]+[f"- {d['brand']} {d['name']} {d['size']}: ${d['price']:.2f}"+(f" ({unit_pair(d)})" if unit_pair(d) else "")+f" (was ${d['was']:.2f}, -{d['pct_off']}%) at {d['retailer']}: {plain_url(d['url'])}" for d in deals]+["","## Dupes (designer original -> alternative)"]+[f"- {d['original']} -> {d['dupe']}"+(f": ${d['price']:.2f} {d['size']} at {d['retailer']} {plain_url(d['url'])}" if d['price'] else "")+f" (sources: {', '.join(plain_url(s) for s in d['sources'])})" for d in D['dupes']]+["","## Pages",f"- Deals: {BASE}{PREFIX}/",f"- Dupes: {BASE}{PREFIX}/dupes/",f"- Raw data (JSON): {BASE}{PREFIX}/deals.json"]
 open(f"{OUT}/llms.txt","w").write("\n".join(llms)+"\n")
 json.dump(D,open(f"{OUT}/deals.json","w"))
 open(f"{OUT}/.nojekyll","w").write("")
 print(len(PAGES),"pages ->",OUT)
 
 def comprows(d):
-    cs=list(d.get('comps') or [{"retailer":d['retailer'],"price":d['price'],"url":d['url'],"checked":upd_h}])
+    """Comparison rows. A missing price is skipped.
+
+    When two approved merchants are within $2, the higher-commission store is
+    first. A wider gap keeps the lower price first. The lowest badge stays on
+    the lowest price.
+    """
+    raw=d.get("comps") if isinstance(d, dict) else None
+    if not raw:
+        price=_price_of(d) if isinstance(d, dict) else None
+        if price is None or not d.get("retailer") or not d.get("url"): return ""
+        raw=[{"retailer":d.get("retailer"),"price":price,"url":d.get("url"),"checked":d.get("checked")}]
+    cs=[]
+    for c in raw:
+        if not isinstance(c, dict): continue
+        price=c.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or not c.get("url") or not c.get("retailer"):
+            continue
+        cs.append(c)
+    if not cs: return ""
     low=min(float(c["price"]) for c in cs)
-    # Buy-button store first. The lowest badge stays on the lowest price, even when that store is not first.
-    cs.sort(key=lambda c:(0 if c.get("retailer")==d.get("retailer") else 1, float(c["price"])))
-    return "".join(f"<tr><td>{ext_a(c['url'], e(c['retailer']), placement='table')}{' <span class=badge>lowest</span>' if abs(float(c['price'])-low)<0.009 else ''}</td><td>{e(c.get('size') or d.get('size') or '')}</td><td><b>${c['price']:.2f}</b></td><td class=meta>{e(checked_h(c.get('checked')))}</td></tr>" for c in cs)
+    preferred=merchants.prefer(cs)
+    def rank(c):
+        if preferred and c.get("retailer")==preferred.get("retailer") and abs(float(c["price"])-float(preferred["price"]))<0.009:
+            return (0, float(c["price"]), c.get("retailer") or "")
+        return (1, float(c["price"]), c.get("retailer") or "")
+    cs.sort(key=rank)
+    return "".join(f"<tr><td>{ext_a(c['url'], e(c['retailer']), placement='table')}{' <span class=badge>lowest</span>' if abs(float(c['price'])-low)<0.009 else ''}</td><td>{e(c.get('size') or d.get('size') or '')}</td><td><b>${float(c['price']):.2f}</b></td><td class=meta>{e(checked_h(c.get('checked')))}</td></tr>" for c in cs)
 # ---------- SEO landing pages: one per fragrance deal + one per dupe pair ----------
 import hashlib
 def faqld(qs): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qs]}
@@ -2555,9 +2744,15 @@ def seller_lead(d):
     if d.get("id") in PROVEN_IDS and cm_hook_on():
         week += " <span class='meta'>Cyber Monday is November 30</span>"
     thumb=bottle_thumb(d, True)
+    was=d.get("was")
+    was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) else ""
+    off=d.get("pct_off")
+    off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
+    price=_price_of(d)
+    price_html=f"${price:.2f}" if price is not None else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{week} <span class='was'>${d['was']:.2f}</span> <span class='badge'>-{d['pct_off']}%</span> <span class='meta'>at {e(d['retailer'])}</span></p>"
+            f"<p class='lead-price'><span class='price'>{price_html}</span>{week}{was_html}{off_html} <span class='meta'>at {e(d.get('retailer') or '')}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
 def seller_family_links(d):
     """Internal links to the other bottles in this line. Prices come from deals.json."""
@@ -2610,7 +2805,12 @@ for d in deals:
     qs=[(f"What is the cheapest price for {full} right now?", _price_q),
         (f"Is {full} on sale?",f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."),
         (f"Is the {d['retailer']} {full} authentic?",f"{d['retailer']} is a long-established US fragrance chain selling genuine designer brands. We exclude marketplace sellers and tester listings."),
-        (f"How much does {full} cost per ounce?",(f"At ${d['price']:.2f} for {d['size']} it works out to ${per_oz(d):.2f} per ounce, and you save ${d['was']-d['price']:.2f} versus the ${d['was']:.2f} listed price." if per_oz(d) else f"At ${d['price']:.2f} you save ${d['was']-d['price']:.2f} versus the ${d['was']:.2f} listed price."))]
+        (f"How much does {full} cost per ounce?",
+         ((f"At ${d['price']:.2f} for {d['size']} it works out to ${per_oz(d):.2f} per ounce"
+           +(f" (${per_ml(d):.2f} per ml)" if per_ml(d) else "")
+           +f", and you save ${d['was']-d['price']:.2f} versus the ${d['was']:.2f} listed price. {CHECKOUT_NOTE}")
+          if per_oz(d) and isinstance(d.get("was"), (int, float)) and not isinstance(d.get("was"), bool)
+          else f"At ${d['price']:.2f} the size on this deal does not parse to a per-ounce price. {CHECKOUT_NOTE}"))]
     help_html, help_qs=proven_help(d)
     qs=qs+help_qs
     rus=roundups_of(d)
@@ -2621,13 +2821,19 @@ for d in deals:
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
         head=(f"<h1>{e(full)} {e(sz(d['size']))}</h1><p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
           +seller_lead(d)+shopper_row+also_line(d))
-    elif line:
+    elif line or _deal_orders(d)>0:
         when_row=checked_h(d.get("checked"))
-        head=(f"<h1>{e(seller_h1(d))}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
+        head=(f"<h1>{e(seller_h1(d) if line else full+' '+sz(d.get('size') or ''))}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
           +seller_lead(d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
-        head=(f"<h1>{e(full)} {e(sz(d['size']))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>${d['price']:.2f}</b> <span class='was'>${d['was']:.2f}</span> <span class='badge'>-{d['pct_off']}%</span> at {e(d['retailer'])} · checked {checked_h(d.get('checked'))}</p>"
-          +buy(d['url'],d['retailer'], frag_slug(d))+also_line(d)+also_popular(d))
+        was=d.get("was")
+        was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) else ""
+        off=d.get("pct_off")
+        off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
+        price=_price_of(d)
+        price_html=f"${price:.2f}" if price is not None else ""
+        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
+          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
       +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'><img src='{e(hosted_photo(d) or PLACEHOLDER_SRC)}' alt='{e(full)}' width=220 height=220 fetchpriority=high decoding=async style='object-fit:contain'><div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
@@ -3055,6 +3261,7 @@ for v in VS:
     use_sid("cmp", v["slug"])
     A,B=v['A'],v['B']; fa,fb=fullname(A),fullname(B); T=v['title']
     pa,pb=per_oz(A),per_oz(B)
+    ma,mb=per_ml(A),per_ml(B)
     cheaper=min((A,B),key=lambda d:d['price']); value=min((A,B),key=lambda d:per_oz(d) or 999); bigger=max((A,B),key=lambda d:d['pct_off'])
     ca,cb=conc(A['type']),conc(B['type'])
     def cell(d): return f"<b>${d['price']:.2f}</b> <span class=was>${d['was']:.2f}</span> <span class=badge>-{d['pct_off']}%</span>"
@@ -3062,6 +3269,7 @@ for v in VS:
     rows=(f"<tr><td>Price today</td><td>{cell(A)}</td><td>{cell(B)}</td></tr>"
       f"<tr><td>Size</td><td>{e(sz(A['size']))}</td><td>{e(sz(B['size']))}</td></tr>"
       f"<tr><td>Price per ounce</td><td>{('$%.2f' % pa) if pa else '—'}</td><td>{('$%.2f' % pb) if pb else '—'}</td></tr>"
+      f"<tr><td>Price per ml</td><td>{unit_money(ma) if ma else '—'}</td><td>{unit_money(mb) if mb else '—'}</td></tr>"
       f"<tr><td>Concentration</td><td>{e(ca)}</td><td>{e(cb)}</td></tr>"
       f"<tr><td>Key notes</td><td>{e(v['a_notes'])}</td><td>{e(v['b_notes'])}</td></tr>"
       f"<tr><td>Buy at</td><td>{e(A['retailer'])}</td><td>{e(B['retailer'])}</td></tr>"
@@ -3206,6 +3414,7 @@ def gift_card(d, notes=None):
 {badge}<div class="brand">{brand_link(d)}</div><div class="nm">{title}{size_bit}</div>
 <div class="meta">{e(gift_detail(d))}</div>{note}
 <div><span class="price">${d['price']:.2f}</span>{was}</div>
+{unit_price_html(d)}
 {label}<div class="meta">at {e(d['retailer'])} · checked {upd_h}</div>
 {also_line(d)}
 {ext_a(d['url'], f"Buy at {e(d['retailer'])}", cls="btn", placement="grid", product=frag_slug(d) if d.get("brand") and d.get("name") else "")}</article>"""
@@ -9612,6 +9821,54 @@ def audit_nov28_pages():
         raise SystemExit("CNAME is not scentdealsdaily.com")
     print(f"nov 28: {built} deal pages, Elixir fold, reader favorites, Cyber Monday links")
 audit_nov28_pages()
+def audit_rm06():
+    """$/oz and $/ml on deal cards and product pages, plus the list sort.
+
+    A size that does not parse is left off. A winner that left the price check
+    is not required. The checkout note stays next to the computed unit price.
+    """
+    note="The retailer's checkout price governs."
+    for rel in ("men/index.html","women/index.html","best-sellers/index.html"):
+        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if "deal-sort" not in text or "data-sort-grid" not in text or note not in text or "<select" not in text:
+            raise SystemExit(f"{rel}: sort control or checkout note is missing")
+        if 'getElementById("deal-sort")' not in text:
+            raise SystemExit(f"{rel}: sort script is missing")
+        if "/oz" not in text or "/ml" not in text:
+            raise SystemExit(f"{rel}: unit price is missing from the list")
+    shown=0
+    for d in deals:
+        pair=unit_pair(d)
+        if not pair: continue
+        rel=f"fragrance/{frag_slug(d)}/index.html"
+        path=f"{OUT}/{rel}"
+        if not os.path.isfile(path):
+            print(f"rm-06: {d.get('id')} has a size but no product page, skipped")
+            continue
+        text=open(path, encoding="utf-8").read()
+        if pair not in text or note not in text:
+            raise SystemExit(f"{rel}: missing {pair} or the checkout note")
+        shown+=1
+    if shown<10:
+        raise SystemExit(f"rm-06: only {shown} product pages showed a unit price")
+    kept=0
+    for d in deals:
+        if _deal_orders(d)<=0: continue
+        rel=f"fragrance/{frag_slug(d)}/index.html"
+        if not os.path.isfile(f"{OUT}/{rel}"):
+            print(f"rm-06: winner {d.get('id')} has no page, skipped")
+            continue
+        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        lead=text.find("class='lead-offer'")
+        img=_photo_at(text)
+        block=text[lead:lead+4000] if lead>=0 else ""
+        if lead<0 or "Buy at " not in block or f"${d['price']:.2f}" not in block or (img>=0 and img<lead):
+            raise SystemExit(f"{rel}: winner price and Buy button are not above the photo")
+        kept+=1
+    if kept<5:
+        raise SystemExit(f"rm-06: only {kept} winner pages kept the Buy button")
+    print(f"rm-06: {shown} product pages with $/oz and $/ml; {kept} winner pages keep Buy above the photo")
+audit_rm06()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:

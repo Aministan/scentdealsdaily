@@ -1,5 +1,23 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-01 (Tue) — optimizer: RM-06 unit prices + conversion polish
+
+**Refresh status:** origin/main at the start of this pass was 1cea8575 "daily refresh". data/deals.json is stamped 2026-12-01T14:54:37Z. This pass did not edit prices and did not re-fetch prices. FS191154 (Le Male Le Parfum) is not in this check. The build skips that bottle. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
+
+**RM-06.** Deal cards and product pages show price per ounce and per milliliter when the size field parses as one volume. A blank size, a set, or two amounts omits the line. One ounce is converted with the US fluid ounce, 29.5735295625 ml. A size that already states both units keeps both numbers. Nothing is guessed. The product page and the sort control say the retailer's checkout price governs.
+
+/men/, /women/, and /best-sellers/ have a sort control: Featured, Price, % off, and $/oz. The script is vanilla, deferred, and does not request a URL. A card with no parseable size stays at the end of a $/oz sort. The default order is the order the page was built in.
+
+**Conversion.** A winners.json bottle that is still in the price check uses the sticky price and Buy button above the photo. That includes Sauvage Elixir, Code, Acqua di Gio, Legend, Fierce, and the other sold bottles that were not already on that fold. This build kept 31 of those pages. Prices are the Dec 1 check. The comparison table lists the higher-commission approved merchant first when the two prices are within $2. CK Free lists FragranceShop at $20.95 ahead of Perfumania at $19.95. The build logged no buy-button move because the checked file already had that order. Ulta is not a buy row.
+
+**Missing SKU.** A second build with FS191152 (Le Male Elixir) removed from deals.json exited 0. /best/le-male-elixir-deal/ was not generated. The Le Male or Elixir gift guide skipped instead of failing. The file was restored and the full build was run again. Le Male Le Parfum was already absent, and that build exited 0 as well. Guides that require a missing SKU are not generated. They are not given an old price.
+
+**Checks:** local build on the 2026-12-01T14:54:37Z deals file. Sitemap 303 URLs. 94 product pages show $/oz and $/ml. JSON-LD parsed. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. data/deals.json was not edited. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. This pass sends that ping after the Pages deploy when the workflow has finished.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live pages are checked after that run.
+
 ## 2026-11-30 (Mon) — Cyber Monday winners, hot-seller fold, Le Male hub v2
 
 **Refresh status:** The last daily-refresh on origin/main before this pass was schedule run [46299692049](https://github.com/Aministan/scentdealsdaily/actions/runs/46299692049). It started 2026-11-29T19:13:36Z, finished success at 2026-11-29T19:23:07Z, and produced commit 6cae5bea "daily refresh" (2026-11-29 19:22:44 UTC). data/deals.json is stamped 2026-11-29T19:13:44Z. No workflow run existed for 2026-11-30 when this pass started. The cron is 11:17 UTC. The Nov 26–29 schedule events have been landing about eight hours later, so today's schedule had not started. This pass did not edit prices in data/deals.json and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
