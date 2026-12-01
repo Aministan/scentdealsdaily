@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-11-30",
+  "period": "2026-10-15/2026-12-01",
   "merchant": "FragranceShop",
-  "orders": 56,
-  "commission": 274.771,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs.",
+  "orders": 63,
+  "commission": 317.291,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs. Seven actions posted after 2026-11-30T16:01:07Z were added on top of those 56 orders. The two orders at 2026-11-30T16:01:07Z were not recounted. The order FS191252|FS191149|FS190400|FS190074 is not split across SKUs.",
   "winners": [
     {
       "sku": "FS191154",
@@ -95,16 +95,16 @@
     },
     {
       "sku": "FS9237",
-      "orders": null,
+      "orders": 1,
       "orders_group": "fs9237-fs22172",
       "orders_group_count": 1,
       "unit_price": 31.95,
-      "sale": null,
+      "sale": 31.95,
       "group_sale": 55.9,
-      "commission": null,
-      "deal_id": "burberry-london-perfume-eau-de-parfum-for-women",
-      "slug": "burberry-london-perfume",
-      "note": "Burberry London EDP 3.3 oz at $31.95 in the export. Same fragrance as the catalog bottle. The page shows the checked price in deals.json. One order shared with FS22172 at $55.90 for the pair."
+      "commission": 1.597,
+      "deal_id": null,
+      "slug": null,
+      "note": "One order shared with FS22172, group sale $55.90, not split. One solo order posted 2026-11-30T22:31:31Z, sale $31.95 and commission $1.597. That solo is this row's sale and commission. Not an exact sku in the current deals.json, so no bottle name is assigned."
     },
     {
       "sku": "FS22172",
@@ -206,13 +206,13 @@
     },
     {
       "sku": "FS190074",
-      "orders": 2,
+      "orders": 3,
       "unit_price": null,
-      "sale": 200.85,
-      "commission": 10.042,
+      "sale": 267.8,
+      "commission": 13.389,
       "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
       "slug": "azzaro-the-most-wanted-intense-cologne",
-      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Intense Cologne, 3.4 oz, Eau de Parfum. Posted 2026-11-26 (sale $133.90, commission $6.695) and 2026-11-30T16:01:07Z (sale $66.95, commission $3.347). Combined sale $200.85 and commission $10.042."
+      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Intense Cologne, 3.4 oz, Eau de Parfum. Posted 2026-11-26 (sale $133.90, commission $6.695), 2026-11-30T16:01:07Z (sale $66.95, commission $3.347), and 2026-11-30T16:31:43Z (sale $66.95, commission $3.347). Combined sale $267.80 and commission $13.389. A later multi-SKU order that includes this SKU stays on FS191252|FS191149|FS190400|FS190074 and is not split onto this row."
     },
     {
       "sku": "FS23395",
@@ -266,23 +266,23 @@
     },
     {
       "sku": "FS191152",
-      "orders": 7,
+      "orders": 9,
       "unit_price": 94.95,
-      "sale": 664.65,
-      "commission": 33.229,
+      "sale": 854.55,
+      "commission": 42.723,
       "deal_id": "fs-jpg-le-male-elixir-parfum-4-2",
       "slug": "jean-paul-gaultier-le-male-elixir-cologne",
-      "note": "Exact sku match in deals.json: Jean Paul Gaultier Le Male Elixir Cologne, 4.2 oz, Parfum. Seven orders at $94.95, commission $4.747 each. Four posted 2026-11-27 and three posted 2026-11-28 (00:06, 04:03, and 13:32 UTC)."
+      "note": "Exact sku match in deals.json: Jean Paul Gaultier Le Male Elixir Cologne, 4.2 oz, Parfum. Nine orders at $94.95, commission $4.747 each ($42.723). Four posted 2026-11-27, three posted 2026-11-28 (00:06, 04:03, and 13:32 UTC), and two posted 2026-11-30T17:03:36Z and 2026-12-01T00:30:45Z."
     },
     {
       "sku": "FS89509",
-      "orders": 1,
+      "orders": 2,
       "unit_price": null,
-      "sale": 241.9,
-      "commission": 12.095,
+      "sale": 362.85,
+      "commission": 18.142,
       "deal_id": "fs-ch-good-girl-edp-5-1",
       "slug": "carolina-herrera-good-girl-perfume-5-1-oz",
-      "note": "Posted 2026-11-27. Not in deals.json."
+      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Perfume, 5.1 oz, Eau de Parfum. Posted 2026-11-27 (sale $241.90, commission $12.095) and 2026-11-30T21:33:13Z (sale $120.95, commission $6.047). Combined sale $362.85 and commission $18.142. The later sale matches the checked price."
     },
     {
       "sku": "FS190134",
@@ -393,6 +393,26 @@
       "deal_id": null,
       "slug": null,
       "note": "Posted 2026-11-30T01:03:57Z. One order across these SKUs. Sale $141.65 and commission $7.079 belong to the order and are not split. None of these SKUs is an exact sku in deals.json."
+    },
+    {
+      "sku": "FS191252|FS191149|FS190400|FS190074",
+      "orders": 1,
+      "unit_price": null,
+      "sale": 364.8,
+      "commission": 18.238,
+      "deal_id": null,
+      "slug": null,
+      "note": "Posted 2026-11-30T20:35:28Z. One order across these SKUs. Sale $364.80 and commission $18.238 belong to the order and are not split. FS190074 is also a solo row. FS191149 is an exact sku for Jean Paul Gaultier Le Beau Cologne, 4.2 oz, Eau de Toilette. FS190400 is an exact sku for Yves Saint Laurent Y Intense Cologne, 3.3 oz, Eau de Parfum. FS191252 is not an exact sku in deals.json, so this combined sku stays slug null."
+    },
+    {
+      "sku": "FS88642",
+      "orders": 1,
+      "unit_price": 75.95,
+      "sale": 75.95,
+      "commission": 3.797,
+      "deal_id": "fs-gucci-bloom-edp-3-3",
+      "slug": "gucci-bloom-perfume",
+      "note": "Exact sku match in deals.json: Gucci Bloom Perfume, 3.3 oz, Eau de Parfum. Posted 2026-11-30T22:31:32Z. Sale $75.95 matches the checked price."
     }
   ]
 }
