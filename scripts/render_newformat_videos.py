@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Render three calm 9:16 shorts into site/media/videos/.
+"""Render calm 9:16 shorts into site/media/videos/.
 
 Visuals follow the navy-and-gold bottle cards already on the site. Each short
 opens with an honest hook, states one checked price fact, and ends on the
 price plus scentdealsdaily.com. No affiliate URL is drawn or requested.
 
-Speech is a neural voice from edge-tts (free, no key; default
-en-US-AndrewNeural, calm rate). The whole line is synthesized in one pass with
+Speech is a neural voice from edge-tts (free, no key). The default is
+en-US-BrianMultilingualNeural at -5%: a conversational voice, short sentences,
+and the pause a period already puts between them. en-US-AndrewNeural is still
+available with SDD_TTS_VOICE. The whole line is synthesized in one pass with
 natural spoken prices, then cleaned up (high-pass, light de-ess, gentle
 compression, short fades). The music bed ducks under the voice and the final
 mix is loudness-normalized to about -14 LUFS. If edge-tts is unreachable, a
@@ -14,7 +16,7 @@ local Piper voice (PIPER_MODEL, default en_US-ryan-high) or CMU Flite is used as
 and the music bed are generated in this script, so both are original.
 
 Usage: render_newformat_videos.py [--only jazz] [--out-dir DIR]
-Env: SDD_TTS_ENGINE (edge|piper), SDD_TTS_VOICE (default en-US-AndrewNeural), SDD_TTS_RATE (default -4%).
+Env: SDD_TTS_ENGINE (edge|piper), SDD_TTS_VOICE (default en-US-BrianMultilingualNeural), SDD_TTS_RATE (default -5%).
 
 Prices were read on Nov 27, 2026 from the live ScentDealsDaily product pages,
 which matched data/deals.json (checked 2026-11-27T01:27:40Z):
@@ -89,6 +91,79 @@ PRODUCTS = [
             "Maison Margiela Replica Jazz Club, the three point four ounce bottle. "
             "Fragrance Shop has it for eighty-one ninety-five... "
             "and the listed compare-at price is a hundred seventy dollars."
+        ),
+    },
+    {
+        "file": "jean-paul-gaultier-ultra-male-cologne-newformat.mp4",
+        "image": "site/media/products/jean-paul-gaultier-ultra-male-cologne.jpg",
+        "title": "Ultra Male",
+        "line": "Eau de Toilette · 4.2 oz",
+        "price": "$77.95",
+        "was": "$125.00",
+        "knockout": True,
+        "checked": "Dec 1, 2026",
+        "checked_spoken": "December first",
+        # Live FragranceShop variation FS191156, Dec 1, 2026. Matches deals.json (checked 2026-11-30).
+        "speech": (
+            "Jean Paul Gaultier Ultra Male. "
+            "The four point two ounce bottle. "
+            "Fragrance Shop has it for seventy-seven ninety-five. "
+            "The compare-at price is one hundred twenty-five dollars."
+        ),
+    },
+    {
+        "file": "montblanc-legend-cologne-newformat.mp4",
+        "image": "site/media/products/montblanc-legend-cologne.jpg",
+        "title": "Montblanc Legend",
+        "line": "Eau de Toilette · 6.7 oz",
+        "price": "$54.95",
+        "was": "$126.00",
+        "knockout": False,
+        "checked": "Dec 1, 2026",
+        "checked_spoken": "December first",
+        # Live FragranceShop variation FS90750, Dec 1, 2026. Matches deals.json (checked 2026-11-30).
+        "speech": (
+            "Montblanc Legend. "
+            "The six point seven ounce bottle. "
+            "Fragrance Shop has it for fifty-four ninety-five. "
+            "The compare-at price is one hundred twenty-six dollars."
+        ),
+    },
+    {
+        "file": "carolina-herrera-very-good-girl-perfume-newformat.mp4",
+        "image": "site/media/products/carolina-herrera-very-good-girl-perfume.jpg",
+        "title": "Very Good Girl",
+        "line": "Eau de Parfum · 1.7 oz",
+        "price": "$80.95",
+        "was": "$125.00",
+        "knockout": True,
+        "checked": "Dec 1, 2026",
+        "checked_spoken": "December first",
+        # Live product page, Dec 1, 2026: $80.95, compare-at $125. deals.json still said $76.95.
+        "speech": (
+            "Carolina Herrera Very Good Girl. "
+            "The one point seven ounce bottle. "
+            "Fragrance Shop has it for eighty ninety-five. "
+            "The compare-at price is one hundred twenty-five dollars."
+        ),
+    },
+    {
+        "file": "dior-sauvage-elixir-cologne-newformat.mp4",
+        "image": "site/media/products/dior-sauvage-elixir-cologne.jpg",
+        "title": "Sauvage Elixir",
+        "line": "Eau de Parfum · 2.0 oz",
+        "price": "$162.95",
+        "was": "$193.00",
+        "knockout": False,
+        "checked": "Dec 1, 2026",
+        "checked_spoken": "December first",
+        # Live FragranceShop variation FS190134 for this product page, Dec 1, 2026: $162.95 vs $193.
+        # deals.json still said $159.95.
+        "speech": (
+            "Dior Sauvage Elixir. "
+            "The two ounce bottle. "
+            "Fragrance Shop has it for one hundred sixty-two ninety-five. "
+            "The compare-at price is one hundred ninety-three dollars."
         ),
     },
 ]
@@ -272,7 +347,7 @@ def card_product(product):
     center(draw, product["price"], price_y, display(108), GOLD)
     center(draw, "at FragranceShop", price_y + 130, sans(36, semibold=True), CREAM)
     center(draw, f"Compare-at {product['was']}", price_y + 184, sans(32), MUTED)
-    center(draw, "Price checked Nov 27, 2026 and may change", 1728, sans(28), MUTED)
+    center(draw, checked_line(product), 1728, sans(28), MUTED)
     center(draw, "ScentDealsDaily  ·  Ad", 1790, sans(26), GOLD)
     return image
 
@@ -289,7 +364,7 @@ def card_end(product):
     center(draw, product["price"], y + 40, display(120), GOLD)
     center(draw, f"Compare-at {product['was']}  ·  FragranceShop", y + 190, sans(34), MUTED)
     center(draw, "scentdealsdaily.com", 1500, display(52), CREAM)
-    center(draw, "Price checked Nov 27, 2026 and may change", 1620, sans(30), MUTED)
+    center(draw, checked_line(product), 1620, sans(30), MUTED)
     return image
 
 
@@ -343,9 +418,17 @@ def synth_click(path):
 
 
 # Spoken once at the end of every short, matching the end card.
-OUTRO = "Price checked November twenty-seventh. More at Scent Deals Daily dot com."
-TTS_VOICE = os.environ.get("SDD_TTS_VOICE", "en-US-AndrewNeural")
-TTS_RATE = os.environ.get("SDD_TTS_RATE", "-4%")
+def checked_line(product):
+    return f"Price checked {product.get('checked', 'Nov 27, 2026')} and may change"
+
+
+def outro_for(product):
+    spoken = product.get("checked_spoken", "November twenty-seventh")
+    return f"Price checked {spoken}. More at Scent Deals Daily dot com."
+
+
+TTS_VOICE = os.environ.get("SDD_TTS_VOICE", "en-US-BrianMultilingualNeural")
+TTS_RATE = os.environ.get("SDD_TTS_RATE", "-5%")
 # Voice cleanup: drop rumble, tame harsh "s" sounds, even out level, soft edges.
 VOICE_CHAIN = (
     "silenceremove=start_periods=1:start_threshold=-50dB,"
@@ -414,7 +497,7 @@ def render_product(product, work, out_dir=OUT_DIR):
     mid.save(mid_p)
     end.save(end_p)
     voice = os.path.join(work, stem + "-voice.wav")
-    speak(product["speech"] + " " + OUTRO, voice)
+    speak(product["speech"] + " " + outro_for(product), voice)
     voice_len = float(
         subprocess.check_output(
             ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", voice],
