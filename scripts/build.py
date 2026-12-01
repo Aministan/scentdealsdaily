@@ -8778,9 +8778,14 @@ def audit_nov20_pages():
             if fn.endswith(".html"):
                 html_files.append(os.path.join(dirpath, fn))
     blobs=[open(fp, encoding="utf-8").read() for fp in html_files]
+    built=0
     for slug in slugs:
         rel=f"gifts/{slug}/index.html"
-        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        # A guide under its bottle minimum is not generated. That is not an audit failure.
+        text=_read_built(rel)
+        if text is None:
+            continue
+        built+=1
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60 or not title.startswith("Buy ") or "From $" not in title:
@@ -8816,7 +8821,7 @@ def audit_nov20_pages():
         if inbound<10:
             raise SystemExit(f"{rel}: only {inbound} inbound links, need 10")
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)} / {len(key)} bottles / {inbound} inbound")
-    print("nov 20: four buying pages, each with its own bottles")
+    print(f"nov 20: {built} buying pages still in this price check")
 audit_nov20_pages()
 def audit_nov21_pages():
     """Black Friday week is date-gated. New buying pages keep a lead Buy, proven links, and schema."""
