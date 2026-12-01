@@ -9279,12 +9279,12 @@ audit_nov26_pages()
 def audit_nov27_pages():
     """Black Friday hubs lead with the proven bottle. New deal pages skip a missing SKU."""
     hubs=(
-        ("index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("men/index.html", "fs-jpg-le-male-le-parfum-4-2"),
+        ("index.html", "fs-jpg-le-male-elixir-parfum-4-2"),
+        ("men/index.html", "fs-jpg-le-male-elixir-parfum-4-2"),
         ("women/index.html", "fs-lancome-la-vie-est-belle-edp-3-4"),
-        ("black-friday-fragrance-deals/index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("gifts/index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("best-sellers/index.html", "fs-jpg-le-male-le-parfum-4-2"),
+        ("black-friday-fragrance-deals/index.html", "fs-jpg-le-male-elixir-parfum-4-2"),
+        ("gifts/index.html", "fs-jpg-le-male-elixir-parfum-4-2"),
+        ("best-sellers/index.html", "fs-jpg-le-male-elixir-parfum-4-2"),
     )
     for rel, deal_id in hubs:
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
