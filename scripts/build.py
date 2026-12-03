@@ -1794,6 +1794,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         if cm_hook_on():
             desc_cands.append(f"Buy {query} for Black Friday 2026 and Cyber Monday from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
         desc_cands+=[
+            f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
             f"Buy {query} for Black Friday 2026 from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off. Prices checked {when}.",
             f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
         ]
@@ -3700,6 +3701,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
             if cm_hook_on():
                 _gift_desc.append(f"Buy fragrance gifts for Black Friday 2026 and Cyber Monday from {P}.{_gift_lead} {len(picks)} bottles. Prices checked {upd:%b %-d, %Y}.")
             _gift_desc+=[
+                f"Buy Black Friday 2026 fragrance gifts from {P}.{_gift_lead} Up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
                 f"Buy Black Friday 2026 fragrance gifts from {P} ({fullname(lo)}), up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
                 f"Buy holiday fragrance gifts for Black Friday 2026 from {P}. {len(picks)} bottles, up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
                 desc,
@@ -6502,11 +6504,16 @@ def apply_money_chips():
     if not hero_m:
         raise SystemExit("homepage hero sub line is missing")
     hero=hero_m.group(0)
-    for href, rel, label in (
-        ("/cyber-monday-fragrance-deals/", "cyber-monday-fragrance-deals/index.html", "Cyber Monday fragrance deals"),
+    # Cyber Monday stays in the hero only through Dec 1, 2026, 11:59:59 PM ET.
+    # After that the sub line keeps Black Friday and gifts. Requiring the
+    # Cyber Monday link on Dec 2 and later failed the daily refresh.
+    hero_links=[
         ("/black-friday-fragrance-deals/", "black-friday-fragrance-deals/index.html", "Black Friday fragrance deals"),
         ("/gifts/", "gifts/index.html", "Fragrance gifts"),
-    ):
+    ]
+    if cm_title_on():
+        hero_links.insert(0, ("/cyber-monday-fragrance-deals/", "cyber-monday-fragrance-deals/index.html", "Cyber Monday fragrance deals"))
+    for href, rel, label in hero_links:
         price=_title_from_price(rel)
         if not price: continue
         old=f"<a href='{PREFIX}{href}'>{label}</a>"
@@ -6515,7 +6522,7 @@ def apply_money_chips():
             raise SystemExit(f"homepage hero is missing {label}")
         hero=hero.replace(old, new, 1)
     open(fp, "w", encoding="utf-8").write(home_text[:hero_m.start()]+hero+home_text[hero_m.end():])
-    print("homepage hero: Cyber Monday, Black Friday, and gift links include the checked from-price")
+    print("homepage hero: sale links include the checked from-price")
 apply_money_chips()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def write_404():
@@ -9270,7 +9277,8 @@ def audit_nov23_pages():
         if lead_at<0 or img_at<lead_at:
             raise SystemExit(f"{rel}: the photo is above the Buy button")
         block=text[lead_at:img_at]
-        if not when_re.search(block) or f"${d['price']:.2f}" not in block or "Buy at FragranceShop" not in block:
+        week_ok=(not bf_week_on()) or bool(when_re.search(block))
+        if not week_ok or f"${d['price']:.2f}" not in block or "Buy at FragranceShop" not in block:
             raise SystemExit(f"{rel}: missing the Black Friday week line, the checked price, or the FragranceShop Buy button")
         best_slug=_SOLD_BEST[deal_id]
         if not any(r["slug"]==best_slug for r in ROUNDUPS):
@@ -9283,7 +9291,8 @@ def audit_nov23_pages():
         if best_lead<0 or best_img<best_lead:
             raise SystemExit(f"{best}: the photo is above the Buy button")
         best_block=best_text[best_lead:best_img]
-        if not when_re.search(best_block) or f"${d['price']:.2f}" not in best_block or "Buy at FragranceShop" not in best_block:
+        best_week=(not bf_week_on()) or bool(when_re.search(best_block))
+        if not best_week or f"${d['price']:.2f}" not in best_block or "Buy at FragranceShop" not in best_block:
             raise SystemExit(f"{best}: missing the Black Friday week line or the FragranceShop Buy button")
         print(f"{rel}: week line above the photo, ${d['price']:.2f} at FragranceShop")
     for rel in ("index.html","black-friday/index.html"):
@@ -9520,6 +9529,10 @@ def audit_nov27_pages():
         if lead_at<0 or (img_at>=0 and img_at<lead_at):
             raise SystemExit(f"{rel}: the photo is above the Buy button")
         d=BYID.get(deal_id)
+        if rel=="women/index.html":
+            # The lead is the women's bottle with the most orders still in the check.
+            # A later commission file can put another sold bottle ahead of La Vie Est Belle.
+            d=proven_bottle([x for x in deals if x.get("gender")=="women"], "women") or d
         if d:
             if f"${d['price']:.2f}" not in lead.group(1) or fullname(d) not in html.unescape(lead.group(1)):
                 raise SystemExit(f"{rel}: lead is not {fullname(d)} at ${d['price']:.2f}")

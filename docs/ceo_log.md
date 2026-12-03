@@ -1,5 +1,9 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-03 (Thu) — daily refresh can build after Cyber Monday
+
+The homepage hero only links Cyber Monday fragrance deals through Dec 1, 2026, 11:59:59 PM ET. The from-price check was still requiring that link on Dec 2 and Dec 3, so both daily-refresh runs exited 1 before Pages deployed. The check now requires the Cyber Monday hero link only while `cm_title_on()` is true. Black Friday fragrance deals and fragrance gifts stay in the hero. The sold-bottle audit still requires the checked price and the FragranceShop Buy button above the photo. It requires the "Black Friday week price" line only while `bf_week_on()` is true. /women/ leads with the women's bottle that has the most orders still in the check, and that lead price is in the meta. The gifts hub meta names its lead price too. No prices were edited. A local build on the Dec 3 deals file exited 0.
+
 ## 2026-12-01 (Tue) — optimizer: RM-06 unit prices + conversion polish
 
 **Refresh status:** origin/main at the start of this pass was 1cea8575 "daily refresh". data/deals.json is stamped 2026-12-01T14:54:37Z. This pass did not edit prices and did not re-fetch prices. FS191154 (Le Male Le Parfum) is not in this check. The build skips that bottle. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
