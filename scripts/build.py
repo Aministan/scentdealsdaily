@@ -54,6 +54,7 @@ def gift_noindex(slug):
     return bool(slug) and slug in GIFT_NOINDEX
 # Related-link rail on each /gifts/ page. Indexed, proven, or Search Console pages only.
 GIFT_RELATED_RAIL=(
+    "christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100",
     "for-him","for-her","le-male-christmas-gifts","la-vie-est-belle-christmas-gifts",
     "good-girl-perfume-gift-deals","best-selling-colognes-2026","christmas-cologne-gifts-under-100",
     "christmas-perfume-gifts-under-100","luxury-fragrance-gifts","stocking-stuffer-minis",
@@ -823,9 +824,9 @@ def itemlist(ds,name):
 deals=D["deals"]
 _merchant_moves=merchants.apply_rows(deals)+merchants.apply_rows(D.get("dupes") or [])
 if _merchant_moves:
-    print(f"merchant order: buy button moved on {_merchant_moves} bottles (within $2, higher commission)")
+    print(f"merchant order: buy button moved on {_merchant_moves} bottles (within 5%, higher commission)")
 else:
-    print("merchant order: no buy button moved (no two affiliate prices within $2)")
+    print("merchant order: no buy button moved (no two affiliate prices within 5%)")
 BYID={d['id']:d for d in deals}
 # ---- roundups (/best/...) and dupe hubs (/dupes/<hub>/): data-driven so they survive the daily rebuild ----
 U50="the price must be under $50 right now"
@@ -1069,7 +1070,12 @@ _NOV26_GIFTS=(
     "cyber-monday-famous-fragrance-deals",
     "best-selling-perfume-deals-black-friday",
 )
-_NEW_GIFT_SLUGS=_NOV26_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30")
+_DEC3_GIFTS=(
+    "christmas-fragrance-gifts-for-her",
+    "christmas-fragrance-gifts-for-him",
+    "best-fragrance-gifts-under-100",
+)
+_NEW_GIFT_SLUGS=_DEC3_GIFTS+_NOV26_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30")
 _PRIORITY_GIFT_SLUGS=_NEW_GIFT_SLUGS+("christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","christmas-perfume-gifts-for-sister","winter-cologne-gifts","black-friday-gift-sets","christmas-cologne-gift-sets","christmas-perfume-gift-sets","white-elephant-fragrances-under-25","fragrance-gifts-for-him-under-25")
 _guide_chip={g["slug"]: (g.get("chip") or g["title"]) for g in GIFT_GUIDES}
 SEO_GIFTS=[(slug, _guide_chip[slug]) for slug in _NEW_GIFT_SLUGS if slug in _guide_chip]+[
@@ -1101,7 +1107,7 @@ VS_PAGES=[]
 # (relative path, deal) for each /fragrance/ page this build wrote.
 FRAGRANCE_PAGES=[]
 # Compact homepage set. Titles come from GIFT_SUBPAGES, not from this tuple.
-HOME_GIFT_SLUGS=("paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","for-him","for-her","under-50","holiday-gift-sets","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","christmas-perfume-gifts-for-sister","winter-cologne-gifts","black-friday-gift-sets","perfume-gifts-for-her-under-50","perfume-gifts-for-her-under-30","best-mens-cologne-under-40","christmas-gift-sets-under-50","christmas-cologne-gift-sets","christmas-perfume-gift-sets","white-elephant-fragrances-under-25","fragrance-gifts-for-him-under-25","fragrance-gifts-for-teens","fragrance-gifts-for-coworkers-under-40","fragrance-gifts-for-teachers-under-40","fragrance-gifts-for-college-students","fragrance-gifts-for-boss","stocking-stuffer-fragrances","perfume-gifts-for-wife","cologne-gifts-for-husband","perfume-gifts-for-grandma","perfume-gifts-for-aunt","cologne-gifts-for-grandpa","cologne-gifts-for-uncle","perfume-gifts-for-sister","perfume-gifts-for-niece","perfume-gifts-for-daughter","cologne-gifts-for-brother","cologne-gifts-for-nephew","cologne-gifts-for-son","perfume-gifts-for-best-friend","perfume-gifts-for-mother-in-law","cologne-gifts-for-father-in-law","his-and-hers-fragrance-gifts","hanukkah-fragrance-gifts","fragrance-gifts-for-new-mom","perfume-gifts-for-granddaughter","cologne-gifts-for-grandson","cologne-gifts-for-new-dad","perfume-gifts-for-mom-under-50","christmas-cologne-gifts-for-dad","cologne-gifts-for-teen-boys","perfume-gifts-for-teen-girls","cologne-gifts-for-stepdad","fragrance-gifts-for-couples","perfume-gifts-for-stepmom","christmas-perfume-gifts-for-wife","perfume-gifts-for-daughter-in-law","cologne-gifts-for-son-in-law","christmas-cologne-gifts-for-husband","classic-cologne-gifts","christmas-cologne-gifts-for-boyfriend","christmas-perfume-gifts-for-girlfriend","christmas-cologne-gifts-for-him","christmas-perfume-gifts-for-her","best-selling-colognes-2026","best-selling-perfumes-2026","cologne-gifts-for-brother-in-law","perfume-gifts-for-sister-in-law","perfume-gifts-for-hostess")
+HOME_GIFT_SLUGS=("christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","for-him","for-her","under-50","holiday-gift-sets","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","christmas-perfume-gifts-for-sister","winter-cologne-gifts","black-friday-gift-sets","perfume-gifts-for-her-under-50","perfume-gifts-for-her-under-30","best-mens-cologne-under-40","christmas-gift-sets-under-50","christmas-cologne-gift-sets","christmas-perfume-gift-sets","white-elephant-fragrances-under-25","fragrance-gifts-for-him-under-25","fragrance-gifts-for-teens","fragrance-gifts-for-coworkers-under-40","fragrance-gifts-for-teachers-under-40","fragrance-gifts-for-college-students","fragrance-gifts-for-boss","stocking-stuffer-fragrances","perfume-gifts-for-wife","cologne-gifts-for-husband","perfume-gifts-for-grandma","perfume-gifts-for-aunt","cologne-gifts-for-grandpa","cologne-gifts-for-uncle","perfume-gifts-for-sister","perfume-gifts-for-niece","perfume-gifts-for-daughter","cologne-gifts-for-brother","cologne-gifts-for-nephew","cologne-gifts-for-son","perfume-gifts-for-best-friend","perfume-gifts-for-mother-in-law","cologne-gifts-for-father-in-law","his-and-hers-fragrance-gifts","hanukkah-fragrance-gifts","fragrance-gifts-for-new-mom","perfume-gifts-for-granddaughter","cologne-gifts-for-grandson","cologne-gifts-for-new-dad","perfume-gifts-for-mom-under-50","christmas-cologne-gifts-for-dad","cologne-gifts-for-teen-boys","perfume-gifts-for-teen-girls","cologne-gifts-for-stepdad","fragrance-gifts-for-couples","perfume-gifts-for-stepmom","christmas-perfume-gifts-for-wife","perfume-gifts-for-daughter-in-law","cologne-gifts-for-son-in-law","christmas-cologne-gifts-for-husband","classic-cologne-gifts","christmas-cologne-gifts-for-boyfriend","christmas-perfume-gifts-for-girlfriend","christmas-cologne-gifts-for-him","christmas-perfume-gifts-for-her","best-selling-colognes-2026","best-selling-perfumes-2026","cologne-gifts-for-brother-in-law","perfume-gifts-for-sister-in-law","perfume-gifts-for-hostess")
 def register_gift_subpage(slug, title):
     if not slug or not str(title or "").strip():
         raise SystemExit("gift guide missing a slug or page title")
@@ -1455,6 +1461,47 @@ def cm_title_on(now=None):
     start=datetime.datetime(2026, 11, 29, 0, 0, 0, tzinfo=ET)
     end=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
+def holiday_gift_on(now=None):
+    """Christmas and December gift wording: Dec 2, 2026 through Jan 6, 2027, Eastern Time.
+
+    The Cyber Monday title window ends Dec 1. This window starts the next morning
+    so the daily refresh does not put Black Friday or Cyber Monday back into the
+    homepage, the gender hubs, best sellers, or the Le Male titles. Jan 6 is the
+    last day. After that those titles stay evergreen and do not say Black Friday.
+    Prices stay the checked deals.json prices.
+    """
+    now=now or _promo_now()
+    start=datetime.datetime(2026, 12, 2, 0, 0, 0, tzinfo=ET)
+    end=datetime.datetime(2027, 1, 6, 23, 59, 59, tzinfo=ET)
+    return start<=now<=end
+ARCHIVE_TARGETS={
+    "black-friday-fragrance-deals/index.html": "/",
+    "cyber-monday-fragrance-deals/index.html": "/",
+    "black-friday-cologne-deals/index.html": "/men/",
+    "black-friday-perfume-deals/index.html": "/women/",
+    "cyber-monday-cologne-deals/index.html": "/men/",
+    "cyber-monday-perfume-deals/index.html": "/women/",
+    "black-friday-fragrance-deals-under-30/index.html": "/",
+    "black-friday/index.html": "/",
+}
+def archive_canonical(rel):
+    """After the sale, Black Friday and Cyber Monday URLs point at the evergreen hub."""
+    if not holiday_gift_on():
+        return None
+    target=ARCHIVE_TARGETS.get(rel)
+    if not target:
+        return None
+    return f"{BASE}{PREFIX}{target}"
+def archive_note(kind="bf"):
+    """Dated label for a sale URL. The checked prices stay on the page."""
+    if not holiday_gift_on():
+        return ""
+    if kind=="cm":
+        text="Past event. Cyber Monday 2026 ended November 30. The prices below are the ones we checked, not a Cyber Monday sale."
+    else:
+        text="Past event. Black Friday 2026 ended November 27. Cyber Monday 2026 ended November 30. The prices below are the ones we checked, not a Black Friday sale."
+    return (f"<div class='box'><p><b>{e(text)}</b> Current Christmas and December gift deals are on the "
+            f"<a href='{PREFIX}/'>homepage</a>.</p></div>")
 def promo_groups(now=None):
     """Active offers are inside start/end. Later offers have not started. Ended offers are omitted."""
     now=now or _promo_now()
@@ -1516,11 +1563,13 @@ def promo_upcoming():
         items.append(f"<li><span class='meta'>{e(_promo_dates(row))}</span> "+ext_a(landing, e(row["text"].strip()), placement="link")+where_bit+"</li>")
     return "<section class='box' id='perfumania-offers'><h2 style='margin-top:0'>Upcoming Perfumania offers</h2><ul>"+"".join(items)+"</ul></section>"
 def fs_sale_banner():
-    """Slim sitewide link. Hidden after December 1, 2026, 11:59 PM ET.
+    """Slim sitewide link.
 
-    During the Cyber Monday title window the banner names that page.
-    Before November 29 it stays the Black Friday picks link.
+    Cyber Monday through Dec 1. Christmas and December gift wording from Dec 2
+    through Jan 6. Before November 29 it stays the Black Friday picks link.
     """
+    if holiday_gift_on():
+        return f"<p class='bf-banner'><a href='{PREFIX}/gifts/'>Christmas fragrance gifts for December 2026</a></p>"
     if _promo_now()>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
     if cm_title_on():
         return f"<p class='bf-banner'><a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a></p>"
@@ -1561,7 +1610,8 @@ def fs_bf_section():
             +f"<p class='pick-price'><span class='price'>${d['price']:.2f}</span> <span class='was'>${d['was']:.2f}</span>{unit_bits(d)}</p>"
             +ext_a(d["url"], "Buy at "+e(d["retailer"]), cls="btn", placement="grid", product=frag_slug(d))
             +"</article>")
-    return ("<section class='fs-bf-picks' id='fs-bf-picks'><h2>FragranceShop Black Friday picks</h2>"
+    _pick_h="FragranceShop Christmas picks" if holiday_gift_on() else "FragranceShop Black Friday picks"
+    return (f"<section class='fs-bf-picks' id='fs-bf-picks'><h2>{_pick_h}</h2>"
             f"<p class='meta'>Proven sellers first, then the steepest checked FragranceShop discounts. Price checked {e(upd_h)}.</p>"
             +"<div class='fs-picks'>"+"".join(bits)+"</div></section>")
 use_sid("home")
@@ -1571,38 +1621,69 @@ _home_when=f"{upd:%b %-d, %Y}"
 _home_desc_cands=[]
 _home_proven=proven_bottle(deals)
 _home_lead=f"${_home_proven['price']:.2f}" if _home_proven else ""
+if holiday_gift_on() and _home_lead:
+    _home_desc_cands.append(f"Buy Christmas fragrance gifts for December 2026 from ${_home_lo:.2f}. Lead {_home_lead}. Prices checked {_home_when}.")
+    _home_desc_cands.append(f"Buy December 2026 Christmas perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}.")
 if cm_hook_on() and _home_lead:
     _home_desc_cands.append(f"Buy Black Friday 2026 and Cyber Monday perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. Prices checked {_home_when}.")
-if _home_lead:
+if bf_week_on() and _home_lead:
     _home_desc_cands.append(f"Buy Black Friday 2026 perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}.")
 _home_desc_cands+=[
-    f"Buy Black Friday 2026 perfume and cologne from ${_home_lo:.2f}, up to {_home_mx}% off. {len(deals)} deals. Prices checked {_home_when}.",
+    f"Buy Christmas fragrance gifts for December 2026 from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}." if _home_lead else "",
+    f"Buy December 2026 perfume and cologne from ${_home_lo:.2f}, up to {_home_mx}% off. {len(deals)} deals. Prices checked {_home_when}.",
     f"Buy {len(deals)} perfume and cologne deals from ${_home_lo:.2f}, up to {_home_mx}% off. Prices checked {_home_when}.",
     f"Buy designer perfume and cologne from ${_home_lo:.2f}, up to {_home_mx}% off. Prices checked {_home_when}.",
 ]
-_home_desc=fit(_home_desc_cands,160)
+_home_desc=fit([c for c in _home_desc_cands if c],160)
 if not (70<=len(_home_desc)<=160) or "Prices checked" not in _home_desc or _home_when not in _home_desc or f"${_home_lo:.2f}" not in _home_desc:
     raise SystemExit(f"homepage meta is {len(_home_desc)} chars or misses the price or the check date ({_home_desc})")
+if holiday_gift_on() and ("Christmas" not in _home_desc or "December" not in _home_desc):
+    raise SystemExit(f"homepage meta missed Christmas or December ({_home_desc})")
 _home_titles=[]
 if cm_title_on():
     _home_titles.append(f"Buy Fragrance Deals Cyber Monday 2026: From ${_home_lo:.2f}")
+if bf_week_on():
+    _home_titles.append(f"Buy Fragrance Deals Black Friday 2026: From ${_home_lo:.2f}")
+elif holiday_gift_on():
+    _home_titles.append(f"Buy Christmas Fragrance Deals December 2026: From ${_home_lo:.2f}")
+    _home_titles.append(f"Buy December 2026 Fragrance Gifts: From ${_home_lo:.2f}")
 _home_titles+=[
-    f"Buy Fragrance Deals Black Friday 2026: From ${_home_lo:.2f}",
     f"Buy Fragrance Deals Today: From ${_home_lo:.2f} ({_home_mx}% Off)",
     f"Fragrance Deals Today: From ${_home_lo:.2f} ({_home_mx}% Off)",
 ]
-if cm_title_on():
+def _ready_gift(slug, label):
+    if any(g["slug"]==slug and g.get("picks") for g in GIFT_GUIDES):
+        return f"<a href='{PREFIX}/gifts/{slug}/'>{label}</a>"
+    return ""
+if holiday_gift_on():
+    _home_bits=[b for b in (
+        _ready_gift("christmas-fragrance-gifts-for-her","Christmas gifts for her"),
+        _ready_gift("christmas-fragrance-gifts-for-him","Christmas gifts for him"),
+        _ready_gift("best-fragrance-gifts-under-100","Fragrance gifts under $100"),
+        f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>",
+        f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>",
+        f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>",
+        f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
+    ) if b]
+    _home_sale=" · ".join(_home_bits)
+    _home_h1="Christmas fragrance gifts for December 2026"
+elif cm_title_on():
     _home_sale=(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
                 f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
                 f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a> · "
                 f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
+    _home_h1="Today's best designer fragrance deals"
 else:
     _home_sale=(f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
                 f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a> · "
                 f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
-page("index.html",fit(_home_titles),
+    _home_h1="Today's best designer fragrance deals"
+_home_title=fit(_home_titles)
+if holiday_gift_on() and ("Christmas" not in _home_title or "December" not in _home_title):
+    raise SystemExit(f"homepage title missed Christmas or December ({_home_title})")
+page("index.html",_home_title,
  _home_desc,
- f"<h1>Today's best designer fragrance deals</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
+ f"<h1>{e(_home_h1)}</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
  +lead_offer(deals, prefer=proven_bottle(deals))
  +proven_picks_html()
@@ -1703,6 +1784,16 @@ def holiday_ctr_meta(blurb, rows):
         raise SystemExit(f"Black Friday meta for {blurb} does not fit ({[len(c) for c in cands]})")
     return desc
 def season_links_text():
+    if holiday_gift_on():
+        bits=[b for b in (
+            _ready_gift("christmas-fragrance-gifts-for-her","Christmas gifts for her"),
+            _ready_gift("christmas-fragrance-gifts-for-him","Christmas gifts for him"),
+            _ready_gift("best-fragrance-gifts-under-100","Fragrance gifts under $100"),
+        ) if b]
+        bits.append(f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>")
+        bits.append(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>")
+        bits.append(f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>")
+        return " · ".join(bits)
     cm=""
     if cm_title_on():
         cm=f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
@@ -1723,8 +1814,8 @@ def veterans_banner():
             "</p></div>")
 # gender/category pages
 _GENDER_FOCUS={
- "men":(("le-male-le-parfum-or-elixir","Le Male Le Parfum or Elixir"),("christmas-cologne-gifts-for-dad-under-100","Christmas cologne for dad under $100"),("best-selling-mens-cologne-black-friday","Best-selling men's cologne for Black Friday"),("cologne-gifts-for-him-under-100","Cologne gifts for him under $100"),("cologne-gifts-for-husband-under-100","Cologne gifts for husband under $100"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("paco-rabanne-christmas-gifts","Paco Rabanne Christmas gifts"),("1-million-christmas-cologne-deals","1 Million cologne deals"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("christmas-cologne-gifts-under-50","Christmas cologne gifts under $50"),("christmas-gift-sets-for-men-under-100","Christmas gift sets for men under $100"),("stocking-stuffers-for-men","Stocking stuffers for men"),("black-friday-designer-cologne","Black Friday designer cologne deals"),("christmas-cologne-gifts-under-100","Christmas cologne gifts under $100")),
- "women":(("la-vie-est-belle-black-friday-deal","La Vie Est Belle Black Friday deal"),("good-girl-vs-la-vie-est-belle","Good Girl vs La Vie Est Belle"),("cyber-monday-womens-perfume-under-100","Cyber Monday women's perfume under $100"),("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("good-girl-black-friday-deal","Good Girl Black Friday deal"),("perfume-gifts-for-wife-under-100","Perfume gifts for wife under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("la-vie-est-belle-christmas-gifts","La Vie Est Belle Christmas gifts"),("good-girl-perfume-gift-deals","Good Girl perfume gift deals"),("best-selling-womens-perfume-gifts-under-100","Best-selling women's perfume gifts under $100"),("christmas-perfume-gifts-under-50","Christmas perfume gifts under $50"),("christmas-gift-sets-for-her-under-50","Christmas gift sets for her under $50"),("stocking-stuffers-for-her","Stocking stuffers for her"),("perfume-gifts-for-her-under-25","Perfume gifts for her under $25"),("christmas-perfume-gifts-under-100","Christmas perfume gifts under $100"),("black-friday-luxury-perfume","Black Friday luxury perfume deals"),("cyber-monday-perfume-gift-sets","Cyber Monday perfume gift sets for her")),
+ "men":(("christmas-fragrance-gifts-for-him","Christmas fragrance gifts for him"),("best-fragrance-gifts-under-100","Best fragrance gifts under $100"),("le-male-le-parfum-or-elixir","Le Male Le Parfum or Elixir"),("christmas-cologne-gifts-for-dad-under-100","Christmas cologne for dad under $100"),("best-selling-mens-cologne-black-friday","Best-selling men's cologne for Black Friday"),("cologne-gifts-for-him-under-100","Cologne gifts for him under $100"),("cologne-gifts-for-husband-under-100","Cologne gifts for husband under $100"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("paco-rabanne-christmas-gifts","Paco Rabanne Christmas gifts"),("1-million-christmas-cologne-deals","1 Million cologne deals"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("christmas-cologne-gifts-under-50","Christmas cologne gifts under $50"),("christmas-gift-sets-for-men-under-100","Christmas gift sets for men under $100"),("stocking-stuffers-for-men","Stocking stuffers for men"),("black-friday-designer-cologne","Black Friday designer cologne deals"),("christmas-cologne-gifts-under-100","Christmas cologne gifts under $100")),
+ "women":(("christmas-fragrance-gifts-for-her","Christmas fragrance gifts for her"),("best-fragrance-gifts-under-100","Best fragrance gifts under $100"),("la-vie-est-belle-black-friday-deal","La Vie Est Belle Black Friday deal"),("good-girl-vs-la-vie-est-belle","Good Girl vs La Vie Est Belle"),("cyber-monday-womens-perfume-under-100","Cyber Monday women's perfume under $100"),("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("good-girl-black-friday-deal","Good Girl Black Friday deal"),("perfume-gifts-for-wife-under-100","Perfume gifts for wife under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("la-vie-est-belle-christmas-gifts","La Vie Est Belle Christmas gifts"),("good-girl-perfume-gift-deals","Good Girl perfume gift deals"),("best-selling-womens-perfume-gifts-under-100","Best-selling women's perfume gifts under $100"),("christmas-perfume-gifts-under-50","Christmas perfume gifts under $50"),("christmas-gift-sets-for-her-under-50","Christmas gift sets for her under $50"),("stocking-stuffers-for-her","Stocking stuffers for her"),("perfume-gifts-for-her-under-25","Perfume gifts for her under $25"),("christmas-perfume-gifts-under-100","Christmas perfume gifts under $100"),("black-friday-luxury-perfume","Black Friday luxury perfume deals"),("cyber-monday-perfume-gift-sets","Cyber Monday perfume gift sets for her")),
  "unisex":(("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("black-friday-unisex-fragrance-deals","Black Friday unisex fragrance deals"),),
 }
 _built_gift_slugs={g["slug"] for g in GIFT_GUIDES if g.get("picks")}
@@ -1764,20 +1855,37 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
                 f"Buy {label} Cyber Monday 2026: From ${lo_p:.2f} ({mx}% Off)",
                 f"Buy {label} Cyber Monday 2026: From ${lo_p:.2f}",
             ]
+        if bf_week_on():
+            title_cands+=[
+                f"Buy {label} Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
+                f"Buy {label} Black Friday 2026: From ${lo_p:.2f}",
+            ]
+        elif holiday_gift_on():
+            title_cands+=[
+                f"Buy Men's Cologne Christmas 2026: From ${lo_p:.2f} ({mx}% Off)",
+                f"Buy Christmas Cologne December 2026: From ${lo_p:.2f} ({mx}% Off)",
+            ]
         title_cands+=[
-            f"Buy {label} Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
-            f"Buy {label} Black Friday 2026: From ${lo_p:.2f}",
+            f"Buy {label} Deals {mon}: From ${lo_p:.2f} ({mx}% Off)",
+            f"Buy {label}: From ${lo_p:.2f} ({mx}% Off)",
         ]
         desc_cands=[]
         _lead_bit=f" Lead ${hub_lead['price']:.2f}." if hub_lead else ""
+        if holiday_gift_on():
+            desc_cands.append(f"Buy Christmas cologne gifts for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
         if cm_hook_on():
             desc_cands.append(f"Buy {query} for Black Friday 2026 and Cyber Monday from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
+        if bf_week_on():
+            desc_cands+=[
+                f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
+                f"Buy {query} for Black Friday 2026 from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off. Prices checked {when}.",
+                f"Buy men's cologne for Black Friday 2026 from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
+            ]
         desc_cands+=[
-            f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
-            f"Buy {query} for Black Friday 2026 from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off. Prices checked {when}.",
-            f"Buy men's cologne for Black Friday 2026 from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
+            f"Buy men's cologne for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
+            f"Buy men's cologne from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
         ]
-        hook="Cyber Monday 2026" if cm_title_on() else "Black Friday 2026"
+        hook="Cyber Monday 2026" if cm_title_on() else ("Black Friday 2026" if bf_week_on() else ("Christmas 2026" if holiday_gift_on() else mon))
     elif g=="women":
         title_cands=[]
         if cm_title_on():
@@ -1785,20 +1893,37 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
                 f"Buy Women's Perfume Cyber Monday 2026: From ${lo_p:.2f} ({mx}% Off)",
                 f"Buy Perfume Cyber Monday 2026: From ${lo_p:.2f} ({mx}% Off)",
             ]
+        if bf_week_on():
+            title_cands+=[
+                f"Buy Women's Perfume Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
+                f"Buy Perfume Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
+            ]
+        elif holiday_gift_on():
+            title_cands+=[
+                f"Buy Women's Perfume Christmas 2026: From ${lo_p:.2f} ({mx}% Off)",
+                f"Buy Christmas Perfume December 2026: From ${lo_p:.2f} ({mx}% Off)",
+            ]
         title_cands+=[
-            f"Buy Women's Perfume Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
-            f"Buy Perfume Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
+            f"Buy {label} Deals {mon}: From ${lo_p:.2f} ({mx}% Off)",
+            f"Buy {label}: From ${lo_p:.2f} ({mx}% Off)",
         ]
         desc_cands=[]
         _lead_bit=f" Lead ${hub_lead['price']:.2f}." if hub_lead else ""
+        if holiday_gift_on():
+            desc_cands.append(f"Buy Christmas perfume gifts for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
         if cm_hook_on():
             desc_cands.append(f"Buy {query} for Black Friday 2026 and Cyber Monday from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
+        if bf_week_on():
+            desc_cands+=[
+                f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
+                f"Buy {query} for Black Friday 2026 from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off. Prices checked {when}.",
+                f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
+            ]
         desc_cands+=[
-            f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
-            f"Buy {query} for Black Friday 2026 from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off. Prices checked {when}.",
-            f"Buy {query} for Black Friday 2026 from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
+            f"Buy women's perfume for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
+            f"Buy women's perfume from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
         ]
-        hook="Cyber Monday 2026" if cm_title_on() else "Black Friday 2026"
+        hook="Cyber Monday 2026" if cm_title_on() else ("Black Friday 2026" if bf_week_on() else ("Christmas 2026" if holiday_gift_on() else mon))
     else:
         title_cands=[
             f"Buy {label} Deals {mon}: From ${lo_p:.2f} ({mx}% Off)",
@@ -1807,8 +1932,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
             f"{label} Deals: From ${lo_p:.2f} ({mx}% Off)",
         ]
         desc_cands=[
-            f"Buy {query} from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off before Black Friday. Prices checked {when}.",
-            f"Buy {query} from ${lo_p:.2f}. Up to {mx}% off before Black Friday. Prices checked {when}.",
+            f"Buy {query} from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off for Christmas and December. Prices checked {when}." if holiday_gift_on() else f"Buy {query} from ${lo_p:.2f} ({fullname(lo)}). Up to {mx}% off before Black Friday. Prices checked {when}.",
+            f"Buy {query} from ${lo_p:.2f}. Up to {mx}% off for December 2026. Prices checked {when}." if holiday_gift_on() else f"Buy {query} from ${lo_p:.2f}. Up to {mx}% off before Black Friday. Prices checked {when}.",
             f"Shop {query} from ${lo_p:.2f} ({fullname(lo)}). Buy now, up to {mx}% off. Prices checked {when}.",
             f"Buy {query} from ${lo_p:.2f}. Up to {mx}% off. {len(ds)} bottles. Prices checked {when}.",
             f"Shop {label.lower()} from ${lo_p:.2f}, up to {mx}% off. Prices checked {when}.",
@@ -1820,8 +1945,10 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         raise SystemExit(f"/{g}/: title is {len(gtitle)} chars or misses Buy, month, price, or percent ({gtitle})")
     if not (70<=len(gdesc)<=155) or f"${lo_p:.2f}" not in gdesc or f"{mx}%" not in gdesc or "Prices checked" not in gdesc or when not in gdesc:
         raise SystemExit(f"/{g}/: meta is {len(gdesc)} chars or misses price, percent, or the check date ({gdesc})")
-    if g in ("men","women") and "Black Friday 2026" not in gdesc:
+    if g in ("men","women") and (cm_title_on() or bf_week_on()) and "Black Friday 2026" not in gdesc:
         raise SystemExit(f"/{g}/: meta is missing Black Friday 2026 ({gdesc})")
+    if g in ("men","women") and holiday_gift_on() and ("Christmas" not in gdesc or "December" not in gdesc):
+        raise SystemExit(f"/{g}/: meta is missing Christmas or December ({gdesc})")
     if g in ("men","women") and cm_hook_on() and "Cyber Monday" not in gdesc:
         raise SystemExit(f"/{g}/: meta is missing Cyber Monday ({gdesc})")
     size_bit=f" ({sz(lo['size'])})" if lo.get("size") else ""
@@ -1837,7 +1964,13 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     faq_html="<section class='box'><h2 style='margin-top:0'>FAQ</h2>"+"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in faqs)+"</section>"
     focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs]
     focus_html=("<p>"+" ".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(text)}</a>." for slug, text in focus)+"</p>") if focus else ""
-    sub_links=(f" {season_links_text()}." if g=="men" or cm_title_on() else "")
+    sub_links=(f" {season_links_text()}." if g=="men" or cm_title_on() or holiday_gift_on() else "")
+    if holiday_gift_on() and g=="men":
+        h1_text="Christmas cologne gifts for December 2026"
+    elif holiday_gift_on() and g=="women":
+        h1_text="Christmas perfume gifts for December 2026"
+    else:
+        h1_text=f"{label} deals"
     fold_html=fs_fold_html(ds, _gender_pins)
     if hub_lead:
         button_line=f"The button above is {fullname(hub_lead)} at ${hub_lead['price']:.2f}, a bottle shoppers have bought here."
@@ -1848,7 +1981,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     grid_attr=" data-sort-grid" if g in ("men","women") else ""
     page(f"{g}/index.html",gtitle,
       gdesc,
-      f"<h1>{label} deals</h1><p class='sub'>Prices checked {e(when)}.{sub_links}</p>"
+      f"<h1>{h1_text}</h1><p class='sub'>Prices checked {e(when)}.{sub_links}</p>"
       +lead_offer(ds, prefer=hub_lead)
       +(proven_picks_html() if g=="men" else "")
       +"<!--proven-also-->"
@@ -2070,7 +2203,7 @@ page("sponsor/index.html",f"Advertise on {NAME}: Featured Fragrance Deals","Reac
 <p>Contact: <a href="mailto:hello@scentdealsdaily.com">hello@scentdealsdaily.com</a> (pricing on request).</p></div>""")
 page("disclosure/index.html",fit(["Affiliate Disclosure: Commissions at No Extra Cost",f"Affiliate Disclosure | {NAME}"]),"How ScentDealsDaily earns money: retailer affiliate commissions at no extra cost to you and clearly labeled sponsored spots. Deals are always ranked by % off.",
  """<h1>Affiliate disclosure</h1><div class='box'><p>We may earn a commission when you buy through our links, at no extra cost to you.</p>
-<p>Some links on this site are affiliate links, including links to Perfumania, FragranceShop, and FragranceNet. If you buy through them, we may earn a commission at no extra cost to you. This never changes which deals we list. When the same sealed bottle is in stock at more than one of these stores and the higher price is within $2 of the cheapest, the buy button goes to the higher-commission store. A wider gap keeps the lower price. The other stores are noted beside it.</p>
+<p>Some links on this site are affiliate links, including links to Perfumania, FragranceShop, and FragranceNet. If you buy through them, we may earn a commission at no extra cost to you. This never changes which deals we list. When the same sealed bottle is in stock at more than one of these stores and the higher price is within 5% of the cheapest, the buy button goes to the higher-commission store. A wider gap keeps the lower price. The other stores are noted beside it.</p>
 <p>Men's cologne gift pages may include a sponsored link to Simpletics, a men's hair-styling kit (sea salt spray, texture powder, and hair clay). That link is labeled Sponsored. It does not change the fragrance prices.</p>
 <p>As an Amazon Associate we may earn from qualifying purchases (once enrolled). Sponsored placements are always labeled "Sponsored".</p>
 <p>"Was" prices are the retailer's own listed compare-at / retail price at the time we checked. Prices and stock change; always confirm at checkout.</p></div>""")
@@ -2116,7 +2249,7 @@ print(len(PAGES),"pages ->",OUT)
 def comprows(d):
     """Comparison rows. A missing price is skipped.
 
-    When two approved merchants are within $2, the higher-commission store is
+    When two approved merchants are within 5%, the higher-commission store is
     first. A wider gap keeps the lower price first. The lowest badge stays on
     the lowest price.
     """
@@ -2658,8 +2791,11 @@ def proven_help(d):
         (f"What does {short} smell like?", copy["smell"]),
         (f"When is {short} a good gift?", copy["occasion"]),
         (copy["set_q"], copy["set_a"]),
-        (f"Is {short} on sale for Black Friday?",
-         f"The price on this page is the daily check, ${d['price']:.2f} at {d['retailer']} as of {upd_h}. The Black Friday pages use that same check. They do not add a second price."),
+        ((f"Is {short} a Christmas gift in December 2026?",
+          f"The price on this page is the daily check, ${d['price']:.2f} at {d['retailer']} as of {upd_h}. Black Friday 2026 ended November 27 and Cyber Monday 2026 ended November 30. Those archive pages use this same check. They do not add a second price.")
+         if holiday_gift_on() and seller_line(d)=="le-male" else
+         (f"Is {short} on sale for Black Friday?",
+          f"The price on this page is the daily check, ${d['price']:.2f} at {d['retailer']} as of {upd_h}. The Black Friday pages use that same check. They do not add a second price.")),
     ]
     return html, faqs
 def seller_h1(d):
@@ -2669,6 +2805,9 @@ def seller_h1(d):
     cands=[f"{label} {Z}: {P}", f"{label}: {P}", label]
     if d.get("id") in PROVEN_IDS:
         cands=[f"{label} {Z} Deal: {P}", f"{label} Deal: {P}"]+cands
+    if holiday_gift_on() and seller_line(d)=="le-male":
+        short_h1=label.replace(" Cologne","").replace(" Perfume","")
+        cands=[f"{short_h1} Christmas Gift: {P}", f"{short_h1} December 2026: {P}"]+cands
     return fit(cands)
 def seller_title_meta(d):
     """Price-led title and meta for a bottle that has sold, or its closest sibling."""
@@ -2685,6 +2824,11 @@ def seller_title_meta(d):
             f"Buy {label} Black Friday 2026 Deal: {P}",
             f"Buy {label} Black Friday Deal: {P}",
             f"Buy {label} {Z} Black Friday Deal: {P}",
+        )
+    elif proven and holiday_gift_on() and seller_line(d)=="le-male":
+        title_cands += (
+            f"Buy {label} Christmas 2026 Deal: {P}",
+            f"Buy {label} December 2026 Deal: {P}",
         )
     if proven:
         title_cands += (
@@ -2711,6 +2855,12 @@ def seller_title_meta(d):
             f"Buy {label} for Black Friday week at {P}, {pct}% off at {d['retailer']}. Prices checked {when}.",
             f"Buy the {label} {Z} deal for Black Friday week at {P}. Prices checked {when}.",
             f"Buy {label} for Black Friday week at {P}. Prices checked {when}.",
+        )
+    elif proven and holiday_gift_on() and seller_line(d)=="le-male":
+        meta_cands += (
+            f"Buy {label} for Christmas and December 2026 at {P}, {pct}% off at {d['retailer']}. Prices checked {when}.",
+            f"Buy the {label} {Z} Christmas gift at {P}. Prices checked {when}.",
+            f"Buy {label} for December 2026 at {P}. Prices checked {when}.",
         )
     if proven:
         meta_cands += (
@@ -2800,7 +2950,7 @@ for d in deals:
     _lower=[c for c in (d.get("comps") or []) if c.get("retailer")!=d.get("retailer") and c.get("retailer") in merchants.AFFILIATE_COMMISSION and isinstance(c.get("price"),(int,float)) and not isinstance(c.get("price"),bool) and float(c["price"])+0.009<float(d["price"])]
     if _lower:
         _lo=min(_lower, key=lambda c: float(c["price"]))
-        _price_q=(f"As of {upd_h}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within ${merchants.CLOSE_DOLLARS:.0f}, so the higher-commission store is the buy button.")
+        _price_q=(f"As of {upd_h}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within 5%, so the higher-commission store is the buy button.")
     else:
         _price_q=f"As of {upd_h}, the lowest price we verified is ${d['price']:.2f} for {d['size']} at {d['retailer']}, {d['pct_off']}% below {('the $%.2f at %s' % (d['was'],d['was_label'])) if d.get('was_label') else ('its listed $%.2f' % d['was'])}."
     qs=[(f"What is the cheapest price for {full} right now?", _price_q),
@@ -3565,10 +3715,16 @@ def bf_gender_rows(gender):
     return pin_proven(rows)
 def _bf_landing(path, sid, h1, title_lead, phrase, noun, who, rows, gift_slugs, chip):
     return {"path":path,"sid":sid,"h1":h1,"title_lead":title_lead,"phrase":phrase,"noun":noun,"who":who,"rows":rows,"gift_slugs":gift_slugs,"chip":chip}
-_BF_CANDIDATES=[
- _bf_landing(BF_COLOGNE_PATH,"cologne-deals","Black Friday cologne deals","Black Friday Cologne Deals 2026 Now","black friday cologne deals","men's colognes","men's cologne",bf_gender_rows("men"),("christmas-cologne-gifts-for-husband","luxury-cologne-gifts-for-him","cologne-gifts-for-husband","for-him","winter-cologne-gifts","christmas-cologne-gifts-for-son"),"Black Friday cologne deals"),
- _bf_landing(BF_PERFUME_PATH,"perfume-deals","Black Friday perfume deals","Black Friday Perfume Deals 2026 Now","black friday perfume deals","women's perfumes","women's perfume",bf_gender_rows("women"),("christmas-perfume-gifts-for-wife","luxury-perfume-gifts-for-her","perfume-gifts-for-wife","for-her","christmas-perfume-gifts-for-sister"),"Black Friday perfume deals"),
-]
+if holiday_gift_on():
+    _BF_CANDIDATES=[
+     _bf_landing(BF_COLOGNE_PATH,"cologne-deals","Christmas cologne gifts for December 2026","Christmas Cologne Deals December 2026","christmas cologne deals","men's colognes","men's cologne",bf_gender_rows("men"),("christmas-cologne-gifts-for-husband","luxury-cologne-gifts-for-him","cologne-gifts-for-husband","for-him","winter-cologne-gifts","christmas-cologne-gifts-for-son"),"Christmas cologne deals"),
+     _bf_landing(BF_PERFUME_PATH,"perfume-deals","Christmas perfume gifts for December 2026","Christmas Perfume Deals December 2026","christmas perfume deals","women's perfumes","women's perfume",bf_gender_rows("women"),("christmas-perfume-gifts-for-wife","luxury-perfume-gifts-for-her","perfume-gifts-for-wife","for-her","christmas-perfume-gifts-for-sister"),"Christmas perfume deals"),
+    ]
+else:
+    _BF_CANDIDATES=[
+     _bf_landing(BF_COLOGNE_PATH,"cologne-deals","Black Friday cologne deals","Black Friday Cologne Deals 2026 Now","black friday cologne deals","men's colognes","men's cologne",bf_gender_rows("men"),("christmas-cologne-gifts-for-husband","luxury-cologne-gifts-for-him","cologne-gifts-for-husband","for-him","winter-cologne-gifts","christmas-cologne-gifts-for-son"),"Black Friday cologne deals"),
+     _bf_landing(BF_PERFUME_PATH,"perfume-deals","Black Friday perfume deals","Black Friday Perfume Deals 2026 Now","black friday perfume deals","women's perfumes","women's perfume",bf_gender_rows("women"),("christmas-perfume-gifts-for-wife","luxury-perfume-gifts-for-her","perfume-gifts-for-wife","for-her","christmas-perfume-gifts-for-sister"),"Black Friday perfume deals"),
+    ]
 # Extra gift links on the gender landings. A skipped guide adds no link, so a thin day does not fail the build.
 _BF_OPTIONAL_GIFTS={
  BF_COLOGNE_PATH:("cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","famous-fragrance-gifts-under-100","christmas-cologne-gifts-under-50","christmas-gift-sets-for-men-under-100","black-friday-designer-cologne","christmas-cologne-gifts-under-100","stocking-stuffers-for-men","early-black-friday-fragrance-deals","black-friday-cologne-under-40","veterans-day-cologne-gifts","cyber-monday-cologne-under-40"),
@@ -3688,9 +3844,17 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
                     f"Buy Fragrance Gifts Cyber Monday 2026: From {P}",
                     f"Buy Cyber Monday Fragrance Gifts 2026: From {P}",
                 ]
+            if bf_week_on():
+                _gift_titles+=[
+                    f"Buy Fragrance Gifts Black Friday 2026: From {P}",
+                    f"Buy Black Friday Fragrance Gifts 2026: From {P}",
+                ]
+            elif holiday_gift_on():
+                _gift_titles+=[
+                    f"Buy Christmas Fragrance Gifts December 2026: From {P}",
+                    f"Buy December 2026 Fragrance Gifts: From {P}",
+                ]
             _gift_titles+=[
-                f"Buy Fragrance Gifts Black Friday 2026: From {P}",
-                f"Buy Black Friday Fragrance Gifts 2026: From {P}",
                 f"Buy Holiday Fragrance Gifts 2026: From {P}",
                 f"{title}: From {P}",
             ]
@@ -3698,18 +3862,29 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
             _gift_hub=proven_bottle(deals)
             _gift_lead=f" Lead ${_gift_hub['price']:.2f}." if _gift_hub else ""
             _gift_desc=[]
+            if holiday_gift_on():
+                _gift_desc.append(f"Buy Christmas fragrance gifts for December 2026 from {P}.{_gift_lead} {len(picks)} bottles. Prices checked {upd:%b %-d, %Y}.")
             if cm_hook_on():
                 _gift_desc.append(f"Buy fragrance gifts for Black Friday 2026 and Cyber Monday from {P}.{_gift_lead} {len(picks)} bottles. Prices checked {upd:%b %-d, %Y}.")
+            if bf_week_on():
+                _gift_desc+=[
+                    f"Buy Black Friday 2026 fragrance gifts from {P}.{_gift_lead} Up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
+                    f"Buy Black Friday 2026 fragrance gifts from {P} ({fullname(lo)}), up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
+                    f"Buy holiday fragrance gifts for Black Friday 2026 from {P}. {len(picks)} bottles, up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
+                ]
             _gift_desc+=[
-                f"Buy Black Friday 2026 fragrance gifts from {P}.{_gift_lead} Up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
-                f"Buy Black Friday 2026 fragrance gifts from {P} ({fullname(lo)}), up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
-                f"Buy holiday fragrance gifts for Black Friday 2026 from {P}. {len(picks)} bottles, up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
+                f"Buy December 2026 fragrance gifts from {P}.{_gift_lead} Up to {hi}% off. Prices checked {upd:%b %-d, %Y}.",
                 desc,
             ]
-            desc=fit(_gift_desc,160)
-            _gift_hook="Cyber Monday 2026" if cm_title_on() else "Black Friday 2026"
-            if _gift_hook not in titles or "Black Friday 2026" not in desc:
-                raise SystemExit(f"gifts hub title or meta missed {_gift_hook} ({titles} / {desc})")
+            desc=fit([c for c in _gift_desc if c],160)
+            if holiday_gift_on():
+                _gift_hook="December 2026"
+                if _gift_hook not in titles or "Christmas" not in desc or "December" not in desc:
+                    raise SystemExit(f"gifts hub title or meta missed Christmas/December ({titles} / {desc})")
+            else:
+                _gift_hook="Cyber Monday 2026" if cm_title_on() else "Black Friday 2026"
+                if _gift_hook not in titles or "Black Friday 2026" not in desc:
+                    raise SystemExit(f"gifts hub title or meta missed {_gift_hook} ({titles} / {desc})")
             if cm_hook_on() and "Cyber Monday" not in desc:
                 raise SystemExit(f"gifts hub meta missed Cyber Monday ({desc})")
         elif sid_slug=="for-him":
@@ -3771,7 +3946,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         who_extra=f"<p>Higher compare-at bottles for him are on <a href='{PREFIX}/gifts/luxury-cologne-gifts-for-him/'>luxury cologne gifts for him</a>.</p>"
         if any(g["slug"]=="christmas-cologne-gifts-for-him" for g in GIFT_GUIDES):
             who_extra+=f"<p>Every men's cologne we checked for Christmas is on <a href='{PREFIX}/gifts/christmas-cologne-gifts-for-him/'>Christmas cologne gifts for him</a>.</p>"
-        _him_new=[_filled_guide_link(s) for s in ("cyber-monday-famous-fragrance-deals","le-male-le-parfum-or-elixir","christmas-cologne-gifts-for-dad-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","famous-fragrance-gifts-under-100","christmas-cologne-gifts-under-50","christmas-gift-sets-for-men-under-100","stocking-stuffers-for-men","black-friday-designer-cologne","christmas-cologne-gifts-under-100","cyber-monday-luxury-fragrance-deals","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","winter-cologne-gifts","black-friday-gift-sets","fragrance-gifts-for-him-under-25","christmas-cologne-gift-sets")]
+        _him_new=[_filled_guide_link(s) for s in ("christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100","cyber-monday-famous-fragrance-deals","le-male-le-parfum-or-elixir","christmas-cologne-gifts-for-dad-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","famous-fragrance-gifts-under-100","christmas-cologne-gifts-under-50","christmas-gift-sets-for-men-under-100","stocking-stuffers-for-men","black-friday-designer-cologne","christmas-cologne-gifts-under-100","cyber-monday-luxury-fragrance-deals","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","winter-cologne-gifts","black-friday-gift-sets","fragrance-gifts-for-him-under-25","christmas-cologne-gift-sets")]
         _him_new=[x for x in _him_new if x]
         if _him_new:
             who_extra+="<p>"+" ".join(_him_new)+".</p>"
@@ -3779,7 +3954,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         who_extra=f"<p>Higher compare-at bottles for her are on <a href='{PREFIX}/gifts/luxury-perfume-gifts-for-her/'>luxury perfume gifts for her</a>.</p>"
         if any(g["slug"]=="christmas-perfume-gifts-for-her" for g in GIFT_GUIDES):
             who_extra+=f"<p>Every women's perfume we checked for Christmas is on <a href='{PREFIX}/gifts/christmas-perfume-gifts-for-her/'>Christmas perfume gifts for her</a>.</p>"
-        _her_new=[_filled_guide_link(s) for s in ("best-selling-perfume-deals-black-friday","cyber-monday-famous-fragrance-deals","la-vie-est-belle-black-friday-deal","good-girl-vs-la-vie-est-belle","cyber-monday-womens-perfume-under-100","afternoon-delight-good-girl-gift","perfume-gifts-for-wife-under-100","best-selling-fragrance-deals-this-week","black-friday-best-selling-perfume-gifts","paco-rabanne-christmas-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","christmas-perfume-gifts-under-50","christmas-gift-sets-for-her-under-50","stocking-stuffers-for-her","perfume-gifts-for-her-under-25","christmas-perfume-gifts-under-100","black-friday-luxury-perfume","cyber-monday-luxury-fragrance-deals","cyber-monday-perfume-gift-sets","friendsgiving-fragrance-gifts","black-friday-perfume-under-30","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-perfume-under-30","christmas-perfume-gifts-for-sister","christmas-perfume-gift-sets","black-friday-gift-sets")]
+        _her_new=[_filled_guide_link(s) for s in ("christmas-fragrance-gifts-for-her","best-fragrance-gifts-under-100","best-selling-perfume-deals-black-friday","cyber-monday-famous-fragrance-deals","la-vie-est-belle-black-friday-deal","good-girl-vs-la-vie-est-belle","cyber-monday-womens-perfume-under-100","afternoon-delight-good-girl-gift","perfume-gifts-for-wife-under-100","best-selling-fragrance-deals-this-week","black-friday-best-selling-perfume-gifts","paco-rabanne-christmas-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","christmas-perfume-gifts-under-50","christmas-gift-sets-for-her-under-50","stocking-stuffers-for-her","perfume-gifts-for-her-under-25","christmas-perfume-gifts-under-100","black-friday-luxury-perfume","cyber-monday-luxury-fragrance-deals","cyber-monday-perfume-gift-sets","friendsgiving-fragrance-gifts","black-friday-perfume-under-30","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-perfume-under-30","christmas-perfume-gifts-for-sister","christmas-perfume-gift-sets","black-friday-gift-sets")]
         _her_new=[x for x in _her_new if x]
         if _her_new:
             who_extra+="<p>"+" ".join(_her_new)+".</p>"
@@ -3849,7 +4024,7 @@ def seo_meta_filled(n_label, picks, tail="Sealed bottles only."):
     if not (70<=len(desc)<=160) or price not in desc or not re.search(r"\b(Buy|Shop)\b", desc):
         raise SystemExit(f"seo meta for {n_label} missed the price or a call to action ({len(desc)}): {desc}")
     return desc
-def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, filled_label, notes=None, extra_html="", extra="", group_by_brand=False, tail="Sealed bottles only.", title_tag=None, desc_override=None, title_full=None):
+def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, filled_label, notes=None, extra_html="", extra="", group_by_brand=False, tail="Sealed bottles only.", title_tag=None, desc_override=None, title_full=None, prefer=None):
     use_sid("gifts", slug_s)
     image=write_gift_pin(slug_s, h1)
     register_gift_subpage(slug_s, h1)
@@ -3874,7 +4049,7 @@ def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, fill
     elif slug_s in ("cologne-gifts-for-him-under-100","best-selling-mens-cologne-black-friday","good-girl-black-friday-deal")+_NOV23_GIFTS and picks:
         also="<p class='also'>also popular: "+" · ".join(
             f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a> · ${d['price']:.2f}" for d in picks)+"</p>"
-    top, rest_html=fold_offer((lead_offer(picks) if picks else "")+also+row+banner, intro, listing)
+    top, rest_html=fold_offer((lead_offer(picks, prefer=prefer) if picks else "")+also+row+banner, intro, listing)
     sub_extra=(f" {season_links_text()}." if slug_s in ("stocking-stuffer-minis","perfume-gifts-for-mother-in-law","veterans-day-cologne-gifts") else "")
     _index=not gift_noindex(slug_s)
     page(f"gifts/{slug_s}/index.html", title, desc,
@@ -4361,8 +4536,16 @@ for spec in GIFT_GUIDES:
             "Buy Christmas Cologne Black Friday 2026: From {price}",
         ])
         desc_override=holiday_ctr_meta("holiday cologne gifts, 3 oz and up", picks)
+    _prefer=None
+    _lead_id=spec.get("lead_id")
+    _id_order=spec.get("ids") if isinstance(spec.get("ids"), list) else []
+    _have={d.get("id") for d in picks}
+    for _want in ([_lead_id] if _lead_id else [])+_id_order:
+        if _want in _have:
+            _prefer=next(d for d in picks if d.get("id")==_want)
+            break
     render_seo_gift(spec["slug"], h1, intro, picks, faqs,
-        check_back_note(spec["empty"]), spec["empty_desc"], spec["filled_label"], notes=notes, extra_html=extra, extra=choose_html, title_tag=spec.get("title_tag"), desc_override=desc_override, title_full=title_full)
+        check_back_note(spec["empty"]), spec["empty_desc"], spec["filled_label"], notes=notes, extra_html=extra, extra=choose_html, title_tag=spec.get("title_tag"), desc_override=desc_override, title_full=title_full, prefer=_prefer)
 def write_gift_aliases():
     """Keep an old gift URL, but send search and readers to the guide that replaced it.
 
@@ -5235,31 +5418,56 @@ bf_noun="checked pick" if len(bf_ids)==1 else "checked picks"
 bf_rows=[d for d in deals if d["id"] in set(bf_ids)]
 bf_lo=min(bf_rows, key=lambda d:d["price"])
 bf_mx=max(d["pct_off"] for d in bf_rows)
-bf_h1="Black Friday perfume deals 2026"
-bf_title=fit([
-    f"Buy Black Friday Perfume Deals 2026: From ${bf_lo['price']:.2f}",
-    f"Black Friday Perfume Deals 2026: From ${bf_lo['price']:.2f}",
-])
 _bf_proven=proven_bottle(bf_singles)
 _bf_lead_bit=f" Lead ${_bf_proven['price']:.2f}." if _bf_proven else ""
-bf_desc_cands=[
-    f"Buy Black Friday perfume deals 2026 from ${bf_lo['price']:.2f}.{_bf_lead_bit} Cyber Monday cologne deals use this same check. Updated {bf_when}.",
-    f"Buy Black Friday perfume deals 2026 and Cyber Monday cologne deals from ${bf_lo['price']:.2f}.{_bf_lead_bit} Updated {bf_when}.",
-    f"Black Friday perfume deals 2026 and Cyber Monday cologne deals: {len(bf_ids)} {bf_noun} from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Shop now for November 27. Updated {bf_when}.",
-    f"Shop now for Nov 27, 2026. Black Friday perfume deals 2026 and Cyber Monday cologne deals from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Updated {bf_when}.",
-    f"Black Friday perfume deals 2026 and Cyber Monday cologne deals: {len(bf_ids)} {bf_noun} from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Updated {bf_when}.",
-]
+if holiday_gift_on():
+    bf_h1="Christmas fragrance gifts for December 2026"
+    bf_title=fit([
+        f"Buy Christmas Fragrance Gifts 2026: From ${bf_lo['price']:.2f}",
+        f"Christmas Fragrance Gifts December 2026: From ${bf_lo['price']:.2f}",
+    ])
+    bf_desc_cands=[
+        f"Buy Christmas fragrance gifts for December 2026 from ${bf_lo['price']:.2f}.{_bf_lead_bit} Black Friday 2026 ended November 27. Prices checked {bf_when}.",
+        f"Buy December 2026 Christmas gifts from ${bf_lo['price']:.2f}.{_bf_lead_bit} Prices checked {bf_when}.",
+        f"Christmas fragrance gifts for December 2026: {len(bf_ids)} {bf_noun} from ${bf_lo['price']:.2f}. Prices checked {bf_when}.",
+    ]
+else:
+    bf_h1="Black Friday perfume deals 2026"
+    bf_title=fit([
+        f"Buy Black Friday Perfume Deals 2026: From ${bf_lo['price']:.2f}",
+        f"Black Friday Perfume Deals 2026: From ${bf_lo['price']:.2f}",
+    ])
+    bf_desc_cands=[
+        f"Buy Black Friday perfume deals 2026 from ${bf_lo['price']:.2f}.{_bf_lead_bit} Cyber Monday cologne deals use this same check. Updated {bf_when}.",
+        f"Buy Black Friday perfume deals 2026 and Cyber Monday cologne deals from ${bf_lo['price']:.2f}.{_bf_lead_bit} Updated {bf_when}.",
+        f"Black Friday perfume deals 2026 and Cyber Monday cologne deals: {len(bf_ids)} {bf_noun} from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Shop now for November 27. Updated {bf_when}.",
+        f"Shop now for Nov 27, 2026. Black Friday perfume deals 2026 and Cyber Monday cologne deals from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Updated {bf_when}.",
+        f"Black Friday perfume deals 2026 and Cyber Monday cologne deals: {len(bf_ids)} {bf_noun} from ${bf_lo['price']:.2f}, up to {bf_mx}% off. Updated {bf_when}.",
+    ]
 bf_desc=next((c for c in bf_desc_cands if 70<=len(c)<=160), None)
 if not bf_desc:
     raise SystemExit(f"black friday meta does not fit ({[len(c) for c in bf_desc_cands]})")
-if len(bf_title)>60 or "black friday perfume deals 2026" not in bf_title.lower():
-    raise SystemExit(f"black friday title is {len(bf_title)} chars or misses the target phrase")
-if not (70<=len(bf_desc)<=160) or "cyber monday cologne deals" not in bf_desc.lower() or "black friday perfume deals 2026" not in bf_desc.lower():
-    raise SystemExit(f"black friday meta is {len(bf_desc)} chars or misses a target phrase")
-bf_intro=("Shop now for Black Friday 2026 on November 27. Cyber Monday 2026 is November 30. "
- "Cyber Monday cologne deals sit with the men's cologne and the under-$50 rows. "
- "Every card is a deal already in the price check, using that product's stored photo and price. "
- "This page rebuilds with the daily refresh.")
+if holiday_gift_on():
+    if len(bf_title)>60 or "christmas" not in bf_title.lower() or "2026" not in bf_title.lower():
+        raise SystemExit(f"black friday archive title is {len(bf_title)} chars or misses Christmas ({bf_title})")
+    if not (70<=len(bf_desc)<=160) or "christmas" not in bf_desc.lower() or "december" not in bf_desc.lower() or "prices checked" not in bf_desc.lower():
+        raise SystemExit(f"black friday archive meta is {len(bf_desc)} chars or misses Christmas ({bf_desc})")
+else:
+    if len(bf_title)>60 or "black friday perfume deals 2026" not in bf_title.lower():
+        raise SystemExit(f"black friday title is {len(bf_title)} chars or misses the target phrase")
+    if not (70<=len(bf_desc)<=160) or "cyber monday cologne deals" not in bf_desc.lower() or "black friday perfume deals 2026" not in bf_desc.lower():
+        raise SystemExit(f"black friday meta is {len(bf_desc)} chars or misses a target phrase")
+if holiday_gift_on():
+    bf_intro=("This is the dated archive of the Black Friday 2026 list. Black Friday ended November 27 and Cyber Monday ended November 30. "
+     "The bottles below are Christmas and December gift deals at the prices we already checked. "
+     "Current gift deals are on the homepage. "
+     "Every card is a deal already in the price check, using that product's stored photo and price. "
+     "This page rebuilds with the daily refresh.")
+else:
+    bf_intro=("Shop now for Black Friday 2026 on November 27. Cyber Monday 2026 is November 30. "
+     "Cyber Monday cologne deals sit with the men's cologne and the under-$50 rows. "
+     "Every card is a deal already in the price check, using that product's stored photo and price. "
+     "This page rebuilds with the daily refresh.")
 bf_faqs=[
  ("When is Black Friday 2026?",
   "Black Friday 2026 is Friday, November 27, 2026, the day after Thanksgiving."),
@@ -5281,8 +5489,8 @@ _bf_lead=(lead_offer(bf_singles, prefer=proven_bottle(bf_singles))+proven_picks_
     +fs_bf_section()+promo_upcoming())
 _bf_top, _bf_rest=fold_offer(_bf_lead, bf_intro, "".join(bf_parts))
 page("black-friday-fragrance-deals/index.html", bf_title, bf_desc,
- f"<h1>{e(bf_h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{promo_callout()}{_bf_top}{NEW_HOLIDAY_MARK}{gift_nav()}{bf_jumps}{_bf_rest}{bf_seasonal_note()}{cm_back}{GIFT_DISC}{faqhtml(bf_faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
- bf_ld+[faqld(bf_faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=bool(bf_ids))
+ f"{archive_note('bf')}<h1>{e(bf_h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{promo_callout()}{_bf_top}{NEW_HOLIDAY_MARK}{gift_nav()}{bf_jumps}{_bf_rest}{bf_seasonal_note()}{cm_back}{GIFT_DISC}{faqhtml(bf_faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
+ bf_ld+[faqld(bf_faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=bool(bf_ids), canonical=archive_canonical("black-friday-fragrance-deals/index.html"))
 KW+=["black friday perfume deals 2026","cyber monday cologne deals"]
 print(f"black friday page: {len(bf_ids)} unique deals, {bf_cards} cards; men {len(bf_men)}, women {len(bf_women)}, sets {len(bf_sets)}, under $50 {len(bf_u50)}")
 def bf_related_links(spec):
@@ -5310,18 +5518,28 @@ def bf_related_links(spec):
 def bf_landing_desc(spec, rows, lo, when):
     price=f"${lo['price']:.2f}"
     lead=spec["h1"]
-    cands=[
-        f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Checked daily. Black Friday prices may change. Updated {when}.",
-        f"Buy {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change.",
-        f"{lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
-        f"Shop {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
-        f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Checked daily. Black Friday prices may change.",
-    ]
+    if holiday_gift_on():
+        cands=[
+            f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Prices checked {when}. Black Friday 2026 has ended.",
+            f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Prices checked {when}.",
+            f"Buy Christmas gifts for December 2026 from {price}. {len(rows)} {spec['noun']}. Prices checked {when}.",
+        ]
+    else:
+        cands=[
+            f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Checked daily. Black Friday prices may change. Updated {when}.",
+            f"Buy {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change.",
+            f"{lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
+            f"Shop {lead}: {len(rows)} {spec['noun']} from {price}. Checked daily. Black Friday prices may change. Updated {when}.",
+            f"Buy {lead} from {price}. {len(rows)} {spec['noun']}. Checked daily. Black Friday prices may change.",
+        ]
     desc=next((c for c in cands if 70<=len(c)<=160), None)
     if not desc:
         raise SystemExit(f"{spec['path']}: meta description does not fit ({[len(c) for c in cands]})")
     low=desc.lower()
-    if spec["phrase"] not in low or "checked daily" not in low or "black friday prices may change" not in low:
+    if holiday_gift_on():
+        if "christmas" not in low or "december" not in low or "prices checked" not in low:
+            raise SystemExit(f"{spec['path']}: meta missing Christmas, December, or the check date")
+    elif spec["phrase"] not in low or "checked daily" not in low or "black friday prices may change" not in low:
         raise SystemExit(f"{spec['path']}: meta missing a required phrase")
     return desc
 def render_bf_landing(spec):
@@ -5342,12 +5560,19 @@ def render_bf_landing(spec):
     if title in TITLES:
         raise SystemExit(f"{spec['path']}: title collides with another page ({title})")
     desc=bf_landing_desc(spec, rows, lo, bf_when)
-    intro=(f"Shop now for Black Friday 2026 on November 27. This page lists {spec['who']} only. "
-           "A bottle shoppers have bought from this site leads the grid when it is on this list. The rest stay largest discount first. "
-           "Cyber Monday 2026 is November 30. "
-           "Prices are current and checked daily. Black Friday prices may change. "
-           "Every card is a deal already in the price check, using that product's stored photo and price. "
-           "This page rebuilds with the daily refresh.")
+    if holiday_gift_on():
+        intro=(f"Past event. Black Friday 2026 ended November 27 and Cyber Monday 2026 ended November 30. This page lists {spec['who']} only, as a dated archive. "
+               "The same bottles are Christmas and December gift deals at the prices we checked. "
+               "A bottle shoppers have bought from this site leads the grid when it is on this list. The rest stay largest discount first. "
+               "Every card is a deal already in the price check, using that product's stored photo and price. "
+               "This page rebuilds with the daily refresh.")
+    else:
+        intro=(f"Shop now for Black Friday 2026 on November 27. This page lists {spec['who']} only. "
+               "A bottle shoppers have bought from this site leads the grid when it is on this list. The rest stay largest discount first. "
+               "Cyber Monday 2026 is November 30. "
+               "Prices are current and checked daily. Black Friday prices may change. "
+               "Every card is a deal already in the price check, using that product's stored photo and price. "
+               "This page rebuilds with the daily refresh.")
     faqs=[
      ("When is Black Friday 2026?",
       "Black Friday 2026 is Friday, November 27, 2026, the day after Thanksgiving."),
@@ -5361,9 +5586,10 @@ def render_bf_landing(spec):
     use_sid("bfcm", spec["sid"])
     related="<p class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href,label in bf_related_links(spec))+"</p>"
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
-    page(spec["path"].strip("/")+"/index.html", title, desc,
-     f"<h1>{e(spec['h1'])}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. Black Friday prices may change. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, spec["h1"]), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True)
+    _bf_rel=spec["path"].strip("/")+"/index.html"
+    page(_bf_rel, title, desc,
+     f"{archive_note('bf')}<h1>{e(spec['h1'])}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. Black Friday prices may change. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
+     [itemlist(rows, spec["h1"]), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(_bf_rel))
     KW.append(spec["phrase"])
     text=open(f"{OUT}/{spec['path'].strip('/')}/index.html", encoding="utf-8").read()
     if f"<h1>{e(spec['h1'])}</h1>" not in text:
@@ -5415,14 +5641,23 @@ def render_cyber_monday():
     if len(rows)<CM_MIN_BOTTLES:
         raise SystemExit(f"{CM_PATH}: {len(rows)} bottles, need {CM_MIN_BOTTLES}")
     lo=lowest_deal(rows)
-    cm_titles=[
-        f"Buy Cyber Monday Fragrance Deals 2026: From ${lo['price']:.2f}",
-        f"Cyber Monday Fragrance Deals 2026: From ${lo['price']:.2f}",
-    ]
-    if not cm_title_on():
-        cm_titles.append(f"Buy Fragrance Deals for November 30: From ${lo['price']:.2f}")
+    if holiday_gift_on():
+        cm_titles=[
+            f"Buy December Fragrance Gifts 2026: From ${lo['price']:.2f}",
+            f"Buy Christmas Gifts for December 2026: From ${lo['price']:.2f}",
+        ]
+    else:
+        cm_titles=[
+            f"Buy Cyber Monday Fragrance Deals 2026: From ${lo['price']:.2f}",
+            f"Cyber Monday Fragrance Deals 2026: From ${lo['price']:.2f}",
+        ]
+        if not cm_title_on():
+            cm_titles.append(f"Buy Fragrance Deals for November 30: From ${lo['price']:.2f}")
     title=fit(cm_titles)
-    if len(title)>60 or "cyber monday fragrance deals 2026" not in title.lower():
+    if holiday_gift_on():
+        if len(title)>60 or "december" not in title.lower() or "2026" not in title.lower():
+            raise SystemExit(f"{CM_PATH}: title is {len(title)} chars or misses December ({title})")
+    elif len(title)>60 or "cyber monday fragrance deals 2026" not in title.lower():
         raise SystemExit(f"{CM_PATH}: title is {len(title)} chars or misses the target phrase ({title})")
     if title in TITLES:
         raise SystemExit(f"{CM_PATH}: title collides with another page ({title})")
@@ -5442,19 +5677,34 @@ def render_cyber_monday():
     named_bit=""
     if cm_prefer:
         named_bit=f" {fullname(cm_prefer)} is {lead_price}."
-    cands=[
-        f"Buy Cyber Monday fragrance deals from {price}.{named_bit} {len(rows)} bottles. Prices checked {bf_when}.",
-        f"Buy Cyber Monday fragrance deals from {price}. Lead {lead_price}. {len(rows)} bottles. Updated {bf_when}.",
-        f"Buy Cyber Monday deals from {price}. Lead bottle {lead_price}. {len(rows)} bottles. Updated {bf_when}.",
-    ]
+    if holiday_gift_on():
+        cands=[
+            f"Buy Christmas fragrance gifts for December 2026 from {price}.{named_bit} Prices checked {bf_when}.",
+            f"Buy December 2026 Christmas gifts from {price}. Lead {lead_price}. {len(rows)} bottles. Prices checked {bf_when}.",
+            f"Buy December fragrance gifts from {price}. Lead {lead_price}. Prices checked {bf_when}.",
+        ]
+    else:
+        cands=[
+            f"Buy Cyber Monday fragrance deals from {price}.{named_bit} {len(rows)} bottles. Prices checked {bf_when}.",
+            f"Buy Cyber Monday fragrance deals from {price}. Lead {lead_price}. {len(rows)} bottles. Updated {bf_when}.",
+            f"Buy Cyber Monday deals from {price}. Lead bottle {lead_price}. {len(rows)} bottles. Updated {bf_when}.",
+        ]
     desc=next((c for c in cands if 70<=len(c)<=160 and lead_price in c), None)
     if not desc:
         raise SystemExit(f"{CM_PATH}: meta description does not fit ({[len(c) for c in cands]})")
     if desc in {bf_desc} or "black friday perfume deals 2026" in desc.lower():
         raise SystemExit(f"{CM_PATH}: meta description is not unique")
-    h1="Cyber Monday fragrance deals 2026"
+    h1="December 2026 Christmas fragrance gifts" if holiday_gift_on() else "Cyber Monday fragrance deals 2026"
     named=", ".join(lead_names) if lead_names else "Bottles shoppers have bought"
-    intro=("Cyber Monday 2026 is November 30, and this page lists the best current fragrance deals we already checked. "
+    if holiday_gift_on():
+        intro=("Past event. Cyber Monday 2026 ended November 30. This archive keeps the bottles we checked for Christmas and December gifts. "
+               f"{named} lead when they are still in the price check. The rest stay largest discount first. "
+               "Men's cologne, women's perfume, and unisex bottles are in one list. "
+               "Boxed gift sets stay on the Black Friday fragrance deals page. "
+               "Every card is a deal already in the price check, using that product's stored photo and price. "
+               "Prices are the ones we checked. This page rebuilds with the daily refresh.")
+    else:
+        intro=("Cyber Monday 2026 is November 30, and this page lists the best current fragrance deals we already checked. "
            f"{named} lead when they are still in the price check. The rest stay largest discount first. "
            "Men's cologne, women's perfume, and unisex bottles are in one list. "
            "Boxed gift sets stay on the Black Friday fragrance deals page. "
@@ -5476,8 +5726,8 @@ def render_cyber_monday():
     listing=f"<h2 id='best-current-deals'>{e('Best current deals')}</h2><p>{e(blurb)}</p>{gift_table(rows)}"
     top, rest_html=fold_offer(lead_offer(rows, prefer=cm_prefer) if cm_prefer else lead_offer(rows), intro, listing)
     page(CM_PATH.strip("/")+"/index.html", title, desc,
-     f"<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{promo_callout()}{top}{NEW_HOLIDAY_MARK}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True)
+     f"{archive_note('cm')}<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{promo_callout()}{top}{NEW_HOLIDAY_MARK}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
+     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(CM_PATH.strip("/")+"/index.html"))
     KW.append("cyber monday fragrance deals 2026")
     text=open(f"{OUT}/{CM_PATH.strip('/')}/index.html", encoding="utf-8").read()
     if f"<h1>{e(h1)}</h1>" not in text:
@@ -5588,11 +5838,18 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
     if title in TITLES:
         raise SystemExit(f"{path}: title collides ({title})")
     off=max((d.get("pct_off") or 0) for d in rows)
-    cands=[
-        f"Buy Cyber Monday {noun} under $50 from {price} ({fullname(lo)}). {len(rows)} bottles. Prices checked {bf_when}.",
-        f"Buy {h1} from {price}. {len(rows)} {noun}. Prices checked {bf_when}.",
-        f"Buy Cyber Monday {noun} from {price}. {len(rows)} bottles under $50. Updated {bf_when}.",
-    ]
+    if holiday_gift_on():
+        cands=[
+            f"Buy {h1} from {price} ({fullname(lo)}). {len(rows)} bottles. Prices checked {bf_when}.",
+            f"Buy Christmas {noun} for December 2026 from {price}. {len(rows)} bottles. Prices checked {bf_when}.",
+            f"Buy {h1} from {price}. {len(rows)} {noun}. Prices checked {bf_when}.",
+        ]
+    else:
+        cands=[
+            f"Buy Cyber Monday {noun} under $50 from {price} ({fullname(lo)}). {len(rows)} bottles. Prices checked {bf_when}.",
+            f"Buy {h1} from {price}. {len(rows)} {noun}. Prices checked {bf_when}.",
+            f"Buy Cyber Monday {noun} from {price}. {len(rows)} bottles under $50. Updated {bf_when}.",
+        ]
     desc=next((c for c in cands if 70<=len(c)<=160), None)
     if not desc:
         raise SystemExit(f"{path}: meta description does not fit ({[len(c) for c in cands]})")
@@ -5616,6 +5873,8 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
                "Each price is one we already checked. This is not a separate Cyber Monday sale price. "
                "Prices are current and checked daily. This page rebuilds with the daily refresh.")
         other="Black Friday perfume deals is every women's perfume, including bottles at $50 and up. Perfume gifts for her under $50 sorts this budget by the lowest price. This page sorts women's perfume under $50 by the discount, for Cyber Monday."
+    if holiday_gift_on():
+        intro="Past event. Cyber Monday 2026 ended November 30. "+intro+" Current Christmas and December deals are on the homepage."
     faqs=[
      ("When is Cyber Monday 2026?",
       "Cyber Monday 2026 is Monday, November 30, 2026."),
@@ -5629,9 +5888,10 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
     use_sid("bfcm", sid)
     related="<p class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href,label in _cm_budget_links(path))+"</p>"
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
-    page(path.strip("/")+"/index.html", title, desc,
-     f"<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True)
+    _cm_rel=path.strip("/")+"/index.html"
+    page(_cm_rel, title, desc,
+     f"{archive_note('cm')}<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
+     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(_cm_rel))
     KW.append(phrase)
     text=open(f"{OUT}/{path.strip('/')}/index.html", encoding="utf-8").read()
     if text.count('<article class="card">')!=len(rows):
@@ -5663,8 +5923,12 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
         raise SystemExit(f"{path}: visible FAQ does not match FAQPage JSON-LD")
     _home_chip(path, "Cyber Monday cologne deals" if path==CM_COLOGNE_PATH else "Cyber Monday perfume deals")
     print(f"cyber monday budget {path}: {len(rows)} bottles, from {price}")
-render_cm_budget(CM_COLOGNE_PATH, CM_COLOGNE, "Cyber Monday Cologne Deals 2026", "cyber monday cologne deals", "men's colognes", "men's cologne", "cyber-monday-cologne")
-render_cm_budget(CM_PERFUME_PATH, CM_PERFUME, "Cyber Monday Perfume Deals 2026", "cyber monday perfume deals", "women's perfumes", "women's perfume", "cyber-monday-perfume")
+if holiday_gift_on():
+    render_cm_budget(CM_COLOGNE_PATH, CM_COLOGNE, "Christmas Cologne Gifts December 2026", "christmas cologne gifts", "men's colognes", "men's cologne", "cyber-monday-cologne")
+    render_cm_budget(CM_PERFUME_PATH, CM_PERFUME, "Christmas Perfume Gifts December 2026", "christmas perfume gifts", "women's perfumes", "women's perfume", "cyber-monday-perfume")
+else:
+    render_cm_budget(CM_COLOGNE_PATH, CM_COLOGNE, "Cyber Monday Cologne Deals 2026", "cyber monday cologne deals", "men's colognes", "men's cologne", "cyber-monday-cologne")
+    render_cm_budget(CM_PERFUME_PATH, CM_PERFUME, "Cyber Monday Perfume Deals 2026", "cyber monday perfume deals", "women's perfumes", "women's perfume", "cyber-monday-perfume")
 def apply_top_holiday_links():
     """Four holiday hubs: the new pages sit directly under the lead Buy button."""
     by=dict(GIFT_SUBPAGES)
@@ -5686,7 +5950,7 @@ def apply_top_holiday_links():
                 raise SystemExit(f"{fp}: new holiday links are not under the lead Buy button")
             rel=os.path.relpath(fp, OUT).replace(os.sep,"/")
             if rel=="index.html":
-                today=[(slug, by[slug]) for slug in _NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug)]
+                today=[(slug, by[slug]) for slug in _DEC3_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug)]
                 use=("<p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p>") if today else ""
             else:
                 use=block
@@ -5704,19 +5968,33 @@ def render_bf_under_30():
         return
     rows=list(BF_U30)
     lo=lowest_deal(rows)
-    title=fit([
-        f"Buy Black Friday Deals Under $30 Now: From ${lo['price']:.2f}",
-        f"Buy Black Friday Deals Under $30: From ${lo['price']:.2f}",
-        f"Black Friday Deals Under $30: From ${lo['price']:.2f}",
-    ])
-    if len(title)>60 or "under $30" not in title.lower() or "black friday" not in title.lower():
-        raise SystemExit(f"{BF_U30_PATH}: title is {len(title)} chars or misses a phrase ({title})")
+    if holiday_gift_on():
+        title=fit([
+            f"Buy Christmas Deals Under $30: From ${lo['price']:.2f}",
+            f"Buy December Gifts Under $30: From ${lo['price']:.2f}",
+        ])
+        if len(title)>60 or "under $30" not in title.lower() or ("christmas" not in title.lower() and "december" not in title.lower()):
+            raise SystemExit(f"{BF_U30_PATH}: title is {len(title)} chars or misses Christmas ({title})")
+    else:
+        title=fit([
+            f"Buy Black Friday Deals Under $30 Now: From ${lo['price']:.2f}",
+            f"Buy Black Friday Deals Under $30: From ${lo['price']:.2f}",
+            f"Black Friday Deals Under $30: From ${lo['price']:.2f}",
+        ])
+        if len(title)>60 or "under $30" not in title.lower() or "black friday" not in title.lower():
+            raise SystemExit(f"{BF_U30_PATH}: title is {len(title)} chars or misses a phrase ({title})")
     if title in TITLES:
         raise SystemExit(f"{BF_U30_PATH}: title collides ({title})")
     off=max((d.get("pct_off") or 0) for d in rows)
     price=f"${lo['price']:.2f}"
     when=f"{upd:%b %-d, %Y}"
-    cands=[
+    cands=[]
+    if holiday_gift_on():
+        cands+=[
+            f"Buy Christmas fragrance gifts under $30 for December 2026 from {price}. {len(rows)} bottles. Prices checked {when}.",
+            f"Buy December 2026 gifts under $30 from {price}. {len(rows)} bottles, up to {off}% off. Prices checked {when}.",
+        ]
+    cands+=[
         f"Shop now for Nov 27, 2026. Black Friday fragrance deals under $30: {len(rows)} bottles from {price}, up to {off}% off. Prices we already checked. Updated {when}.",
         f"Shop now for November 27, 2026. Black Friday deals under $30: {len(rows)} bottles from {price}, up to {off}% off. Buy now. Updated {when}.",
         f"Buy Black Friday fragrance deals under $30. {len(rows)} bottles from {price}, up to {off}% off. Updated {when}.",
@@ -5725,8 +6003,13 @@ def render_bf_under_30():
     desc=next((c for c in cands if 70<=len(c)<=160), None)
     if not desc:
         raise SystemExit(f"{BF_U30_PATH}: meta does not fit ({[len(c) for c in cands]})")
-    h1="Black Friday fragrance deals under $30"
-    intro=("Shop now for Black Friday 2026 on November 27. This page is every single bottle we checked under $30, largest discount first. "
+    h1="Christmas fragrance gifts under $30" if holiday_gift_on() else "Black Friday fragrance deals under $30"
+    if holiday_gift_on():
+        intro=("Past event. Black Friday 2026 ended November 27 and Cyber Monday 2026 ended November 30. This archive lists every single bottle we checked under $30, largest discount first. "
+               "The same bottles are Christmas and December gifts. "
+               "Men's cologne, women's perfume, and unisex bottles are in one list. ")
+    else:
+        intro=("Shop now for Black Friday 2026 on November 27. This page is every single bottle we checked under $30, largest discount first. "
            "Cyber Monday 2026 is November 30. "
            "Men's cologne, women's perfume, and unisex bottles are in one list. "
            "Secret Santa fragrances under $30 is the same budget sorted by the lowest price, for a gift exchange. "
@@ -5757,8 +6040,8 @@ def render_bf_under_30():
     related="<p class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href, label in related_bits)+"</p>"
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
     page(BF_U30_PATH.strip("/")+"/index.html", title, desc,
-     f"<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. Black Friday prices may change. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True)
+     f"{archive_note('bf')}<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. Black Friday prices may change. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
+     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(BF_U30_PATH.strip("/")+"/index.html"))
     KW.append("black friday fragrance deals under $30")
     text=open(f"{OUT}/{BF_U30_PATH.strip('/')}/index.html", encoding="utf-8").read()
     if text.count('<article class="card">')!=len(rows):
@@ -6363,12 +6646,19 @@ def render_black_friday_hub():
         parts.insert(0, shop)
     lo=lowest_deal(shown)
     price=f"${lo['price']:.2f}"
-    title=fit([
-        f"Buy Black Friday Deals 2026: From {price}",
-        f"Black Friday Perfume & Cologne Deals 2026: From {price}",
-        f"Black Friday Perfume & Cologne 2026: From {price}",
-        f"Black Friday Deals 2026: From {price}",
-    ])
+    if holiday_gift_on():
+        title=fit([
+            f"Buy Black Friday 2026 Archive: From {price}",
+            f"Black Friday 2026 Archive: From {price}",
+            f"Buy Black Friday Deals 2026: From {price}",
+        ])
+    else:
+        title=fit([
+            f"Buy Black Friday Deals 2026: From {price}",
+            f"Black Friday Perfume & Cologne Deals 2026: From {price}",
+            f"Black Friday Perfume & Cologne 2026: From {price}",
+            f"Black Friday Deals 2026: From {price}",
+        ])
     if len(title)>60 or "2026" not in title or f"From {price}" not in title or "black friday" not in title.lower():
         raise SystemExit(f"{BF_HUB_PATH}: title is {len(title)} chars or misses the price ({title})")
     if title in TITLES:
@@ -6384,8 +6674,14 @@ def render_black_friday_hub():
     desc=next((c for c in cands if 70<=len(c)<=160 and price in c and re.search(r"\b(Buy|Shop)\b", c)), None)
     if not desc:
         raise SystemExit(f"{BF_HUB_PATH}: meta description does not fit ({[len(c) for c in cands]})")
-    h1="Black Friday perfume and cologne deals"
-    intro=("Shop now for Black Friday 2026 on November 27. Cyber Monday 2026 is November 30. "
+    h1="Black Friday 2026 has ended" if holiday_gift_on() else "Black Friday perfume and cologne deals"
+    if holiday_gift_on():
+        intro=("Past event. Black Friday 2026 ended November 27 and Cyber Monday 2026 ended November 30. "
+               "This archive keeps the price bands from the daily check. Current Christmas and December gift deals are on the homepage. "
+               "Le Male Le Parfum, La Vie Est Belle, Good Girl, and Afternoon Delight lead the band their checked price falls in. "
+               "This is not a separate sale price. Prices are the ones we checked. ")
+    else:
+        intro=("Shop now for Black Friday 2026 on November 27. Cyber Monday 2026 is November 30. "
            "Le Male Le Parfum, La Vie Est Belle, Good Girl, Afternoon Delight, and Bubble Bath lead the band their checked price falls in. "
            "The rest of each band is the steepest discount we already checked, and the lowest price in the band stays on the list. "
            "This is not a separate Black Friday sale price. Prices are current and checked daily. Black Friday prices may change.")
@@ -6406,8 +6702,8 @@ def render_black_friday_hub():
     use_sid("bfcm", "hub")
     top, rest_html=fold_offer(lead_offer(shown)+proven_deal_links_html()+fs_fold_html(deals, _HUB_FOLD_PINS), intro, "".join(parts))
     page("black-friday/index.html", title, desc,
-     f"<h1>{e(h1)}</h1><p class='sub'>Prices checked {e(when)}.</p>{top}{gift_nav(skip_hub=True)}{related_html}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(shown, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True)
+     f"{archive_note('bf')}<h1>{e(h1)}</h1><p class='sub'>Prices checked {e(when)}.</p>{top}{gift_nav(skip_hub=True)}{related_html}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
+     [itemlist(shown, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical("black-friday/index.html"))
     KW.append("black friday perfume and cologne deals 2026")
     text=open(f"{OUT}/black-friday/index.html", encoding="utf-8").read()
     if text.count('<article class="card">')!=len(shown):
@@ -6456,10 +6752,10 @@ def apply_money_chips():
     if len(links)<4:
         raise SystemExit(f"homepage money chips: only {len(links)} of the Black Friday and Cyber Monday pages exist")
     home_specs=(
+        ("/gifts/christmas-fragrance-gifts-for-her/","Gifts for her"),
+        ("/gifts/christmas-fragrance-gifts-for-him/","Gifts for him"),
+        ("/gifts/best-fragrance-gifts-under-100/","Under $100"),
         ("/black-friday/","Black Friday"),
-        ("/best-sellers/","Best sellers"),
-        ("/men/","Men"),
-        ("/women/","Women"),
         ("/gifts/","Gift guides"),
         (BF_COLOGNE_PATH,"Black Friday cologne"),
         (BF_PERFUME_PATH,"Black Friday perfume"),
@@ -6751,6 +7047,13 @@ def _h1_of(text, rel):
 def _url_path(canonical):
     path=urllib.parse.urlparse(canonical).path or "/"
     return path if path.startswith("/") else "/"+path
+def _self_path(rel):
+    if rel=="index.html": return "/"
+    if rel.endswith("/index.html"): return "/"+rel[:-len("index.html")]
+    return "/"+rel
+def _self_url(rel):
+    path=_self_path(rel)
+    return f"{BASE}{PREFIX}/" if path=="/" else f"{BASE}{PREFIX}{path}"
 def _prefix_parts():
     return [p for p in (PREFIX or "").strip("/").split("/") if p]
 def _ancestor_paths(path):
@@ -6775,10 +7078,11 @@ def _load_pages():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         canon=_canon_of(text, rel)
         path=_url_path(canon)
-        info={"rel":rel,"text":text,"canon":canon,"path":path,"h1":_h1_of(text, rel)}
+        info={"rel":rel,"text":text,"canon":canon,"path":path,"self_path":_self_path(rel),"self_url":_self_url(rel),"h1":_h1_of(text, rel)}
         pages[rel]=info
         # An alias canonicalizes to a guide that owns the path. It is not a second copy of that URL.
         if rel in ALIAS_RELS: continue
+        if holiday_gift_on() and rel in ARCHIVE_TARGETS: continue
         if path in by_path:
             raise SystemExit(f"duplicate canonical path {path}: {by_path[path]} and {rel}")
         by_path[path]=rel
@@ -6789,13 +7093,15 @@ def _crumbs_for(info, pages, by_path):
     """Home, then each ancestor that was actually built, then this page."""
     home=pages["index.html"]
     crumbs=[("Home", home["canon"], home["path"])]
-    for ap in _ancestor_paths(info["path"]):
+    trail=info["self_path"] if holiday_gift_on() and info["rel"] in ARCHIVE_TARGETS else info["path"]
+    for ap in _ancestor_paths(trail):
         if ap==home["path"]: continue
         parent=by_path.get(ap)
         if not parent: continue
         pinfo=pages[parent]
         crumbs.append((_crumb_name(ap, pinfo["h1"]), pinfo["canon"], pinfo["path"]))
-    crumbs.append((info["h1"], info["canon"], None))
+    last=info["self_url"] if holiday_gift_on() and info["rel"] in ARCHIVE_TARGETS else info["canon"]
+    crumbs.append((info["h1"], last, None))
     return crumbs
 def _crumb_nav(crumbs):
     bits=[]
@@ -6894,15 +7200,18 @@ def audit_breadcrumbs():
             host=(urllib.parse.urlparse(item).hostname or "").lower()
             if host!=(urllib.parse.urlsplit(BASE).hostname or "").lower():
                 bad.append(f"{rel}: crumb URL is not on {BASE} ({item})")
-            if item not in by_canon:
+            archive_self=holiday_gift_on() and rel in ARCHIVE_TARGETS and item==info["self_url"]
+            if item not in by_canon and not archive_self:
                 bad.append(f"{rel}: crumb URL is not a built page ({item})")
-            elif _url_path(item)!=pages[by_canon[item]]["path"]:
+            elif item in by_canon and _url_path(item)!=pages[by_canon[item]]["path"]:
                 bad.append(f"{rel}: crumb URL path does not match that page ({item})")
-        if els[-1].get("item")!=info["canon"]:
-            bad.append(f"{rel}: last crumb {els[-1].get('item')} != canonical {info['canon']}")
+        last_item=info["self_url"] if holiday_gift_on() and rel in ARCHIVE_TARGETS else info["canon"]
+        if els[-1].get("item")!=last_item:
+            bad.append(f"{rel}: last crumb {els[-1].get('item')} != {last_item}")
         if els[0].get("name")!="Home" or els[0].get("item")!=home:
             bad.append(f"{rel}: first crumb is not the homepage")
-        expect=[pages[by_path[ap]]["canon"] for ap in _ancestor_paths(info["path"]) if ap!=home and ap in by_path]
+        trail=info["self_path"] if holiday_gift_on() and rel in ARCHIVE_TARGETS else info["path"]
+        expect=[pages[by_path[ap]]["canon"] for ap in _ancestor_paths(trail) if ap!=_url_path(home) and ap in by_path]
         got=[el.get("item") for el in els[1:-1]]
         if got!=expect:
             bad.append(f"{rel}: parent crumbs {got} != built hubs {expect}")
@@ -6928,7 +7237,7 @@ def audit_breadcrumbs():
                     bad.append(f"{rel}: visible href {href_path} != {el.get('item')}")
                 if not _local_file(href_path):
                     bad.append(f"{rel}: breadcrumb link does not resolve ({href_path})")
-        seen.add(info["canon"])
+        seen.add(info["self_url"] if holiday_gift_on() and rel in ARCHIVE_TARGETS else info["canon"])
     for loc in locs:
         if loc==home: continue
         if loc not in seen:
@@ -8690,10 +8999,20 @@ def audit_bf_ctr_pages():
         return nums
     men=open(f"{OUT}/men/index.html", encoding="utf-8").read()
     men_title, men_desc=title_desc(men)
-    _men_hook="Cyber Monday 2026" if cm_title_on() else "Black Friday 2026"
+    if holiday_gift_on():
+        _men_hook="Christmas 2026"
+    elif cm_title_on():
+        _men_hook="Cyber Monday 2026"
+    elif bf_week_on():
+        _men_hook="Black Friday 2026"
+    else:
+        _men_hook="Buy "
     if _men_hook not in men_title or "From $" not in men_title or "% Off" not in men_title or not men_title.startswith("Buy "):
         raise SystemExit(f"men title missed the {_men_hook} hook ({men_title})")
-    if "Black Friday 2026" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
+    if holiday_gift_on():
+        if "Christmas" not in men_desc or "December" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
+            raise SystemExit(f"men meta missed Christmas, December, or the check date ({men_desc})")
+    elif "Black Friday 2026" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
         raise SystemExit(f"men meta missed Black Friday or the check date ({men_desc})")
     main=men.split("<main>",1)[-1]
     card_at=main.find('<article class="card">')
@@ -9058,6 +9377,11 @@ def audit_nov21_pages():
     cm_title_before=datetime.datetime(2026, 11, 28, 23, 59, tzinfo=ET)
     if not (cm_title_on(cm_title_day) and cm_title_on(cm_title_noon) and cm_title_on(cm_title_edge) and not cm_title_on(cm_title_before) and not cm_title_on(after)):
         raise SystemExit("Cyber Monday title window is not Nov 29 through Dec 1 ET")
+    xmas_on=datetime.datetime(2026, 12, 2, 0, 0, tzinfo=ET)
+    xmas_edge=datetime.datetime(2027, 1, 6, 23, 59, 59, tzinfo=ET)
+    xmas_after=datetime.datetime(2027, 1, 7, 0, 0, tzinfo=ET)
+    if not (holiday_gift_on(xmas_on) and holiday_gift_on(xmas_edge) and not holiday_gift_on(edge) and not holiday_gift_on(xmas_after)):
+        raise SystemExit("Christmas wording window is not Dec 2, 2026 through Jan 6, 2027 ET")
     on=bf_week_on()
     for rel, d in SELLER_PAGES:
         if d.get("id") not in PROVEN_IDS: continue
@@ -9513,12 +9837,19 @@ def audit_nov27_pages():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
-        # The Black Friday fragrance page keeps its own title. The other hubs switch.
-        _hub_hook="Black Friday" if rel=="black-friday-fragrance-deals/index.html" else ("Cyber Monday" if cm_title_on() else "Black Friday")
-        if _hub_hook not in title or "2026" not in title or len(title)>60:
-            raise SystemExit(f"{rel}: title missed {_hub_hook} 2026 ({len(title)}) {title}")
-        if ("Black Friday" not in desc or "2026" not in desc) or not (70<=len(desc)<=160):
-            raise SystemExit(f"{rel}: meta missed Black Friday 2026 ({len(desc)}) {desc}")
+        # During December the hubs use Christmas wording. The sale pages stay up as archives.
+        if holiday_gift_on():
+            _hub_hook="Christmas" if "Christmas" in title else "December"
+            if _hub_hook not in title or "2026" not in title or len(title)>60:
+                raise SystemExit(f"{rel}: title missed Christmas or December 2026 ({len(title)}) {title}")
+            if ("Christmas" not in desc and "December" not in desc) or "2026" not in desc or not (70<=len(desc)<=160):
+                raise SystemExit(f"{rel}: meta missed Christmas or December 2026 ({len(desc)}) {desc}")
+        else:
+            _hub_hook="Black Friday" if rel=="black-friday-fragrance-deals/index.html" else ("Cyber Monday" if cm_title_on() else "Black Friday")
+            if _hub_hook not in title or "2026" not in title or len(title)>60:
+                raise SystemExit(f"{rel}: title missed {_hub_hook} 2026 ({len(title)}) {title}")
+            if ("Black Friday" not in desc or "2026" not in desc) or not (70<=len(desc)<=160):
+                raise SystemExit(f"{rel}: meta missed Black Friday 2026 ({len(desc)}) {desc}")
         if cm_hook_on() and "Cyber Monday" not in desc:
             raise SystemExit(f"{rel}: meta missed Cyber Monday ({desc})")
         lead=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)

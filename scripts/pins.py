@@ -37,6 +37,9 @@ KEEP = (
 # (eyebrow, hook). The hook is a caption, not a price.
 META = {
     "gifts": ("HOLIDAY", "Designer bottles, on sale right now."),
+    "christmas-fragrance-gifts-for-her": ("FOR HER", "Christmas gifts from bottles shoppers bought."),
+    "christmas-fragrance-gifts-for-him": ("FOR HIM", "Christmas gifts from bottles shoppers bought."),
+    "best-fragrance-gifts-under-100": ("GIFTS", "Checked bottles shoppers already bought."),
     "for-him": ("FOR HIM", "The bottles worth giving him."),
     "for-her": ("FOR HER", "The bottles worth giving her."),
     "under-50": ("BUDGET", "Checked bottles in this budget."),

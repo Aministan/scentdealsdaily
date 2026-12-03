@@ -5,18 +5,19 @@ Rates used for the buy button:
 - Perfumania, CJ, 4%. An older listing said ~10%; the button uses 4%.
 - FragranceNet, Rakuten, 0.10%.
 
-When the higher price is within $2 of the lower price, the higher-commission store
-is the buy button. A wider gap keeps the lower price. Ulta and other compare-at
-rows are not buy buttons. A switch that would put the deal under the 15% floor
-against the stored compare-at is skipped.
+When the higher price is within 5% of the lower price, the higher-commission store
+is the buy button. FragranceShop's earned commission is far above Perfumania's,
+so a close price lists FragranceShop first. A wider gap keeps the lower price.
+Ulta and other compare-at rows are not buy buttons. A switch that would put the
+deal under the 15% floor against the stored compare-at is skipped.
 """
 AFFILIATE_COMMISSION = {
     "FragranceShop": 5.0,
     "Perfumania": 4.0,
     "FragranceNet": 0.10,
 }
-# Higher price must be <= cheaper + CLOSE_DOLLARS.
-CLOSE_DOLLARS = 2.0
+# Higher price must be <= cheaper * (1 + CLOSE_RATIO).
+CLOSE_RATIO = 0.05
 
 
 def commission(retailer):
@@ -50,8 +51,9 @@ def prefer(offers):
     if not rows:
         return None
     cheapest = min(_price(offer) for offer in rows)
-    cap = cheapest + CLOSE_DOLLARS
-    band = [offer for offer in rows if _price(offer) <= cap + 1e-6]
+    # Round the 5% cap to the cent so a $1 gap on a $20 bottle still counts as close.
+    cap = round(cheapest * (1 + CLOSE_RATIO), 2)
+    band = [offer for offer in rows if round(_price(offer), 2) <= cap + 1e-9]
     band.sort(key=lambda offer: (-commission(offer.get("retailer")), _price(offer), offer.get("retailer") or ""))
     return band[0]
 
@@ -130,23 +132,28 @@ if __name__ == "__main__":
     touch_pm = {"retailer": "Perfumania", "price": 29.99, "url": "https://www.perfumania.com/b"}
     picked = prefer([touch_fs, touch_pm])
     if picked["retailer"] != "FragranceShop":
-        raise SystemExit("$2.04 gap should stay on the cheaper store")
+        raise SystemExit("a gap over 5% should stay on the cheaper store")
     exact = {"retailer": "Perfumania", "price": 19.95, "url": "https://www.perfumania.com/c"}
     cheap_fs = {"retailer": "FragranceShop", "price": 17.95, "url": "https://www.fragranceshop.com/c"}
     picked = prefer([cheap_fs, exact])
     if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a $2.00 gap should stay on FragranceShop, the higher commission")
-    close_fs = {"retailer": "FragranceShop", "price": 19.95, "url": "https://www.fragranceshop.com/e"}
+        raise SystemExit("an 11% gap should stay on the cheaper FragranceShop price")
+    close_fs = {"retailer": "FragranceShop", "price": 18.80, "url": "https://www.fragranceshop.com/e"}
     cheap_pm = {"retailer": "Perfumania", "price": 17.95, "url": "https://www.perfumania.com/e"}
     picked = prefer([close_fs, cheap_pm])
     if picked["retailer"] != "FragranceShop":
-        raise SystemExit("within $2, FragranceShop should take the button from Perfumania")
+        raise SystemExit("within 5%, FragranceShop should take the button from Perfumania")
     over = {"retailer": "Perfumania", "price": 20.00, "url": "https://www.perfumania.com/d"}
     picked = prefer([cheap_fs, over])
     if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a gap over $2 should keep the lower price")
+        raise SystemExit("a gap over 5% should keep the lower price")
     wide_fs = {"retailer": "FragranceShop", "price": 22.00, "url": "https://www.fragranceshop.com/f"}
     picked = prefer([wide_fs, cheap_pm])
     if picked["retailer"] != "Perfumania":
-        raise SystemExit("a gap over $2 should keep the lower Perfumania price")
+        raise SystemExit("a gap over 5% should keep the lower Perfumania price")
+    ck_pm = {"retailer": "Perfumania", "price": 19.95, "url": "https://www.perfumania.com/ck"}
+    ck_fs = {"retailer": "FragranceShop", "price": 20.95, "url": "https://www.fragranceshop.com/ck"}
+    picked = prefer([ck_pm, ck_fs])
+    if picked["retailer"] != "FragranceShop":
+        raise SystemExit("a $1 gap on a $20 bottle should list FragranceShop first")
     print("merchants ok")

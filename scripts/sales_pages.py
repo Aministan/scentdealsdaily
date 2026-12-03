@@ -482,30 +482,53 @@ def _write_best(ns, groups, linked):
     lo_bit = f"${floor['price']:.2f}" if floor else (f"${lo['price']:.2f}" if lo else "")
     when_short = f"{ns['upd']:%b %-d, %Y}"
     names = ", ".join(ns["_pick_label"](d) for d in shoppers)
+    holiday = bool(ns.get("holiday_gift_on") and ns["holiday_gift_on"]())
     cm = " 2026 and Cyber Monday" if ns["cm_hook_on"]() else " 2026"
     title_cands = []
     if lo_bit and ns["cm_title_on"]():
         title_cands.append(f"Buy Best Sellers Cyber Monday 2026: From {lo_bit}")
-    if lo_bit:
+    if lo_bit and ns["bf_week_on"]():
         title_cands.append(f"Buy Best Sellers Black Friday 2026: From {lo_bit}")
+    elif lo_bit and holiday:
+        title_cands.append(f"Buy Christmas Best Sellers December 2026: From {lo_bit}")
+        title_cands.append(f"Buy Best Sellers December 2026: From {lo_bit}")
+    if lo_bit:
         title_cands.append(f"Buy Best Sellers: From {lo_bit}")
     title_cands.append("Best Sellers")
     title = ns["fit"](title_cands)
-    desc = ns["fit"]([
-        f"Buy best sellers for Black Friday{cm} from {lo_bit}. Prices checked {when_short}.",
-        f"Buy best sellers for Black Friday{cm} from {lo_bit}. Proven picks: {names}. Prices checked {when_short}.",
-        f"Buy best sellers for Black Friday 2026 from {lo_bit}. Prices checked {when_short}.",
-        f"Shop the FragranceShop and FragranceNet lists from {lo_bit}. Prices checked {when_short}.",
-    ], 160)
-    if ns["cm_title_on"]():
+    if holiday:
+        desc_cands = [
+            f"Buy Christmas best sellers for December 2026 from {lo_bit}. Prices checked {when_short}.",
+            f"Buy December 2026 best sellers from {lo_bit}. Proven picks: {names}. Prices checked {when_short}.",
+            f"Buy best sellers for December 2026 from {lo_bit}. Prices checked {when_short}.",
+            f"Shop the FragranceShop and FragranceNet lists from {lo_bit}. Prices checked {when_short}.",
+        ]
+    else:
+        desc_cands = [
+            f"Buy best sellers for Black Friday{cm} from {lo_bit}. Prices checked {when_short}.",
+            f"Buy best sellers for Black Friday{cm} from {lo_bit}. Proven picks: {names}. Prices checked {when_short}.",
+            f"Buy best sellers for Black Friday 2026 from {lo_bit}. Prices checked {when_short}.",
+            f"Shop the FragranceShop and FragranceNet lists from {lo_bit}. Prices checked {when_short}.",
+        ]
+    desc = ns["fit"](desc_cands, 160)
+    if holiday:
+        sale_links = (
+            f"<a href='{ns['PREFIX']}/gifts/'>Christmas fragrance gifts</a> · "
+            f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
+            f"<a href='{ns['PREFIX']}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>"
+        )
+        h1 = "Christmas best sellers for December 2026"
+    elif ns["cm_title_on"]():
         sale_links = (
             f"<a href='{ns['PREFIX']}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
             f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
         )
+        h1 = "Best sellers"
     else:
         sale_links = f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
+        h1 = "Best sellers"
     parts = [
-        "<h1>Best sellers</h1>",
+        f"<h1>{h1}</h1>",
         f"<p class='sub'>Prices checked {ns['e'](when_short)}. {sale_links}.</p>",
         ns["shopper_lead"](),
         ns["proven_picks_html"](),
@@ -570,9 +593,13 @@ def _write_family(ns, family, sets):
     lead = max(family, key=_rank)
     lo = min(family, key=lambda d: (d["price"], d.get("id") or ""))
     floor = f"${lo['price']:.2f}"
+    holiday = bool(ns.get("holiday_gift_on") and ns["holiday_gift_on"]())
     title_cands = []
     if ns["cm_title_on"]():
         title_cands.append(f"Buy Le Male Deals Cyber Monday: From {floor}")
+    if holiday:
+        title_cands.append(f"Buy Le Male Christmas Gifts December 2026: From {floor}")
+        title_cands.append(f"Buy Le Male Deals December 2026: From {floor}")
     title_cands += [
         f"Buy Le Male Deals: From {floor}",
         f"Le Male Deals: From {floor}",
@@ -580,10 +607,17 @@ def _write_family(ns, family, sets):
     ]
     title = ns["fit"](title_cands)
     labels = ", ".join(_FAMILY_SPEC[d.get("id")]["label"] for d in family if d.get("id") in _FAMILY_SPEC)
-    desc = ns["fit"]([
-        f"Compare priced Jean Paul Gaultier Le Male bottles from {floor}. {labels}. Notes are quoted from Jean Paul Gaultier. Checked {when}.",
-        f"Le Male deals from {floor} for the bottles in this price check. Checked {when}.",
-    ], 160)
+    if holiday:
+        desc = ns["fit"]([
+            f"Buy Le Male Christmas gifts for December 2026 from {floor}. {labels}. Notes are quoted from Jean Paul Gaultier. Checked {when}.",
+            f"Compare Le Male Christmas gifts from {floor}. Checked {when}.",
+            f"Le Male deals from {floor} for the bottles in this price check. Checked {when}.",
+        ], 160)
+    else:
+        desc = ns["fit"]([
+            f"Compare priced Jean Paul Gaultier Le Male bottles from {floor}. {labels}. Notes are quoted from Jean Paul Gaultier. Checked {when}.",
+            f"Le Male deals from {floor} for the bottles in this price check. Checked {when}.",
+        ], 160)
     thumb = ns["bottle_thumb"](lead, True)
     lead_price = f"${lead['price']:.2f}"
     rows_html = []
@@ -623,7 +657,7 @@ def _write_family(ns, family, sets):
         if _live_href(ns, href):
             compare.append(f"<a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a>")
     bits = [
-        "<h1>Jean Paul Gaultier Le Male deals</h1>",
+        ("<h1>Jean Paul Gaultier Le Male Christmas gifts</h1>" if holiday else "<h1>Jean Paul Gaultier Le Male deals</h1>"),
         f"<p class='sub'>Only bottles in this price check. Prices checked {ns['e'](when)}.</p>",
         f"{ns['_price_card_open']('lead-offer', thumb)}"
         f"<p class='lead-name'><b>{ns['e'](ns['fullname'](lead))}</b> · {ns['e'](ns['sz'](lead.get('size') or ''))}</p>"

@@ -3391,7 +3391,7 @@
    "fs-mm-bubble-bath-edt-3-4"
   ],
   "filled_label": "famous fragrance gifts under $100",
-  "intro": "The five bottles shoppers have bought from this site, lowest price first, for a gift under $100. The list is Afternoon Delight, Bubble Bath, Good Girl, Le Male Le Parfum, and La Vie Est Belle 3.4 oz. Le Male Christmas gifts is the Le Male line only. Replica Christmas gifts is Afternoon Delight, Jazz Club, and Bubble Bath. This page leaves Jazz Club, Ultra Male, and Le Male Elixir off and keeps the women's bottles those pages leave off. For Black Friday on November 27 and Christmas shopping through December 25, 2026.",
+  "intro": "The five bottles shoppers have bought from this site, lowest price first, for a gift under $100. The list is Afternoon Delight, Bubble Bath, Good Girl, Le Male Le Parfum, and La Vie Est Belle 3.4 oz. Le Male Christmas gifts is the Le Male line only. Replica Christmas gifts is Afternoon Delight, Jazz Club, and Bubble Bath. This page leaves Jazz Club, Ultra Male, and Le Male Elixir off and keeps the women's bottles those pages leave off. For Christmas and December 2026 shopping. Best fragrance gifts under $100 is the longer list of bottles shoppers have bought, still under $100.",
   "empty": "None of these bottles are under $100 in the price check, so this page has no list. These guides have bottles we priced.",
   "empty_desc": "Famous fragrance gifts under $100: none of these bottles are under $100 in the price check. Other gift guides list bottles we did price.",
   "choose": [
@@ -3414,6 +3414,7 @@
    ]
   ],
   "links": [
+   {"href": "/gifts/best-fragrance-gifts-under-100/", "label": "Best fragrance gifts under $100"},
    {"href": "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/", "label": "Le Male Le Parfum price"},
    {"href": "/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/", "label": "La Vie Est Belle 3.4 oz price"},
    {"href": "/fragrance/carolina-herrera-good-girl-perfume/", "label": "Good Girl price"},
@@ -8733,6 +8734,7 @@
   ],
   "links": [
    {"href": "/best/mens-fragrances-under-100/", "label": "Men's fragrances under $100"},
+   {"href": "/gifts/christmas-fragrance-gifts-for-him/", "label": "Christmas fragrance gifts for him"},
    {"href": "/gifts/christmas-cologne-gifts-for-dad/", "label": "Christmas cologne gifts for dad"},
    {"href": "/gifts/christmas-cologne-gifts-for-husband/", "label": "Christmas cologne gifts for husband"},
    {"href": "/gifts/christmas-cologne-gifts-for-boyfriend/", "label": "Christmas cologne gifts for boyfriend"},
@@ -8772,10 +8774,262 @@
   ],
   "links": [
    {"href": "/best/womens-perfumes-under-100/", "label": "Women's perfumes under $100"},
+   {"href": "/gifts/christmas-fragrance-gifts-for-her/", "label": "Christmas fragrance gifts for her"},
    {"href": "/gifts/christmas-perfume-gifts-for-mom/", "label": "Christmas perfume gifts for mom"},
    {"href": "/gifts/christmas-perfume-gifts-for-wife/", "label": "Christmas perfume gifts for wife"},
    {"href": "/gifts/christmas-perfume-gifts-for-girlfriend/", "label": "Christmas perfume gifts for girlfriend"},
    {"href": "/gifts/for-her/", "label": "Fragrance gifts for her"}
+  ]
+ },
+ {
+  "slug": "christmas-fragrance-gifts-for-her",
+  "title": "Christmas fragrance gifts for her",
+  "title_tag": "Buy Christmas Fragrance Gifts for Her",
+  "buy_meta": true,
+  "chip": "Christmas fragrance gifts for her",
+  "gender": "women",
+  "exclude_set": true,
+  "exclude_mini": true,
+  "min_bottles": 4,
+  "lead_id": "fs-lancome-la-vie-est-belle-edp-3-4",
+  "ids": [
+   "fs-lancome-la-vie-est-belle-edp-3-4",
+   "fs-ch-good-girl-edp-2-7",
+   "fs-ch-very-good-girl-edp-1-7",
+   "fs-ch-good-girl-blush-edp-2-7",
+   "fs-ysl-black-opium-edp-1-6",
+   "peace-love-juicy-couture-by-juicy-couture-for-women-edp-spray",
+   "lancome-la-vie-est-belle-perfume-eau-de-parfum-for-women"
+  ],
+  "filled_label": "Christmas fragrance gifts for her",
+  "intro": "A short Christmas list for her, built from women's bottles shoppers have bought from this site. The buy button is the checked price for the bottle that is still in the price check and is named first among those that remain. The cards below are the rest of this list, lowest checked price first. Christmas perfume gifts for her is every women's perfume in the price check. This page is only these bottles. A bottle that leaves the daily price check is left off. No second price is added. For Christmas and December 2026 gift shopping.",
+  "empty": "None of these women's bottles are in the price check, so this page has no list. These guides have bottles we priced.",
+  "empty_desc": "Christmas fragrance gifts for her: none of these bottles are in the price check. Other gift guides list bottles we did price.",
+  "choose": [
+   "Start with the buy button. It is a bottle shoppers have bought here, at the price in this check. La Vie Est Belle 3.4 oz, Good Girl, Very Good Girl, Good Girl Blush, Black Opium 1.6 oz, and Peace Love and Juicy Couture are the names on the list when each one is still priced.",
+   "Use Christmas perfume gifts for her when the gift can be any women's perfume we checked. That page is the long list, lowest price first. This page does not try to be that list.",
+   "Read the size on the card. La Vie Est Belle is here in 3.4 oz and, when it is still priced, in 1.0 oz. They are different amounts. The buy button uses the checked offer. When two stores for the same bottle are within 5%, the higher-commission store is the button."
+  ],
+  "faq": [
+   [
+    "How is this different from Christmas perfume gifts for her?",
+    "Christmas perfume gifts for her lists every women's perfume in the price check. This page is the short list of women's bottles shoppers have bought here."
+   ],
+   [
+    "Which bottles on this page have sold from this site?",
+    "La Vie Est Belle, Good Girl, Good Girl Blush, Very Good Girl, and Peace Love and Juicy Couture, when each one is still in the price check. Black Opium 1.6 oz is the sized bottle this check prices. A missing bottle is skipped."
+   ],
+   [
+    "Are these separate Christmas sale prices?",
+    "No. Each card uses the price already in the daily price check. The page rebuilds with that check."
+   ]
+  ],
+  "links": [
+   {
+    "href": "/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/",
+    "label": "La Vie Est Belle 3.4 oz price"
+   },
+   {
+    "href": "/fragrance/carolina-herrera-good-girl-perfume/",
+    "label": "Good Girl price"
+   },
+   {
+    "href": "/gifts/christmas-perfume-gifts-for-her/",
+    "label": "Christmas perfume gifts for her"
+   },
+   {
+    "href": "/gifts/la-vie-est-belle-christmas-gifts/",
+    "label": "La Vie Est Belle Christmas gifts"
+   },
+   {
+    "href": "/gifts/good-girl-perfume-gift-deals/",
+    "label": "Good Girl perfume gift deals"
+   },
+   {
+    "href": "/gifts/best-fragrance-gifts-under-100/",
+    "label": "Best fragrance gifts under $100"
+   },
+   {
+    "href": "/women/",
+    "label": "All women's perfume deals"
+   },
+   {
+    "href": "/gifts/",
+    "label": "All holiday gift guides"
+   }
+  ]
+ } ,
+ {
+  "slug": "christmas-fragrance-gifts-for-him",
+  "title": "Christmas fragrance gifts for him",
+  "title_tag": "Buy Christmas Fragrance Gifts for Him",
+  "buy_meta": true,
+  "chip": "Christmas fragrance gifts for him",
+  "gender": "men",
+  "exclude_set": true,
+  "exclude_mini": true,
+  "min_bottles": 4,
+  "lead_id": "fs-jpg-le-male-le-parfum-4-2",
+  "ids": [
+   "fs-jpg-le-male-le-parfum-4-2",
+   "fs-jpg-le-male-elixir-parfum-4-2",
+   "fs-azzaro-most-wanted-parfum-3-4",
+   "fs-azzaro-most-wanted-intense-edp-3-4",
+   "fs-jpg-ultra-male-edt-4-2",
+   "the-most-wanted-parfum-cologne",
+   "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
+   "fs-montblanc-legend-edt-6-7",
+   "fs-paco-invictus-edt-3-4",
+   "fs-paco-1-million-lucky-edt-3-4"
+  ],
+  "filled_label": "Christmas fragrance gifts for him",
+  "intro": "A short Christmas list for him, built from men's bottles shoppers have bought from this site. The buy button is Le Male Le Parfum when that bottle is still in the price check, then the next bottle on this list that is still priced. The cards below are lowest checked price first. Christmas cologne gifts for him is every men's cologne in the price check. Le Male Christmas gifts is only the Le Male line. This page keeps Le Male beside The Most Wanted, Ultra Male, Acqua di Gio, Legend, Invictus, and 1 Million Lucky when each one is still priced. A missing bottle is left off. No second price is added. For Christmas and December 2026 gift shopping.",
+  "empty": "None of these men's bottles are in the price check, so this page has no list. These guides have bottles we priced.",
+  "empty_desc": "Christmas fragrance gifts for him: none of these bottles are in the price check. Other gift guides list bottles we did price.",
+  "choose": [
+   "Start with the buy button. Le Male Le Parfum is the bottle with the most orders from this site when it is still priced. Le Male Elixir, The Most Wanted Parfum, The Most Wanted Intense, and Ultra Male are the other bottles shoppers kept buying.",
+   "Use Christmas cologne gifts for him for every men's cologne we checked. Use Le Male Christmas gifts when the gift has to stay in the Le Male line. This page is the short list across those houses.",
+   "Read the size on the card. The Most Wanted Parfum is here in 3.4 oz and in 1.7 oz when both are priced. They are different amounts. The buy button uses the checked offer. When two stores for the same bottle are within 5%, the higher-commission store is the button."
+  ],
+  "faq": [
+   [
+    "How is this different from Christmas cologne gifts for him?",
+    "Christmas cologne gifts for him lists every men's cologne in the price check. This page is the short list of men's bottles shoppers have bought here, including Le Male Le Parfum and The Most Wanted."
+   ],
+   [
+    "How is this different from Le Male Christmas gifts?",
+    "Le Male Christmas gifts is Le Male Le Parfum, Le Male Elixir, and Ultra Male. This page keeps those when they are priced and adds The Most Wanted, Acqua di Gio, Legend, Invictus, and 1 Million Lucky."
+   ],
+   [
+    "Are these separate Christmas sale prices?",
+    "No. Each card uses the price already in the daily price check. A bottle that leaves the check is skipped. The page does not keep an old price."
+   ]
+  ],
+  "links": [
+   {
+    "href": "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/",
+    "label": "Le Male Le Parfum price"
+   },
+   {
+    "href": "/fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/",
+    "label": "The Most Wanted Parfum 3.4 oz price"
+   },
+   {
+    "href": "/jean-paul-gaultier-le-male-deals/",
+    "label": "All Le Male deals"
+   },
+   {
+    "href": "/gifts/le-male-christmas-gifts/",
+    "label": "Le Male Christmas gifts"
+   },
+   {
+    "href": "/gifts/christmas-cologne-gifts-for-him/",
+    "label": "Christmas cologne gifts for him"
+   },
+   {
+    "href": "/gifts/best-fragrance-gifts-under-100/",
+    "label": "Best fragrance gifts under $100"
+   },
+   {
+    "href": "/men/",
+    "label": "All men's cologne deals"
+   },
+   {
+    "href": "/gifts/",
+    "label": "All holiday gift guides"
+   }
+  ]
+ } ,
+ {
+  "slug": "best-fragrance-gifts-under-100",
+  "title": "Best fragrance gifts under $100",
+  "title_tag": "Buy Best Fragrance Gifts Under $100",
+  "buy_meta": true,
+  "chip": "Best fragrance gifts under $100",
+  "max_price": 100,
+  "exclude_set": true,
+  "exclude_mini": true,
+  "min_bottles": 4,
+  "lead_id": "fs-jpg-le-male-le-parfum-4-2",
+  "ids": [
+   "fs-jpg-le-male-le-parfum-4-2",
+   "fs-jpg-le-male-elixir-parfum-4-2",
+   "fs-jpg-ultra-male-edt-4-2",
+   "fs-ch-good-girl-edp-2-7",
+   "fs-lancome-la-vie-est-belle-edp-3-4",
+   "fs-ch-very-good-girl-edp-1-7",
+   "fs-azzaro-most-wanted-parfum-3-4",
+   "fs-azzaro-most-wanted-intense-edp-3-4",
+   "fs-ysl-black-opium-edp-1-6",
+   "fs-mm-afternoon-delight-edt-3-4",
+   "fs-mm-jazz-club-edt-3-4",
+   "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
+   "fs-montblanc-legend-edt-6-7"
+  ],
+  "filled_label": "best fragrance gifts under $100",
+  "intro": "Fragrance gifts under $100 from the bottles shoppers have bought here, for Christmas and December 2026. A checked price of $100 or more is left off, including on the next rebuild. The buy button is Le Male Le Parfum when that bottle is still under $100. The cards are lowest checked price first. Famous fragrance gifts under $100 is a shorter five-bottle list. Christmas cologne gifts under $100 is men's cologne from $50 up to $100. Christmas perfume gifts under $100 is women's perfume in that band. This page mixes the men's, women's, and unisex bottles named above when each one is still priced under $100. A missing bottle is skipped. No second price is added.",
+  "empty": "None of these bottles are under $100 in the price check, so this page has no list. These guides have bottles we priced.",
+  "empty_desc": "Best fragrance gifts under $100: none of these bottles are under $100 in the price check. Other gift guides list bottles we did price.",
+  "choose": [
+   "Use this page when the gift has to stay under $100 and it can be a bottle shoppers have bought here, for him or for her. Le Male Le Parfum, Le Male Elixir, Ultra Male, Good Girl, and La Vie Est Belle 3.4 oz are on the list when the checked price is under $100.",
+   "Famous fragrance gifts under $100 is five bottles and it keeps a Replica bottle this page also keeps only when the price is under $100. The gender pages split men's cologne and women's perfume. This page does not.",
+   "The buy button is the checked offer. When two stores for the same bottle are within 5%, the higher-commission store is the button. A wider gap keeps the lower price. Read the size on the card before comparing two stickers."
+  ],
+  "faq": [
+   [
+    "How is this different from famous fragrance gifts under $100?",
+    "Famous fragrance gifts under $100 is a five-bottle list. This page adds Le Male Elixir, Ultra Male, The Most Wanted, Very Good Girl, Jazz Club, Acqua di Gio, and Legend when each checked price is under $100."
+   ],
+   [
+    "How is this different from the Christmas under-$100 cologne and perfume pages?",
+    "Those pages are one gender, from $50 up to under $100, and they list every bottle in that band. This page is the short list of bottles shoppers have bought, under $100, for him and for her."
+   ],
+   [
+    "What happens if a bottle goes over $100?",
+    "It drops off on the next rebuild. The page does not keep the old price and it does not invent a new one."
+   ]
+  ],
+  "links": [
+   {
+    "href": "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/",
+    "label": "Le Male Le Parfum price"
+   },
+   {
+    "href": "/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/",
+    "label": "La Vie Est Belle 3.4 oz price"
+   },
+   {
+    "href": "/fragrance/carolina-herrera-good-girl-perfume/",
+    "label": "Good Girl price"
+   },
+   {
+    "href": "/gifts/christmas-fragrance-gifts-for-her/",
+    "label": "Christmas fragrance gifts for her"
+   },
+   {
+    "href": "/gifts/christmas-fragrance-gifts-for-him/",
+    "label": "Christmas fragrance gifts for him"
+   },
+   {
+    "href": "/gifts/famous-fragrance-gifts-under-100/",
+    "label": "Famous fragrance gifts under $100"
+   },
+   {
+    "href": "/gifts/christmas-cologne-gifts-under-100/",
+    "label": "Christmas cologne gifts under $100"
+   },
+   {
+    "href": "/gifts/christmas-perfume-gifts-under-100/",
+    "label": "Christmas perfume gifts under $100"
+   },
+   {
+    "href": "/",
+    "label": "Today's fragrance deals"
+   },
+   {
+    "href": "/gifts/",
+    "label": "All holiday gift guides"
+   }
   ]
  },
  {

@@ -1,5 +1,35 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-03 (Thu) — Christmas rollover and three winner gift pages
+
+**Refresh status:** origin/main at the start of this pass was d16e09b3 "daily refresh". data/deals.json is stamped 2026-12-03T13:22:16Z. This pass did not edit prices and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
+
+**Muse result:** No deal merge. The Muse file has no new entries since Nov 25. No prices, ratings, reviews, scent notes, shipping cutoffs, or codes were invented.
+
+**RM-01.** Cyber Monday titles ended Dec 1, 2026, 11:59:59 PM ET, and the fallback was still "Black Friday 2026". From Dec 2, 2026 through Jan 6, 2027, Eastern Time, the generator uses Christmas and December 2026 wording. After Jan 6 those titles stay evergreen and do not say Black Friday. The daily refresh reads the clock.
+- / title: "Buy Christmas Fragrance Deals December 2026: From $15.95". H1: "Christmas fragrance gifts for December 2026". Meta names the $98.95 lead and the Dec 3 check.
+- /men/ title: "Buy Men's Cologne Christmas 2026: From $17.95 (77% Off)". H1: "Christmas cologne gifts for December 2026".
+- /women/ title: "Buy Women's Perfume Christmas 2026: From $16.95 (76% Off)". H1: "Christmas perfume gifts for December 2026".
+- /best-sellers/ title: "Buy Christmas Best Sellers December 2026: From $75.95". H1: "Christmas best sellers for December 2026".
+- /jean-paul-gaultier-le-male-deals/ title: "Buy Le Male Christmas Gifts December 2026: From $77.95". H1: "Jean Paul Gaultier Le Male Christmas gifts". Le Male bottle titles say "Christmas 2026 Deal" and the H1 says "Christmas Gift".
+- /black-friday-fragrance-deals/ and /cyber-monday-fragrance-deals/ keep their URLs. The visible banner says the event has ended (Black Friday November 27, Cyber Monday November 30). Titles and H1s use Christmas / December 2026. rel=canonical is https://scentdealsdaily.com/. The cologne and perfume sale URLs canonical to /men/ and /women/. The /black-friday/ hub canonicals to /. Checked stamps stay. Nothing was deleted. CNAME and both Google site-verification tags stay.
+
+**Merchant order.** When two approved prices are within 5% (rounded to the cent), the higher-commission store is the buy button. FragranceShop stays ahead of Perfumania on a $1 gap at about $20. A wider gap keeps the lower price. No price was invented.
+
+**New pages.** The broad Christmas lists already existed, so these three are the short winner lists. A missing id is skipped. Fewer than 4 priced bottles skips the page.
+- /gifts/christmas-fragrance-gifts-for-her/: La Vie Est Belle 3.4 oz leads at $92.95. Good Girl, Very Good Girl, Good Girl Blush, Black Opium 1.6 oz, Peace Love & Juicy Couture, and the 1.0 oz La Vie Est Belle stay when priced.
+- /gifts/christmas-fragrance-gifts-for-him/: Le Male Le Parfum leads at $98.95. Elixir, both Most Wanted sizes, Intense, Ultra Male, Acqua di Gio, Legend, Invictus, and 1 Million Lucky stay when priced.
+- /gifts/best-fragrance-gifts-under-100/: the same winners whose checked price is under $100. Le Male Le Parfum leads at $98.95. Good Girl Blush at $105.95 is left off by the cap.
+Each page has the checked price and a Buy button above the fold, ItemList with Product and Offer, and FAQPage. They are linked from the homepage, /men/ or /women/, the gifts hub, sitemap.xml, and llms.txt. No scent note was added.
+
+**Missing SKU.** A second build with FS191154, FS191152, and FS1191490 removed from deals.json exited 0. The him gift page still built and did not price Le Male Le Parfum. /best/le-male-elixir-deal/ was not generated. The file was restored and the full build was run again.
+
+**Checks:** local build on the 2026-12-03T13:22:16Z deals file exited 0. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. data/deals.json was not edited. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build. This pass pings the changed and new URLs after the Pages deploy.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-03 (Thu) — daily refresh can build after Cyber Monday
 
 The homepage hero only links Cyber Monday fragrance deals through Dec 1, 2026, 11:59:59 PM ET. The from-price check was still requiring that link on Dec 2 and Dec 3, so both daily-refresh runs exited 1 before Pages deployed. The check now requires the Cyber Monday hero link only while `cm_title_on()` is true. Black Friday fragrance deals and fragrance gifts stay in the hero. The sold-bottle audit still requires the checked price and the FragranceShop Buy button above the photo. It requires the "Black Friday week price" line only while `bf_week_on()` is true. /women/ leads with the women's bottle that has the most orders still in the check, and that lead price is in the meta. The gifts hub meta names its lead price too. No prices were edited. A local build on the Dec 3 deals file exited 0.
