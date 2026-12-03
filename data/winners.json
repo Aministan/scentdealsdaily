@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-11-30",
+  "period": "2026-10-15/2026-12-02",
   "merchant": "FragranceShop",
-  "orders": 56,
-  "commission": 274.771,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs.",
+  "orders": 60,
+  "commission": 290.159,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs. Four original sales posted 2026-12-02 were added on top of those 56 orders. Reversal commissionId 3910400125 (event 2026-12-01T03:36:05Z, sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of the stored posting dates, so it did not reduce the stored totals.",
   "winners": [
     {
       "sku": "FS191154",
@@ -196,23 +196,23 @@
     },
     {
       "sku": "FS1191490",
-      "orders": 4,
+      "orders": 5,
       "unit_price": null,
-      "sale": 271.8,
-      "commission": 13.588,
+      "sale": 339.75,
+      "commission": 16.985,
       "deal_id": "fs-azzaro-most-wanted-parfum-3-4",
       "slug": "azzaro-the-most-wanted-parfum-cologne-3-4-oz",
-      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Parfum Cologne, 3.4 oz, Parfum. Posted 2026-11-26, 2026-11-27, 2026-11-29T00:03:15Z, and 2026-11-30T16:01:07Z. The 2026-11-29 and 2026-11-30 orders are each sale $67.95 and commission $3.397. Combined sale $271.80 and commission $13.588."
+      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Parfum Cologne, 3.4 oz, Parfum. Posted 2026-11-26, 2026-11-27, 2026-11-29T00:03:15Z, 2026-11-30T16:01:07Z, and 2026-12-02T21:30:41Z (commissionId 3910705526, sale $67.95, commission $3.397). Combined sale $339.75 and commission $16.985. Reversal commissionId 3910400125 posted 2026-12-02T12:00:25Z for event 2026-12-01T03:36:05Z (sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of these stored orders, so it was not subtracted."
     },
     {
       "sku": "FS190074",
-      "orders": 2,
+      "orders": 4,
       "unit_price": null,
-      "sale": 200.85,
-      "commission": 10.042,
+      "sale": 334.75,
+      "commission": 16.736,
       "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
       "slug": "azzaro-the-most-wanted-intense-cologne",
-      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Intense Cologne, 3.4 oz, Eau de Parfum. Posted 2026-11-26 (sale $133.90, commission $6.695) and 2026-11-30T16:01:07Z (sale $66.95, commission $3.347). Combined sale $200.85 and commission $10.042."
+      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Intense Cologne, 3.4 oz, Eau de Parfum. Posted 2026-11-26 (sale $133.90, commission $6.695), 2026-11-30T16:01:07Z (sale $66.95, commission $3.347), 2026-12-02T12:30:53Z (commissionId 3910445542, sale $66.95, commission $3.347), and 2026-12-02T19:00:17Z (commissionId 3910637508, sale $66.95, commission $3.347). Combined sale $334.75 and commission $16.736. The December sales match the checked price."
     },
     {
       "sku": "FS23395",
@@ -256,13 +256,13 @@
     },
     {
       "sku": "FS1191386",
-      "orders": 2,
+      "orders": 3,
       "unit_price": 104.95,
-      "sale": 209.9,
-      "commission": 10.494,
+      "sale": 315.85,
+      "commission": 15.791,
       "deal_id": "fs-ch-good-girl-blush-edp-2-7",
       "slug": "carolina-herrera-good-girl-blush-perfume",
-      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Blush Perfume, 2.7 oz, Eau de Parfum. Posted 2026-11-27 and 2026-11-29T21:32:04Z. Two orders at $104.95, commission $5.247 each ($10.494). Each sale matches the checked price."
+      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Blush Perfume, 2.7 oz, Eau de Parfum. Posted 2026-11-27 and 2026-11-29T21:32:04Z at $104.95, commission $5.247 each, and 2026-12-02T13:31:12Z (commissionId 3910477389, sale $105.95, commission $5.297). Combined sale $315.85 and commission $15.791. The December sale matches the checked price. unit_price stays 104.95."
     },
     {
       "sku": "FS191152",
