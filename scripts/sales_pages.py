@@ -143,7 +143,9 @@ def _img(ns, row):
     return f'<img loading="lazy" decoding="async" src="{ns["e"](src)}" alt="{ns["e"](alt)}" width="400" height="400">'
 
 
-def _offer_ld(row):
+def _offer_ld(row, ns=None):
+    if ns is not None and ns["row_freshness"](row.get("checked")) == "hide":
+        return None
     price = _money(row.get("price"))
     if price is None or not row.get("url") or not row.get("store"):
         return None
@@ -161,7 +163,7 @@ def _offer_ld(row):
 def _list_ld(name, rows, ns=None):
     items = []
     for i, row in enumerate(rows, 1):
-        offer = _offer_ld(row)
+        offer = _offer_ld(row, ns)
         if not offer:
             continue
         offer["priceValidUntil"] = row.get("_until") or ""
@@ -302,6 +304,8 @@ def _family_deals(ns):
 
 
 def _row_html(ns, row, href):
+    if ns["row_freshness"](row.get("checked")) == "hide":
+        return ""
     price_html, _price, _was = _price_bits(row)
     size = row.get("size") or ""
     size_bit = f" · {ns['e'](size)}" if size else ""
@@ -318,6 +322,7 @@ def _row_html(ns, row, href):
         + f"<div class='price'>{price_html}</div>{save_bit}"
         + unit
         + f"<div class='meta'>at {ns['e'](row.get('store') or '')} · checked {ns['e'](ns['checked_h'](row.get('checked')))}</div>"
+        + ns["freshness_note_html"](row.get("checked"))
         + _buy(ns, row)
         + "</article>"
     )
@@ -333,6 +338,36 @@ def _new_deal_page(ns, row, href, taken):
     when = ns["checked_h"](row.get("checked"))
     slug = href.strip("/").split("/")[-1]
     ns["use_sid"]("deal", slug)
+    share = {"image_alt": label}
+    photo = ns["existing_product_jpg"](slug)
+    if photo:
+        share["image"] = photo
+    if price is not None and ns["price_is_current"](row.get("checked")):
+        share["price"] = price
+    if price is not None and not ns["price_is_current"](row.get("checked")):
+        day = ns["checked_date"](row.get("checked"))
+        title = ns["fit"]([f"Check Today's Price: {label}", f"{label}: Check Today's Price", label])
+        desc = ns["fit"]([
+            f"{label} was last checked {day}. That price is not listed. Open the store page for today's price.",
+            f"{label} last checked {day}. Check the store page for today's price.",
+        ], 160)
+        faqs = [(
+            f"Why is there no price for {label}?",
+            f"The last check was {day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.",
+        )]
+        body = (
+            f"<h1>{ns['e'](label)} {ns['e'](size)}</h1>"
+            f"<p class='meta fresh-note'>last checked {ns['e'](day)}</p>"
+            "<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
+            + ns["check_today_link"](row.get("url"))
+            + ns["faqhtml"](faqs)
+            + f"<p><a href='{ns['PREFIX']}{BEST_HREF}'>All best sellers</a></p>"
+        )
+        rel = href.strip("/") + "/index.html"
+        ns["page"](rel, title, desc, body, [ns["faqld"](faqs)], feed=False, **share)
+        _attach_gift_guides(ns, rel, row)
+        taken.add(slug)
+        return
     if price is None:
         title = ns["fit"]([f"{label}: Price Not Listed", f"{label} Best Seller", label])
         desc = ns["fit"]([
@@ -347,7 +382,7 @@ def _new_deal_page(ns, row, href, taken):
             + _buy(ns, row)
             + f"<p><a href='{ns['PREFIX']}{BEST_HREF}'>All best sellers</a></p>"
         )
-        ns["page"](href.strip("/") + "/index.html", title, desc, body, index=True, feed=False, image=ns["DEFAULT_SHARE"])
+        ns["page"](href.strip("/") + "/index.html", title, desc, body, index=True, feed=False, **share)
         taken.add(slug)
         return
     was_bit = f" The page also listed ${was:.2f}." if was is not None and was > price else ""
@@ -381,7 +416,7 @@ def _new_deal_page(ns, row, href, taken):
         + f"<p><a href='{ns['PREFIX']}{BEST_HREF}'>All best sellers</a></p>"
     )
     rel = href.strip("/") + "/index.html"
-    ns["page"](rel, title, desc, body, [ld, ns["faqld"](faqs)] if ld else [ns["faqld"](faqs)], feed=True, image=ns["DEFAULT_SHARE"])
+    ns["page"](rel, title, desc, body, [ld, ns["faqld"](faqs)] if ld else [ns["faqld"](faqs)], feed=True, **share)
     _attach_gift_guides(ns, rel, row)
     taken.add(slug)
 
@@ -548,16 +583,25 @@ def _write_best(ns, groups, linked):
     for store, rows in groups:
         cards = []
         for row, href, _new in rows:
-            cards.append(_row_html(ns, row, href))
-            if _money(row.get("price")) is not None:
+            html_card = _row_html(ns, row, href)
+            if not html_card:
+                continue
+            cards.append(html_card)
+            if _money(row.get("price")) is not None and ns["price_is_current"](row.get("checked")):
                 item = dict(row)
                 item["_until"] = ns["PRICE_UNTIL"]
                 ld_rows.append(item)
+        if not cards:
+            continue
         parts.append(f"<h2>{ns['e'](store)}</h2><div class='grid' data-sort-grid>{''.join(cards)}</div>")
     parts.append(f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>Jean Paul Gaultier Le Male deals</a> · <a href='{ns['PREFIX']}{SETS_HREF}'>Fragrance gift sets</a></p>")
     ns["use_sid"]("best", "sellers")
     ld = _list_ld("Best sellers", ld_rows, ns)
-    ns["page"]("best-sellers/index.html", title, desc, "".join(parts), [ld] if ld else None, feed=False, image=ns["DEFAULT_SHARE"])
+    picks = ns["shopper_picks"]()
+    lead = max(picks, key=lambda row: (ns["_deal_orders"](row), -(row.get("price") or 0), row.get("id") or "")) if picks else None
+    extra = ns["share_kwargs"](lead) if lead else {}
+    ns["page"]("best-sellers/index.html", title, desc, "".join(parts), [ld] if ld else None, feed=False,
+               image=extra.get("image"), image_alt=extra.get("image_alt"), price=extra.get("price"))
     print(f"best sellers: {sum(len(rows) for _s, rows in groups)} bottles, title {len(title)} chars")
 
 
@@ -703,7 +747,9 @@ def _write_family(ns, family, sets):
     prices = [d["price"] for d in family]
     offers = []
     for deal in family:
-        node = _offer_ld(dict(deal, store=deal.get("retailer")))
+        if ns["row_freshness"](deal.get("checked")) == "hide":
+            continue
+        node = _offer_ld(dict(deal, store=deal.get("retailer")), ns)
         if not node:
             continue
         node["priceValidUntil"] = ns["PRICE_UNTIL"]
@@ -724,7 +770,9 @@ def _write_family(ns, family, sets):
     }
     ld = _list_ld("Jean Paul Gaultier Le Male deals", shown, ns)
     blocks = [b for b in (line_ld, ld, ns["faqld"](faqs)) if b]
-    ns["page"]("jean-paul-gaultier-le-male-deals/index.html", title, desc, "".join(bits) + ns["faqhtml"](faqs), blocks, feed=True, image=ns["DEFAULT_SHARE"])
+    extra = ns["share_kwargs"](lead)
+    ns["page"]("jean-paul-gaultier-le-male-deals/index.html", title, desc, "".join(bits) + ns["faqhtml"](faqs), blocks, feed=True,
+               image=extra.get("image"), image_alt=extra.get("image_alt"), price=extra.get("price"))
     print(f"le male family: {len(family)} bottles, {len(gaultier_sets)} gift sets, title {len(title)} chars, meta {len(desc)} chars")
 
 
@@ -732,41 +780,61 @@ def _write_sets(ns, sets):
     ns["use_sid"]("gifts", "sets")
     if len(sets) < 3:
         raise SystemExit(f"fragrance gift sets: only {len(sets)} FragranceShop or FragranceNet sets")
-    priced = [r for r in sets if _money(r.get("price")) is not None]
-    lo = min(priced, key=lambda r: r["price"])
+    current = [r for r in sets if _money(r.get("price")) is not None and ns["price_is_current"](r.get("checked"))]
+    current_paths = {_path(r.get("url")) for r in current}
+    stale = [r for r in sets if r not in current and r.get("url") and _path(r.get("url")) not in current_paths]
+    for row in stale:
+        ns["record_row"]("gift-set", _label(row), row.get("checked"))
     when = ns["upd_h"]
-    title = ns["fit"]([
-        f"Fragrance Gift Sets From ${lo['price']:.2f}",
-        f"Gift Sets From ${lo['price']:.2f}",
-        "Fragrance Gift Sets",
-    ])
-    desc = ns["fit"]([
-        f"Fragrance gift sets from FragranceShop and FragranceNet, from ${lo['price']:.2f}. Sorted by savings when the store listed a compare-at price. Checked {when}.",
-        f"Shop fragrance gift sets from ${lo['price']:.2f}. Prices were read from FragranceShop and FragranceNet. Checked {when}.",
-    ], 160)
-    cards = "".join(_row_html(ns, row, "") for row in sets)
+    if current:
+        lo = min(current, key=lambda r: r["price"])
+        title = ns["fit"]([
+            f"Fragrance Gift Sets From ${lo['price']:.2f}",
+            f"Gift Sets From ${lo['price']:.2f}",
+            "Fragrance Gift Sets",
+        ])
+        desc = ns["fit"]([
+            f"Fragrance gift sets from FragranceShop and FragranceNet, from ${lo['price']:.2f}. Sorted by savings when the store listed a compare-at price. Checked {when}.",
+            f"Shop fragrance gift sets from ${lo['price']:.2f}. Prices were read from FragranceShop and FragranceNet. Checked {when}.",
+        ], 160)
+        from_bit = f"from ${lo['price']:.2f}"
+    else:
+        title = "Fragrance Gift Sets"
+        desc = ns["fit"]([
+            f"Fragrance gift sets from FragranceShop and FragranceNet. Prices older than 72 hours are not listed. Checked {when}.",
+            f"Shop fragrance gift sets. Open the store page for today's price. Checked {when}.",
+        ], 160)
+        from_bit = "no current price"
+    cards = "".join(_row_html(ns, row, "") for row in current)
+    old_links = "".join(
+        f"<li>{ns['e'](_label(row))}{ns['check_today_link'](row.get('url'))}</li>" for row in stale
+    )
+    old_html = ""
+    if old_links:
+        old_html = ("<section class='box'><h2 style='margin-top:0'>Older than 72 hours</h2>"
+                    "<p>These sets were last checked more than 72 hours ago, so the old price is not listed.</p>"
+                    f"<ul>{old_links}</ul></section>")
     faqs = [(
         "How are these gift sets ordered?",
-        "Sets with a compare-at price are sorted by the dollar gap between that price and the price we read. A set with no compare-at price stays at the end and still shows the price we read.",
+        "Sets with a current price and a compare-at price are sorted by the dollar gap. A set last checked more than 72 hours ago is listed without that price.",
     )]
     ld_rows = []
-    for row in sets:
-        if _money(row.get("price")) is None:
-            continue
+    for row in current:
         item = dict(row)
         item["_until"] = ns["PRICE_UNTIL"]
         ld_rows.append(item)
     ld = _list_ld("Fragrance gift sets", ld_rows, ns)
     body = (
         "<h1>Fragrance gift sets</h1>"
-        f"<p class='sub'>FragranceShop and FragranceNet sets, largest savings first. Checked {ns['e'](when)}.</p>"
+        f"<p class='sub'>FragranceShop and FragranceNet sets. Checked {ns['e'](when)}.</p>"
         f"<div class='grid'>{cards}</div>"
+        + old_html
         + ns["faqhtml"](faqs)
         + f"<p><a href='{ns['PREFIX']}{BEST_HREF}'>Best sellers</a> · <a href='{ns['PREFIX']}{FAMILY_HREF}'>Le Male deals</a></p>"
     )
     ns["use_sid"]("gifts", "sets")
     ns["page"]("fragrance-gift-sets/index.html", title, desc, body, [ld, ns["faqld"](faqs)] if ld else [ns["faqld"](faqs)], feed=False, image=ns["DEFAULT_SHARE"])
-    print(f"gift sets: {len(sets)} sets, from ${lo['price']:.2f}, title {len(title)} chars")
+    print(f"gift sets: {len(current)} current, {len(stale)} older than 72h, {from_bit}, title {len(title)} chars")
 
 
 def _sync_pins(ns, linked):
@@ -812,12 +880,34 @@ def build_pages(ns):
                 raise SystemExit(f"bestseller list includes a banned product: {_label(row)}")
             if _money(row.get("price")) is None:
                 continue
-            href, _deal, is_new = _page_for(ns, row, deals, taken)
+            original_checked = row.get("checked")
+            href, deal, is_new = _page_for(ns, row, deals, taken)
+            shown = row
+            if deal is not None and ns["price_is_current"](deal.get("checked")) and _money(deal.get("price")) is not None:
+                shown = dict(row)
+                shown["price"] = deal.get("price")
+                if deal.get("was") is not None:
+                    shown["was"] = deal.get("was")
+                if deal.get("pct_off") is not None:
+                    shown["pct_off"] = deal.get("pct_off")
+                shown["checked"] = deal.get("checked")
+                if deal.get("url"):
+                    shown["url"] = deal.get("url")
+                if deal.get("retailer"):
+                    shown["store"] = deal.get("retailer")
+                if deal.get("in_stock") is not None:
+                    shown["in_stock"] = deal.get("in_stock")
+                shown["_adopted"] = True
+            if ns["is_nov15_stamp"](original_checked):
+                bucket = "replaced" if shown.get("_adopted") else "hidden"
+                ns["NOV15"][bucket].append(_label(row))
+            if not shown.get("_adopted"):
+                ns["record_row"]("bestseller", _label(row), shown.get("checked"))
             if is_new and href:
-                _new_deal_page(ns, row, href, taken)
+                _new_deal_page(ns, shown, href, taken)
                 added += 1
-            rows.append((row, href, is_new))
-            linked.append((row, href, is_new))
+            rows.append((shown, href, is_new))
+            linked.append((shown, href, is_new))
         groups.append((title, rows))
     if sum(len(rows) for _t, rows in groups) < 10:
         raise SystemExit("best sellers: fewer than 10 store rows in data/sales.json")
@@ -834,6 +924,8 @@ def build_pages(ns):
     best_bits = []
     for row, href, _new in linked:
         if not href or _money(row.get("price")) is None:
+            continue
+        if not ns["price_is_current"](row.get("checked")):
             continue
         best_bits.append(
             f"<li><a href='{ns['PREFIX']}{href}'>{ns['e'](_label(row))}</a> "
@@ -856,9 +948,9 @@ def build_pages(ns):
             f"${lead['price']:.2f} for {ns['e'](ns['sz'](lead.get('size') or ''))} at {ns['e'](lead['retailer'])}. "
             f"<a href='{ns['PREFIX']}{FAMILY_HREF}'>Compare the Le Male line</a>.</p></section>"
         )
+    fresh_sets = [r for r in sets if ns["price_is_current"](r.get("checked")) and _money(r.get("price")) is not None]
     if sets:
-        lead = sets[0]
-        price = _money(lead.get("price"))
+        price = _money(fresh_sets[0].get("price")) if fresh_sets else None
         price_bit = f" from ${price:.2f}" if price is not None else ""
         block += (
             "<section class='box'><h2 style='margin-top:0'>Fragrance gift sets</h2>"

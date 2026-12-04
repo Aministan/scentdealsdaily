@@ -1,5 +1,27 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-04 (Fri) — product share images, freshness guard, three Christmas pages
+
+**Refresh status:** origin/main at the start of this pass was d5c64402 "daily refresh". data/deals.json is stamped 2026-12-04T01:40:51Z. This pass did not edit prices and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.
+
+**Muse result:** No deal merge. muse_deals.json is unchanged (56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31). Every date_checked is 2026-10-15, which is older than 72 hours on Dec 4. No row is an approved retailer (FragranceShop, Perfumania, FragranceNet), and no row has a compare-at price, so none is a verified 15% discount. Skipped: 13 eBay, 9 Nordstrom Rack, 1 Sephora reference, 1 Walmart (PerfumesAmerica), 32 Ulta. Versace Bright Crystal Absolu is in the Ulta rows and was not added. No request was made to those URLs. No prices, ratings, reviews, scent notes, shipping cutoffs, or codes were invented.
+
+**RM-07.** /fragrance/ and /best/ pages use `/media/products/<slug>.jpg` for og:image and twitter:image when that file is already in the build. Hubs /, /men/, /women/, /best-sellers/, and /jean-paul-gaultier-le-male-deals/ use the lead winner bottle. Le Male Le Parfum is the image on /, /men/, /best-sellers/, and the Le Male hub. Good Girl Blush is the image on /women/. A missing jpg keeps the default share image. Each page has og:image:alt. product:price:amount and product:price:currency USD are added from the current deal price and left off when that price is older than 72 hours. Gift pages keep their own pins. Sample: /fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/ og:image is https://scentdealsdaily.com/media/products/jean-paul-gaultier-le-male-le-parfum-cologne.jpg and product:price:amount is 98.95.
+
+**RM-09.** A row older than 48 hours shows "last checked <date>". A row older than 72 hours is left off cards and out of Product/Offer JSON-LD. The page then links "Check today's price" to the plain retailer product URL. This build: 0 rows in the 48–72 hour window, 32 rows hidden. The 32 are 20 best-seller rows still dated Nov 15, 2026 9:48 PM ET, and 12 gift-set rows with that same stamp. Eight best-seller rows that are the same bottle as a Dec 3 or Dec 4 deal now show that deal's price and check time: Barakkat Rouge 540, Acqua di Gio, Light Blue, Burberry Touch, CK One, Cool Water, Happy, and Obsession. /best-sellers/ no longer prints Nov 15. The 20 unmatched bottles keep their pages and do not show the old price.
+
+**New pages.** A missing id is skipped. Fewer than 4 priced bottles skips the page. Peace Love & Juicy Couture is not in this price check, so the perfume page does not price it. Good Girl Blush is $105.95, so the under-$100 perfume page leaves it off.
+- /gifts/christmas-cologne-gifts-for-him-under-100/: 12 bottles, $20.95–$98.95. Lead buy is Le Male Le Parfum at $98.95, FragranceShop. Title: "Buy Christmas Cologne Under $100: From $20.95".
+- /gifts/christmas-perfume-gifts-for-her-under-100/: 5 bottles, $61.95–$93.95. Lead buy is La Vie Est Belle 3.4 oz at $92.95, FragranceShop. Title: "Buy Christmas Perfume Under $100: From $61.95".
+- /gifts/best-selling-fragrance-gifts-december-2026/: 12 bottles, $55.95–$105.95. Lead buy is Le Male Le Parfum at $98.95. Good Girl Blush stays because this page has no $100 cap. Title: "Buy December 2026 Fragrance Gifts: From $55.95".
+Each page has the checked price and a Buy button above the fold, ItemList with Product and Offer, and FAQPage. They are linked from /, /men/ or /women/, the related deal pages, sitemap.xml, and llms.txt. No shipping cutoff was stated. No scent note was added.
+
+**Checks:** local build on the 2026-12-04T01:40:51Z deals file exited 0. 320 pages. JSON-LD parsed. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. data/deals.json was not edited. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build. This pass pings the new and changed URLs after the Pages deploy.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-04 (Fri) — a dropped brand does not break gift links
 
 The Dec 3 refresh left Juicy Couture out of the price check, so `/brands/juicy-couture/` was not built. Christmas perfume gifts under $50 still linked that page, and the build exited 1. Guide and roundup chips now skip a `/brands/` link when that house is not in the check. The guide stays up. No price was invented.

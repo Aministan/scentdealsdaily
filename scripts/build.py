@@ -55,6 +55,7 @@ def gift_noindex(slug):
 # Related-link rail on each /gifts/ page. Indexed, proven, or Search Console pages only.
 GIFT_RELATED_RAIL=(
     "christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100",
+    "christmas-cologne-gifts-for-him-under-100","christmas-perfume-gifts-for-her-under-100","best-selling-fragrance-gifts-december-2026",
     "for-him","for-her","le-male-christmas-gifts","la-vie-est-belle-christmas-gifts",
     "good-girl-perfume-gift-deals","best-selling-colognes-2026","christmas-cologne-gifts-under-100",
     "christmas-perfume-gifts-under-100","luxury-fragrance-gifts","stocking-stuffer-minis",
@@ -345,6 +346,52 @@ def checked_h(raw):
     if not m: return str(raw) if raw and "T" not in str(raw) else upd_h
     dt=datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
     return dt.astimezone(datetime.timezone(datetime.timedelta(hours=-4))).strftime("%b %-d, %Y %-I:%M %p ET")
+_FRESH_NOW=datetime.datetime.now(datetime.timezone.utc)
+FRESH_NOTE_H=48
+FRESH_HIDE_H=72
+FRESH_STATS={"noted":[],"hidden":[]}
+NOV15={"replaced":[],"hidden":[]}
+def checked_dt(raw):
+    m=re.match(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z", str(raw or ""))
+    if not m: return None
+    return datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+def row_age_hours(raw):
+    """Hours since this row's checked time. A missing stamp uses the deals file time."""
+    dt=checked_dt(raw)
+    if dt is None: dt=upd
+    return (_FRESH_NOW-dt).total_seconds()/3600.0
+def row_freshness(raw):
+    """fresh, note (older than 48h), or hide (older than 72h)."""
+    age=row_age_hours(raw)
+    if age>FRESH_HIDE_H: return "hide"
+    if age>FRESH_NOTE_H: return "note"
+    return "fresh"
+def price_is_current(raw):
+    return row_freshness(raw)!="hide"
+def checked_date(raw):
+    dt=checked_dt(raw) or upd
+    et=dt.astimezone(datetime.timezone(datetime.timedelta(hours=-4)))
+    return f"{et:%b %-d, %Y}"
+def is_nov15_stamp(raw):
+    dt=checked_dt(raw)
+    if dt is None: return False
+    et=dt.astimezone(datetime.timezone(datetime.timedelta(hours=-4)))
+    return et.date()==datetime.date(2026,11,15)
+def record_row(kind, key, raw):
+    state=row_freshness(raw)
+    label=f"{kind}: {key}" if key else kind
+    if state=="note": FRESH_STATS["noted"].append((label, checked_date(raw)))
+    elif state=="hide": FRESH_STATS["hidden"].append((label, checked_date(raw)))
+    return state
+def freshness_note_html(raw):
+    if row_freshness(raw)!="note": return ""
+    return f"<p class='meta fresh-note'>last checked {e(checked_date(raw))}</p>"
+def check_today_link(url, label="Check today's price"):
+    """Plain retailer product page. Tracking and /go links are not used."""
+    plain=links.retailer_url(url) if url else ""
+    if not isinstance(plain, str) or not plain.startswith(("http://","https://")): return ""
+    if links.is_tracking_url(plain) or links.is_internal_redirect(plain): return ""
+    return f"<p><a href='{e(plain)}' rel='noopener' target='_blank'>{e(label)}</a></p>"
 CSS="""*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1b20;background:#faf8f5}
 a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
@@ -353,7 +400,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column}
 .card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7a7480;margin-top:6px}.nm{font-weight:650;margin:2px 0}
-.price{font-size:22px;font-weight:800}.was{color:#8d8791;text-decoration:line-through;margin-left:6px}.meta{font-size:12px;color:#7a7480}.also{font-size:12px;color:#7a7480;margin:6px 0 8px}
+.price{font-size:22px;font-weight:800}.was{color:#8d8791;text-decoration:line-through;margin-left:6px}.meta{font-size:12px;color:#7a7480}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:12px;color:#7a7480;margin:6px 0 8px}
 .unit{font-size:13px;color:#5f5a66}.sort-key{display:none}
 .sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
 .sortbar select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid #e3ddd6;border-radius:8px;background:#fff;color:#1d1b20}
@@ -539,6 +586,39 @@ def share_image(path, image):
     if chosen.startswith(("http://","https://")): return chosen
     if not chosen.startswith("/"): chosen="/"+chosen
     return f"{BASE}{PREFIX}{chosen}"
+_IMG_SIZE={}
+def local_media_path(rel):
+    """A media file already on disk for this build. Does not fetch a URL."""
+    if not isinstance(rel, str) or not rel.startswith("/media/"): return ""
+    tail=rel[len("/media/"):].lstrip("/")
+    if not tail or ".." in tail: return ""
+    roots=[]
+    if _media_tmp: roots.append(f"{_media_tmp}/media")
+    roots.append(f"{OUT}/media")
+    for root in roots:
+        path=os.path.join(root, tail)
+        if os.path.isfile(path) and os.path.getsize(path)>0: return path
+    return ""
+def image_pixel_size(rel):
+    """Pixel size of a local share image. The default card is 1000 by 1500."""
+    if rel in _IMG_SIZE: return _IMG_SIZE[rel]
+    path=local_media_path(rel)
+    size=(1000,1500)
+    if path:
+        try:
+            from PIL import Image
+            with Image.open(path) as im:
+                size=im.size
+        except Exception:
+            size=(1000,1500)
+    _IMG_SIZE[rel]=size
+    return size
+def existing_product_jpg(slug):
+    """/media/products/<slug>.jpg when that file is already in the build."""
+    slug=(slug or "").strip().strip("/")
+    if not slug or "/" in slug or slug.startswith("."): return ""
+    rel=f"/media/products/{slug}.jpg"
+    return rel if local_media_path(rel) else ""
 def simpletics_for(path):
     """Men's gift pages and /men/ only. Women's, unisex-only, and mixed hubs stay clear."""
     if path=="men/index.html": return True
@@ -589,7 +669,7 @@ def simpletics_html():
     if "ued=https%3A%2F%2Fsimpletics.com%2F\"" not in block:
         raise SystemExit("simpletics partial is missing the homepage target")
     return block
-def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None):
+def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None):
     if title in TITLES: title=f"{title} ({path.split('/')[0].title()})"
     TITLES.add(title); desc=clip(desc)
     url=f"{BASE}{PREFIX}/{path}".replace("/index.html","/")
@@ -605,13 +685,25 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         robots_tag=f'<meta name="robots" content="{e(robots)}">'
     if simpletics_for(path):
         body=body+simpletics_html()
-    img=share_image(path, image)
+    chosen=image or pin_for_page(path) or DEFAULT_SHARE
+    img=share_image(path, chosen)
+    if isinstance(chosen, str) and chosen.startswith("/"):
+        img_w,img_h=image_pixel_size(chosen)
+    else:
+        img_w,img_h=(1000,1500)
+    alt=image_alt or title
+    price_meta=""
+    if isinstance(price,(int,float)) and not isinstance(price,bool) and price>0:
+        price_meta=(f'<meta property="product:price:amount" content="{price:.2f}">'
+                    f'<meta property="product:price:currency" content="USD">')
     sort_js=SORT_JS if path in ("men/index.html","women/index.html","best-sellers/index.html") else ""
     cm_nav=(f'<a href="{p}/cyber-monday-fragrance-deals/">Cyber Monday</a>' if cm_title_on() else "")
     social=(f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">'
              f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
              f'<meta property="og:url" content="{canon_url}">'
-             f'<meta property="og:image" content="{e(img)}"><meta property="og:image:width" content="1000"><meta property="og:image:height" content="1500">'
+             f'<meta property="og:image" content="{e(img)}"><meta property="og:image:width" content="{img_w}"><meta property="og:image:height" content="{img_h}">'
+             f'<meta property="og:image:alt" content="{e(alt)}">'
+             f'{price_meta}'
              f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}">'
              f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(img)}">')
     doc=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -736,7 +828,19 @@ def _photo_at(text, start=0):
         if not _is_thumb_tag(m.group(0)):
             return start+m.start()
     return -1
+def share_kwargs(d):
+    """og:image, alt, and product price for one bottle. No image until the jpg is in the build."""
+    if not isinstance(d, dict): return {}
+    slug_s=frag_slug(d) if d.get("brand") and d.get("name") else ""
+    out={"image_alt":product_alt(d)}
+    img=existing_product_jpg(slug_s)
+    if img: out["image"]=img
+    if price_is_current(d.get("checked")):
+        amount=_price_of(d)
+        if amount is not None: out["price"]=amount
+    return out
 def card(d,eager=False):
+    if not price_is_current(d.get("checked")): return ""
     sold="<span class='badge best'>Best seller</span>" if _deal_orders(d)>0 else ""
     price=_price_of(d)
     was=d.get("was")
@@ -749,6 +853,7 @@ def card(d,eager=False):
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
 <div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else '"was" = retailer\'s listed compare-at price'}</div>
+{freshness_note_html(d.get('checked'))}
 {also_line(d)}
 {ext_a(d['url'], f"Buy at {e(d.get('retailer') or '')}", cls="btn", placement="grid", product=frag_slug(d))}</article>"""
 def conc_name(t):
@@ -784,9 +889,9 @@ def product_description(d):
         text+=" "+str(d["contents"]).strip().rstrip(".")+"."
     return text
 def offer_rows(d):
-    rows=[c for c in (d.get("comps") or []) if isinstance(c.get("price"),(int,float)) and not isinstance(c.get("price"),bool) and c.get("url") and c.get("retailer")]
+    rows=[c for c in (d.get("comps") or []) if isinstance(c.get("price"),(int,float)) and not isinstance(c.get("price"),bool) and c.get("url") and c.get("retailer") and price_is_current(c.get("checked") or d.get("checked"))]
     if rows: return rows
-    if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool) and d.get("url") and d.get("retailer"):
+    if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool) and d.get("url") and d.get("retailer") and price_is_current(d.get("checked")):
         return [{"retailer":d["retailer"],"price":d["price"],"url":d["url"],"checked":d.get("checked")}]
     return []
 def offer_node(c, d):
@@ -815,13 +920,22 @@ def prod_ld(d, name=None, brand=None):
     return product
 def itemlist(ds,name):
     items=[]
-    for i,d in enumerate(ds):
+    for d in ds:
+        if not price_is_current(d.get("checked")): continue
         label=fullname(d) if d.get("contents") else f"{fullname(d)} {d['size']}".strip()
         item=prod_ld(d, name=label, brand=canon(d["brand"]))
         item.pop("@context",None)
-        items.append({"@type":"ListItem","position":i+1,"item":item})
+        items.append({"@type":"ListItem","position":len(items)+1,"item":item})
     return {"@context":"https://schema.org","@type":"ItemList","name":name,"itemListElement":items}
 deals=D["deals"]
+for _d in deals:
+    record_row("deal", _d.get("id") or fullname(_d), _d.get("checked"))
+    for _c in _d.get("comps") or []:
+        if isinstance(_c, dict) and _c.get("retailer") and _c.get("retailer")!=_d.get("retailer"):
+            record_row("comp", f"{_d.get('id')}|{_c.get('retailer')}", _c.get("checked") or _d.get("checked"))
+for _g in D.get("gifts") or []:
+    if isinstance(_g, dict):
+        record_row("gift", _g.get("id") or _g.get("name") or "gift", _g.get("checked"))
 _merchant_moves=merchants.apply_rows(deals)+merchants.apply_rows(D.get("dupes") or [])
 if _merchant_moves:
     print(f"merchant order: buy button moved on {_merchant_moves} bottles (within 5%, higher commission)")
@@ -862,7 +976,8 @@ def roundups_of(d): return [r for r in ROUNDUPS if d in r['items']]
 def _deal_blob(d):
     return " ".join(str(d.get(k) or "") for k in ("name","brand","type","size","retailer","url")).lower()
 def early_gift_ok(d):
-    """A checked bottle we can recommend. Testers, decants, and Amazon stay out."""
+    """A checked bottle we can recommend. Testers, decants, Amazon, and a price older than 72h stay out."""
+    if not price_is_current(d.get("checked")): return False
     if d.get("in_stock") is False: return False
     if isinstance(d.get("price"), bool) or not isinstance(d.get("price"), (int, float)): return False
     if not d.get("url") or not d.get("retailer"): return False
@@ -1075,7 +1190,12 @@ _DEC3_GIFTS=(
     "christmas-fragrance-gifts-for-him",
     "best-fragrance-gifts-under-100",
 )
-_NEW_GIFT_SLUGS=_DEC3_GIFTS+_NOV26_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30")
+_DEC4_GIFTS=(
+    "christmas-cologne-gifts-for-him-under-100",
+    "christmas-perfume-gifts-for-her-under-100",
+    "best-selling-fragrance-gifts-december-2026",
+)
+_NEW_GIFT_SLUGS=_DEC4_GIFTS+_DEC3_GIFTS+_NOV26_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30")
 _PRIORITY_GIFT_SLUGS=_NEW_GIFT_SLUGS+("christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","christmas-perfume-gifts-for-sister","winter-cologne-gifts","black-friday-gift-sets","christmas-cologne-gift-sets","christmas-perfume-gift-sets","white-elephant-fragrances-under-25","fragrance-gifts-for-him-under-25")
 _guide_chip={g["slug"]: (g.get("chip") or g["title"]) for g in GIFT_GUIDES}
 SEO_GIFTS=[(slug, _guide_chip[slug]) for slug in _NEW_GIFT_SLUGS if slug in _guide_chip]+[
@@ -1107,7 +1227,7 @@ VS_PAGES=[]
 # (relative path, deal) for each /fragrance/ page this build wrote.
 FRAGRANCE_PAGES=[]
 # Compact homepage set. Titles come from GIFT_SUBPAGES, not from this tuple.
-HOME_GIFT_SLUGS=("christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","for-him","for-her","under-50","holiday-gift-sets","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","christmas-perfume-gifts-for-sister","winter-cologne-gifts","black-friday-gift-sets","perfume-gifts-for-her-under-50","perfume-gifts-for-her-under-30","best-mens-cologne-under-40","christmas-gift-sets-under-50","christmas-cologne-gift-sets","christmas-perfume-gift-sets","white-elephant-fragrances-under-25","fragrance-gifts-for-him-under-25","fragrance-gifts-for-teens","fragrance-gifts-for-coworkers-under-40","fragrance-gifts-for-teachers-under-40","fragrance-gifts-for-college-students","fragrance-gifts-for-boss","stocking-stuffer-fragrances","perfume-gifts-for-wife","cologne-gifts-for-husband","perfume-gifts-for-grandma","perfume-gifts-for-aunt","cologne-gifts-for-grandpa","cologne-gifts-for-uncle","perfume-gifts-for-sister","perfume-gifts-for-niece","perfume-gifts-for-daughter","cologne-gifts-for-brother","cologne-gifts-for-nephew","cologne-gifts-for-son","perfume-gifts-for-best-friend","perfume-gifts-for-mother-in-law","cologne-gifts-for-father-in-law","his-and-hers-fragrance-gifts","hanukkah-fragrance-gifts","fragrance-gifts-for-new-mom","perfume-gifts-for-granddaughter","cologne-gifts-for-grandson","cologne-gifts-for-new-dad","perfume-gifts-for-mom-under-50","christmas-cologne-gifts-for-dad","cologne-gifts-for-teen-boys","perfume-gifts-for-teen-girls","cologne-gifts-for-stepdad","fragrance-gifts-for-couples","perfume-gifts-for-stepmom","christmas-perfume-gifts-for-wife","perfume-gifts-for-daughter-in-law","cologne-gifts-for-son-in-law","christmas-cologne-gifts-for-husband","classic-cologne-gifts","christmas-cologne-gifts-for-boyfriend","christmas-perfume-gifts-for-girlfriend","christmas-cologne-gifts-for-him","christmas-perfume-gifts-for-her","best-selling-colognes-2026","best-selling-perfumes-2026","cologne-gifts-for-brother-in-law","perfume-gifts-for-sister-in-law","perfume-gifts-for-hostess")
+HOME_GIFT_SLUGS=("christmas-cologne-gifts-for-him-under-100","christmas-perfume-gifts-for-her-under-100","best-selling-fragrance-gifts-december-2026","christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","le-male-christmas-gifts","replica-christmas-gifts","calvin-klein-christmas-fragrance-deals","black-friday-calvin-klein-under-30","christmas-gift-sets-for-her-under-50","christmas-gift-sets-for-men-under-100","christmas-cologne-gifts-under-50","christmas-perfume-gifts-under-50","perfume-gifts-for-her-under-25","christmas-cologne-gifts-under-100","christmas-perfume-gifts-under-100","black-friday-unisex-fragrance-deals","cyber-monday-luxury-fragrance-deals","stocking-stuffers-for-men","stocking-stuffers-for-her","black-friday-designer-cologne","black-friday-luxury-perfume","cyber-monday-perfume-gift-sets","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","black-friday-perfume-under-30","friendsgiving-fragrance-gifts","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","for-him","for-her","under-50","holiday-gift-sets","black-friday-cologne-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-gift-sets","cyber-monday-perfume-under-30","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","christmas-perfume-gifts-for-sister","winter-cologne-gifts","black-friday-gift-sets","perfume-gifts-for-her-under-50","perfume-gifts-for-her-under-30","best-mens-cologne-under-40","christmas-gift-sets-under-50","christmas-cologne-gift-sets","christmas-perfume-gift-sets","white-elephant-fragrances-under-25","fragrance-gifts-for-him-under-25","fragrance-gifts-for-teens","fragrance-gifts-for-coworkers-under-40","fragrance-gifts-for-teachers-under-40","fragrance-gifts-for-college-students","fragrance-gifts-for-boss","stocking-stuffer-fragrances","perfume-gifts-for-wife","cologne-gifts-for-husband","perfume-gifts-for-grandma","perfume-gifts-for-aunt","cologne-gifts-for-grandpa","cologne-gifts-for-uncle","perfume-gifts-for-sister","perfume-gifts-for-niece","perfume-gifts-for-daughter","cologne-gifts-for-brother","cologne-gifts-for-nephew","cologne-gifts-for-son","perfume-gifts-for-best-friend","perfume-gifts-for-mother-in-law","cologne-gifts-for-father-in-law","his-and-hers-fragrance-gifts","hanukkah-fragrance-gifts","fragrance-gifts-for-new-mom","perfume-gifts-for-granddaughter","cologne-gifts-for-grandson","cologne-gifts-for-new-dad","perfume-gifts-for-mom-under-50","christmas-cologne-gifts-for-dad","cologne-gifts-for-teen-boys","perfume-gifts-for-teen-girls","cologne-gifts-for-stepdad","fragrance-gifts-for-couples","perfume-gifts-for-stepmom","christmas-perfume-gifts-for-wife","perfume-gifts-for-daughter-in-law","cologne-gifts-for-son-in-law","christmas-cologne-gifts-for-husband","classic-cologne-gifts","christmas-cologne-gifts-for-boyfriend","christmas-perfume-gifts-for-girlfriend","christmas-cologne-gifts-for-him","christmas-perfume-gifts-for-her","best-selling-colognes-2026","best-selling-perfumes-2026","cologne-gifts-for-brother-in-law","perfume-gifts-for-sister-in-law","perfume-gifts-for-hostess")
 def register_gift_subpage(slug, title):
     if not slug or not str(title or "").strip():
         raise SystemExit("gift guide missing a slug or page title")
@@ -1138,11 +1258,11 @@ def lead_offer(rows, week_row=None, prefer=None):
     week_row adds the Black Friday week line on a proven bottle's /best/ page.
     """
     forced=None
-    if isinstance(prefer, dict) and prefer.get("url") and prefer.get("in_stock") is not False and isinstance(prefer.get("price"), (int, float)) and not isinstance(prefer.get("price"), bool):
+    if isinstance(prefer, dict) and prefer.get("url") and prefer.get("in_stock") is not False and isinstance(prefer.get("price"), (int, float)) and not isinstance(prefer.get("price"), bool) and price_is_current(prefer.get("checked")):
         forced=prefer
     if not rows and not forced: return ""
-    live=[row for row in (rows or []) if row.get("in_stock") is not False]
-    pool=live or list(rows or [])
+    live=[row for row in (rows or []) if row.get("in_stock") is not False and price_is_current(row.get("checked"))]
+    pool=live
     if forced:
         d=forced
     else:
@@ -1168,7 +1288,8 @@ def lead_offer(rows, week_row=None, prefer=None):
             f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}</div>")
 def fs_fold_ok(d):
-    """A sealed FragranceShop bottle with a checked price. Sets, testers, and decants stay out."""
+    """A sealed FragranceShop bottle with a current checked price. Sets, testers, and decants stay out."""
+    if not price_is_current(d.get("checked")): return False
     if d.get("retailer")!="FragranceShop" or d.get("in_stock") is False: return False
     if isinstance(d.get("price"), bool) or not isinstance(d.get("price"), (int, float)): return False
     if not d.get("url"): return False
@@ -1307,6 +1428,7 @@ def proven_bottle(rows, gender=None):
         if isinstance(d.get("price"), bool) or not isinstance(d.get("price"), (int, float)): continue
         if not d.get("url") or d.get("retailer")!="FragranceShop": continue
         if gender and d.get("gender")!=gender: continue
+        if not price_is_current(d.get("checked")): continue
         if _deal_orders(d)<=0: continue
         pool.append(d)
     if not pool: return None
@@ -1615,8 +1737,9 @@ def fs_bf_section():
             f"<p class='meta'>Proven sellers first, then the steepest checked FragranceShop discounts. Price checked {e(upd_h)}.</p>"
             +"<div class='fs-picks'>"+"".join(bits)+"</div></section>")
 use_sid("home")
-_home_lo=min(d["price"] for d in deals)
-_home_mx=max(d["pct_off"] for d in deals)
+_home_pool=[d for d in deals if price_is_current(d.get("checked"))] or deals
+_home_lo=min(d["price"] for d in _home_pool)
+_home_mx=max(d["pct_off"] for d in _home_pool)
 _home_when=f"{upd:%b %-d, %Y}"
 _home_desc_cands=[]
 _home_proven=proven_bottle(deals)
@@ -1660,6 +1783,9 @@ if holiday_gift_on():
         _ready_gift("christmas-fragrance-gifts-for-her","Christmas gifts for her"),
         _ready_gift("christmas-fragrance-gifts-for-him","Christmas gifts for him"),
         _ready_gift("best-fragrance-gifts-under-100","Fragrance gifts under $100"),
+        _ready_gift("christmas-cologne-gifts-for-him-under-100","Christmas cologne under $100"),
+        _ready_gift("christmas-perfume-gifts-for-her-under-100","Christmas perfume under $100"),
+        _ready_gift("best-selling-fragrance-gifts-december-2026","December best-selling gifts"),
         f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>",
         f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>",
         f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>",
@@ -1704,7 +1830,8 @@ page("index.html",_home_title,
  +more_grid("".join(card(d,i<2) for i,d in enumerate(deals)))
  +"<!--sales-push-->"+bestchips()
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
- [itemlist(deals,"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/"}])
+ [itemlist(deals,"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/"}],
+ **share_kwargs(_home_proven))
 # confirmation page for the Brevo double opt-in email; not for search
 top=deals[:4]
 use_sid("sub")
@@ -1789,6 +1916,9 @@ def season_links_text():
             _ready_gift("christmas-fragrance-gifts-for-her","Christmas gifts for her"),
             _ready_gift("christmas-fragrance-gifts-for-him","Christmas gifts for him"),
             _ready_gift("best-fragrance-gifts-under-100","Fragrance gifts under $100"),
+            _ready_gift("christmas-cologne-gifts-for-him-under-100","Christmas cologne under $100"),
+            _ready_gift("christmas-perfume-gifts-for-her-under-100","Christmas perfume under $100"),
+            _ready_gift("best-selling-fragrance-gifts-december-2026","December best-selling gifts"),
         ) if b]
         bits.append(f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>")
         bits.append(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>")
@@ -1814,13 +1944,13 @@ def veterans_banner():
             "</p></div>")
 # gender/category pages
 _GENDER_FOCUS={
- "men":(("christmas-fragrance-gifts-for-him","Christmas fragrance gifts for him"),("best-fragrance-gifts-under-100","Best fragrance gifts under $100"),("le-male-le-parfum-or-elixir","Le Male Le Parfum or Elixir"),("christmas-cologne-gifts-for-dad-under-100","Christmas cologne for dad under $100"),("best-selling-mens-cologne-black-friday","Best-selling men's cologne for Black Friday"),("cologne-gifts-for-him-under-100","Cologne gifts for him under $100"),("cologne-gifts-for-husband-under-100","Cologne gifts for husband under $100"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("paco-rabanne-christmas-gifts","Paco Rabanne Christmas gifts"),("1-million-christmas-cologne-deals","1 Million cologne deals"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("christmas-cologne-gifts-under-50","Christmas cologne gifts under $50"),("christmas-gift-sets-for-men-under-100","Christmas gift sets for men under $100"),("stocking-stuffers-for-men","Stocking stuffers for men"),("black-friday-designer-cologne","Black Friday designer cologne deals"),("christmas-cologne-gifts-under-100","Christmas cologne gifts under $100")),
- "women":(("christmas-fragrance-gifts-for-her","Christmas fragrance gifts for her"),("best-fragrance-gifts-under-100","Best fragrance gifts under $100"),("la-vie-est-belle-black-friday-deal","La Vie Est Belle Black Friday deal"),("good-girl-vs-la-vie-est-belle","Good Girl vs La Vie Est Belle"),("cyber-monday-womens-perfume-under-100","Cyber Monday women's perfume under $100"),("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("good-girl-black-friday-deal","Good Girl Black Friday deal"),("perfume-gifts-for-wife-under-100","Perfume gifts for wife under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("la-vie-est-belle-christmas-gifts","La Vie Est Belle Christmas gifts"),("good-girl-perfume-gift-deals","Good Girl perfume gift deals"),("best-selling-womens-perfume-gifts-under-100","Best-selling women's perfume gifts under $100"),("christmas-perfume-gifts-under-50","Christmas perfume gifts under $50"),("christmas-gift-sets-for-her-under-50","Christmas gift sets for her under $50"),("stocking-stuffers-for-her","Stocking stuffers for her"),("perfume-gifts-for-her-under-25","Perfume gifts for her under $25"),("christmas-perfume-gifts-under-100","Christmas perfume gifts under $100"),("black-friday-luxury-perfume","Black Friday luxury perfume deals"),("cyber-monday-perfume-gift-sets","Cyber Monday perfume gift sets for her")),
+ "men":(("christmas-cologne-gifts-for-him-under-100","Christmas cologne gifts for him under $100"),("best-selling-fragrance-gifts-december-2026","Best-selling fragrance gifts December 2026"),("christmas-fragrance-gifts-for-him","Christmas fragrance gifts for him"),("best-fragrance-gifts-under-100","Best fragrance gifts under $100"),("le-male-le-parfum-or-elixir","Le Male Le Parfum or Elixir"),("christmas-cologne-gifts-for-dad-under-100","Christmas cologne for dad under $100"),("best-selling-mens-cologne-black-friday","Best-selling men's cologne for Black Friday"),("cologne-gifts-for-him-under-100","Cologne gifts for him under $100"),("cologne-gifts-for-husband-under-100","Cologne gifts for husband under $100"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("paco-rabanne-christmas-gifts","Paco Rabanne Christmas gifts"),("1-million-christmas-cologne-deals","1 Million cologne deals"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("christmas-cologne-gifts-under-50","Christmas cologne gifts under $50"),("christmas-gift-sets-for-men-under-100","Christmas gift sets for men under $100"),("stocking-stuffers-for-men","Stocking stuffers for men"),("black-friday-designer-cologne","Black Friday designer cologne deals"),("christmas-cologne-gifts-under-100","Christmas cologne gifts under $100")),
+ "women":(("christmas-perfume-gifts-for-her-under-100","Christmas perfume gifts for her under $100"),("best-selling-fragrance-gifts-december-2026","Best-selling fragrance gifts December 2026"),("christmas-fragrance-gifts-for-her","Christmas fragrance gifts for her"),("best-fragrance-gifts-under-100","Best fragrance gifts under $100"),("la-vie-est-belle-black-friday-deal","La Vie Est Belle Black Friday deal"),("good-girl-vs-la-vie-est-belle","Good Girl vs La Vie Est Belle"),("cyber-monday-womens-perfume-under-100","Cyber Monday women's perfume under $100"),("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("good-girl-black-friday-deal","Good Girl Black Friday deal"),("perfume-gifts-for-wife-under-100","Perfume gifts for wife under $100"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("la-vie-est-belle-christmas-gifts","La Vie Est Belle Christmas gifts"),("good-girl-perfume-gift-deals","Good Girl perfume gift deals"),("best-selling-womens-perfume-gifts-under-100","Best-selling women's perfume gifts under $100"),("christmas-perfume-gifts-under-50","Christmas perfume gifts under $50"),("christmas-gift-sets-for-her-under-50","Christmas gift sets for her under $50"),("stocking-stuffers-for-her","Stocking stuffers for her"),("perfume-gifts-for-her-under-25","Perfume gifts for her under $25"),("christmas-perfume-gifts-under-100","Christmas perfume gifts under $100"),("black-friday-luxury-perfume","Black Friday luxury perfume deals"),("cyber-monday-perfume-gift-sets","Cyber Monday perfume gift sets for her")),
  "unisex":(("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("black-friday-unisex-fragrance-deals","Black Friday unisex fragrance deals"),),
 }
 _built_gift_slugs={g["slug"] for g in GIFT_GUIDES if g.get("picks")}
 for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","Unisex Fragrance")]:
-    ds=[d for d in deals if d["gender"]==g]
+    ds=[d for d in deals if d["gender"]==g and price_is_current(d.get("checked"))]
     if not ds: continue
     if g=="men":
         ds.sort(key=lambda d:(d.get("in_stock") is False, d["price"], -(d.get("pct_off") or 0), d["id"]))
@@ -1993,7 +2123,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
       +(BF_BRAND_ROW_MARK if g in ("men","women") else "")
       +GENDER_GIFT_MARK
       +focus_html+faq_html+BREVO_FORM+bestchips()+(f"<p class='chips'>{gchip}</p>" if gchip else ""),
-      [itemlist(ds,label+" deals"), faq_ld])
+      [itemlist(ds,label+" deals"), faq_ld],
+      **(share_kwargs(hub_lead) if g in ("men","women") and hub_lead else {}))
 def _guide_bits(guide):
     bits=list(guide["intro"])+list(guide["choose"])
     for item in guide["known"]:
@@ -2264,6 +2395,7 @@ def comprows(d):
         price=c.get("price")
         if isinstance(price, bool) or not isinstance(price, (int, float)) or not c.get("url") or not c.get("retailer"):
             continue
+        if not price_is_current(c.get("checked") or d.get("checked")): continue
         cs.append(c)
     if not cs: return ""
     low=min(float(c["price"]) for c in cs)
@@ -2273,7 +2405,12 @@ def comprows(d):
             return (0, float(c["price"]), c.get("retailer") or "")
         return (1, float(c["price"]), c.get("retailer") or "")
     cs.sort(key=rank)
-    return "".join(f"<tr><td>{ext_a(c['url'], e(c['retailer']), placement='table')}{' <span class=badge>lowest</span>' if abs(float(c['price'])-low)<0.009 else ''}</td><td>{e(c.get('size') or d.get('size') or '')}</td><td><b>${float(c['price']):.2f}</b></td><td class=meta>{e(checked_h(c.get('checked')))}</td></tr>" for c in cs)
+    def _checked_cell(c):
+        cell=e(checked_h(c.get("checked")))
+        if row_freshness(c.get("checked") or d.get("checked"))=="note":
+            cell+=f"<div class='fresh-note'>last checked {e(checked_date(c.get('checked') or d.get('checked')))}</div>"
+        return cell
+    return "".join(f"<tr><td>{ext_a(c['url'], e(c['retailer']), placement='table')}{' <span class=badge>lowest</span>' if abs(float(c['price'])-low)<0.009 else ''}</td><td>{e(c.get('size') or d.get('size') or '')}</td><td><b>${float(c['price']):.2f}</b></td><td class=meta>{_checked_cell(c)}</td></tr>" for c in cs)
 # ---------- SEO landing pages: one per fragrance deal + one per dupe pair ----------
 import hashlib
 def faqld(qs): return {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in qs]}
@@ -2937,7 +3074,28 @@ def price_tracking_html(d):
 SELLER_PAGES=[]
 KW=[]
 for d in deals:
-    full=fullname(d); s=frag_slug(d); use_sid("deal", s); KW+= [f"{full.lower()} cheapest price",f"{full.lower()} sale",f"{full.lower()} {sz(d['size']).lower()} deal"]
+    full=fullname(d); s=frag_slug(d); use_sid("deal", s)
+    frag_rel=f"fragrance/{s}/index.html"
+    if not price_is_current(d.get("checked")):
+        when_day=checked_date(d.get("checked"))
+        short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full)
+        stale_title=fit([f"Check Today's Price: {short}", f"{short}: Check Today's Price", short])
+        stale_desc=fit([
+            f"{full} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
+            f"{full} last checked {when_day}. Check the store page for today's price.",
+        ],160)
+        stale_faqs=[(f"Why is there no price for {full}?",
+            f"The last check was {when_day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.")]
+        stale_body=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}</h1>"
+            f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
+            "<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
+            +check_today_link(d.get("url"))
+            +FRAGRANCE_GIFT_MARK
+            +faqhtml(stale_faqs))
+        page(frag_rel, stale_title, stale_desc, stale_body, [faqld(stale_faqs)], feed=False, **share_kwargs(d))
+        FRAGRANCE_PAGES.append((frag_rel, d))
+        continue
+    KW+= [f"{full.lower()} cheapest price",f"{full.lower()} sale",f"{full.lower()} {sz(d['size']).lower()} deal"]
     if d.get("id") in PROVEN_IDS:
         lab=seller_label(d).lower(); zbit=sz(d.get("size") or "").lower()
         KW+=[f"{lab} deal", f"{lab} sale", f"{lab} {zbit} price", f"{lab} gift set", f"{lab} black friday", f"cheapest {lab}", f"smells like {lab}"]
@@ -2998,7 +3156,6 @@ for d in deals:
     short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full); P=f"${d['price']:.2f}"; Z=sz(d['size'])
     save=d['was']-d['price']
     was_bit=(f"{d['pct_off']}% below the ${d['was']:.2f} {d['was_label']} price" if d.get('was_label') else f"{d['pct_off']}% off the ${d['was']:.2f} list price")
-    frag_rel=f"fragrance/{s}/index.html"
     if d.get("id")=="stronger-with-you-intensely-cologne-for-men":
         frag_title=holiday_ctr_title([d], [
             "Stronger With You Intensely Black Friday 2026: {price}",
@@ -3014,7 +3171,8 @@ for d in deals:
            f"{full} {Z} is {P} at {d['retailer']}, {was_bit}. Sealed, checked {upd:%b %-d, %Y}.",
            f"{full} {Z} for {P} at {d['retailer']} ({was_bit}). Checked {upd:%b %-d, %Y}."],160)
     page(frag_rel, frag_title, frag_desc, body,
-      [itemlist([d], f"{full} {sz(d['size'])}"), prod_ld(d, name=f"{full} {d['size']}", brand=d['brand']), faqld(qs)])
+      [itemlist([d], f"{full} {sz(d['size'])}"), prod_ld(d, name=f"{full} {d['size']}", brand=d['brand']), faqld(qs)],
+      **share_kwargs(d))
     FRAGRANCE_PAGES.append((frag_rel, d))
     if line: SELLER_PAGES.append((frag_rel, d))
 def nohouse(n):
@@ -3276,7 +3434,11 @@ def offer_item(d, name, brand):
     x=prod_ld(d, name=name, brand=brand); x.pop("@context",None); return x
 for r in ROUNDUPS:
     use_sid("best", r["slug"])
-    ds=sorted(r["items"],key=lambda d:(per_oz(d) or 999,d['price'])); n=len(ds); N=r['noun']
+    ds=sorted([d for d in r["items"] if price_is_current(d.get("checked"))],key=lambda d:(per_oz(d) or 999,d['price']))
+    if len(ds)<3:
+        print(f"SKIP /best/{r.get('slug')}/: fewer than 3 prices checked within 72 hours")
+        continue
+    n=len(ds); N=r['noun']
     cheap=min(ds,key=lambda d:d['price']); val=ds[0]; big=max(ds,key=lambda d:d['pct_off'])
     SC=r['scope']; KW+=[r['title'].lower().replace('best ','best cheap ').replace(' deals',''),r['title'].lower(),f"designer {N} {SC}"]
     others=[x for x in ROUNDUPS if x is not r]
@@ -3367,7 +3529,7 @@ for r in ROUNDUPS:
         title_cands += [f"{tag}: {n} Picks From {CP}", f"{tag} From {CP}", f"From {CP}: {tag}"]
     title_cands += [f"{head} Today ({upd:%b %-d}): {n} Authentic Picks | {NAME}", f"{head} Today: {n} Picks From {CP}", f"{head}: {n} Picks From {CP}", f"{n} Picks From {CP}: {head}", f"From {CP}: {head}", f"{head} ({upd:%b %Y})"]
     page(f"best/{r['slug']}/index.html",fit(title_cands),
-      fit(meta_cands,160),body,[il,faqld(qs)])
+      fit(meta_cands,160),body,[il,faqld(qs)], **share_kwargs(lead_row or cheap))
 def srclinks(srcs): return " ".join(source_link(u, i) for i,u in enumerate(srcs))
 def hubrow(x):
     link=f"{PREFIX}/dupe/{slug(x['original']+' dupe '+x['dupe'])}/"
@@ -3949,7 +4111,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         who_extra=f"<p>Higher compare-at bottles for him are on <a href='{PREFIX}/gifts/luxury-cologne-gifts-for-him/'>luxury cologne gifts for him</a>.</p>"
         if any(g["slug"]=="christmas-cologne-gifts-for-him" for g in GIFT_GUIDES):
             who_extra+=f"<p>Every men's cologne we checked for Christmas is on <a href='{PREFIX}/gifts/christmas-cologne-gifts-for-him/'>Christmas cologne gifts for him</a>.</p>"
-        _him_new=[_filled_guide_link(s) for s in ("christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100","cyber-monday-famous-fragrance-deals","le-male-le-parfum-or-elixir","christmas-cologne-gifts-for-dad-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","famous-fragrance-gifts-under-100","christmas-cologne-gifts-under-50","christmas-gift-sets-for-men-under-100","stocking-stuffers-for-men","black-friday-designer-cologne","christmas-cologne-gifts-under-100","cyber-monday-luxury-fragrance-deals","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","winter-cologne-gifts","black-friday-gift-sets","fragrance-gifts-for-him-under-25","christmas-cologne-gift-sets")]
+        _him_new=[_filled_guide_link(s) for s in ("christmas-cologne-gifts-for-him-under-100","best-selling-fragrance-gifts-december-2026","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100","cyber-monday-famous-fragrance-deals","le-male-le-parfum-or-elixir","christmas-cologne-gifts-for-dad-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","famous-fragrance-gifts-under-100","christmas-cologne-gifts-under-50","christmas-gift-sets-for-men-under-100","stocking-stuffers-for-men","black-friday-designer-cologne","christmas-cologne-gifts-under-100","cyber-monday-luxury-fragrance-deals","veterans-day-cologne-gifts","cyber-monday-cologne-under-40","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-cologne-under-40","christmas-cologne-gifts-for-son","christmas-cologne-gifts-for-brother","winter-cologne-gifts","black-friday-gift-sets","fragrance-gifts-for-him-under-25","christmas-cologne-gift-sets")]
         _him_new=[x for x in _him_new if x]
         if _him_new:
             who_extra+="<p>"+" ".join(_him_new)+".</p>"
@@ -3957,7 +4119,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         who_extra=f"<p>Higher compare-at bottles for her are on <a href='{PREFIX}/gifts/luxury-perfume-gifts-for-her/'>luxury perfume gifts for her</a>.</p>"
         if any(g["slug"]=="christmas-perfume-gifts-for-her" for g in GIFT_GUIDES):
             who_extra+=f"<p>Every women's perfume we checked for Christmas is on <a href='{PREFIX}/gifts/christmas-perfume-gifts-for-her/'>Christmas perfume gifts for her</a>.</p>"
-        _her_new=[_filled_guide_link(s) for s in ("christmas-fragrance-gifts-for-her","best-fragrance-gifts-under-100","best-selling-perfume-deals-black-friday","cyber-monday-famous-fragrance-deals","la-vie-est-belle-black-friday-deal","good-girl-vs-la-vie-est-belle","cyber-monday-womens-perfume-under-100","afternoon-delight-good-girl-gift","perfume-gifts-for-wife-under-100","best-selling-fragrance-deals-this-week","black-friday-best-selling-perfume-gifts","paco-rabanne-christmas-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","christmas-perfume-gifts-under-50","christmas-gift-sets-for-her-under-50","stocking-stuffers-for-her","perfume-gifts-for-her-under-25","christmas-perfume-gifts-under-100","black-friday-luxury-perfume","cyber-monday-luxury-fragrance-deals","cyber-monday-perfume-gift-sets","friendsgiving-fragrance-gifts","black-friday-perfume-under-30","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-perfume-under-30","christmas-perfume-gifts-for-sister","christmas-perfume-gift-sets","black-friday-gift-sets")]
+        _her_new=[_filled_guide_link(s) for s in ("christmas-perfume-gifts-for-her-under-100","best-selling-fragrance-gifts-december-2026","christmas-fragrance-gifts-for-her","best-fragrance-gifts-under-100","best-selling-perfume-deals-black-friday","cyber-monday-famous-fragrance-deals","la-vie-est-belle-black-friday-deal","good-girl-vs-la-vie-est-belle","cyber-monday-womens-perfume-under-100","afternoon-delight-good-girl-gift","perfume-gifts-for-wife-under-100","best-selling-fragrance-deals-this-week","black-friday-best-selling-perfume-gifts","paco-rabanne-christmas-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100","christmas-perfume-gifts-under-50","christmas-gift-sets-for-her-under-50","stocking-stuffers-for-her","perfume-gifts-for-her-under-25","christmas-perfume-gifts-under-100","black-friday-luxury-perfume","cyber-monday-luxury-fragrance-deals","cyber-monday-perfume-gift-sets","friendsgiving-fragrance-gifts","black-friday-perfume-under-30","christmas-fragrance-gifts-under-30","early-black-friday-fragrance-deals","last-minute-christmas-fragrance-gifts","christmas-vanilla-fragrance-gifts","christmas-minis-under-40","black-friday-perfume-under-40","thanksgiving-fragrance-gifts","cyber-monday-perfume-under-30","christmas-perfume-gifts-for-sister","christmas-perfume-gift-sets","black-friday-gift-sets")]
         _her_new=[x for x in _her_new if x]
         if _her_new:
             who_extra+="<p>"+" ".join(_her_new)+".</p>"
@@ -4403,6 +4565,15 @@ if any(g["slug"]=="best-selling-perfume-deals-black-friday" and g.get("picks") f
 if any(g["slug"]=="best-selling-fragrance-deals-this-week" and g.get("picks") for g in GIFT_GUIDES):
     for _slug in ("best-selling-perfumes-2026","best-selling-colognes-2026","famous-fragrance-gifts-under-100","black-friday-best-selling-perfume-gifts","best-selling-cologne-gifts-black-friday","best-selling-womens-perfume-gifts-under-100"):
         _prepend_gift_link(_slug, "/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week")
+if any(g["slug"]=="christmas-cologne-gifts-for-him-under-100" and g.get("picks") for g in GIFT_GUIDES):
+    for _slug in ("christmas-fragrance-gifts-for-him","le-male-christmas-gifts","christmas-cologne-gifts-for-him","christmas-cologne-gifts-under-100","best-fragrance-gifts-under-100","best-selling-colognes-2026"):
+        _prepend_gift_link(_slug, "/gifts/christmas-cologne-gifts-for-him-under-100/", "Christmas cologne gifts for him under $100")
+if any(g["slug"]=="christmas-perfume-gifts-for-her-under-100" and g.get("picks") for g in GIFT_GUIDES):
+    for _slug in ("christmas-fragrance-gifts-for-her","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","christmas-perfume-gifts-for-her","christmas-perfume-gifts-under-100","best-fragrance-gifts-under-100"):
+        _prepend_gift_link(_slug, "/gifts/christmas-perfume-gifts-for-her-under-100/", "Christmas perfume gifts for her under $100")
+if any(g["slug"]=="best-selling-fragrance-gifts-december-2026" and g.get("picks") for g in GIFT_GUIDES):
+    for _slug in ("best-fragrance-gifts-under-100","christmas-fragrance-gifts-for-him","christmas-fragrance-gifts-for-her","le-male-christmas-gifts","la-vie-est-belle-christmas-gifts","good-girl-perfume-gift-deals","afternoon-delight-good-girl-gift"):
+        _prepend_gift_link(_slug, "/gifts/best-selling-fragrance-gifts-december-2026/", "Best-selling fragrance gifts December 2026")
 # Indexed luxury guides. /gifts/luxury-unisex-fragrance-gifts/ is not one of them:
 # the deals file does not have six unisex bottles at the luxury compare-at, and this pass adds no page.
 LUXURY_GIFT_SLUGS=frozenset({
@@ -6734,6 +6905,11 @@ def render_black_friday_hub():
     print(f"black friday hub {BF_HUB_PATH}: {len(shown)} bottles, from {price}, {len(related)} seasonal links")
 import sales_pages
 sales_pages.build_pages(globals())
+print(f"freshness guard: {len(FRESH_STATS['noted'])} rows flagged with a last-checked note, {len(FRESH_STATS['hidden'])} rows hidden after 72 hours")
+print(f"best-sellers Nov 15: {len(NOV15['replaced'])} stamps replaced from the daily check, {len(NOV15['hidden'])} rows hidden")
+_best_html=open(f"{OUT}/best-sellers/index.html", encoding="utf-8").read()
+if "Nov 15" in _best_html:
+    raise SystemExit("best sellers still stamps Nov 15")
 render_bf_brand_pages()
 render_black_friday_hub()
 sales_pages.apply_links(globals())
@@ -6761,15 +6937,15 @@ def apply_money_chips():
         ("/gifts/christmas-fragrance-gifts-for-her/","Gifts for her"),
         ("/gifts/christmas-fragrance-gifts-for-him/","Gifts for him"),
         ("/gifts/best-fragrance-gifts-under-100/","Under $100"),
-        ("/black-friday/","Black Friday"),
+        ("/gifts/christmas-cologne-gifts-for-him-under-100/","Cologne under $100"),
+        ("/gifts/christmas-perfume-gifts-for-her-under-100/","Perfume under $100"),
+        ("/gifts/best-selling-fragrance-gifts-december-2026/","December best sellers"),
         ("/gifts/","Gift guides"),
         (BF_COLOGNE_PATH,"Black Friday cologne"),
         (BF_PERFUME_PATH,"Black Friday perfume"),
         (BF_U30_PATH,"Under $30"),
         (CM_PATH,"Cyber Monday"),
         ("/gifts/black-friday-gift-sets/","Gift sets"),
-        ("/gifts/la-vie-est-belle-christmas-gifts/","La Vie Est Belle"),
-        ("/gifts/le-male-christmas-gifts/","Le Male"),
     )
     if cm_title_on():
         home_specs=((CM_PATH,"Cyber Monday"),)+tuple(item for item in home_specs if item[0]!=CM_PATH)
@@ -7533,6 +7709,7 @@ def audit_share_meta():
             if tw_title and og_title and tw_title!=og_title: bad.append(f"{rel}: twitter:title does not match og:title")
             if tw_desc and og_desc and tw_desc!=og_desc: bad.append(f"{rel}: twitter:description does not match og:description")
             if tw_img and og_img and tw_img!=og_img: bad.append(f"{rel}: twitter:image does not match og:image")
+            one(props,"og:image:alt")
             if not og_img: continue
             parsed=urllib.parse.urlparse(og_img)
             if parsed.scheme!="https" or (parsed.hostname or "").lower()!=host:
@@ -7626,6 +7803,11 @@ def audit_gift_pins():
             if rel.startswith(("black-friday-","black-friday/","cyber-monday-")) and rel.endswith("/index.html"):
                 if not og.endswith("/media/pins/holiday-fragrance-gifts.png"):
                     bad.append(f"{rel}: image changed ({og})")
+            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html"):
+                path=urllib.parse.urlparse(og).path
+                product_jpg=path.startswith("/media/products/") and path.endswith(".jpg")
+                if not product_jpg and not og.endswith(DEFAULT_SHARE):
+                    bad.append(f"{rel}: share image is not a product jpg or the default ({og})")
             elif not og.endswith(DEFAULT_SHARE):
                 bad.append(f"{rel}: non-gift og:image changed ({og})")
     if bad:
