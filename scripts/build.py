@@ -2772,6 +2772,7 @@ def _present_chips(pairs):
         if href.startswith("/vs/") and slug_s not in vs_slugs: continue
         if href.startswith("/gifts/") and slug_s not in gifts: continue
         if href.startswith("/fragrance/") and slug_s not in {frag_slug(d) for d in deals}: continue
+        if href.startswith("/brands/") and href.strip("/")!="brands" and slug_s not in {bslug(b) for b in brands}: continue
         bits.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
     return "".join(bits)
 def proven_help(d):
@@ -3310,6 +3311,8 @@ for r in ROUNDUPS:
             if href.startswith("/gifts/") and href.strip("/")!="gifts" and slug_s not in built_gifts:
                 continue
             if href.startswith("/fragrance/") and slug_s not in {frag_slug(d) for d in deals}:
+                continue
+            if href.startswith("/brands/") and href.strip("/")!="brands" and slug_s not in {bslug(b) for b in brands}:
                 continue
             chips.append(f"<a href='{PREFIX}{href}'>{e(l['label'])}</a>")
         link_html=("<p class='chips'>"+"".join(chips)+"</p>") if chips else ""
@@ -4498,6 +4501,9 @@ for spec in GIFT_GUIDES:
             if href.startswith("/gifts/") and href.strip("/")!="gifts" and slug_s not in built_gifts:
                 continue
             if href.startswith("/fragrance/") and slug_s not in {frag_slug(d) for d in deals}:
+                continue
+            if href.startswith("/brands/") and href.strip("/")!="brands" and slug_s not in {bslug(b) for b in brands}:
+                print(f"gift link skipped, brand not in this price check: {href}")
                 continue
             chips.append(f"<a href='{PREFIX}{href}'>{e(l['label'])}</a>")
         if chips:
@@ -8051,7 +8057,9 @@ def audit_nov7_buys():
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)}")
     for slug in ("calvin-klein","versace","giorgio-armani","juicy-couture","burberry","hugo-boss","jean-paul-gaultier","lancome","carolina-herrera","maison-margiela","paco-rabanne"):
         rel=f"brands/{slug}/index.html"
-        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        text=_read_built(rel)
+        if text is None:
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60 or not title.startswith("Buy ") or "From $" not in title:

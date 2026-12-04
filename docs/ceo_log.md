@@ -1,5 +1,9 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-04 (Fri) — a dropped brand does not break gift links
+
+The Dec 3 refresh left Juicy Couture out of the price check, so `/brands/juicy-couture/` was not built. Christmas perfume gifts under $50 still linked that page, and the build exited 1. Guide and roundup chips now skip a `/brands/` link when that house is not in the check. The guide stays up. No price was invented.
+
 ## 2026-12-03 (Thu) — Christmas rollover and three winner gift pages
 
 **Refresh status:** origin/main at the start of this pass was d16e09b3 "daily refresh". data/deals.json is stamped 2026-12-03T13:22:16Z. This pass did not edit prices and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping.
