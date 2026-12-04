@@ -6534,6 +6534,18 @@
   "date": "2026-12-04"
  },
  {
+  "sku": "FS90184",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-12-04"
+ },
+ {
+  "sku": "FS90184",
+  "merchant": "Perfumania",
+  "price": 86.95,
+  "date": "2026-12-04"
+ },
+ {
   "sku": "FS90297",
   "merchant": "FragranceShop",
   "price": 22.95,
