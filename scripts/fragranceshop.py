@@ -485,6 +485,8 @@ def variation(client, vid):
     if not isinstance(data, dict) or not data.get("prices"):
         return None
     if data.get("is_in_stock") is False or data.get("is_purchasable") is False:
+        why = "out of stock" if data.get("is_in_stock") is False else "not purchasable"
+        _log(f"  fs {why} {data.get('id')} {(data.get('name') or '')[:48]} {(data.get('variation') or '')[:48]}")
         return None
     label = data.get("variation") or data.get("name") or ""
     if _blocked(label) or _blocked(data.get("slug") or ""):

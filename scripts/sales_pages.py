@@ -100,15 +100,30 @@ def match_deal(row, deals):
     return None
 
 
+def _published_fragrance(ns, slug):
+    """A /fragrance/ page this build already wrote. Sales must not replace it."""
+    if not slug:
+        return False
+    return os.path.isfile(os.path.join(ns["OUT"], "fragrance", slug, "index.html"))
+
+
 def _page_for(ns, row, deals, taken):
-    """Internal path for a bestseller. Existing deal pages win. A new size gets its own path."""
+    """Internal path for a bestseller. Existing deal pages win. A new size gets its own path.
+
+    A URL kept after its price row left the check is already on disk. Link it.
+    Do not open a second page and do not put a price back on it.
+    """
     deal = match_deal(row, deals)
     if deal is not None:
         return f"/fragrance/{_deal_slug(ns, deal)}/", deal, False
     label = _label(row)
     base = _slug(label)
+    if _published_fragrance(ns, base):
+        return f"/fragrance/{base}/", None, False
     if base in taken:
         base = _slug(f"{label} {row.get('size') or ''}")
+    if _published_fragrance(ns, base):
+        return f"/fragrance/{base}/", None, False
     if not base or base in taken:
         return "", None, False
     return f"/fragrance/{base}/", None, True

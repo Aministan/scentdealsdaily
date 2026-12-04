@@ -669,7 +669,7 @@ def simpletics_html():
     if "ued=https%3A%2F%2Fsimpletics.com%2F\"" not in block:
         raise SystemExit("simpletics partial is missing the homepage target")
     return block
-def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None):
+def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None):
     if title in TITLES: title=f"{title} ({path.split('/')[0].title()})"
     TITLES.add(title); desc=clip(desc)
     url=f"{BASE}{PREFIX}/{path}".replace("/index.html","/")
@@ -683,6 +683,11 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         robots_tag="" if index else '<meta name="robots" content="noindex">'
     else:
         robots_tag=f'<meta name="robots" content="{e(robots)}">'
+    refresh_tag=""
+    if refresh:
+        if not str(refresh).startswith(("https://","http://","/")):
+            raise SystemExit("refresh target is not a page URL")
+        refresh_tag=f'<meta http-equiv="refresh" content="0;url={e(refresh)}">'
     if simpletics_for(path):
         body=body+simpletics_html()
     chosen=image or pin_for_page(path) or DEFAULT_SHARE
@@ -712,6 +717,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <meta name='impact-site-verification' value='6f939439-73de-427f-89fc-c18dc2f9f64d'>
 <meta name="p:domain_verify" content="7833fa67293af531c9de288142c68c3c"/>
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
+{refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
 {social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
 <header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a>{cm_nav}<a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
@@ -1162,6 +1168,8 @@ GIFT_GUIDES=_kept_guides
 # Relative paths of gift URLs that stay up but canonicalize to another guide.
 # They are not in the sitemap, and they do not own that canonical path.
 ALIAS_RELS=set()
+# Old /fragrance/ paths that canonicalize to the published product page.
+FRAG_ALIAS_RELS=set()
 HUBS=[]
 for h in CFG.get("hubs",[]):
     ms=[x for x in D["dupes"] if any(m in x["original"] for m in h["match"])]
@@ -3073,6 +3081,173 @@ def price_tracking_html(d):
     return f"<p class='meta'>Price tracking since {e(f'{first:%b} {first.day}, {first.year}')}.</p>"
 SELLER_PAGES=[]
 KW=[]
+KEPT_FRAG={"doc":None}
+_ALT_STOP={"eau","de","toilette","parfum","perfume","cologne","spray","for","men","man","mens","women","woman","womens","the","and","with","pour","homme","femme","edt","edp","oz","of","a","la","du","des","no"}
+def _plain_store_url(url):
+    """Plain retailer product page. Tracking and internal redirect URLs are dropped."""
+    if not isinstance(url, str) or not url.strip(): return ""
+    plain=links.retailer_url(url) or ""
+    if not isinstance(plain, str) or not plain.startswith(("http://","https://")): return ""
+    if links.is_tracking_url(plain) or links.is_internal_redirect(plain): return ""
+    return plain
+def _load_published_fragrances():
+    path=os.path.join(ROOT,"data","published_fragrances.json")
+    if not os.path.isfile(path):
+        raise SystemExit("data/published_fragrances.json is missing")
+    doc=json.load(open(path, encoding="utf-8"))
+    pages=doc.get("pages")
+    aliases=doc.get("aliases") or []
+    if not isinstance(pages, list) or not pages:
+        raise SystemExit("data/published_fragrances.json needs a pages list")
+    slugs=[]
+    for row in pages:
+        if not isinstance(row, dict) or not re.fullmatch(r"[a-z0-9-]+", row.get("slug") or ""):
+            raise SystemExit("published fragrance row is missing a slug")
+        if not row.get("brand") or not row.get("name"):
+            raise SystemExit(f"{row.get('slug')}: published fragrance needs a brand and name")
+        slugs.append(row["slug"])
+    if len(slugs)!=len(set(slugs)):
+        raise SystemExit("published fragrance slugs are not unique")
+    for alias in aliases:
+        if not isinstance(alias, dict) or not re.fullmatch(r"[a-z0-9-]+", alias.get("slug") or ""):
+            raise SystemExit("published fragrance alias is missing a slug")
+        if alias.get("canonical_slug") not in set(slugs):
+            raise SystemExit(f"{alias.get('slug')}: alias target was never published")
+        if alias["slug"] in set(slugs):
+            raise SystemExit(f"{alias['slug']}: alias reuses a published product slug")
+    return doc
+def _kept_row(spec):
+    gender=spec.get("gender") if spec.get("gender") in ("men","women","unisex") else ""
+    row={"id":spec.get("id") or "","brand":spec.get("brand") or "","name":spec.get("name") or "",
+         "size":spec.get("size") or "","type":spec.get("type") or "","gender":gender,
+         "retailer":spec.get("retailer") or "","url":_plain_store_url(spec.get("url")),
+         "checked":spec.get("checked") or "","slug":spec.get("slug") or "","kept_missing":True}
+    if row["brand"] and row["name"] and frag_slug(row)!=row["slug"]:
+        row["url_size"]=True
+    return row
+def _name_words(text):
+    return re.findall(r"[a-z0-9]+", (text or "").lower())
+def closest_alternative(row):
+    """In-stock bottle still in the price check, closest by brand and name."""
+    self_slug=row.get("slug") or ""
+    if not self_slug and row.get("brand") and row.get("name"):
+        self_slug=frag_slug(row)
+    brand=(row.get("brand") or "").strip().lower()
+    words=_name_words(row.get("name") or "")
+    bigrams={" ".join(words[i:i+2]) for i in range(len(words)-1)}
+    tokens={w for w in words if w not in _ALT_STOP and len(w)>1}
+    line=seller_line(row) if row.get("brand") and row.get("name") else ""
+    best=None
+    best_key=None
+    for d in deals:
+        if d.get("in_stock") is False or not price_is_current(d.get("checked")): continue
+        if not d.get("brand") or not d.get("name"): continue
+        slug_d=frag_slug(d)
+        if self_slug and slug_d==self_slug: continue
+        if row.get("id") and d.get("id")==row.get("id"): continue
+        score=0
+        if brand and (d.get("brand") or "").strip().lower()==brand: score+=5
+        if line and seller_line(d)==line: score+=8
+        dw=_name_words(d.get("name") or "")
+        db={" ".join(dw[i:i+2]) for i in range(len(dw)-1)}
+        dt={w for w in dw if w not in _ALT_STOP and len(w)>1}
+        score+=3*len(bigrams & db)
+        score+=2*len(tokens & dt)
+        if row.get("gender") and d.get("gender")==row.get("gender"): score+=1
+        if score<5: continue
+        key=(score, len(bigrams & db), len(tokens & dt), d.get("id") or "")
+        if best_key is None or key>best_key:
+            best_key=key
+            best=d
+    return best
+def alternative_link_html(row):
+    alt=closest_alternative(row)
+    if not alt: return ""
+    href=f"{PREFIX}/fragrance/{frag_slug(alt)}/"
+    return f"<p>In stock: <a href='{href}'>{e(fullname(alt))}</a>.</p>"
+def kept_fragrance_parts(d):
+    """Same no-price page the 72-hour rule uses, including when the row is simply gone."""
+    full=fullname(d)
+    short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full)
+    title=fit([f"Check Today's Price: {short}", f"{short}: Check Today's Price", short])
+    when=checked_dt(d.get("checked"))
+    old=when is not None and (_FRESH_NOW-when).total_seconds()/3600.0>FRESH_HIDE_H
+    size_bit=sz(d.get("size") or "")
+    h1=" ".join(bit for bit in (full, size_bit) if bit)
+    if old:
+        when_day=checked_date(d.get("checked"))
+        desc=fit([
+            f"{full} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
+            f"{full} last checked {when_day}. Check the store page for today's price.",
+        ],160)
+        faqs=[(f"Why is there no price for {full}?",
+            f"The last check was {when_day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.")]
+        note=f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
+        lead="<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
+    else:
+        desc=fit([
+            f"{full} is not in today's price check, so this page did not list a price. Open the store page for today's price.",
+            f"{full} did not list a price. Check the store page for today's price.",
+        ],160)
+        faqs=[(f"Why is there no price for {full}?",
+            "This bottle is not in today's price check, so this page did not list a price. The store page has today's price.")]
+        note=f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}</p>" if when else ""
+        lead="<p>This bottle is not in today's price check, so this page did not list a price.</p>"
+    return title, desc, h1, note, lead, faqs
+def write_kept_fragrance_pages():
+    """Keep a /fragrance/ URL after its price row leaves the daily check."""
+    doc=_load_published_fragrances()
+    KEPT_FRAG["doc"]=doc
+    live={}
+    for d in deals:
+        if d.get("brand") and d.get("name"):
+            live[frag_slug(d)]=d
+    kept=0
+    for spec in doc["pages"]:
+        slug_s=spec["slug"]
+        if slug_s in live: continue
+        row=_kept_row(spec)
+        title, desc, h1, note, lead, faqs=kept_fragrance_parts(row)
+        rel=f"fragrance/{slug_s}/index.html"
+        use_sid("deal", slug_s)
+        body=(f"<h1>{e(h1)}</h1>{note}{lead}"
+              +check_today_link(row.get("url"))
+              +alternative_link_html(row)
+              +FRAGRANCE_GIFT_MARK
+              +faqhtml(faqs))
+        kwargs=share_kwargs(row)
+        photo=existing_product_jpg(slug_s)
+        if photo: kwargs["image"]=photo
+        page(rel, title, desc, body, [faqld(faqs)], feed=False, **kwargs)
+        FRAGRANCE_PAGES.append((rel, row))
+        kept+=1
+        print(f"WARNING: kept /fragrance/{slug_s}/ without a price; it is not in today's price check")
+    for alias in doc.get("aliases") or []:
+        src=alias["canonical_slug"]
+        target=f"{PREFIX}/fragrance/{src}/"
+        canon=f"{BASE}{PREFIX}/fragrance/{src}/"
+        if not os.path.isfile(f"{OUT}/fragrance/{src}/index.html"):
+            raise SystemExit(f"/fragrance/{alias['slug']}/ cannot redirect; /fragrance/{src}/ was not built")
+        rel=f"fragrance/{alias['slug']}/index.html"
+        FRAG_ALIAS_RELS.add(rel)
+        if src in live and price_is_current(live[src].get("checked")) and _price_of(live[src]) is not None:
+            label=fullname(live[src])
+            body=f"<h1>{e(label)}</h1><p>This page has moved. <a href='{target}'>{e(label)}</a>.</p>"
+            desc=f"This page has moved. {label}."
+            title=fit([label, f"{label} page"])
+            page(rel, title, desc, body, index=False, feed=False, canonical=canon, robots="noindex,follow", refresh=canon)
+        else:
+            row=live[src] if src in live else _kept_row(next(p for p in doc["pages"] if p["slug"]==src))
+            _title, desc, h1, note, lead, faqs=kept_fragrance_parts(row)
+            title=fit([h1 or "Fragrance"])
+            body=(f"<h1>{e(h1)}</h1>{note}{lead}"
+                  +check_today_link(row.get("url"))
+                  +alternative_link_html(row)
+                  +f"<p><a href='{target}'>{e(h1)}</a></p>"
+                  +faqhtml(faqs))
+            page(rel, title, desc, body, [faqld(faqs)], index=False, feed=False, canonical=canon, robots="noindex,follow", refresh=canon)
+        print(f"fragrance alias: /fragrance/{alias['slug']}/ -> /fragrance/{src}/")
+    print(f"kept fragrance pages: {kept} previously published URLs had no price row")
 for d in deals:
     full=fullname(d); s=frag_slug(d); use_sid("deal", s)
     frag_rel=f"fragrance/{s}/index.html"
@@ -3090,6 +3265,7 @@ for d in deals:
             f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
             "<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
             +check_today_link(d.get("url"))
+            +alternative_link_html(d)
             +FRAGRANCE_GIFT_MARK
             +faqhtml(stale_faqs))
         page(frag_rel, stale_title, stale_desc, stale_body, [faqld(stale_faqs)], feed=False, **share_kwargs(d))
@@ -3175,6 +3351,7 @@ for d in deals:
       **share_kwargs(d))
     FRAGRANCE_PAGES.append((frag_rel, d))
     if line: SELLER_PAGES.append((frag_rel, d))
+write_kept_fragrance_pages()
 def nohouse(n):
     """Name without the house prefix (Armaf/Lattafa/MFK/YSL...), for titles that would run past 60 chars."""
     w=re.sub(r' [(].*?[)]','',n).split(); k=2 if w[0] in ("Al","Ariana") else 1
@@ -7262,8 +7439,8 @@ def _load_pages():
         path=_url_path(canon)
         info={"rel":rel,"text":text,"canon":canon,"path":path,"self_path":_self_path(rel),"self_url":_self_url(rel),"h1":_h1_of(text, rel)}
         pages[rel]=info
-        # An alias canonicalizes to a guide that owns the path. It is not a second copy of that URL.
-        if rel in ALIAS_RELS: continue
+        # An alias canonicalizes to a page that owns the path. It is not a second copy of that URL.
+        if rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS: continue
         if holiday_gift_on() and rel in ARCHIVE_TARGETS: continue
         if path in by_path:
             raise SystemExit(f"duplicate canonical path {path}: {by_path[path]} and {rel}")
@@ -7303,7 +7480,7 @@ def apply_breadcrumbs():
     n=0
     hub_n=0
     for rel,info in pages.items():
-        if rel in ("index.html","404.html") or rel in ALIAS_RELS: continue
+        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS: continue
         before=_ld_scripts(info["text"])
         crumbs=_crumbs_for(info, pages, by_path)
         if len(crumbs)<2: raise SystemExit(f"{rel}: breadcrumb is missing the current page")
@@ -7350,7 +7527,7 @@ def audit_breadcrumbs():
         found=[]
         for block in blocks: _walk_type(block, "BreadcrumbList", found)
         navs=re.findall(r'<nav class="crumbs" aria-label="Breadcrumb">(.*?)</nav>', text, re.S)
-        if rel in ("index.html","404.html") or rel in ALIAS_RELS:
+        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS:
             if found: bad.append(f"{rel}: unexpected BreadcrumbList")
             if navs: bad.append(f"{rel}: unexpected breadcrumb trail")
             continue
@@ -9239,6 +9416,11 @@ def audit_bf_ctr_pages():
         if not os.path.isfile(f"{OUT}/{rel}"):
             print(f"{rel}: not built today, skip the page audit")
             continue
+        if rel=="fragrance/giorgio-armani-stronger-with-you-intensely-cologne/index.html":
+            live=BYID.get("stronger-with-you-intensely-cologne-for-men")
+            if not live or not price_is_current(live.get("checked")):
+                print(f"{rel}: not in today's price check, skip the priced-title audit")
+                continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         title, desc=title_desc(text)
         if len(title)>60 or not (70<=len(desc)<=160):
@@ -9294,6 +9476,11 @@ def audit_shopper_row():
         if not os.path.isfile(fp):
             print(f"{rel}: not built today, skip the proven-picks audit")
             continue
+        if rel=="fragrance/giorgio-armani-stronger-with-you-intensely-cologne/index.html":
+            live=BYID.get("stronger-with-you-intensely-cologne-for-men")
+            if not live or not price_is_current(live.get("checked")):
+                print(f"{rel}: not in today's price check, skip the proven-picks audit")
+                continue
         text=open(fp, encoding="utf-8").read()
         row=re.search(r"<p class='proven-picks'>(.*?)</p>", text, re.S)
         if not row:
@@ -10403,6 +10590,69 @@ def audit_rm06():
         raise SystemExit(f"rm-06: only {kept} winner pages kept the Buy button")
     print(f"rm-06: {shown} product pages with $/oz and $/ml; {kept} winner pages keep Buy above the photo")
 audit_rm06()
+def audit_published_fragrance_pages():
+    """A /fragrance/ URL that has already shipped must still exist after this build."""
+    doc=KEPT_FRAG.get("doc")
+    if not doc:
+        raise SystemExit("published fragrance registry was not loaded")
+    missing=[]
+    for spec in doc["pages"]:
+        rel=f"fragrance/{spec['slug']}/index.html"
+        if not os.path.isfile(f"{OUT}/{rel}"):
+            missing.append(spec["slug"])
+    for alias in doc.get("aliases") or []:
+        rel=f"fragrance/{alias['slug']}/index.html"
+        if not os.path.isfile(f"{OUT}/{rel}"):
+            missing.append(alias["slug"])
+    if missing:
+        for slug_s in missing:
+            print(f"WARNING: /fragrance/{slug_s}/ would vanish")
+        raise SystemExit(f"{len(missing)} previously published /fragrance/ URLs would vanish")
+    cologne="fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/index.html"
+    text=open(f"{OUT}/{cologne}", encoding="utf-8").read()
+    for needle in ("did not list a price", "/fragrance/jean-paul-gaultier-le-male-elixir-cologne/",
+                   "https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/"):
+        if needle not in text:
+            raise SystemExit(f"{cologne}: missing {needle}")
+    if "Check today's price" not in text and "Check today&#x27;s price" not in text:
+        raise SystemExit(f"{cologne}: missing the store price link")
+    if "product:price:amount" in text or re.search(r'"@type":\s*"Offer"', text):
+        raise SystemExit(f"{cologne}: a missing price row still published a price")
+    short="fragrance/jean-paul-gaultier-le-male-le-parfum/index.html"
+    alias=open(f"{OUT}/{short}", encoding="utf-8").read()
+    canon="https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/"
+    if f'<link rel="canonical" href="{canon}">' not in alias:
+        raise SystemExit(f"{short}: canonical is not the published product page")
+    if f'<meta http-equiv="refresh" content="0;url={canon}">' not in alias and f'<meta http-equiv="refresh" content="0;url={e(canon)}">' not in alias:
+        raise SystemExit(f"{short}: missing the meta refresh")
+    if 'content="noindex,follow"' not in alias:
+        raise SystemExit(f"{short}: missing noindex,follow")
+    sitemap=open(f"{OUT}/sitemap.xml", encoding="utf-8").read()
+    if f"{canon}" not in sitemap:
+        raise SystemExit("sitemap dropped the Le Male Le Parfum page")
+    if "https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum/</loc>" in sitemap:
+        raise SystemExit("sitemap lists the Le Male alias")
+    by={p["slug"]: dict(p) for p in doc["pages"]}
+    for d in deals:
+        if not (d.get("brand") and d.get("name")): continue
+        slug_s=frag_slug(d)
+        prev=by.get(slug_s) or {}
+        url=_plain_store_url(d.get("url")) or prev.get("url") or ""
+        if url and (links.is_tracking_url(url) or links.is_internal_redirect(url)):
+            raise SystemExit(f"{slug_s}: registry url is a tracking link")
+        by[slug_s]={"slug":slug_s,"id":d.get("id") or prev.get("id") or "","brand":d.get("brand") or "",
+                    "name":d.get("name") or "","size":d.get("size") or prev.get("size") or "",
+                    "type":d.get("type") or prev.get("type") or "","gender":d.get("gender") if d.get("gender") in ("men","women","unisex") else prev.get("gender") or "",
+                    "retailer":d.get("retailer") or prev.get("retailer") or "","url":url,
+                    "checked":d.get("checked") or prev.get("checked") or ""}
+    pages=sorted(by.values(), key=lambda r: r["slug"])
+    path=os.path.join(ROOT,"data","published_fragrances.json")
+    payload={"note":doc.get("note") or "Fragrance URLs that have already been published. The build keeps the page.","pages":pages,"aliases":doc.get("aliases") or []}
+    json.dump(payload, open(path,"w"), indent=1)
+    with open(path,"a",encoding="utf-8") as fh:
+        fh.write("\n")
+    print(f"published fragrances: {len(pages)} URLs on file, none dropped")
+audit_published_fragrance_pages()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:
