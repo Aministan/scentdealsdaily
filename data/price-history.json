@@ -6858,6 +6858,24 @@
   "date": "2026-12-05"
  },
  {
+  "sku": "FS1719",
+  "merchant": "FragranceNet",
+  "price": 52.99,
+  "date": "2026-12-05"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "FragranceShop",
+  "price": 29.95,
+  "date": "2026-12-05"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "Perfumania",
+  "price": 90.95,
+  "date": "2026-12-05"
+ },
+ {
   "sku": "FS17277",
   "merchant": "FragranceShop",
   "price": 23.95,
@@ -7200,6 +7218,12 @@
   "date": "2026-12-05"
  },
  {
+  "sku": "FS88558",
+  "merchant": "FragranceShop",
+  "price": 93.95,
+  "date": "2026-12-05"
+ },
+ {
   "sku": "FS88642",
   "merchant": "FragranceShop",
   "price": 75.95,
@@ -7377,6 +7401,12 @@
   "sku": "calvin-klein-ck-one-eau-de-toilette-6-7-oz",
   "merchant": "FragranceNet",
   "price": 50.99,
+  "date": "2026-12-05"
+ },
+ {
+  "sku": "calvin-klein-ck-one-eau-de-toilette-unisex-fragrance",
+  "merchant": "FragranceNet",
+  "price": 29.99,
   "date": "2026-12-05"
  },
  {
