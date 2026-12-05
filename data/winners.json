@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-12-03",
+  "period": "2026-10-15/2026-12-04",
   "merchant": "FragranceShop",
-  "orders": 60,
-  "commission": 290.209,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs. Four original sales posted 2026-12-02 were added on top of those 56 orders. Reversal commissionId 3910400125 (event 2026-12-01T03:36:05Z, sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of the stored posting dates, so it did not reduce the stored totals. On 2026-12-03 a new FS254 sale was added and reversal commissionId 3911154406 removed the stored FS190074 order commissionId 3910445542.",
+  "orders": 62,
+  "commission": 301.703,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs. Four original sales posted 2026-12-02 were added on top of those 56 orders. Reversal commissionId 3910400125 (event 2026-12-01T03:36:05Z, sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of the stored posting dates, so it did not reduce the stored totals. On 2026-12-03 a new FS254 sale was added and reversal commissionId 3911154406 removed the stored FS190074 order commissionId 3910445542. Two original sales posted 2026-12-04 were added on top of those 60 orders.",
   "winners": [
     {
       "sku": "FS191154",
@@ -276,13 +276,13 @@
     },
     {
       "sku": "FS89509",
-      "orders": 1,
+      "orders": 2,
       "unit_price": null,
-      "sale": 241.9,
-      "commission": 12.095,
+      "sale": 360.85,
+      "commission": 18.042,
       "deal_id": "fs-ch-good-girl-edp-5-1",
       "slug": "carolina-herrera-good-girl-perfume-5-1-oz",
-      "note": "Posted 2026-11-27. Not in deals.json."
+      "note": "Exact sku match in deals.json: Carolina Herrera Good Girl Perfume, 5.1 oz, Eau de Parfum. Posted 2026-11-27 (sale $241.90, commission $12.095) and 2026-12-04T18:00:14Z (commissionId 3912051899, sale $118.95, commission $5.947). Combined sale $360.85 and commission $18.042. The December sale matches the checked price."
     },
     {
       "sku": "FS190134",
@@ -393,6 +393,16 @@
       "deal_id": null,
       "slug": null,
       "note": "Posted 2026-11-30T01:03:57Z. One order across these SKUs. Sale $141.65 and commission $7.079 belong to the order and are not split. None of these SKUs is an exact sku in deals.json."
+    },
+    {
+      "sku": "FS1191382",
+      "orders": 1,
+      "unit_price": null,
+      "sale": 110.95,
+      "commission": 5.547,
+      "deal_id": null,
+      "slug": null,
+      "note": "Posted 2026-12-04T23:31:09Z (commissionId 3912247451, sale $110.95, commission $5.547). Not in deals.json. No bottle name assigned."
     }
   ]
 }
