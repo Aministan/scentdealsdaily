@@ -1,5 +1,28 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-05 (Sat) — how we check prices, Good Girl hub, La Vie Est Belle hub
+
+**Refresh status:** data/deals.json is stamped 2026-12-05T01:26:56Z. This pass did not edit prices and did not re-fetch prices. FS191154 (Le Male Le Parfum) is not in this check, so no page prices it. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.
+
+**Muse result:** No deal merge. muse_deals.json was not edited. No prices, ratings, reviews, or codes were invented.
+
+**RM-08.** /how-we-check-prices/ describes the daily-refresh workflow as it is in the repo. The cron is 11:17 UTC. The refresh reads Perfumania's public Shopify JSON, FragranceShop's public store API, and FragranceNet's public product pages. It does not request an affiliate click URL. Buy buttons are FragranceShop (5%), Perfumania (4%), and FragranceNet (0.10%). When two approved prices are within 5%, rounded to the cent, the higher-commission store is the button. A wider gap keeps the lower price. Ulta is compare-at only. Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are excluded by host. Bestseller lists also skip Versace Bright Crystal by name. The compare-at price is the store's own listed price (Perfumania compare_at_price, FragranceShop regular price, FragranceNet "retail price") when it is higher than the selling price. A row older than 48 hours shows the date. A row older than 72 hours is hidden and the page links the plain store URL. A published /fragrance/ URL stays up without a price when its row leaves the check. Title: "How We Check Fragrance Prices" (29). Meta 131. FAQPage. Linked from the footer on every page and from /about/.
+
+**RM-13.** Two choosers, same shape as the Le Male hub. A missing bottle is skipped. The URL is still written. If none of the line is priced, the page is noindex and lists no price.
+- /carolina-herrera-good-girl-deals/: Good Girl Blush 2.7 oz $105.95 leads (most orders in this check). Also Good Girl 5.1 oz $118.95, Very Good Girl 1.7 oz $80.95, Good Girl 2.7 oz $93.95. All FragranceShop, eau de parfum. Notes are quoted from the Carolina Herrera product pages. Title: "Buy Good Girl Christmas Gifts December 2026: From $80.95" (56). Meta 132.
+- /lancome-la-vie-est-belle-deals/: La Vie Est Belle 3.4 oz $92.95 leads. Also the 1.0 oz at $61.95. Notes are iris, patchouli, vanilla, and spun sugar, quoted from the Lancôme eau de parfum page. Title: "Buy La Vie Est Belle Gifts December 2026: From $61.95" (53). Meta 130.
+Each page has a lead price and Buy button, a $/oz column, Product AggregateOffer, ItemList, FAQPage, and BreadcrumbList. Canonical is https://scentdealsdaily.com. No aggregateRating. Linked from the homepage, /women/, /best-sellers/, the matching brand pages, the bottles' deal pages, and the Christmas gift-for-her pages. A 390px-wide screenshot shows the price and Buy button without scrolling.
+
+**Conversion.** /fragrance/carolina-herrera-good-girl-perfume/ and /fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/ still put the checked price and Buy button above the product photo, with the also-popular row between them. Christmas wording is on through the existing window, Dec 2, 2026 through Jan 6, 2027, which covers Dec 25. Homepage, /women/, /best-sellers/, and the two new hubs use Christmas / December 2026 titles.
+
+**Missing SKU.** A second build with the four Good Girl rows and both La Vie Est Belle rows removed from deals.json exited 0. Both hubs stayed on disk, noindex, with no price. The kept product pages did not share a description. The file was restored and the full build was run again.
+
+**Checks:** local build on the 2026-12-05T01:26:56Z deals file exited 0. Sitemap 327 URLs, up from 319. The three new URLs are /how-we-check-prices/, /carolina-herrera-good-girl-deals/, and /lancome-la-vie-est-belle-deals/. Five other URLs returned because this build used the current deals file and the committed HTML had not been rebuilt from it: /best/most-wanted-parfum-deal/, /gifts/best-selling-cologne-gifts-black-friday/, /gifts/cologne-gifts-for-husband-under-100/, /vs/most-wanted-vs-stronger-with-you/, and /vs/stronger-with-you-intensely-vs-born-in-roma-intense/. JSON-LD parsed. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. data/deals.json was not edited. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build. This pass does not send a separate ping before that run.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-04 (Fri) — product share images, freshness guard, three Christmas pages
 
 **Refresh status:** origin/main at the start of this pass was d5c64402 "daily refresh". data/deals.json is stamped 2026-12-04T01:40:51Z. This pass did not edit prices and did not re-fetch prices. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.

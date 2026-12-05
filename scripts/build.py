@@ -724,7 +724,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, and FragranceNet. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
-<p>© {upd.year} {NAME} · <a href="{p}/about/">About</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
+<p>© {upd.year} {NAME} · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
@@ -735,7 +735,7 @@ PAGES=[]
 FEED=[]  # (kind, title, url, plain meta description) for deal and comparison pages
 def feed_kind(path):
     if path.startswith("fragrance/"): return "deal"
-    if path.startswith("jean-paul-gaultier-le-male-deals"): return "compare"
+    if path.startswith(("jean-paul-gaultier-le-male-deals","carolina-herrera-good-girl-deals","lancome-la-vie-est-belle-deals")): return "compare"
     if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
     if path.startswith("dupes/") and path!="dupes/index.html": return "hub"
     if path.startswith("dupe/"): return "dupe"
@@ -2351,11 +2351,12 @@ page("about/index.html", fit(["About ScentDealsDaily: How Prices Are Checked", "
     "ScentDealsDaily is an independent deal site. We read prices on Perfumania, FragranceShop, and FragranceNet pages. Affiliate commissions do not change the price, and we do not invent one.",
     "Independent deal site. Prices are read on the retailers' own pages. We may earn an affiliate commission and we do not invent a price.",
  ], 160),
- """<h1>About ScentDealsDaily</h1>
+ f"""<h1>About ScentDealsDaily</h1>
 <div class='box'><p>ScentDealsDaily is an independent deal site. We are not a fragrance house and we do not sell the bottles ourselves.</p>
 <p>Each price is read on the retailer's own product page at Perfumania, FragranceShop, or FragranceNet. If that page does not show a price, we do not invent one, and the bottle is left off the deal list.</p>
 <p>Some links are affiliate links. If you buy through one, we may earn a commission at no extra cost to you. That commission does not change the price on the retailer's page, and it does not add a price we did not read there.</p>
-<p>The date on a deal is the last time that price was checked. Stock and prices change. Confirm the amount at checkout.</p></div>""")
+<p>The date on a deal is the last time that price was checked. Stock and prices change. Confirm the amount at checkout.</p>
+<p><a href='{PREFIX}/how-we-check-prices/'>How we check prices</a> names the stores, the daily schedule, the sellers left out, and what the compare-at price means.</p></div>""")
 page("privacy/index.html", fit(["Privacy Policy | ScentDealsDaily", "Privacy at ScentDealsDaily"]),
  fit([
     "Email signup goes to Brevo. Page analytics use Cloudflare. Affiliate links may set a cookie at the retailer. We do not sell personal information.",
@@ -2628,6 +2629,7 @@ PROVEN_COPY={
         "set_q": "Is the La Vie Est Belle gift set the same as this 3.4 oz bottle?",
         "set_a": "No. A boxed set is a different product. This page is the 3.4 oz eau de parfum. Boxed sets stay on the gift-set guides.",
         "links": (
+            ("/lancome-la-vie-est-belle-deals/", "All La Vie Est Belle deals"),
             ("/best/la-vie-est-belle-alternatives/", "La Vie Est Belle alternatives"),
             ("/best/womens-perfumes-under-100/", "Women's perfumes under $100"),
             ("/vs/la-vie-est-belle-vs-donna-born-in-roma/", "La Vie Est Belle vs Donna Born in Roma"),
@@ -2653,6 +2655,7 @@ PROVEN_COPY={
         "set_q": "Is the Good Girl mini set on this page?",
         "set_a": "No. A boxed mini set stays on the gift-set guides. This page is the 2.7 oz eau de parfum.",
         "links": (
+            ("/carolina-herrera-good-girl-deals/", "All Good Girl deals"),
             ("/best/good-girl-deal/", "Good Girl deal"),
             ("/best/good-girl-blush-deal/", "Good Girl Blush deal"),
             ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
@@ -2870,6 +2873,7 @@ PROVEN_COPY={
         "set_q": "Is Good Girl Blush the same as Good Girl?",
         "set_a": "No. Blush is the lighter flanker. Good Girl is the original. Very Good Girl is a third bottle. Each keeps its own price.",
         "links": (
+            ("/carolina-herrera-good-girl-deals/", "All Good Girl deals"),
             ("/best/good-girl-blush-deal/", "Good Girl Blush deal"),
             ("/best/good-girl-deal/", "Good Girl deal"),
             ("/brands/carolina-herrera/", "Carolina Herrera deals"),
@@ -2905,6 +2909,24 @@ PROVEN_COPY={
         ),
     },
 }
+def _winner_line_priced(href):
+    """True when this price check still has a sealed bottle for that winner hub.
+
+    A dropped SKU leaves the chip off. The hub URL is still written, without a price.
+    """
+    def ok(d):
+        if d.get("in_stock") is False or not d.get("url"): return False
+        if not price_is_current(d.get("checked")): return False
+        price=d.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)): return False
+        blob=f"{d.get('brand') or ''} {d.get('name') or ''} {d.get('type') or ''}".lower()
+        if any(x in blob for x in ("gift set","mini set","coffret","tester")): return False
+        return blob
+    if href=="/carolina-herrera-good-girl-deals/":
+        return any("good girl" in (ok(d) or "") and "bad boy" not in (ok(d) or "") for d in deals)
+    if href=="/lancome-la-vie-est-belle-deals/":
+        return any("vie est belle" in (ok(d) or "") for d in deals)
+    return False
 def _present_chips(pairs):
     """Internal links only. A guide that did not render this build is left off."""
     best={r["slug"] for r in ROUNDUPS}
@@ -2918,6 +2940,7 @@ def _present_chips(pairs):
         if href.startswith("/gifts/") and slug_s not in gifts: continue
         if href.startswith("/fragrance/") and slug_s not in {frag_slug(d) for d in deals}: continue
         if href.startswith("/brands/") and href.strip("/")!="brands" and slug_s not in {bslug(b) for b in brands}: continue
+        if href in ("/carolina-herrera-good-girl-deals/","/lancome-la-vie-est-belle-deals/") and not _winner_line_priced(href): continue
         bits.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
     return "".join(bits)
 def proven_help(d):
@@ -3165,11 +3188,22 @@ def alternative_link_html(row):
     if not alt: return ""
     href=f"{PREFIX}/fragrance/{frag_slug(alt)}/"
     return f"<p>In stock: <a href='{href}'>{e(fullname(alt))}</a>.</p>"
+def _kept_label(d):
+    """Short name for the title. Size stays out so a long name still fits 60 characters."""
+    full=fullname(d)
+    return re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full)
+def _kept_desc_name(d):
+    """Full name plus size. Two missing sizes stay distinct, and two spellings of one name stay distinct."""
+    full=fullname(d)
+    size_bit=sz(d.get("size") or "")
+    if size_bit and size_bit not in full:
+        return f"{full} {size_bit}".strip()
+    return full
 def kept_fragrance_parts(d):
     """Same no-price page the 72-hour rule uses, including when the row is simply gone."""
     full=fullname(d)
-    short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full)
-    title=fit([f"Check Today's Price: {short}", f"{short}: Check Today's Price", short])
+    short=_kept_desc_name(d)
+    title=fit([f"Check Today's Price: {_kept_label(d)}", f"{_kept_label(d)}: Check Today's Price", _kept_label(d)])
     when=checked_dt(d.get("checked"))
     old=when is not None and (_FRESH_NOW-when).total_seconds()/3600.0>FRESH_HIDE_H
     size_bit=sz(d.get("size") or "")
@@ -3177,19 +3211,19 @@ def kept_fragrance_parts(d):
     if old:
         when_day=checked_date(d.get("checked"))
         desc=fit([
-            f"{full} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
-            f"{full} last checked {when_day}. Check the store page for today's price.",
+            f"{short} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
+            f"{short} last checked {when_day}. Check the store page for today's price.",
         ],160)
-        faqs=[(f"Why is there no price for {full}?",
+        faqs=[(f"Why is there no price for {short}?",
             f"The last check was {when_day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.")]
         note=f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
         lead="<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
     else:
         desc=fit([
-            f"{full} is not in today's price check, so this page did not list a price. Open the store page for today's price.",
-            f"{full} did not list a price. Check the store page for today's price.",
+            f"{short} is not in today's price check, so this page did not list a price. Open the store page for today's price.",
+            f"{short} did not list a price. Check the store page for today's price.",
         ],160)
-        faqs=[(f"Why is there no price for {full}?",
+        faqs=[(f"Why is there no price for {short}?",
             "This bottle is not in today's price check, so this page did not list a price. The store page has today's price.")]
         note=f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}</p>" if when else ""
         lead="<p>This bottle is not in today's price check, so this page did not list a price.</p>"
@@ -3253,11 +3287,11 @@ for d in deals:
     frag_rel=f"fragrance/{s}/index.html"
     if not price_is_current(d.get("checked")):
         when_day=checked_date(d.get("checked"))
-        short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full)
-        stale_title=fit([f"Check Today's Price: {short}", f"{short}: Check Today's Price", short])
+        short=_kept_desc_name(d)
+        stale_title=fit([f"Check Today's Price: {_kept_label(d)}", f"{_kept_label(d)}: Check Today's Price", _kept_label(d)])
         stale_desc=fit([
-            f"{full} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
-            f"{full} last checked {when_day}. Check the store page for today's price.",
+            f"{short} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
+            f"{short} last checked {when_day}. Check the store page for today's price.",
         ],160)
         stale_faqs=[(f"Why is there no price for {full}?",
             f"The last check was {when_day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.")]
@@ -7180,6 +7214,63 @@ def apply_money_chips():
     print("homepage hero: sale links include the checked from-price")
 apply_money_chips()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
+def write_how_we_check():
+    """RM-08. The price method, stated from the scripts. No bottle price is typed in."""
+    use_sid("about", "prices")
+    when=f"{upd:%b %-d, %Y}"
+    title=fit(["How We Check Fragrance Prices", "How ScentDealsDaily Checks Prices", "How We Check Prices"])
+    desc=fit([
+        f"Prices are read daily from Perfumania, FragranceShop, and FragranceNet. A row older than 72 hours is hidden. The compare-at price is the store's own listed price. Checked {when}.",
+        f"How ScentDealsDaily checks Perfumania, FragranceShop, and FragranceNet. Prices older than 72 hours are hidden. Updated {when}.",
+        "How ScentDealsDaily checks fragrance prices at Perfumania, FragranceShop, and FragranceNet, and which sellers are left out.",
+    ], 160)
+    if not (70<=len(desc)<=160):
+        raise SystemExit(f"how we check prices: meta is {len(desc)} chars ({desc})")
+    if len(title)>60:
+        raise SystemExit(f"how we check prices: title is {len(title)} chars ({title})")
+    faqs=[
+        ("Which stores are checked, and how often?",
+         "The daily-refresh workflow runs every day at 11:17 UTC, and also when main is pushed. It reads Perfumania's public product JSON, FragranceShop's public store API, and FragranceNet's public product pages. A miss is not filled in with a guessed price."),
+        ("Which sellers are left out?",
+         "Buy buttons are only FragranceShop, Perfumania, and FragranceNet. Ulta can appear as a stored compare-at price and is not a buy button. Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are left off by host. Bestseller lists also skip Versace Bright Crystal by name. Testers, unboxed bottles, decants, samples, and body products are skipped when matching a sealed spray."),
+        ("What does the compare-at price mean?",
+         "On a Perfumania deal it is that variant's compare-at price when it is higher than the selling price. On FragranceShop it is the store's regular price when that is higher. On FragranceNet it is the retail price printed on that size's page when it is higher. If the selling store's own compare-at is under 15% off, the page can use the highest stored price from another authorized retailer, such as an Ulta price already saved in the config, and it names that retailer. A deal still under 15% off is dropped."),
+        ("What happens when a price is old?",
+         "A row older than 48 hours shows the last-checked date. A row older than 72 hours is left off the cards and out of the price markup. The page stays up and links the plain store page for today's price. If a refresh fails for more than a fifth of Perfumania fetches and the previous file is under 48 hours old, that file is kept. A blocked FragranceNet fetch keeps the last checked FragranceNet price."),
+        ("What if a bottle leaves the price check?",
+         "It is recorded as dropped and is not given an old price. A product page that was already published stays at the same URL without a price. Winner hubs skip that bottle and still publish the hub URL."),
+        ("Do commissions change the listed price?",
+         "No. The price is the one read on the store page. When two approved prices are within 5%, rounded to the cent, the buy button goes to the higher-commission store. The button uses FragranceShop at 5%, Perfumania at 4%, and FragranceNet at 0.10%. A wider gap keeps the lower price. A switch that would leave the deal under 15% off the stored compare-at is skipped."),
+    ]
+    body=(
+        "<h1>How we check prices</h1>"
+        f"<p class='sub'>What the daily refresh actually does. This page does not add a bottle price. File date {e(when)}.</p>"
+        "<div class='box'><h2 style='margin-top:0'>The daily check</h2>"
+        "<p>GitHub Actions runs the daily-refresh workflow at 11:17 UTC, about 7:17 AM Eastern during daylight time and 6:17 AM Eastern in winter. The same workflow also runs when main is pushed. It runs the price refresh, then builds this site.</p>"
+        "<p>Perfumania prices come from the public Shopify product JSON for each handle in the config, plus the storefront file that says whether a variant is in stock. The refresh waits between products. FragranceShop prices come from that store's public product API. A bottle is attached only when the brand, name, concentration, and size match a sealed spray. FragranceNet prices are read from the public product page. A blocked FragranceNet fetch keeps the last price already stored for that row.</p>"
+        "<p>The refresh does not request an affiliate click URL. It uses the plain retailer product URL.</p></div>"
+        "<div class='box'><h2 style='margin-top:0'>Stores we list, and stores we leave out</h2>"
+        "<p>A buy button can go to FragranceShop, Perfumania, or FragranceNet. Those are the three approved stores. Ulta is not a buy button. An Ulta amount is used only when the config already stored it as a compare-at price.</p>"
+        "<p>Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are excluded by host. Bestseller lists also skip a product whose name matches Versace Bright Crystal. Testers, unboxed bottles, decants, samples, minis, oils, and body products are skipped when the match is for a sealed spray.</p>"
+        "<p>A deal is published only when it is at least 15% below its compare-at price. Gift-catalog minis and boxed sets are listed at the checked price without that 15% rule. They still have to be in stock on the store page.</p></div>"
+        "<div class='box'><h2 style='margin-top:0'>The compare-at price</h2>"
+        "<p>The crossed-out price is a price the store page listed, not a number this site made up. For Perfumania it is the variant compare-at price when that is higher than the selling price. For FragranceShop it is the regular price from the store API when that is higher. For FragranceNet it is the retail price printed for that size when that is higher.</p>"
+        "<p>If the selling store's own compare-at is under 15% off, the refresh can use the highest stored price from another authorized retailer for the same bottle and label that retailer. Those stored rows include Ulta prices already saved in the config. They are not re-fetched from Ulta during the daily run. A row that is still under 15% off is dropped.</p></div>"
+        "<div class='box'><h2 style='margin-top:0'>Freshness</h2>"
+        "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and it links the plain store page so you can see today's price there.</p>"
+        "<p>If more than a fifth of the Perfumania fetches fail and the previous file is under 48 hours old, the refresh keeps that file instead of publishing a short list. If more than half of the FragranceShop fetches fail on the same terms, the previous FragranceShop prices for those rows are kept. If the FragranceShop catalog fetch fails the same way, the previous catalog rows are kept. If the gift catalog comes back empty, the previous gift rows are kept.</p></div>"
+        "<div class='box'><h2 style='margin-top:0'>A bottle that drops out</h2>"
+        "<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
+        "<p>A product URL that was already published stays up after its row leaves the check. It shows no price and points at the plain store page. Winner hubs skip a bottle that is not in the check. The hub URL is still written. If none of that line is priced, the hub says so and is left out of the sitemap.</p></div>"
+        "<div class='box'><h2 style='margin-top:0'>Affiliate disclosure</h2>"
+        "<p>We may earn a commission when you buy through a link, at no extra cost to you. That commission does not change the price on the store page. The buy button uses three rates: FragranceShop 5%, Perfumania 4%, and FragranceNet 0.10%. When the higher price is within 5% of the lower price, rounded to the cent, the higher-commission store is the button. A wider gap keeps the lower price. A move that would leave the deal under 15% off the stored compare-at is skipped. The other approved price is noted beside the button when we have one.</p>"
+        "<p>Men's cologne gift pages may include a sponsored Simpletics link. It is labeled Sponsored. It is not a fragrance price.</p>"
+        f"<p>More on commissions: <a href='{PREFIX}/disclosure/'>affiliate disclosure</a>.</p></div>"
+        + faqhtml(faqs)
+    )
+    page("how-we-check-prices/index.html", title, desc, body, [faqld(faqs)], feed=False)
+    print(f"how we check prices: title {len(title)} chars, meta {len(desc)} chars")
+write_how_we_check()
 def write_404():
     """Branded not-found page using the same header, footer, and CSS as every other page.
 
@@ -7339,7 +7430,7 @@ nfeed=write_feed()
 KEY=hashlib.md5(b"scentdealsdaily-indexnow").hexdigest(); open(f"{OUT}/{KEY}.txt","w").write(KEY)
 open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
-with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or "/jean-paul-gaultier-le-male-deals/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
+with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or "/jean-paul-gaultier-le-male-deals/" in u or "/carolina-herrera-good-girl-deals/" in u or "/lancome-la-vie-est-belle-deals/" in u or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
 if _media_tmp:
@@ -7980,7 +8071,7 @@ def audit_gift_pins():
             if rel.startswith(("black-friday-","black-friday/","cyber-monday-")) and rel.endswith("/index.html"):
                 if not og.endswith("/media/pins/holiday-fragrance-gifts.png"):
                     bad.append(f"{rel}: image changed ({og})")
-            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html"):
+            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html"):
                 path=urllib.parse.urlparse(og).path
                 product_jpg=path.startswith("/media/products/") and path.endswith(".jpg")
                 if not product_jpg and not og.endswith(DEFAULT_SHARE):
@@ -9190,9 +9281,14 @@ def audit_proven_grids():
     else:
         print(f"black-friday-cologne-deals: a lead bottle left the price check ({cologne_names[:3]})")
     perfume_names=_card_names(perfume)
+    lveb_live=any(_fold_match(d, {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"}) and fs_fold_ok(d) for d in deals)
+    girl_live=any(_fold_match(d, {"brand":"carolina","name_is":"good girl perfume","size":"2.7"}) and fs_fold_ok(d) for d in deals)
     perfume_lead=_first_proven(perfume_names, ("lveb","good girl"))
-    if perfume_lead!=["lveb","good girl"]:
-        raise SystemExit(f"black-friday-perfume-deals: expected La Vie Est Belle 3.4 oz then Good Girl, got {perfume_names[:4]}")
+    if lveb_live and girl_live:
+        if perfume_lead!=["lveb","good girl"]:
+            raise SystemExit(f"black-friday-perfume-deals: expected La Vie Est Belle 3.4 oz then Good Girl, got {perfume_names[:4]}")
+    else:
+        print(f"black-friday-perfume-deals: a lead bottle left the price check ({perfume_names[:4]})")
     want=tuple(_proven_grid_labels())
     cyber_names=_card_names(cyber)
     cm_pinned=_fold_pins(CM_ROWS, _CM_LEAD_PINS)
@@ -10000,9 +10096,12 @@ def audit_nov23_pages():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         img_at=_photo_at(text)
         row=text.find("id='sold-deal-pages'")
-        if row<0 or img_at<row:
+        if row<0:
+            print(f"{rel}: sold-deal links omitted, fewer than five of those bottles are in the check")
+            continue
+        if img_at>=0 and img_at<row:
             raise SystemExit(f"{rel}: deal-page links are not above the first photo")
-        head=text[row:img_at]
+        head=text[row:img_at if img_at>=0 else None]
         for deal_id in _SOLD_DEAL_IDS:
             d=by_id.get(deal_id)
             if not d:

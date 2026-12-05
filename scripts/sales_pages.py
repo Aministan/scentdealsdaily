@@ -514,11 +514,23 @@ def _splice(ns, rel, href, label):
     needle = f"href='{ns['PREFIX']}{href}'"
     if needle in text or f'href="{ns["PREFIX"]}{href}"' in text:
         return
-    chip = f"<p class='chips'><a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a></p>"
+    anchor = f"<a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a>"
     match = re.search(r"<p class='sub'>.*?</p>", text, re.S)
-    if not match:
-        return
-    text = text[:match.end()] + chip + text[match.end():]
+    if match:
+        text = text[:match.end()] + f"<p class='chips'>{anchor}</p>" + text[match.end():]
+    else:
+        chips = re.search(r"<p class='chips'>", text)
+        lead = text.find("lead-offer")
+        if chips and (lead < 0 or chips.start() < lead):
+            end = text.find("</p>", chips.end())
+            if end < 0:
+                return
+            text = text[:end] + anchor + text[end:]
+        else:
+            h1 = re.search(r"</h1>", text)
+            if not h1:
+                return
+            text = text[:h1.end()] + f"<p class='chips'>{anchor}</p>" + text[h1.end():]
     open(path, "w", encoding="utf-8").write(text)
 
 
@@ -880,6 +892,374 @@ def _sync_pins(ns, linked):
         print("pin posts: bestseller page paths updated")
 
 
+# Winner hubs. A line is included only when this price check has the bottle.
+# Notes are the brand's own words on the linked page. A line with no source has no note.
+_GOOD_GIRL_LINES = (
+    {
+        "label": "Good Girl",
+        "test": lambda n: "good girl" in n and "blush" not in n and "very good" not in n,
+        "notes": "Almond, jasmine sambac, tuberose, tonka bean, and cocoa.",
+        "source": "https://www.carolinaherrera.com/us/en/p-fragrance/good-girl-eau-de-parfum",
+        "cite": "Carolina Herrera",
+    },
+    {
+        "label": "Good Girl Blush",
+        "test": lambda n: "good girl blush" in n,
+        "notes": "Bergamot, bitter almond, ylang-ylang, peony, vanilla, and tonka bean.",
+        "source": "https://www.carolinaherrera.com/us/en/p-fragrance/good-girl-blush",
+        "cite": "Carolina Herrera",
+    },
+    {
+        "label": "Very Good Girl",
+        "test": lambda n: "very good girl" in n,
+        "notes": "Red currant, lychee, rose, lily, vanilla bourbon, and vetiver.",
+        "source": "https://www.carolinaherrera.com/us/en/p-fragrance/very-good-girl",
+        "cite": "Carolina Herrera",
+    },
+)
+_LVEB_LINES = (
+    {
+        "label": "La Vie Est Belle",
+        "test": lambda n: "vie est belle" in n and not any(x in n for x in ("elixir", "l'eau", "leau", "intens", "soleil", "iris absolu", "en rose")),
+        "notes": "Iris, patchouli, vanilla, and spun sugar.",
+        "source": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/la-vie-est-belle/la-vie-est-belle-eau-de-parfum/100606.html",
+        "cite": "Lancôme",
+    },
+)
+_WINNER_HUBS = (
+    {
+        "slug": "carolina-herrera-good-girl-deals",
+        "sid": "good-girl",
+        "product": "Carolina Herrera Good Girl",
+        "brand": "Carolina Herrera",
+        "short": "Good Girl",
+        "h1": "Carolina Herrera Good Girl deals",
+        "h1_holiday": "Carolina Herrera Good Girl Christmas gifts",
+        "empty": "Good Girl, Good Girl Blush, and Very Good Girl",
+        "brand_href": "/brands/carolina-herrera/",
+        "brand_label": "Carolina Herrera deals",
+        "lines": _GOOD_GIRL_LINES,
+        "match": lambda n: "carolina" in n and "good girl" in n and "bad boy" not in n,
+        "title_holiday": "Buy Good Girl Christmas Gifts December 2026: From {floor}",
+        "title_month": "Buy Good Girl Deals December 2026: From {floor}",
+        "title_plain": "Buy Good Girl Deals: From {floor}",
+        "alt": (
+            ("/best/good-girl-alternatives/", "Good Girl alternatives"),
+            ("/best/good-girl-deal/", "Good Girl deal"),
+            ("/best/good-girl-blush-deal/", "Good Girl Blush deal"),
+            ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
+            ("/gifts/good-girl-perfume-gift-deals/", "Good Girl perfume gift deals"),
+            ("/gifts/christmas-fragrance-gifts-for-her/", "Christmas fragrance gifts for her"),
+            ("/women/", "Women's perfume deals"),
+            ("/brands/carolina-herrera/", "Carolina Herrera deals"),
+            ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
+        ),
+    },
+    {
+        "slug": "lancome-la-vie-est-belle-deals",
+        "sid": "la-vie-est-belle",
+        "product": "Lancôme La Vie Est Belle",
+        "brand": "Lancôme",
+        "short": "La Vie Est Belle",
+        "h1": "Lancôme La Vie Est Belle deals",
+        "h1_holiday": "Lancôme La Vie Est Belle Christmas gifts",
+        "empty": "La Vie Est Belle",
+        "brand_href": "/brands/lancome/",
+        "brand_label": "Lancôme deals",
+        "lines": _LVEB_LINES,
+        "match": lambda n: ("lancome" in n or "lancôme" in n) and "vie est belle" in n,
+        "title_holiday": "Buy La Vie Est Belle Gifts December 2026: From {floor}",
+        "title_month": "Buy La Vie Est Belle December 2026: From {floor}",
+        "title_plain": "Buy La Vie Est Belle Deals: From {floor}",
+        "alt": (
+            ("/best/la-vie-est-belle-alternatives/", "La Vie Est Belle alternatives"),
+            ("/best/la-vie-est-belle-deal/", "La Vie Est Belle deal"),
+            ("/vs/la-vie-est-belle-vs-donna-born-in-roma/", "La Vie Est Belle vs Donna Born in Roma"),
+            ("/vs/eilish-vs-la-vie-est-belle/", "Eilish vs La Vie Est Belle"),
+            ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
+            ("/gifts/la-vie-est-belle-christmas-gifts/", "La Vie Est Belle Christmas gifts"),
+            ("/gifts/christmas-fragrance-gifts-for-her/", "Christmas fragrance gifts for her"),
+            ("/women/", "Women's perfume deals"),
+            ("/brands/lancome/", "Lancôme deals"),
+            ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
+        ),
+    },
+)
+_PRICED_HUBS = set()
+
+
+def _deal_name(deal):
+    return f"{deal.get('brand') or ''} {deal.get('name') or ''} {deal.get('type') or ''}".lower()
+
+
+def _bottle_ok(deal):
+    price = deal.get("price")
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or price <= 0:
+        return False
+    if deal.get("in_stock") is False or not deal.get("url"):
+        return False
+    blob = _deal_name(deal)
+    if any(x in blob for x in ("gift set", "mini set", "coffret", "tester", "unboxed", "decant")):
+        return False
+    return True
+
+
+def _line_for(name, lines):
+    for spec in lines:
+        if spec["test"](name):
+            return spec
+    return None
+
+
+def _hub_deals(ns, hub):
+    """Priced sizes and flankers in this check. A missing bottle is skipped."""
+    orders = ns.get("_deal_orders")
+    rows = []
+    for deal in ns["deals"]:
+        if not _bottle_ok(deal):
+            continue
+        if not ns["price_is_current"](deal.get("checked")):
+            continue
+        name = _deal_name(deal)
+        if not hub["match"](name):
+            continue
+        rows.append(deal)
+    def rank(deal):
+        count = orders(deal) if callable(orders) else 0
+        return (-count, deal["price"], deal.get("id") or "")
+    rows.sort(key=rank)
+    return rows
+
+
+def _fit_meta(ns, cands):
+    for cand in cands:
+        if cand and 70 <= len(cand) <= 160:
+            return cand
+    text = ns["clip"](next(c for c in cands if c), 160)
+    if len(text) < 70:
+        text = (text + " Prices are the ones in this check.").strip()
+    return text[:160]
+
+
+def _write_winner_hub(ns, hub, sets):
+    """One chooser. The URL is always written, including when every SKU has left the check."""
+    slug = hub["slug"]
+    ns["use_sid"]("best", hub["sid"])
+    when = ns["upd_h"]
+    family = _hub_deals(ns, hub)
+    holiday = bool(ns.get("holiday_gift_on") and ns["holiday_gift_on"]())
+    rel = f"{slug}/index.html"
+    if not family:
+        _PRICED_HUBS.discard(slug)
+        title = ns["fit"]([f"{hub['short']} Deals", hub["h1"]])
+        desc = _fit_meta(ns, [
+            f"{hub['empty']} are not in today's price check, so this page does not list a price. The row comes back on the next refresh that prices a bottle.",
+            f"{hub['short']} is not in today's price check, so this page does not list a price. Checked {when}.",
+        ])
+        body = (
+            f"<h1>{hub['h1']}</h1>"
+            f"<p class='sub'>Prices checked {ns['e'](when)}.</p>"
+            f"<p>None of {ns['e'](hub['empty'])} has a checked price today. "
+            "This page does not keep an old price. The row comes back on the next refresh that prices the bottle.</p>"
+            f"<p><a href='{ns['PREFIX']}/women/'>Women's perfume deals</a> · "
+            f"<a href='{ns['PREFIX']}{hub['brand_href']}'>{ns['e'](hub['brand_label'])}</a></p>"
+        )
+        ns["page"](rel, title, desc, body, index=False, feed=False, image=ns["DEFAULT_SHARE"])
+        print(f"{slug}: no priced SKU, page is noindex")
+        return
+    _PRICED_HUBS.add(slug)
+    orders = ns.get("_deal_orders")
+    def _rank(deal):
+        count = orders(deal) if callable(orders) else 0
+        return (count, -deal["price"])
+    lead = max(family, key=_rank)
+    lo = min(family, key=lambda d: (d["price"], d.get("id") or ""))
+    floor = f"${lo['price']:.2f}"
+    title = ns["fit"]([
+        hub["title_holiday"].format(floor=floor) if holiday else "",
+        hub["title_month"].format(floor=floor) if holiday else "",
+        hub["title_plain"].format(floor=floor),
+        f"{hub['short']} Deals: From {floor}",
+        f"{hub['short']} Deals",
+    ])
+    labels = []
+    for deal in family:
+        spec = _line_for(_deal_name(deal), hub["lines"])
+        bit = spec["label"] if spec else (deal.get("name") or hub["short"])
+        size = ns["sz"](deal.get("size") or "")
+        if size and size not in bit:
+            bit = f"{bit} {size}"
+        if bit not in labels:
+            labels.append(bit)
+    label_bit = ", ".join(labels)
+    cite = hub["lines"][0]["cite"]
+    if holiday:
+        desc = _fit_meta(ns, [
+            f"Buy {hub['short']} Christmas gifts for December 2026 from {floor}. Notes are quoted from {cite}. Checked {when}.",
+            f"Compare {hub['short']} Christmas gifts from {floor}. {label_bit}. Checked {when}.",
+            f"{hub['short']} deals from {floor} for the bottles in this price check. Checked {when}.",
+        ])
+    else:
+        desc = _fit_meta(ns, [
+            f"Compare priced {hub['product']} bottles from {floor}. Notes are quoted from {cite}. Checked {when}.",
+            f"{hub['short']} deals from {floor}. {label_bit}. Checked {when}.",
+            f"{hub['short']} deals from {floor} for the bottles in this price check. Checked {when}.",
+        ])
+    if len(title) > 60:
+        raise SystemExit(f"{slug}: title is {len(title)} chars ({title})")
+    if not (70 <= len(desc) <= 160):
+        raise SystemExit(f"{slug}: meta is {len(desc)} chars ({desc})")
+    thumb = ns["bottle_thumb"](lead, True)
+    rows_html = []
+    present = set()
+    priced_bits = []
+    for deal in family:
+        name = _deal_name(deal)
+        spec = _line_for(name, hub["lines"])
+        label = spec["label"] if spec else (deal.get("name") or hub["short"])
+        if spec:
+            present.add(spec["label"])
+        href = f"/fragrance/{_deal_slug(ns, deal)}/"
+        conc = (deal.get("type") or "").strip() or "—"
+        po = ns["per_oz"](deal) if callable(ns.get("per_oz")) else None
+        po_cell = f"{ns['unit_money'](po)}/oz" if po is not None else "—"
+        if spec and spec.get("notes") and spec.get("source"):
+            note = f"{ns['e'](spec['notes'])} <a href='{ns['e'](spec['source'])}' rel='noopener'>{ns['e'](spec['cite'])}</a>"
+        else:
+            note = "No scent note is listed here."
+        rows_html.append(
+            "<tr>"
+            f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a></td>"
+            f"<td>{ns['e'](conc)}</td>"
+            f"<td>{ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
+            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span></td>"
+            f"<td>{ns['e'](po_cell)}</td>"
+            f"<td>{note}</td>"
+            "</tr>"
+        )
+        priced_bits.append(f"{label} {ns['sz'](deal.get('size') or '')} ${deal['price']:.2f}".strip())
+    missing = [spec["label"] for spec in hub["lines"] if spec["label"] not in present]
+    missing_bit = ""
+    if missing:
+        verb = "is" if len(missing) == 1 else "are"
+        pron = "it" if len(missing) == 1 else "them"
+        missing_bit = f"<p>{ns['e'](', '.join(missing))} {verb} not in this price check, so the table does not price {pron}.</p>"
+    compare = []
+    for href, label in hub["alt"]:
+        if href.strip("/") == slug:
+            continue
+        sibling = href.strip("/").split("/")[0]
+        if sibling in {h["slug"] for h in _WINNER_HUBS} or _live_href(ns, href):
+            compare.append(f"<a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a>")
+    cite = hub["lines"][0]["cite"]
+    bits = [
+        f"<h1>{hub['h1_holiday'] if holiday else hub['h1']}</h1>",
+        (f"<p class='sub'>Only bottles in this price check. Christmas gifts for December 2026. Prices checked {ns['e'](when)}.</p>"
+         if holiday else
+         f"<p class='sub'>Only bottles in this price check. Prices checked {ns['e'](when)}.</p>"),
+        f"{ns['_price_card_open']('lead-offer', thumb)}"
+        f"<p class='lead-name'><b>{ns['e'](ns['fullname'](lead))}</b> · {ns['e'](ns['sz'](lead.get('size') or ''))}</p>"
+        f"<p class='lead-price'><span class='price'>${lead['price']:.2f}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span>"
+        + (ns["unit_bits"](lead) if callable(ns.get("unit_bits")) else "")
+        + "</p>"
+        + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
+        + "</div>",
+        "<h2>Choose a bottle</h2>"
+        "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>$/oz</th><th>Official notes</th></tr></thead><tbody>"
+        + "".join(rows_html)
+        + "</tbody></table>",
+        missing_bit,
+        f"<p>The price, size, and concentration are this price check. A note is quoted only from the linked {ns['e'](cite)} page. Per ounce is the checked price divided by one parsed size. The retailer's checkout price governs.</p>",
+    ]
+    if compare:
+        bits.append("<p class='chips'>" + "".join(compare) + "</p>")
+    needle = hub["short"].lower()
+    set_cards = []
+    for row in sets:
+        if needle not in _label(row).lower() and needle not in (row.get("url") or "").lower():
+            continue
+        card = _row_html(ns, row, "")
+        if card:
+            set_cards.append(card)
+    if set_cards:
+        bits.append("<h2>Gift sets in stock</h2><div class='grid'>" + "".join(set_cards) + "</div>")
+    faqs = [
+        (
+            f"Which {hub['short']} bottles are priced here?",
+            f"This check prices {', '.join(priced_bits)}. A bottle that leaves the price check is dropped from the table. This page does not keep that old price.",
+        ),
+        (
+            "Where do the notes come from?",
+            f"Each note is the one on the linked {cite} product page. A bottle with no linked brand page has no scent note on this table. This site does not add a rating.",
+        ),
+        (
+            f"What is the lowest {hub['short']} price in this check?",
+            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {when}.",
+        ),
+    ]
+    ns["use_sid"]("deal", hub["sid"])
+    shown = []
+    offers = []
+    for deal in family:
+        if ns["row_freshness"](deal.get("checked")) == "hide":
+            continue
+        item = dict(deal, store=deal.get("retailer"))
+        item["_until"] = ns["PRICE_UNTIL"]
+        shown.append(item)
+        node = _offer_ld(item, ns)
+        if not node:
+            continue
+        node["priceValidUntil"] = ns["PRICE_UNTIL"]
+        offers.append(node)
+    blocks = []
+    if offers:
+        prices = [d["price"] for d in family if ns["row_freshness"](d.get("checked")) != "hide"]
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": hub["product"],
+            "brand": {"@type": "Brand", "name": hub["brand"]},
+            "offers": {
+                "@type": "AggregateOffer",
+                "lowPrice": f"{min(prices):.2f}",
+                "highPrice": f"{max(prices):.2f}",
+                "offerCount": len(offers),
+                "priceCurrency": "USD",
+                "offers": offers,
+            },
+        })
+    ld = _list_ld(f"{hub['product']} deals", shown, ns)
+    if ld:
+        blocks.append(ld)
+    blocks.append(ns["faqld"](faqs))
+    body = "".join(bits) + ns["faqhtml"](faqs)
+    if "aggregateRating" in body or "reviewCount" in body or "aggregateRating" in json.dumps(blocks):
+        raise SystemExit(f"{slug}: a rating was added")
+    extra = ns["share_kwargs"](lead)
+    ns["page"](rel, title, desc, body, blocks, feed=True,
+               image=extra.get("image"), image_alt=extra.get("image_alt"), price=extra.get("price"))
+    print(f"{slug}: {len(family)} bottles, title {len(title)} chars, meta {len(desc)} chars")
+
+
+def _write_winner_hubs(ns, sets):
+    for hub in _WINNER_HUBS:
+        try:
+            _write_winner_hub(ns, hub, sets)
+        except SystemExit:
+            raise
+        except Exception as exc:
+            slug = hub["slug"]
+            _PRICED_HUBS.discard(slug)
+            print(f"{slug}: skipped after an error ({exc})")
+            ns["page"](
+                f"{slug}/index.html",
+                f"{hub['short']} Deals",
+                _fit_meta(ns, [f"{hub['short']} deals could not be priced from this check. This page does not keep an old price."]),
+                f"<h1>{hub['h1']}</h1><p>This page could not read a current price, so it does not list one.</p>",
+                index=False, feed=False, image=ns["DEFAULT_SHARE"],
+            )
+
+
 def build_pages(ns):
     sales = load_sales()
     deals = ns["deals"]
@@ -930,6 +1310,7 @@ def build_pages(ns):
     family = _family_deals(ns)
     sets = gift_rows(ns, sales)
     _write_family(ns, family, sets)
+    _write_winner_hubs(ns, sets)
     _write_sets(ns, sets)
     home = os.path.join(ns["OUT"], "index.html")
     text = open(home, encoding="utf-8").read()
@@ -962,6 +1343,21 @@ def build_pages(ns):
             f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>{ns['e'](ns['fullname'](lead))}</a> is "
             f"${lead['price']:.2f} for {ns['e'](ns['sz'](lead.get('size') or ''))} at {ns['e'](lead['retailer'])}. "
             f"<a href='{ns['PREFIX']}{FAMILY_HREF}'>Compare the Le Male line</a>.</p></section>"
+        )
+    for hub in _WINNER_HUBS:
+        if hub["slug"] not in _PRICED_HUBS:
+            continue
+        priced = _hub_deals(ns, hub)
+        if not priced:
+            continue
+        orders = ns.get("_deal_orders")
+        lead = max(priced, key=lambda d: ((orders(d) if callable(orders) else 0), -d["price"]))
+        href = f"/{hub['slug']}/"
+        block += (
+            f"<section class='box'><h2 style='margin-top:0'>{ns['e'](hub['product'])}</h2>"
+            f"<p><a href='{ns['PREFIX']}{href}'>{ns['e'](ns['fullname'](lead))}</a> is "
+            f"${lead['price']:.2f} for {ns['e'](ns['sz'](lead.get('size') or ''))} at {ns['e'](lead['retailer'])}. "
+            f"<a href='{ns['PREFIX']}{href}'>Compare the {ns['e'](hub['short'])} line</a>.</p></section>"
         )
     fresh_sets = [r for r in sets if ns["price_is_current"](r.get("checked")) and _money(r.get("price")) is not None]
     if sets:
@@ -1003,3 +1399,41 @@ def apply_links(ns):
             continue
         seen.add(rel)
         _splice(ns, rel, FAMILY_HREF, "Jean Paul Gaultier Le Male deals")
+    _link_winner_hubs(ns)
+
+
+def _link_winner_hubs(ns):
+    """Homepage, women's, brand, deal, and Christmas gift-for-her pages. A missing file is skipped."""
+    for hub in _WINNER_HUBS:
+        if hub["slug"] not in _PRICED_HUBS:
+            continue
+        href = f"/{hub['slug']}/"
+        label = f"All {hub['short']} deals"
+        rels = [
+            "index.html",
+            "women/index.html",
+            "best-sellers/index.html",
+            f"brands/{hub['brand_href'].strip('/').split('/')[-1]}/index.html",
+            f"black-friday/{hub['brand_href'].strip('/').split('/')[-1]}/index.html",
+        ]
+        for deal in ns["deals"]:
+            if _bottle_ok(deal) and hub["match"](_deal_name(deal)):
+                rels.append(f"fragrance/{_deal_slug(ns, deal)}/index.html")
+        gifts = os.path.join(ns["OUT"], "gifts")
+        if os.path.isdir(gifts):
+            for name in os.listdir(gifts):
+                low = name.lower()
+                named = low in (
+                    "la-vie-est-belle-christmas-gifts",
+                    "good-girl-perfume-gift-deals",
+                    "christmas-fragrance-gifts-for-her",
+                    "christmas-perfume-gifts-for-her-under-100",
+                )
+                if named or ("christmas" in low and "for-her" in low):
+                    rels.append(f"gifts/{name}/index.html")
+        seen = set()
+        for rel in rels:
+            if rel in seen:
+                continue
+            seen.add(rel)
+            _splice(ns, rel, href, label)
