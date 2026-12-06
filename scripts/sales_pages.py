@@ -926,6 +926,26 @@ _LVEB_LINES = (
         "cite": "Lancôme",
     },
 )
+# Notes are the words on the Maison Margiela product page. A flanker is another
+# size or named version of the same bottle. A different Replica scent is not one.
+_JAZZ_LINES = (
+    {
+        "label": "Replica Jazz Club",
+        "test": lambda n: "jazz club" in n,
+        "notes": "Top notes: pink pepper essence, primofiore lemon oil, neroli oil. Middle notes: rum absolute, clary sage oil, java vetiver oil. Base notes: styrax resin, tobacco leaf absolute, vanilla bean CO2.",
+        "source": "https://www.maisonmargiela.com/en-us/replica-jazz-club-eau-de-toilette-%7C-maison-margiela-S33YX0016S10930001.html",
+        "cite": "Maison Margiela",
+    },
+)
+_AFTERNOON_LINES = (
+    {
+        "label": "Replica Afternoon Delight",
+        "test": lambda n: "afternoon delight" in n,
+        "notes": "The uplifting aroma of warm madeleines fills the air. This blends with the creamy and woody notes of Sandalwood, while the deliciousness of Madagascan Vanilla Pod lingers in the fragrance.",
+        "source": "https://www.maisonmargiela.com/en-us/replica-afternoon-delight-eau-de-toilette-S33YX0190M10105961.html",
+        "cite": "Maison Margiela",
+    },
+)
 _WINNER_HUBS = (
     {
         "slug": "carolina-herrera-good-girl-deals",
@@ -982,6 +1002,68 @@ _WINNER_HUBS = (
             ("/women/", "Women's perfume deals"),
             ("/brands/lancome/", "Lancôme deals"),
             ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
+        ),
+    },
+    {
+        "slug": "maison-margiela-replica-jazz-club-deals",
+        "sid": "jazz-club",
+        "product": "Maison Margiela Replica Jazz Club",
+        "brand": "Maison Margiela",
+        "short": "Jazz Club",
+        "h1": "Maison Margiela Replica Jazz Club deals",
+        "h1_holiday": "Replica Jazz Club Christmas gifts",
+        "empty": "Replica Jazz Club",
+        "brand_href": "/brands/maison-margiela/",
+        "brand_label": "Maison Margiela deals",
+        "lines": _JAZZ_LINES,
+        "match": lambda n: "jazz club" in n and "margiela" in n or ("replica" in n and "jazz club" in n),
+        "title_holiday": "Buy Jazz Club Christmas Gifts December 2026: From {floor}",
+        "title_month": "Buy Jazz Club Deals December 2026: From {floor}",
+        "title_plain": "Buy Jazz Club Deals: From {floor}",
+        "empty_href": "/unisex/",
+        "empty_label": "Unisex fragrance deals",
+        "extra_rels": ("unisex/index.html", "men/index.html"),
+        "gift_slugs": ("replica-gifts-december-2026", "best-selling-fragrance-gifts-december-2026"),
+        "alt": (
+            ("/best/jazz-club-deal/", "Jazz Club deal"),
+            ("/best/afternoon-delight-deal/", "Afternoon Delight deal"),
+            ("/vs/jazz-club-vs-bubble-bath/", "Jazz Club vs Bubble Bath"),
+            ("/best/maison-margiela-replica-scents/", "Best Replica scents"),
+            ("/maison-margiela-replica-afternoon-delight-deals/", "Afternoon Delight deals"),
+            ("/gifts/replica-gifts-december-2026/", "Replica gifts December 2026"),
+            ("/unisex/", "Unisex fragrance deals"),
+            ("/brands/maison-margiela/", "Maison Margiela deals"),
+        ),
+    },
+    {
+        "slug": "maison-margiela-replica-afternoon-delight-deals",
+        "sid": "afternoon-delight",
+        "product": "Maison Margiela Replica Afternoon Delight",
+        "brand": "Maison Margiela",
+        "short": "Afternoon Delight",
+        "h1": "Replica Afternoon Delight deals",
+        "h1_holiday": "Afternoon Delight Christmas gifts",
+        "empty": "Replica Afternoon Delight",
+        "brand_href": "/brands/maison-margiela/",
+        "brand_label": "Maison Margiela deals",
+        "lines": _AFTERNOON_LINES,
+        "match": lambda n: "afternoon delight" in n,
+        "title_holiday": "Buy Afternoon Delight Gifts December 2026: From {floor}",
+        "title_month": "Buy Afternoon Delight December 2026: From {floor}",
+        "title_plain": "Buy Afternoon Delight Deals: From {floor}",
+        "empty_href": "/unisex/",
+        "empty_label": "Unisex fragrance deals",
+        "extra_rels": ("unisex/index.html", "women/index.html"),
+        "gift_slugs": ("replica-gifts-december-2026", "afternoon-delight-good-girl-gift", "best-selling-fragrance-gifts-december-2026"),
+        "alt": (
+            ("/best/afternoon-delight-deal/", "Afternoon Delight deal"),
+            ("/best/jazz-club-deal/", "Jazz Club deal"),
+            ("/gifts/afternoon-delight-good-girl-gift/", "Afternoon Delight, Good Girl, and La Vie Est Belle"),
+            ("/best/maison-margiela-replica-scents/", "Best Replica scents"),
+            ("/maison-margiela-replica-jazz-club-deals/", "Jazz Club deals"),
+            ("/gifts/replica-gifts-december-2026/", "Replica gifts December 2026"),
+            ("/unisex/", "Unisex fragrance deals"),
+            ("/brands/maison-margiela/", "Maison Margiela deals"),
         ),
     },
 )
@@ -1056,13 +1138,22 @@ def _write_winner_hub(ns, hub, sets):
             f"{hub['empty']} are not in today's price check, so this page does not list a price. The row comes back on the next refresh that prices a bottle.",
             f"{hub['short']} is not in today's price check, so this page does not list a price. Checked {when}.",
         ])
+        links = []
+        section_href = hub.get("empty_href") or "/women/"
+        section_rel = section_href.strip("/") + "/index.html"
+        if os.path.isfile(os.path.join(ns["OUT"], section_rel)):
+            links.append(f"<a href='{ns['PREFIX']}{section_href}'>{ns['e'](hub.get('empty_label') or 'Womens perfume deals')}</a>")
+        brand_rel = hub["brand_href"].strip("/") + "/index.html"
+        if os.path.isfile(os.path.join(ns["OUT"], brand_rel)):
+            links.append(f"<a href='{ns['PREFIX']}{hub['brand_href']}'>{ns['e'](hub['brand_label'])}</a>")
+        if not links:
+            links.append(f"<a href='{ns['PREFIX']}/'>Today's deals</a>")
         body = (
             f"<h1>{hub['h1']}</h1>"
             f"<p class='sub'>Prices checked {ns['e'](when)}.</p>"
             f"<p>None of {ns['e'](hub['empty'])} has a checked price today. "
             "This page does not keep an old price. The row comes back on the next refresh that prices the bottle.</p>"
-            f"<p><a href='{ns['PREFIX']}/women/'>Women's perfume deals</a> · "
-            f"<a href='{ns['PREFIX']}{hub['brand_href']}'>{ns['e'](hub['brand_label'])}</a></p>"
+            f"<p>{' · '.join(links)}</p>"
         )
         ns["page"](rel, title, desc, body, index=False, feed=False, image=ns["DEFAULT_SHARE"])
         print(f"{slug}: no priced SKU, page is noindex")
@@ -1411,11 +1502,11 @@ def _link_winner_hubs(ns):
         label = f"All {hub['short']} deals"
         rels = [
             "index.html",
-            "women/index.html",
             "best-sellers/index.html",
             f"brands/{hub['brand_href'].strip('/').split('/')[-1]}/index.html",
             f"black-friday/{hub['brand_href'].strip('/').split('/')[-1]}/index.html",
         ]
+        rels.extend(hub.get("extra_rels") or ["women/index.html"])
         for deal in ns["deals"]:
             if _bottle_ok(deal) and hub["match"](_deal_name(deal)):
                 rels.append(f"fragrance/{_deal_slug(ns, deal)}/index.html")
@@ -1429,7 +1520,11 @@ def _link_winner_hubs(ns):
                     "christmas-fragrance-gifts-for-her",
                     "christmas-perfume-gifts-for-her-under-100",
                 )
-                if named or ("christmas" in low and "for-her" in low):
+                wanted = hub.get("gift_slugs")
+                if wanted:
+                    if low in wanted:
+                        rels.append(f"gifts/{name}/index.html")
+                elif named or ("christmas" in low and "for-her" in low):
                     rels.append(f"gifts/{name}/index.html")
         seen = set()
         for rel in rels:

@@ -1,5 +1,34 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-06 (Sun) — Dec 6 refresh, multi-retailer rows, Jazz Club and Afternoon Delight hubs
+
+**Refresh status:** No daily-refresh run exists for 2026-12-06. The cron is `17 11 * * *` (11:17 UTC). The last schedule run is [47558430847](https://github.com/Aministan/scentdealsdaily/actions/runs/47558430847), started 2026-12-05T19:14:29Z, success at 2026-12-05T19:25:39Z, commit on that run's checkout. Schedule starts for the prior days were 2026-12-05T19:14Z (7h57m after 11:17), 2026-12-04T19:42Z (8h25m), and 2026-12-03T13:22Z (2h5m). Nothing failed, was cancelled, or was queued for Dec 6. GitHub is starting the schedule hours late, the same delay the Nov 26–Dec 5 log already recorded. That is not a workflow error. This push to main triggers the same job (refresh, build, IndexNow, Pages). data/deals.json in this commit is still the 2026-12-05T19:14:37Z file. Prices are not edited here.
+
+A Dec 6 build would also have failed while Le Male Le Parfum stays out of the check. The kept page's last check is Dec 3, which is now older than 72 hours, so the page says the price is too old to list. The audit still required the "did not list a price" sentence from the under-72-hour wording. The audit now accepts either sentence. A missing Elixir row no longer requires the Elixir link on that kept page. A house with no priced bottle, a FragranceShop fold with fewer than three bottles, and a best-sellers lead whose Jazz Club row has left the check no longer stop the build.
+
+**Muse result:** No deal merge. The uploaded file is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same file as Dec 4. Every date_checked is 2026-10-15, older than 72 hours. No row has a compare-at price. No row is FragranceShop, Perfumania, or FragranceNet. Skipped: 32 Ulta, 13 eBay, 9 Nordstrom Rack, 1 Sephora, 1 Walmart. No request was made to those URLs. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**RM-10.** scripts/multi_retailer.py runs at the end of refresh, on the top 30 priced rows, winners.json first. It matches Perfumania's public product JSON and FragranceNet's public product pages by normalized brand, name, size, and concentration. A miss leaves the single row. A price older than 72 hours, a tester, a set, or a different flanker is not shown. Where two approved prices are within 5%, the higher-commission store stays the buy button (FragranceShop, then Perfumania, then FragranceNet). A wider gap keeps the lower price only when that price is still at least 15% under the store's own compare-at. The price table and the "also at" line read those rows. Ulta stays compare-at only. Probes on plain retailer URLs, not written into deals.json: Good Girl 2.7 oz is $136.95 at Perfumania and $189.99 at FragranceNet beside the FragranceShop row. La Vie Est Belle 3.4 oz is $136.95 at Perfumania. Jazz Club and Afternoon Delight had no Perfumania title match. Le Male Elixir is filed as parfum here and eau de parfum at Perfumania, so it was not matched. The live count of product pages with a second retailer is whatever this refresh writes.
+
+**RM-13.** Two choosers, same shape as the Good Girl hub. A missing bottle is skipped. The URL is still written. If none of the line is priced, the page is noindex and lists no price.
+- /maison-margiela-replica-jazz-club-deals/: Jazz Club 3.4 oz eau de toilette $84.95 leads. Notes are quoted from Maison Margiela's Jazz Club page (pink pepper, lemon, neroli; rum, clary sage, vetiver; styrax, tobacco leaf, vanilla bean). Title: "Buy Jazz Club Christmas Gifts December 2026: From $84.95" (56).
+- /maison-margiela-replica-afternoon-delight-deals/: Afternoon Delight 3.4 oz eau de toilette $78.95 leads. The note is Maison Margiela's own line: warm madeleines, sandalwood, and Madagascan vanilla pod. Title: "Buy Afternoon Delight Gifts December 2026: From $78.95" (54).
+Each page has a lead price and Buy button, a $/oz column, Product AggregateOffer, ItemList, FAQPage, and BreadcrumbList. No aggregateRating. Linked from the bottle pages, /best-sellers/, the also-popular row, and the brand page.
+
+**Holiday.** No retailer page we checked states a Christmas delivery cutoff, so none of these pages promises arrival by December 25.
+- /gifts/best-selling-cologne-gifts-under-100-december-2026/: men's bottles with recorded orders, under $100. Leaves off Invictus, 1 Million Lucky, the 1.7 oz Most Wanted, and Armani Code, which stay on the longer for-him page when priced. Lead is Le Male Elixir at $95.95 while Le Male Le Parfum is out of the check. Title: "Buy Best-Selling Cologne Under $100: From $20.95" (48).
+- /gifts/best-selling-perfume-gifts-under-100-december-2026/: adds Idôle and Poeme and leaves off Peace Love. Lead is La Vie Est Belle 3.4 oz at $92.95. Title: "Buy Best-Selling Perfume Under $100: From $61.95" (48).
+- /gifts/replica-gifts-december-2026/: Jazz Club and Afternoon Delight. Bubble Bath is included only when it is priced. The three-bottle Replica Christmas page stays unpublished until Bubble Bath returns. Title: "Buy Replica Gifts December 2026: From $78.95" (44).
+Each has the checked price and a Buy button above the fold, ItemList with Product and Offer, and FAQPage.
+
+**Missing SKU.** A second build with Jazz Club, Afternoon Delight, the Good Girl bottles, both La Vie Est Belle sizes, and the cologne and perfume list rows removed from deals.json exited 0. The four winner hubs stayed on disk, noindex, with no price. The three new gift pages were not generated. The file was restored and the full build was run again.
+
+**Checks:** local build on the 2026-12-05T19:14:37Z deals file exited 0. Sitemap 332 URLs. The five new URLs are the two Replica hubs and the three gift pages. JSON-LD parsed on those pages. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. Affiliate hrefs were checked as strings only. Plain Perfumania and FragranceNet product URLs were fetched while writing the matcher. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. This pass does not send a separate ping before that run.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-05 (Sat) — how we check prices, Good Girl hub, La Vie Est Belle hub
 
 **Refresh status:** data/deals.json is stamped 2026-12-05T01:26:56Z. This pass did not edit prices and did not re-fetch prices. FS191154 (Le Male Le Parfum) is not in this check, so no page prices it. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.

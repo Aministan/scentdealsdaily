@@ -316,6 +316,16 @@ def main():
         print(f"fragranceshop catalog degraded ({catalog_failed}/{catalog_tried}); kept previous catalog rows", file=sys.stderr)
     deals=[d for d in deals if (d.get("pct_off") or 0)>=15]
     deals.sort(key=lambda d:-d["pct_off"])
+    # Same brand, name, size, and concentration across the three feeds.
+    # A miss leaves the single row. A dropped feed row just is not added.
+    # A lookup error must not block the price file or the Pages deploy.
+    try:
+        import multi_retailer
+        multi_retailer.attach(deals, now)
+    except Exception as exc:
+        print(f"multi-retailer skipped: {exc}", file=sys.stderr)
+    deals=[d for d in deals if (d.get("pct_off") or 0)>=15]
+    deals.sort(key=lambda d:-d["pct_off"])
     sku_n=links.attach_image_skus(deals)+links.attach_image_skus(gifts)+links.attach_image_skus(dupes)
     if sku_n:
         print(f"image sku: {sku_n} rows tagged from an fs###### photo", file=sys.stderr)
