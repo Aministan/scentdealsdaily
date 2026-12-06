@@ -5,6 +5,9 @@ A row is the same SKU only when the normalized brand, name, size, and
 concentration agree. A miss leaves the single retailer already on the deal.
 Prices come from the retailer payload. Nothing here invents a price, and no
 affiliate click URL is requested.
+
+Each request has its own timeout. The whole pass stops after a few minutes.
+A timeout or a miss leaves that bottle on the single FragranceShop row.
 """
 from __future__ import annotations
 
@@ -26,6 +29,11 @@ PM = "https://www.perfumania.com"
 FN_SEARCH = "https://www.fragrancenet.com/search?search="
 PAUSE = float(os.environ.get("MULTI_PAUSE", "0.4"))
 LIMIT = int(os.environ.get("MULTI_LIMIT", "30"))
+# One hung response must not stall the daily refresh. The pass itself stops
+# after a few minutes and leaves the rows it did not reach alone.
+REQUEST_TIMEOUT = float(os.environ.get("MULTI_TIMEOUT", "10"))
+TOTAL_BUDGET = float(os.environ.get("MULTI_BUDGET", "180"))
+_deadline = None
 _HANDLE = re.compile(r"^[a-z0-9][a-z0-9-]{2,}$")
 _FN_LINK = re.compile(
     r"\[([^\]]{3,90})\]\((https://www\.fragrancenet\.com/(?:perfume|cologne)/[^)\s#]+)",
@@ -37,14 +45,31 @@ def _log(msg):
     print(msg, file=sys.stderr)
 
 
+def _remaining():
+    if _deadline is None:
+        return REQUEST_TIMEOUT
+    return _deadline - time.monotonic()
+
+
+def _over_budget():
+    return _deadline is not None and _remaining() <= 0
+
+
 def _get(url, accept="application/json"):
     safe = links.safe_request_url(url)
     if not safe or links.is_tracking_url(safe) or links.is_internal_redirect(safe):
         _log("  multi refused tracking url (not requested)")
         return None
+    if _over_budget():
+        _log("  multi budget reached")
+        return None
+    timeout = min(REQUEST_TIMEOUT, _remaining())
+    if timeout < 1:
+        _log("  multi budget reached")
+        return None
     req = urllib.request.Request(safe, headers={"User-Agent": UA, "Accept": accept})
     try:
-        with urllib.request.urlopen(req, timeout=25) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
             final = resp.geturl()
             if links.is_tracking_url(final) or links.is_internal_redirect(final):
                 return None
@@ -61,7 +86,22 @@ def _get(url, accept="application/json"):
 
 
 def _pace():
-    time.sleep(PAUSE)
+    if _over_budget():
+        return
+    time.sleep(min(PAUSE, max(0.0, _remaining())))
+
+
+def _fn_fetch(url):
+    """FragranceNet page with this pass's timeout. No reader fallback."""
+    import fragrancenet
+    if _over_budget():
+        _log("  multi budget reached")
+        return "blocked", ""
+    timeout = min(REQUEST_TIMEOUT, _remaining())
+    if timeout < 1:
+        _log("  multi budget reached")
+        return "blocked", ""
+    return fragrancenet.fetch_text(url, timeout=timeout, reader=False)
 
 
 def _money(value):
@@ -335,12 +375,11 @@ def _pm_offer(deal, now):
 
 
 def _fn_candidates(deal):
-    import fragrancenet
     query = urllib.parse.quote_plus(" ".join(bit for bit in (deal.get("brand"), deal.get("name")) if bit))
     if not query:
         return []
     _pace()
-    status, body = fragrancenet.fetch_text(FN_SEARCH + query)
+    status, body = _fn_fetch(FN_SEARCH + query)
     if status != "ok" or not body:
         return []
     import fragranceshop as fs
@@ -372,7 +411,7 @@ def _fn_offer(deal, now):
         if not links.host_is(links.host_of(url), "fragrancenet.com"):
             continue
         _pace()
-        status, body = fragrancenet.fetch_text(url)
+        status, body = _fn_fetch(url)
         if status != "ok":
             continue
         page = fragrancenet.parse_page(body, url)
@@ -404,10 +443,20 @@ def _fn_offer(deal, now):
 
 
 def attach(deals, now):
-    """Fill comparison prices on the top deals. Returns how many rows gained a retailer."""
+    """Fill comparison prices on the top deals. Returns how many rows gained a retailer.
+
+    Stops when the time budget is spent. Rows not reached keep the single
+    retailer already on the deal. A request that times out is a miss.
+    """
+    global _deadline
+    _deadline = time.monotonic() + TOTAL_BUDGET
     targets = top_deals(deals)
     gained = 0
+    stopped = False
     for deal in targets:
+        if _over_budget():
+            stopped = True
+            break
         have = _retailers(deal)
         added = False
         if "Perfumania" not in have:
@@ -415,6 +464,11 @@ def attach(deals, now):
             if offer and _consider(deal, offer):
                 added = True
                 _log(f"  multi pm {deal.get('id')} ${offer['price']:.2f}")
+        if _over_budget():
+            if added:
+                gained += 1
+            stopped = True
+            break
         if "FragranceNet" not in _retailers(deal):
             offer = _fn_offer(deal, now)
             if offer and _consider(deal, offer):
@@ -422,7 +476,10 @@ def attach(deals, now):
                 _log(f"  multi fn {deal.get('id')} ${offer['price']:.2f}")
         if added:
             gained += 1
-    _log(f"multi-retailer: {gained}/{len(targets)} top bottles gained another approved price")
+    if stopped:
+        _log(f"multi-retailer: time budget reached after {gained}/{len(targets)}; remaining rows stay on the single retailer")
+    else:
+        _log(f"multi-retailer: {gained}/{len(targets)} top bottles gained another approved price")
     return gained
 
 
@@ -462,6 +519,17 @@ def _self_test():
     homme = {"brand": "Yves Saint Laurent", "name": "L'Homme Cologne", "id": "fs-ysl-lhomme-edt-3-3", "type": "Eau de Toilette", "gender": "men"}
     if not _name_match(homme, "L'Homme Cologne"):
         raise SystemExit("l'homme should match")
+    global _deadline
+    saved = _deadline
+    _deadline = time.monotonic() + 30
+    if _get("https://www.anrdoezrs.net/click-1-1") is not None:
+        raise SystemExit("a tracking url was not refused")
+    _deadline = time.monotonic() - 1
+    if _get("https://www.perfumania.com/products/example.json") is not None:
+        raise SystemExit("a spent budget still returned a body")
+    if _fn_fetch("https://www.fragrancenet.com/search?search=test") != ("blocked", ""):
+        raise SystemExit("a spent budget still fetched FragranceNet")
+    _deadline = saved
     print("multi_retailer ok")
 
 

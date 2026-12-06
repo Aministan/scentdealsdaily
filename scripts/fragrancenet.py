@@ -306,8 +306,12 @@ def _targets(cfg):
     return rows or []
 
 
-def fetch_text(url):
-    """GET a plain FragranceNet product page. Never a tracking URL."""
+def fetch_text(url, timeout=25, reader=True):
+    """GET a plain FragranceNet product page. Never a tracking URL.
+
+    `timeout` bounds the direct request. Callers with their own time budget
+    pass `reader=False` so a miss returns instead of waiting on the reader.
+    """
     safe = links.safe_request_url(url)
     if not safe or links.is_tracking_url(safe) or links.is_internal_redirect(safe):
         _log("  ! fn refused affiliate tracking url (not requested)")
@@ -315,12 +319,20 @@ def fetch_text(url):
     if not links.host_is(links.host_of(safe), "fragrancenet.com"):
         _log(f"  ! fn refused non-product host {safe}")
         return "blocked", ""
+    try:
+        timeout = float(timeout)
+    except (TypeError, ValueError):
+        timeout = 25
+    if timeout <= 0:
+        return "blocked", ""
     STATS["total"] += 1
-    status, body = _direct(safe)
+    status, body = _direct(safe, timeout=timeout)
     if status == "ok" and not challenged(body):
         return "ok", body
     if status == "missing":
         return "missing", ""
+    if not reader:
+        return "blocked", ""
     parsed, st = _via_reader(safe)
     if st == "ok" and parsed and not challenged(parsed):
         return "ok", parsed
@@ -331,10 +343,10 @@ def fetch_text(url):
     return "blocked", ""
 
 
-def _direct(url):
+def _direct(url, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "text/html"})
     try:
-        with urllib.request.urlopen(req, timeout=25) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             final = r.geturl()
             if links.is_tracking_url(final) or not links.host_is(links.host_of(final), "fragrancenet.com"):
                 return "blocked", ""

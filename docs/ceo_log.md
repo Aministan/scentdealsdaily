@@ -1,5 +1,19 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-06 (Sun) — schedule build failed when Le Male Le Parfum returned
+
+**Refresh status:** Scheduled run [47690353612](https://github.com/Aministan/scentdealsdaily/actions/runs/47690353612) started 2026-12-06T19:15:57Z and failed at 19:36:39Z. `scripts/refresh.py` exited 0 after about 20 minutes. `scripts/build.py` exited 1 about 24 seconds later, so the Pages deploy did not run. The last green run is the 16:58 UTC push, commit e6e48aea, prices checked 2026-12-06T16:58:24Z. This change does not type in a price.
+
+**Cause:** The catalog in that run priced Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz at $98.95 (was $142.00) at FragranceShop. The failed build log shows that bottle as the homepage lead. `audit_published_fragrance_pages` still required the kept-page sentence ("did not list a price" or "more than 72 hours old") and exited. The wording audits and the 72-hour card rules had already passed on that same build, including Christmas and December titles. The new `comps`, `also`, `fs`, and `fn` fields were already in the 16:58 file, and a rebuild of that file still exits 0 while the bottle is absent.
+
+**Fix:** If that slug has a current price, the audit requires the checked price, the Buy button, `product:price:amount`, and an Offer. If the row is absent or older than 72 hours, it still requires the no-price sentence and rejects a published price. `comps`, `also`, `fs`, and `fn` are read only as an object or a list of objects. A price that is not a number is skipped.
+
+**Multi-retailer time:** Each request in `scripts/multi_retailer.py` times out after 10 seconds. The FragranceNet reader fallback is not used on this pass. The pass stops after 3 minutes. A timeout or a miss leaves the single FragranceShop row. A local refresh on Dec 6 finished that pass inside the budget (13 of 30 top bottles gained another approved price) and recorded Le Male Le Parfum at $98.95. The build after it exited 0. JSON-LD parsed. The homepage meta says "Prices checked Dec 6, 2026."
+
+**Checks:** Local `python3 scripts/refresh.py` then `python3 scripts/build.py` with `SITE_URL=https://scentdealsdaily.com`. Plain retailer product URLs were fetched by the refresh. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**Deploy:** This push to main triggers daily-refresh. The homepage 200 and the Dec 6 price line are checked after that run.
+
 ## 2026-12-06 (Sun) — Dec 6 refresh, multi-retailer rows, Jazz Club and Afternoon Delight hubs
 
 **Refresh status:** No daily-refresh run exists for 2026-12-06. The cron is `17 11 * * *` (11:17 UTC). The last schedule run is [47558430847](https://github.com/Aministan/scentdealsdaily/actions/runs/47558430847), started 2026-12-05T19:14:29Z, success at 2026-12-05T19:25:39Z, commit on that run's checkout. Schedule starts for the prior days were 2026-12-05T19:14Z (7h57m after 11:17), 2026-12-04T19:42Z (8h25m), and 2026-12-03T13:22Z (2h5m). Nothing failed, was cancelled, or was queued for Dec 6. GitHub is starting the schedule hours late, the same delay the Nov 26–Dec 5 log already recorded. That is not a workflow error. This push to main triggers the same job (refresh, build, IndexNow, Pages). data/deals.json in this commit is still the 2026-12-05T19:14:37Z file. Prices are not edited here.

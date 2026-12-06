@@ -758,9 +758,18 @@ def also_line(d):
         if key in seen: return
         seen.add(key)
         rows.append(dict(a, price=price))
-    add(d.get("also"))
-    for c in d.get("comps") or []:
-        add(c)
+    also=d.get("also")
+    if isinstance(also, list):
+        for item in also:
+            add(item)
+    else:
+        add(also)
+    comps=d.get("comps")
+    if isinstance(comps, dict):
+        comps=[comps]
+    if isinstance(comps, list):
+        for c in comps:
+            add(c)
     if not rows: return ""
     button=d.get("price") if isinstance(d.get("price"), (int, float)) and not isinstance(d.get("price"), bool) else None
     def rank(a):
@@ -910,7 +919,19 @@ def product_description(d):
         text+=" "+str(d["contents"]).strip().rstrip(".")+"."
     return text
 def offer_rows(d):
-    rows=[c for c in (d.get("comps") or []) if isinstance(c.get("price"),(int,float)) and not isinstance(c.get("price"),bool) and c.get("url") and c.get("retailer") and price_is_current(c.get("checked") or d.get("checked"))]
+    raw=d.get("comps") if isinstance(d, dict) else None
+    if isinstance(raw, dict):
+        raw=[raw]
+    elif not isinstance(raw, list):
+        raw=[]
+    rows=[]
+    for c in raw:
+        if not isinstance(c, dict): continue
+        price=c.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or not c.get("url") or not c.get("retailer"):
+            continue
+        if not price_is_current(c.get("checked") or d.get("checked")): continue
+        rows.append(c)
     if rows: return rows
     if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool) and d.get("url") and d.get("retailer") and price_is_current(d.get("checked")):
         return [{"retailer":d["retailer"],"price":d["price"],"url":d["url"],"checked":d.get("checked")}]
@@ -3357,7 +3378,19 @@ for d in deals:
     else:
         others=others[:4]
     shopper_row=proven_picks_html() if d.get("id") in {x.get("id") for x in shopper_picks()} or d.get("id")=="stronger-with-you-intensely-cologne-for-men" else ""
-    _lower=[c for c in (d.get("comps") or []) if c.get("retailer")!=d.get("retailer") and c.get("retailer") in merchants.AFFILIATE_COMMISSION and isinstance(c.get("price"),(int,float)) and not isinstance(c.get("price"),bool) and float(c["price"])+0.009<float(d["price"])]
+    _comp_raw=d.get("comps")
+    if isinstance(_comp_raw, dict):
+        _comp_raw=[_comp_raw]
+    elif not isinstance(_comp_raw, list):
+        _comp_raw=[]
+    _lower=[]
+    for c in _comp_raw:
+        if not isinstance(c, dict): continue
+        if c.get("retailer")==d.get("retailer") or c.get("retailer") not in merchants.AFFILIATE_COMMISSION: continue
+        _cprice=c.get("price")
+        if isinstance(_cprice, bool) or not isinstance(_cprice, (int, float)): continue
+        if float(_cprice)+0.009<float(d["price"]):
+            _lower.append(c)
     if _lower:
         _lo=min(_lower, key=lambda c: float(c["price"]))
         _price_q=(f"As of {upd_h}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within 5%, so the higher-commission store is the buy button.")
@@ -10757,7 +10790,12 @@ def audit_rm06():
     print(f"rm-06: {shown} product pages with $/oz and $/ml; {kept} winner pages keep Buy above the photo")
 audit_rm06()
 def audit_published_fragrance_pages():
-    """A /fragrance/ URL that has already shipped must still exist after this build."""
+    """A /fragrance/ URL that has already shipped must still exist after this build.
+
+    A bottle that left the check keeps the no-price page (either the under-72-hour
+    sentence or the older-than-72-hours sentence). A bottle that comes back with a
+    current price, including extra retailer fields, keeps the priced page.
+    """
     doc=KEPT_FRAG.get("doc")
     if not doc:
         raise SystemExit("published fragrance registry was not loaded")
@@ -10774,20 +10812,41 @@ def audit_published_fragrance_pages():
         for slug_s in missing:
             print(f"WARNING: /fragrance/{slug_s}/ would vanish")
         raise SystemExit(f"{len(missing)} previously published /fragrance/ URLs would vanish")
-    cologne="fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/index.html"
+    cologne_slug="jean-paul-gaultier-le-male-le-parfum-cologne"
+    cologne=f"fragrance/{cologne_slug}/index.html"
     text=open(f"{OUT}/{cologne}", encoding="utf-8").read()
-    if "did not list a price" not in text and "more than 72 hours old" not in text:
-        raise SystemExit(f"{cologne}: missing the no-price line")
-    needles=["https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/"]
-    if any(d.get("id")=="fs-jpg-le-male-elixir-parfum-4-2" for d in deals):
-        needles.append("/fragrance/jean-paul-gaultier-le-male-elixir-cologne/")
-    for needle in needles:
-        if needle not in text:
-            raise SystemExit(f"{cologne}: missing {needle}")
-    if "Check today's price" not in text and "Check today&#x27;s price" not in text:
-        raise SystemExit(f"{cologne}: missing the store price link")
-    if "product:price:amount" in text or re.search(r'"@type":\s*"Offer"', text):
-        raise SystemExit(f"{cologne}: a missing price row still published a price")
+    live=None
+    for d in deals:
+        if not (isinstance(d, dict) and d.get("brand") and d.get("name")): continue
+        if frag_slug(d)!=cologne_slug: continue
+        if price_is_current(d.get("checked")) and _price_of(d) is not None:
+            live=d
+            break
+    if live:
+        price=f"${_price_of(live):.2f}"
+        retailer=live.get("retailer") or ""
+        if price not in text or f"Buy at {retailer}" not in text:
+            raise SystemExit(f"{cologne}: current price {price} at {retailer} is not on the page")
+        if "did not list a price" in text or "more than 72 hours old, so it is not listed" in text:
+            raise SystemExit(f"{cologne}: a current price is still described as missing")
+        amount=re.search(r'property="product:price:amount" content="([0-9.]+)"', text)
+        if not amount or abs(float(amount.group(1))-_price_of(live))>0.001:
+            raise SystemExit(f"{cologne}: product price meta is not {price}")
+        if not re.search(r'"@type":\s*"Offer"', text):
+            raise SystemExit(f"{cologne}: a current price did not publish an Offer")
+    else:
+        if "did not list a price" not in text and "more than 72 hours old" not in text:
+            raise SystemExit(f"{cologne}: missing the no-price line")
+        needles=["https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/"]
+        if any(isinstance(d, dict) and d.get("id")=="fs-jpg-le-male-elixir-parfum-4-2" for d in deals):
+            needles.append("/fragrance/jean-paul-gaultier-le-male-elixir-cologne/")
+        for needle in needles:
+            if needle not in text:
+                raise SystemExit(f"{cologne}: missing {needle}")
+        if "Check today's price" not in text and "Check today&#x27;s price" not in text:
+            raise SystemExit(f"{cologne}: missing the store price link")
+        if "product:price:amount" in text or re.search(r'"@type":\s*"Offer"', text):
+            raise SystemExit(f"{cologne}: a missing price row still published a price")
     short="fragrance/jean-paul-gaultier-le-male-le-parfum/index.html"
     alias=open(f"{OUT}/{short}", encoding="utf-8").read()
     canon="https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/"

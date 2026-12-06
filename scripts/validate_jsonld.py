@@ -58,19 +58,22 @@ def known_prices():
         for key in ("price",):
             bit=_money(row.get(key))
             if bit: found.add(bit)
-        for key in ("comps",):
-            for comp in row.get(key) or []:
-                bit=_money(comp.get("price") if isinstance(comp, dict) else None)
+        def take_price(node):
+            if isinstance(node, dict):
+                bit=_money(node.get("price"))
                 if bit: found.add(bit)
-        also=row.get("also")
-        if isinstance(also, dict):
-            bit=_money(also.get("price"))
-            if bit: found.add(bit)
+            elif isinstance(node, list):
+                for item in node:
+                    take_price(item)
+        comps=row.get("comps")
+        if isinstance(comps, dict):
+            comps=[comps]
+        if isinstance(comps, list):
+            for comp in comps:
+                take_price(comp)
+        take_price(row.get("also"))
         for key in ("fs", "fn"):
-            extra=row.get(key)
-            if isinstance(extra, dict):
-                bit=_money(extra.get("price"))
-                if bit: found.add(bit)
+            take_price(row.get(key))
     for row in data.get("deals") or []: take(row)
     for row in data.get("gifts") or []: take(row)
     for row in data.get("dupes") or []: take(row)
