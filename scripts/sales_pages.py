@@ -946,6 +946,62 @@ _AFTERNOON_LINES = (
         "cite": "Maison Margiela",
     },
 )
+def _good_girl_metas(family, floor, when):
+    """Rising query is 'Good Girl perfume sale'. Blush is named only when that bottle is priced."""
+    names = " ".join(_deal_name(d) for d in family)
+    blush = " Good Girl Blush sale is in this check." if "blush" in names else ""
+    return [
+        f"Good Girl perfume sale from {floor}.{blush} Carolina Herrera Good Girl bottles in this price check. Checked {when}.",
+        f"Buy the Good Girl perfume sale from {floor}. Checked {when}.",
+        f"Good Girl perfume sale from {floor} for the bottles in this price check. Checked {when}.",
+    ]
+
+
+def _lveb_metas(family, floor, when):
+    """Rising query is the La Vie Est Belle sale. 3.4 oz is named only when that size is priced."""
+    sized = " The 3.4 oz bottle is in this check." if any("3.4" in (d.get("size") or "") for d in family) else ""
+    return [
+        f"La Vie Est Belle sale from {floor}.{sized} Lancôme La Vie Est Belle for the bottles in this price check. Checked {when}.",
+        f"Buy the La Vie Est Belle sale from {floor}. Checked {when}.",
+        f"La Vie Est Belle sale from {floor} for the bottles in this price check. Checked {when}.",
+    ]
+
+
+# The Most Wanted, 1 Million Lucky, and Dylan Blue Pour Femme. A line is a row
+# only when this price check has the bottle. Notes are quoted from the brand
+# page named on that line. A line with no source has no note.
+_MOST_WANTED_LINES = (
+    {
+        "label": "The Most Wanted Parfum",
+        "test": lambda n: "most wanted" in n and "parfum" in n and "intense" not in n,
+    },
+    {
+        "label": "The Most Wanted Intense",
+        "test": lambda n: "most wanted" in n and "intense" in n,
+        "notes": "Cardamom, distilled from dried bark and seeds. Caramel, evoking burnt sugar, vanilla, or milky notes. A bourbon vanilla and vetiver accord.",
+        "source": "https://www.azzaro.com/en/fragrances/azzaro-the-most-wanted",
+        "cite": "Azzaro",
+    },
+    {
+        "label": "The Most Wanted Eau de Toilette",
+        "test": lambda n: "most wanted" in n and "parfum" not in n and "intense" not in n,
+    },
+)
+_LUCKY_LINES = (
+    {
+        "label": "1 Million Lucky",
+        "test": lambda n: "million lucky" in n,
+    },
+)
+_DYLAN_FEMME_LINES = (
+    {
+        "label": "Dylan Blue Pour Femme",
+        "test": lambda n: "dylan blue" in n and "pour femme" in n,
+        "notes": "Top: blackcurrant, granny smith, clover accord, forget-me-not accord, shisolia. Heart: eglantine rose, pétalia, rosyfolia, jasmine, icy infusion of peach. Base: styrax, white smooth woods, musk, patchouli coeur.",
+        "source": "https://www.versace.com/us/en/women/accessories/fragrances-body-care/dylan-blue-pour-femme/dylan-blue-pour-femme-edp-100-ml-blue/R702032-R100MLS_RNUL.html",
+        "cite": "Versace",
+    },
+)
 _WINNER_HUBS = (
     {
         "slug": "carolina-herrera-good-girl-deals",
@@ -954,14 +1010,16 @@ _WINNER_HUBS = (
         "brand": "Carolina Herrera",
         "short": "Good Girl",
         "h1": "Carolina Herrera Good Girl deals",
-        "h1_holiday": "Carolina Herrera Good Girl Christmas gifts",
+        "h1_holiday": "Good Girl perfume sale",
         "empty": "Good Girl, Good Girl Blush, and Very Good Girl",
         "brand_href": "/brands/carolina-herrera/",
         "brand_label": "Carolina Herrera deals",
         "lines": _GOOD_GIRL_LINES,
         "match": lambda n: "carolina" in n and "good girl" in n and "bad boy" not in n,
-        "title_holiday": "Buy Good Girl Christmas Gifts December 2026: From {floor}",
-        "title_month": "Buy Good Girl Deals December 2026: From {floor}",
+        "title_holiday": "Carolina Herrera Good Girl Sale: From {floor}",
+        "title_month": "Good Girl Perfume Sale December 2026: From {floor}",
+        "table_h2": lambda family: "Good Girl perfume sale",
+        "metas": lambda family, floor, when, holiday: _good_girl_metas(family, floor, when),
         "title_plain": "Buy Good Girl Deals: From {floor}",
         "alt": (
             ("/best/good-girl-alternatives/", "Good Girl alternatives"),
@@ -982,14 +1040,16 @@ _WINNER_HUBS = (
         "brand": "Lancôme",
         "short": "La Vie Est Belle",
         "h1": "Lancôme La Vie Est Belle deals",
-        "h1_holiday": "Lancôme La Vie Est Belle Christmas gifts",
+        "h1_holiday": "La Vie Est Belle sale",
         "empty": "La Vie Est Belle",
         "brand_href": "/brands/lancome/",
         "brand_label": "Lancôme deals",
         "lines": _LVEB_LINES,
         "match": lambda n: ("lancome" in n or "lancôme" in n) and "vie est belle" in n,
-        "title_holiday": "Buy La Vie Est Belle Gifts December 2026: From {floor}",
-        "title_month": "Buy La Vie Est Belle December 2026: From {floor}",
+        "title_holiday": "Buy La Vie Est Belle Sale: From {floor}",
+        "title_month": "La Vie Est Belle Sale December 2026: From {floor}",
+        "table_h2": lambda family: "La Vie Est Belle sale, 3.4 oz" if any("3.4" in (d.get("size") or "") for d in family) else "La Vie Est Belle sale",
+        "metas": lambda family, floor, when, holiday: _lveb_metas(family, floor, when),
         "title_plain": "Buy La Vie Est Belle Deals: From {floor}",
         "alt": (
             ("/best/la-vie-est-belle-alternatives/", "La Vie Est Belle alternatives"),
@@ -1064,6 +1124,89 @@ _WINNER_HUBS = (
             ("/gifts/replica-gifts-december-2026/", "Replica gifts December 2026"),
             ("/unisex/", "Unisex fragrance deals"),
             ("/brands/maison-margiela/", "Maison Margiela deals"),
+        ),
+    },
+    {
+        "slug": "azzaro-the-most-wanted-deals",
+        "sid": "most-wanted",
+        "product": "Azzaro The Most Wanted",
+        "brand": "Azzaro",
+        "short": "The Most Wanted",
+        "h1": "Azzaro The Most Wanted deals",
+        "h1_holiday": "Azzaro The Most Wanted Christmas gifts",
+        "empty": "The Most Wanted Parfum, Intense, and Eau de Toilette",
+        "brand_href": "/brands/azzaro/",
+        "brand_label": "Azzaro deals",
+        "lines": _MOST_WANTED_LINES,
+        "match": lambda n: "most wanted" in n and "wanted by night" not in n,
+        "title_holiday": "Buy Most Wanted Christmas Gifts: From {floor}",
+        "title_month": "Buy Most Wanted Deals December 2026: From {floor}",
+        "title_plain": "Buy The Most Wanted Deals: From {floor}",
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-colognes-2026", "christmas-fragrance-gifts-for-him", "christmas-cologne-gifts-for-him-under-100"),
+        "alt": (
+            ("/best/most-wanted-parfum-deal/", "The Most Wanted Parfum deal"),
+            ("/vs/most-wanted-vs-stronger-with-you/", "Most Wanted vs Stronger With You Intensely"),
+            ("/vs/eros-flame-vs-the-most-wanted-parfum/", "Eros Flame vs The Most Wanted Parfum"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/azzaro/", "Azzaro deals"),
+            ("/gifts/best-selling-colognes-2026/", "Best-selling colognes 2026"),
+        ),
+    },
+    {
+        "slug": "paco-rabanne-1-million-lucky-deals",
+        "sid": "1-million-lucky",
+        "product": "Paco Rabanne 1 Million Lucky",
+        "brand": "Paco Rabanne",
+        "short": "1 Million Lucky",
+        "h1": "Paco Rabanne 1 Million Lucky deals",
+        "h1_holiday": "1 Million Lucky Christmas gifts",
+        "empty": "1 Million Lucky",
+        "brand_href": "/brands/paco-rabanne/",
+        "brand_label": "Paco Rabanne deals",
+        "lines": _LUCKY_LINES,
+        "match": lambda n: "million lucky" in n,
+        "title_holiday": "Buy 1 Million Lucky Gifts December 2026: From {floor}",
+        "title_month": "Buy 1 Million Lucky December 2026: From {floor}",
+        "title_plain": "Buy 1 Million Lucky Deals: From {floor}",
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-colognes-2026", "1-million-christmas-cologne-deals", "paco-rabanne-christmas-gifts"),
+        "alt": (
+            ("/best/1-million-lucky-deal/", "1 Million Lucky deal"),
+            ("/gifts/1-million-christmas-cologne-deals/", "1 Million Christmas cologne deals"),
+            ("/gifts/paco-rabanne-christmas-gifts/", "Paco Rabanne Christmas gifts"),
+            ("/gifts/best-selling-colognes-2026/", "Best-selling colognes 2026"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/paco-rabanne/", "Paco Rabanne deals"),
+        ),
+    },
+    {
+        "slug": "versace-dylan-blue-pour-femme-deals",
+        "sid": "dylan-blue-pour-femme",
+        "product": "Versace Dylan Blue Pour Femme",
+        "brand": "Versace",
+        "short": "Dylan Blue Pour Femme",
+        "h1": "Versace Dylan Blue Pour Femme deals",
+        "h1_holiday": "Dylan Blue Pour Femme Christmas gifts",
+        "empty": "Dylan Blue Pour Femme",
+        "brand_href": "/brands/versace/",
+        "brand_label": "Versace deals",
+        "lines": _DYLAN_FEMME_LINES,
+        "match": lambda n: "dylan blue" in n and "pour femme" in n,
+        "title_holiday": "Buy Dylan Blue Pour Femme Gifts: From {floor}",
+        "title_month": "Buy Dylan Blue Pour Femme December 2026: From {floor}",
+        "title_plain": "Buy Dylan Blue Pour Femme: From {floor}",
+        "empty_href": "/women/",
+        "empty_label": "Women's perfume deals",
+        "extra_rels": ("women/index.html",),
+        "gift_slugs": ("best-selling-perfumes-2026",),
+        "alt": (
+            ("/women/", "Women's perfume deals"),
+            ("/brands/versace/", "Versace deals"),
         ),
     },
 )
@@ -1183,16 +1326,21 @@ def _write_winner_hub(ns, hub, sets):
         if bit not in labels:
             labels.append(bit)
     label_bit = ", ".join(labels)
-    cite = hub["lines"][0]["cite"]
-    if holiday:
+    cited = [spec for spec in hub["lines"] if spec.get("notes") and spec.get("source") and spec.get("cite")]
+    cite = cited[0]["cite"] if cited else ""
+    if callable(hub.get("metas")):
+        desc = _fit_meta(ns, hub["metas"](family, floor, when, holiday))
+    elif holiday:
+        note_bit = f" Notes are quoted from {cite}." if cite else ""
         desc = _fit_meta(ns, [
-            f"Buy {hub['short']} Christmas gifts for December 2026 from {floor}. Notes are quoted from {cite}. Checked {when}.",
+            f"Buy {hub['short']} Christmas gifts for December 2026 from {floor}.{note_bit} Checked {when}.",
             f"Compare {hub['short']} Christmas gifts from {floor}. {label_bit}. Checked {when}.",
             f"{hub['short']} deals from {floor} for the bottles in this price check. Checked {when}.",
         ])
     else:
+        note_bit = f" Notes are quoted from {cite}." if cite else ""
         desc = _fit_meta(ns, [
-            f"Compare priced {hub['product']} bottles from {floor}. Notes are quoted from {cite}. Checked {when}.",
+            f"Compare priced {hub['product']} bottles from {floor}.{note_bit} Checked {when}.",
             f"{hub['short']} deals from {floor}. {label_bit}. Checked {when}.",
             f"{hub['short']} deals from {floor} for the bottles in this price check. Checked {when}.",
         ])
@@ -1242,7 +1390,13 @@ def _write_winner_hub(ns, hub, sets):
         sibling = href.strip("/").split("/")[0]
         if sibling in {h["slug"] for h in _WINNER_HUBS} or _live_href(ns, href):
             compare.append(f"<a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a>")
-    cite = hub["lines"][0]["cite"]
+    if cited:
+        note_line = f"A note is quoted only from the linked {ns['e'](cite)} page."
+        note_faq = f"Each note is the one on the linked {cite} product page. A bottle with no linked brand page has no scent note on this table. This site does not add a rating."
+    else:
+        note_line = "This table does not add a scent note."
+        note_faq = "No brand page was quoted for this line, so the table does not add a scent note. This site does not add a rating."
+    table_h = hub["table_h2"](family) if callable(hub.get("table_h2")) else (hub.get("table_h2") or "Choose a bottle")
     bits = [
         f"<h1>{hub['h1_holiday'] if holiday else hub['h1']}</h1>",
         (f"<p class='sub'>Only bottles in this price check. Christmas gifts for December 2026. Prices checked {ns['e'](when)}.</p>"
@@ -1255,12 +1409,12 @@ def _write_winner_hub(ns, hub, sets):
         + "</p>"
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + "</div>",
-        "<h2>Choose a bottle</h2>"
+        f"<h2>{ns['e'](table_h)}</h2>"
         "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>$/oz</th><th>Official notes</th></tr></thead><tbody>"
         + "".join(rows_html)
         + "</tbody></table>",
         missing_bit,
-        f"<p>The price, size, and concentration are this price check. A note is quoted only from the linked {ns['e'](cite)} page. Per ounce is the checked price divided by one parsed size. The retailer's checkout price governs.</p>",
+        f"<p>The price, size, and concentration are this price check. {note_line} Per ounce is the checked price divided by one parsed size. The retailer's checkout price governs.</p>",
     ]
     if compare:
         bits.append("<p class='chips'>" + "".join(compare) + "</p>")
@@ -1281,7 +1435,7 @@ def _write_winner_hub(ns, hub, sets):
         ),
         (
             "Where do the notes come from?",
-            f"Each note is the one on the linked {cite} product page. A bottle with no linked brand page has no scent note on this table. This site does not add a rating.",
+            note_faq,
         ),
         (
             f"What is the lowest {hub['short']} price in this check?",
