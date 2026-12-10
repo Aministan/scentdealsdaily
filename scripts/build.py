@@ -9591,7 +9591,7 @@ def audit_fs_fold():
         fold_at=text.find("id='fs-deals'")
         if card_at<0 or not (0<=fold_at<card_at):
             gender={"unisex/index.html":"unisex","women/index.html":"women"}.get(rel)
-            pool=[d for d in deals if fs_fold_ok(d) and (gender is None or d.get("gender")==gender)]
+            pool=[d for d in deals if fs_fold_ok(d) and price_is_current(d.get("checked")) and (gender is None or d.get("gender")==gender)]
             if len(pool)<3:
                 print(f"{rel}: FragranceShop fold omitted, {len(pool)} bottles in this check")
                 continue
@@ -9843,7 +9843,7 @@ def audit_converter_fold():
         fold=re.search(r"id='fs-deals'>(.*?)</div></div>", text, re.S)
         if not fold:
             gender={"unisex/index.html":"unisex","women/index.html":"women"}.get(rel)
-            pool=[d for d in deals if fs_fold_ok(d) and (gender is None or d.get("gender")==gender)]
+            pool=[d for d in deals if fs_fold_ok(d) and price_is_current(d.get("checked")) and (gender is None or d.get("gender")==gender)]
             if len(pool)<3:
                 return text, []
             raise SystemExit(f"{rel}: missing the FragranceShop fold")
