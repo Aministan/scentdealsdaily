@@ -1,0 +1,620 @@
+{
+ "checked": "2026-12-10T14:32:00Z",
+ "advertiserId": "5384937",
+ "websiteId": "101905413",
+ "note": "In-stock eCosmetics bottles that match a bottle already on the site by name, concentration, and size. Pulled from the CJ catalog on Dec 10, 2026. clickUrl is the affiliate link and is never requested.",
+ "products": [
+  {
+   "id": "51042368",
+   "title": "Azzaro Chrome Legend Eau De Toilette - 4.2Oz",
+   "brand": "Azzaro",
+   "price": {
+    "amount": "44.10",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/chrome-legend-eau-de-toilette-3/?attribute_pa_azzaro_size=azzaro_42oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fchrome-legend-eau-de-toilette-3%2F%3Fattribute_pa_azzaro_size%3Dazzaro_42oz&cjsku=51042368"
+  },
+  {
+   "id": "51067813",
+   "title": "Azzaro The Most Wanted Parfum - 3.4Oz",
+   "brand": "Azzaro",
+   "price": {
+    "amount": "115.60",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/the-most-wanted-eau-de-parfum-3/?attribute_pa_azzaro_size=azzaro_34oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fthe-most-wanted-eau-de-parfum-3%2F%3Fattribute_pa_azzaro_size%3Dazzaro_34oz&cjsku=51067813"
+  },
+  {
+   "id": "51039347",
+   "title": "Azzaro Wanted By Night Eau De Parfum 3.4 Oz",
+   "brand": "Azzaro",
+   "price": {
+    "amount": "83.41",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/azzaro-wanted-by-night-eau-de-parfum/",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fazzaro-wanted-by-night-eau-de-parfum%2F&cjsku=51039347"
+  },
+  {
+   "id": "51038655",
+   "title": "Burberry Touch Eau De Toilette For Men - 3.3Oz",
+   "brand": "Burberry",
+   "price": {
+    "amount": "112.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/touch-for-men-eau-de-toilette-3/?attribute_pa_burberry_size=burberry_33oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Ftouch-for-men-eau-de-toilette-3%2F%3Fattribute_pa_burberry_size%3Dburberry_33oz&cjsku=51038655"
+  },
+  {
+   "id": "51041575",
+   "title": "Calvin Klein Beauty Eau De Parfum For Women - 3.4Oz",
+   "brand": "Calvin Klein",
+   "price": {
+    "amount": "38.66",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/beauty-eau-de-parfum-for-women-4/?attribute_pa_calvin-klein_size=calvin-klein_34oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fbeauty-eau-de-parfum-for-women-4%2F%3Fattribute_pa_calvin-klein_size%3Dcalvin-klein_34oz&cjsku=51041575"
+  },
+  {
+   "id": "51053616",
+   "title": "Calvin Klein Ck Everyone Eau De Toilette - 6.7Oz",
+   "brand": "Calvin Klein",
+   "price": {
+    "amount": "98.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/ck-everyone-eau-de-toilette-2-2/?attribute_pa_calvin-klein_size=calvin-klein_67oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fck-everyone-eau-de-toilette-2-2%2F%3Fattribute_pa_calvin-klein_size%3Dcalvin-klein_67oz&cjsku=51053616"
+  },
+  {
+   "id": "51044838",
+   "title": "Calvin Klein Ck One Eau De Toilette - 1.7Oz",
+   "brand": "Calvin Klein",
+   "price": {
+    "amount": "64.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/ck-one-ck-one-eau-de-toilette-2/?attribute_pa_calvin-klein_size=calvin-klein_17oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fck-one-ck-one-eau-de-toilette-2%2F%3Fattribute_pa_calvin-klein_size%3Dcalvin-klein_17oz&cjsku=51044838"
+  },
+  {
+   "id": "51041544",
+   "title": "Calvin Klein Ck One Eau De Toilette - 6.7Oz",
+   "brand": "Calvin Klein",
+   "price": {
+    "amount": "79.25",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/ck-one-ck-one-eau-de-toilette-2/?attribute_pa_calvin-klein_size=calvin-klein_67oz",
+   "clickUrl": "https://www.dpbolvw.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fck-one-ck-one-eau-de-toilette-2%2F%3Fattribute_pa_calvin-klein_size%3Dcalvin-klein_67oz&cjsku=51041544"
+  },
+  {
+   "id": "51038766",
+   "title": "Calvin Klein Eternity Air Man Eau De Toilette - 3.4Oz",
+   "brand": "Calvin Klein",
+   "price": {
+    "amount": "72.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/eternity-air-for-men-eau-de-parfum-2/?attribute_pa_calvin-klein_size=calvin-klein_34oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Feternity-air-for-men-eau-de-parfum-2%2F%3Fattribute_pa_calvin-klein_size%3Dcalvin-klein_34oz&cjsku=51038766"
+  },
+  {
+   "id": "51038210",
+   "title": "Calvin Klein Eternity Eau De Parfum - 3.4Oz",
+   "brand": "Calvin Klein",
+   "price": {
+    "amount": "123.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/eternity-eau-de-parfum-3-2/?attribute_pa_calvin-klein_size=calvin-klein_34oz",
+   "clickUrl": "https://www.anrdoezrs.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Feternity-eau-de-parfum-3-2%2F%3Fattribute_pa_calvin-klein_size%3Dcalvin-klein_34oz&cjsku=51038210"
+  },
+  {
+   "id": "51040183",
+   "title": "Carolina Herrera Bad Boy Eau De Toilette - 3.4Oz",
+   "brand": "Carolina Herrera",
+   "price": {
+    "amount": "131.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/bad-boy-eau-de-toilette-2/?attribute_pa_carolina-herrera_size=carolina-herrera_34oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fbad-boy-eau-de-toilette-2%2F%3Fattribute_pa_carolina-herrera_size%3Dcarolina-herrera_34oz&cjsku=51040183"
+  },
+  {
+   "id": "51039077",
+   "title": "Carolina Herrera Good Girl Eau De Parfum - 2.7Oz",
+   "brand": "Carolina Herrera",
+   "price": {
+    "amount": "164.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/good-girl-eau-de-parfum-4/?attribute_pa_carolina-herrera_size=carolina-herrera_27oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fgood-girl-eau-de-parfum-4%2F%3Fattribute_pa_carolina-herrera_size%3Dcarolina-herrera_27oz&cjsku=51039077"
+  },
+  {
+   "id": "51046244",
+   "title": "Carolina Herrera Very Good Girl Eau De Parfum - 1.7Oz",
+   "brand": "Carolina Herrera",
+   "price": {
+    "amount": "153.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/very-good-girl-eau-de-parfum-4/?attribute_pa_carolina-herrera_size=carolina-herrera_17oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fvery-good-girl-eau-de-parfum-4%2F%3Fattribute_pa_carolina-herrera_size%3Dcarolina-herrera_17oz&cjsku=51046244"
+  },
+  {
+   "id": "51039102",
+   "title": "Christian Dior Eau Sauvage Eau De Toilette - 3.4Oz",
+   "brand": "Christian Dior",
+   "price": {
+    "amount": "142.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/eau-sauvage-eau-de-toilette-3/?attribute_pa_christian-dior_size=christian-dior_34oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Feau-sauvage-eau-de-toilette-3%2F%3Fattribute_pa_christian-dior_size%3Dchristian-dior_34oz&cjsku=51039102"
+  },
+  {
+   "id": "51038544",
+   "title": "Dolce & Gabbana Light Blue Pour Femme Eau De Toilette - 3.3Oz",
+   "brand": "DOLCE & GABBANA",
+   "price": {
+    "amount": "148.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/light-blue-eau-de-toilette-5/?attribute_pa_dolce-and-gabbana_size=dolce-amp-gabbana_33oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Flight-blue-eau-de-toilette-5%2F%3Fattribute_pa_dolce-and-gabbana_size%3Ddolce-amp-gabbana_33oz&cjsku=51038544"
+  },
+  {
+   "id": "51038396",
+   "title": "Dolce & Gabbana The One Eau De Parfum For Women - 2.5Oz",
+   "brand": "DOLCE & GABBANA",
+   "price": {
+    "amount": "165.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/the-one-eau-de-parfum-4/?attribute_pa_dolce-and-gabbana_size=dolce-and-gabbana_25oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fthe-one-eau-de-parfum-4%2F%3Fattribute_pa_dolce-and-gabbana_size%3Ddolce-and-gabbana_25oz&cjsku=51038396"
+  },
+  {
+   "id": "51038681",
+   "title": "Giorgio Armani Acqua Di Gio Eau De Toilette For Men - 3.4Oz",
+   "brand": "Giorgio Armani",
+   "price": {
+    "amount": "96.11",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/acqua-di-gio-eau-de-toilette-4/?attribute_pa_giorgio-armani_size=giorgio-armani_34oz",
+   "clickUrl": "https://www.dpbolvw.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Facqua-di-gio-eau-de-toilette-4%2F%3Fattribute_pa_giorgio-armani_size%3Dgiorgio-armani_34oz&cjsku=51038681"
+  },
+  {
+   "id": "51070958",
+   "title": "Giorgio Armani Acqua Di Gio Profondo Eau De Parfum - 3.3Oz",
+   "brand": "Giorgio Armani",
+   "price": {
+    "amount": "134.19",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/acqua-di-gio-profondo-eau-de-parfum-3/?attribute_pa_giorgio-armani_size=giorgio-armani_33oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Facqua-di-gio-profondo-eau-de-parfum-3%2F%3Fattribute_pa_giorgio-armani_size%3Dgiorgio-armani_33oz&cjsku=51070958"
+  },
+  {
+   "id": "51080789",
+   "title": "Giorgio Armani Acqua Di Gio Profondo Eau De Parfum - 6.7Oz",
+   "brand": "Giorgio Armani",
+   "price": {
+    "amount": "240.36",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/acqua-di-gio-profondo-eau-de-parfum-3/?attribute_pa_giorgio-armani_size=giorgio-armani_67oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Facqua-di-gio-profondo-eau-de-parfum-3%2F%3Fattribute_pa_giorgio-armani_size%3Dgiorgio-armani_67oz&cjsku=51080789"
+  },
+  {
+   "id": "51038362",
+   "title": "Giorgio Armani Si Passione Eau De Parfum - 1.0Oz",
+   "brand": "Giorgio Armani",
+   "price": {
+    "amount": "87.72",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/si-passione-eau-de-parfum-2-2/?attribute_pa_giorgio-armani_size=giorgio-armani_10oz",
+   "clickUrl": "https://www.anrdoezrs.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fsi-passione-eau-de-parfum-2-2%2F%3Fattribute_pa_giorgio-armani_size%3Dgiorgio-armani_10oz&cjsku=51038362"
+  },
+  {
+   "id": "51039193",
+   "title": "Giorgio Armani Stronger With You Intensely Eau De Parfum - 1.7Oz",
+   "brand": "Giorgio Armani",
+   "price": {
+    "amount": "102.91",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/stronger-with-you-intensely-eau-de-parfum-3/?attribute_pa_giorgio-armani_size=giorgio-armani_17oz",
+   "clickUrl": "https://www.dpbolvw.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fstronger-with-you-intensely-eau-de-parfum-3%2F%3Fattribute_pa_giorgio-armani_size%3Dgiorgio-armani_17oz&cjsku=51039193"
+  },
+  {
+   "id": "51038469",
+   "title": "Gucci Bloom Eau De Parfum - 3.3Oz",
+   "brand": "Gucci",
+   "price": {
+    "amount": "108.35",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/bloom-eau-de-parfum-4/?attribute_pa_gucci_size=gucci_33oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fbloom-eau-de-parfum-4%2F%3Fattribute_pa_gucci_size%3Dgucci_33oz&cjsku=51038469"
+  },
+  {
+   "id": "51072077",
+   "title": "Gucci Guilty Essence Eau De Toilette - 3Oz",
+   "brand": "Gucci",
+   "price": {
+    "amount": "142.19",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/guilty-essence-eau-de-toilette-3/?attribute_pa_gucci_size=gucci_3oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fguilty-essence-eau-de-toilette-3%2F%3Fattribute_pa_gucci_size%3Dgucci_3oz&cjsku=51072077"
+  },
+  {
+   "id": "51043238",
+   "title": "Gucci Guilty Pour Femme Eau De Toilette - 3Oz",
+   "brand": "Gucci",
+   "price": {
+    "amount": "120.08",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/guilty-pour-femme-eau-de-toilette-2-2/?attribute_pa_gucci_size=gucci_3oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fguilty-pour-femme-eau-de-toilette-2-2%2F%3Fattribute_pa_gucci_size%3Dgucci_3oz&cjsku=51043238"
+  },
+  {
+   "id": "71039793",
+   "title": "Hugo Boss Bottled Unlimited Eau De Toilette For Men 3.3Oz",
+   "brand": "Hugo Boss",
+   "price": {
+    "amount": "115.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/bottled-unlimited-eau-de-toilette-for-men/",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fbottled-unlimited-eau-de-toilette-for-men%2F&cjsku=71039793"
+  },
+  {
+   "id": "51068113",
+   "title": "Jean Paul Gaultier Le Beau Eau De Toilette - 4.2Oz",
+   "brand": "Jean Paul Gaultier",
+   "price": {
+    "amount": "113.33",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/le-beau-eau-de-toilette-2-2/?attribute_pa_jean-paul-gaultier_size=jean-paul-gaultier_42oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fle-beau-eau-de-toilette-2-2%2F%3Fattribute_pa_jean-paul-gaultier_size%3Djean-paul-gaultier_42oz&cjsku=51068113"
+  },
+  {
+   "id": "51046493",
+   "title": "Lancome Idole Eau De Parfum - 3.4Oz",
+   "brand": "Lancome",
+   "price": {
+    "amount": "157.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/idole-eau-de-parfum-3-2/?attribute_pa_lancome_size=lancome_34oz",
+   "clickUrl": "https://www.anrdoezrs.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fidole-eau-de-parfum-3-2%2F%3Fattribute_pa_lancome_size%3Dlancome_34oz&cjsku=51046493"
+  },
+  {
+   "id": "51038088",
+   "title": "Lancome La Vie Est Belle L'eau De Parfum - 1.0Oz",
+   "brand": "Lancome",
+   "price": {
+    "amount": "95.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/la-vie-est-belle-eau-de-parfum-4-2/?attribute_pa_lancome_size=lancome_10oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fla-vie-est-belle-eau-de-parfum-4-2%2F%3Fattribute_pa_lancome_size%3Dlancome_10oz&cjsku=51038088"
+  },
+  {
+   "id": "51038091",
+   "title": "Lancome La Vie Est Belle L'eau De Parfum - 3.4Oz",
+   "brand": "Lancome",
+   "price": {
+    "amount": "164.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/la-vie-est-belle-eau-de-parfum-4-2/?attribute_pa_lancome_size=lancome_34oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fla-vie-est-belle-eau-de-parfum-4-2%2F%3Fattribute_pa_lancome_size%3Dlancome_34oz&cjsku=51038091"
+  },
+  {
+   "id": "51046502",
+   "title": "Lancome Poeme Eau De Parfum - 3.4Oz",
+   "brand": "Lancome",
+   "price": {
+    "amount": "145.31",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/poeme-eau-de-parfum-2-2/?attribute_pa_lancome_size=lancome_34oz",
+   "clickUrl": "https://www.dpbolvw.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fpoeme-eau-de-parfum-2-2%2F%3Fattribute_pa_lancome_size%3Dlancome_34oz&cjsku=51046502"
+  },
+  {
+   "id": "51066650",
+   "title": "Lattafa Yara Eau De Parfum - 3.4Oz",
+   "brand": "Lattafa",
+   "price": {
+    "amount": "40.67",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/yara-eau-de-parfum-3/?attribute_pa_lattafa_size=lattafa_34oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fyara-eau-de-parfum-3%2F%3Fattribute_pa_lattafa_size%3Dlattafa_34oz&cjsku=51066650"
+  },
+  {
+   "id": "51075751",
+   "title": "Maison Margiela Replica Afternoon Delight Eau De Toilette - 3.4Oz",
+   "brand": "Maison Margiela",
+   "price": {
+    "amount": "124.67",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/replica-afternoon-delight-eau-de-toilette-3/?attribute_pa_maison-margiela_size=maison-margiela_34oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Freplica-afternoon-delight-eau-de-toilette-3%2F%3Fattribute_pa_maison-margiela_size%3Dmaison-margiela_34oz&cjsku=51075751"
+  },
+  {
+   "id": "51046077",
+   "title": "Maison Margiela Replica Jazz Club Eau De Toilette Spray - 3.4Oz",
+   "brand": "Maison Margiela",
+   "price": {
+    "amount": "126.03",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/replica-jazz-club-eau-de-toilette-spray-3/?attribute_pa_maison-margiela_size=maison-margiela_34oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Freplica-jazz-club-eau-de-toilette-spray-3%2F%3Fattribute_pa_maison-margiela_size%3Dmaison-margiela_34oz&cjsku=51046077"
+  },
+  {
+   "id": "51070197",
+   "title": "Montblanc Legend Blue Eau De Parfum - 1Oz",
+   "brand": "Montblanc",
+   "price": {
+    "amount": "80.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/legend-blue-eau-de-parfum-4/?attribute_pa_mont-blanc_size=mont-blanc_1oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Flegend-blue-eau-de-parfum-4%2F%3Fattribute_pa_mont-blanc_size%3Dmont-blanc_1oz&cjsku=51070197"
+  },
+  {
+   "id": "71038424",
+   "title": "Montblanc Legend Eau De Toilette Spray - 6.7Oz",
+   "brand": "Montblanc",
+   "price": {
+    "amount": "134.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/legend-eau-de-toilette-3/?attribute_pa_mont-blanc_size=mont-blanc_67oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Flegend-eau-de-toilette-3%2F%3Fattribute_pa_mont-blanc_size%3Dmont-blanc_67oz&cjsku=71038424"
+  },
+  {
+   "id": "51039393",
+   "title": "Paco Rabanne Invictus Eau De Toilette - 3.4Oz",
+   "brand": "Paco Rabanne",
+   "price": {
+    "amount": "130.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/invictus-eau-de-toilette-4/?attribute_pa_paco-rabanne_size=paco-rabanne_34oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Finvictus-eau-de-toilette-4%2F%3Fattribute_pa_paco-rabanne_size%3Dpaco-rabanne_34oz&cjsku=51039393"
+  },
+  {
+   "id": "51048204",
+   "title": "Paco Rabanne Olympea Eau De Parfum - 1.7Oz",
+   "brand": "Paco Rabanne",
+   "price": {
+    "amount": "81.86",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/olympea-eau-de-parfum-3/?attribute_pa_paco-rabanne_size=paco-rabanne_17oz",
+   "clickUrl": "https://www.anrdoezrs.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Folympea-eau-de-parfum-3%2F%3Fattribute_pa_paco-rabanne_size%3Dpaco-rabanne_17oz&cjsku=51048204"
+  },
+  {
+   "id": "51046801",
+   "title": "Prada Luna Rossa Ocean Eau De Toilette - 3.3Oz",
+   "brand": "Prada",
+   "price": {
+    "amount": "154.69",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/luna-rossa-ocean-eau-de-toilette-3/?attribute_pa_prada_size=prada_33oz",
+   "clickUrl": "https://www.anrdoezrs.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fluna-rossa-ocean-eau-de-toilette-3%2F%3Fattribute_pa_prada_size%3Dprada_33oz&cjsku=51046801"
+  },
+  {
+   "id": "51060140",
+   "title": "Prada Paradoxe Eau De Parfum - 3Oz",
+   "brand": "Prada",
+   "price": {
+    "amount": "151.41",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/paradoxe-eau-de-parfum-3/?attribute_pa_prada_size=prada_3oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fparadoxe-eau-de-parfum-3%2F%3Fattribute_pa_prada_size%3Dprada_3oz&cjsku=51060140"
+  },
+  {
+   "id": "51063324",
+   "title": "Tom Ford Cafe Rose Eau De Parfum - 3.4Oz",
+   "brand": "TOM FORD",
+   "price": {
+    "amount": "240.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/cafe-rose-eau-de-parfum-3/?attribute_pa_tom-ford_size=tom-ford_34oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fcafe-rose-eau-de-parfum-3%2F%3Fattribute_pa_tom-ford_size%3Dtom-ford_34oz&cjsku=51063324"
+  },
+  {
+   "id": "51038827",
+   "title": "Versace Dylan Blue Pour Femme Eau De Parfum - 3.4Oz",
+   "brand": "Versace",
+   "price": {
+    "amount": "91.53",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/dylan-blue-pour-femme-eau-de-parfum-3/?attribute_pa_versace_size=versace_34oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fdylan-blue-pour-femme-eau-de-parfum-3%2F%3Fattribute_pa_versace_size%3Dversace_34oz&cjsku=51038827"
+  },
+  {
+   "id": "71038297",
+   "title": "Versace Eros Eau De Toilette - 1.7Oz",
+   "brand": "Versace",
+   "price": {
+    "amount": "72.64",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/eros-eau-de-toilette-4/?attribute_pa_versace_size=versace_17oz",
+   "clickUrl": "https://www.dpbolvw.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Feros-eau-de-toilette-4%2F%3Fattribute_pa_versace_size%3Dversace_17oz&cjsku=71038297"
+  },
+  {
+   "id": "51038829",
+   "title": "Versace Eros Flame Eau De Parfum - 1.7Oz",
+   "brand": "Versace",
+   "price": {
+    "amount": "88.14",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/eros-flame-eau-de-parfum-3/?attribute_pa_versace_size=versace_17oz",
+   "clickUrl": "https://www.kqzyfj.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Feros-flame-eau-de-parfum-3%2F%3Fattribute_pa_versace_size%3Dversace_17oz&cjsku=51038829"
+  },
+  {
+   "id": "51057436",
+   "title": "Xerjoff Casamorati Mefisto Eau De Parfum - 3.4Oz",
+   "brand": "Xerjoff",
+   "price": {
+    "amount": "206.27",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/mefisto-eau-de-parfum-2/?attribute_pa_xerjoff_size=xerjoff_34oz",
+   "clickUrl": "https://www.dpbolvw.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fmefisto-eau-de-parfum-2%2F%3Fattribute_pa_xerjoff_size%3Dxerjoff_34oz&cjsku=51057436",
+   "compareAt": 305.0
+  },
+  {
+   "id": "51038717",
+   "title": "Yves Saint Laurent Black Opium Eau De Parfum - 1.6Oz",
+   "brand": "Yves Saint Laurent",
+   "price": {
+    "amount": "140.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/black-opium-eau-de-parfum-5/?attribute_pa_yves-saint-laurent_size=yves-saint-laurent_16oz",
+   "clickUrl": "https://www.jdoqocy.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fblack-opium-eau-de-parfum-5%2F%3Fattribute_pa_yves-saint-laurent_size%3Dyves-saint-laurent_16oz&cjsku=51038717"
+  },
+  {
+   "id": "51038718",
+   "title": "Yves Saint Laurent Black Opium Eau De Parfum - 3Oz",
+   "brand": "Yves Saint Laurent",
+   "price": {
+    "amount": "174.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/black-opium-eau-de-parfum-5/?attribute_pa_yves-saint-laurent_size=yves-saint-laurent_3oz",
+   "clickUrl": "https://www.tkqlhce.com/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Fblack-opium-eau-de-parfum-5%2F%3Fattribute_pa_yves-saint-laurent_size%3Dyves-saint-laurent_3oz&cjsku=51038718"
+  },
+  {
+   "id": "51038286",
+   "title": "Yves Saint Laurent Libre Eau De Parfum - 3Oz",
+   "brand": "Yves Saint Laurent",
+   "price": {
+    "amount": "185.00",
+    "currency": "USD"
+   },
+   "salePrice": null,
+   "availability": "in stock",
+   "link": "https://www.ecosmetics.com/product/libre-eau-de-parfum-4/?attribute_pa_yves-saint-laurent_size=yves-saint-laurent_3oz",
+   "clickUrl": "https://www.anrdoezrs.net/click-101905413-14096339?url=https%3A%2F%2Fwww.ecosmetics.com%2Fproduct%2Flibre-eau-de-parfum-4%2F%3Fattribute_pa_yves-saint-laurent_size%3Dyves-saint-laurent_3oz&cjsku=51038286"
+  }
+ ]
+}

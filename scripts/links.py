@@ -116,7 +116,7 @@ def retailer_url(url):
 
     def rank(item):
         host = host_of(item)
-        if host_is(host, "perfumania.com") or host_is(host, "fragranceshop.com") or host_is(host, "fragrancenet.com"):
+        if host_is(host, "perfumania.com") or host_is(host, "fragranceshop.com") or host_is(host, "fragrancenet.com") or host_is(host, "ecosmetics.com"):
             return 0
         return 1
 

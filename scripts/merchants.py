@@ -8,13 +8,17 @@ Rates used for the buy button:
 When the higher price is within 5% of the lower price, the higher-commission store
 is the buy button. FragranceShop's earned commission is far above Perfumania's,
 so a close price lists FragranceShop first. A wider gap keeps the lower price.
-Ulta and other compare-at rows are not buy buttons. A switch that would put the
-deal under the 15% floor against the stored compare-at is skipped.
+eCosmetics is the button only when its price is lower than every other store.
+It does not take the button because two prices are close. Ulta and other
+compare-at rows are not buy buttons. A switch that would put the deal under
+the 15% floor against the stored compare-at is skipped.
 """
 AFFILIATE_COMMISSION = {
     "FragranceShop": 5.0,
     "Perfumania": 4.0,
     "FragranceNet": 0.10,
+    # Listed so the price can show. The rate is not used to win a close price.
+    "eCosmetics": 0.0,
 }
 # Higher price must be <= cheaper * (1 + CLOSE_RATIO).
 CLOSE_RATIO = 0.05
@@ -50,6 +54,18 @@ def prefer(offers):
         rows.append(offer)
     if not rows:
         return None
+    ecos = [offer for offer in rows if offer.get("retailer") == "eCosmetics"]
+    others = [offer for offer in rows if offer.get("retailer") != "eCosmetics"]
+    if ecos and others:
+        eco_price = min(_price(offer) for offer in ecos)
+        other_min = min(_price(offer) for offer in others)
+        if eco_price < other_min - 0.001:
+            ecos.sort(key=lambda offer: (_price(offer), offer.get("url") or ""))
+            return ecos[0]
+        rows = others
+    elif ecos and not others:
+        ecos.sort(key=lambda offer: (_price(offer), offer.get("url") or ""))
+        return ecos[0]
     cheapest = min(_price(offer) for offer in rows)
     # Round the 5% cap to the cent so a $1 gap on a $20 bottle still counts as close.
     cap = round(cheapest * (1 + CLOSE_RATIO), 2)
@@ -156,4 +172,17 @@ if __name__ == "__main__":
     picked = prefer([ck_pm, ck_fs])
     if picked["retailer"] != "FragranceShop":
         raise SystemExit("a $1 gap on a $20 bottle should list FragranceShop first")
+    eco = {"retailer": "eCosmetics", "price": 19.00, "url": "https://www.ecosmetics.com/a"}
+    close_fs = {"retailer": "FragranceShop", "price": 19.50, "url": "https://www.fragranceshop.com/a"}
+    picked = prefer([eco, close_fs])
+    if picked["retailer"] != "eCosmetics":
+        raise SystemExit("eCosmetics should take the button when it is strictly cheaper")
+    higher = {"retailer": "eCosmetics", "price": 20.00, "url": "https://www.ecosmetics.com/b"}
+    picked = prefer([higher, close_fs])
+    if picked["retailer"] != "FragranceShop":
+        raise SystemExit("a higher eCosmetics price should not take the button")
+    tied = {"retailer": "eCosmetics", "price": 19.50, "url": "https://www.ecosmetics.com/c"}
+    picked = prefer([tied, close_fs])
+    if picked["retailer"] != "FragranceShop":
+        raise SystemExit("an equal eCosmetics price should not take the button")
     print("merchants ok")

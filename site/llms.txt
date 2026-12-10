@@ -1,5 +1,5 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-10T01:29:33Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-10T02:56:16Z.
 
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $23.95 ($7.04/oz · $0.24/ml) (was $104.00, -77%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
@@ -9,8 +9,8 @@
 - Calvin Klein Free Cologne 3.4 oz.: $20.95 ($6.16/oz · $0.21/ml) (was $70.00, -70%) at FragranceShop: https://www.fragranceshop.com/product/ck-free-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
 - Billie Eilish Your Turn Perfume 3.4 oz.: $39.95 ($11.75/oz · $0.40/ml) (was $116.00, -66%) at FragranceShop: https://www.fragranceshop.com/product/billie-eilish-your-turn-perfume-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Azzaro The Most Wanted Parfum Cologne 3.4 oz.: $67.95 ($19.99/oz · $0.68/ml) (was $199.00, -66%) at FragranceShop: https://www.fragranceshop.com/product/azzaro-the-most-wanted-cologne-for-men/?attribute_pa_size=parfum-spray-3-4-oz
-- Azzaro Chrome Legend Cologne 4.2 oz.: $23.95 ($5.70/oz · $0.19/ml) (was $66.00, -64%) at FragranceShop: https://www.fragranceshop.com/product/chrome-legend-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz
 - Calvin Klein CK Everyone Unisex Fragrance 3.3  oz.: $29.95 ($9.08/oz · $0.31/ml) (was $84.00, -64%) at Perfumania: https://www.perfumania.com/products/ck-everyone-unisex-fragrance?variant=34805521416325
+- Azzaro Chrome Legend Cologne 4.2 oz.: $23.95 ($5.70/oz · $0.19/ml) (was $66.00, -64%) at FragranceShop: https://www.fragranceshop.com/product/chrome-legend-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz
 - Calvin Klein Eternity Perfume 3.4 oz.: $29.95 ($8.81/oz · $0.30/ml) (was $82.00, -63%) at FragranceShop: https://www.fragranceshop.com/product/eternity-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Calvin Klein CK One 1.7 oz.: $24.95 ($14.68/oz · $0.50/ml) (was $64.00, -61%) at Perfumania: https://www.perfumania.com/products/calvin-klein-ck-one-eau-de-toilette-unisex-fragrance?variant=31838794711173
 - Davidoff Cool Water Cologne 4.2 oz: $39.99 ($9.52/oz · $0.32/ml) (was $103.00, -61%) at FragranceNet: https://www.fragrancenet.com/cologne/davidoff/cool-water/edt
@@ -49,13 +49,13 @@
 - Jean Paul Gaultier Le Beau Cologne 4.2 oz.: $77.95 ($18.56/oz · $0.63/ml) (was $130.00, -40%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-beau-cologne-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz
 - Yves Saint Laurent L'Homme Cologne 3.3 oz.: $89.95 ($27.26/oz · $0.92/ml) (was $151.00, -40%) at FragranceShop: https://www.fragranceshop.com/product/lhomme-ysl-for-men/?attribute_pa_size=eau-de-toilette-spray-3-3-oz
 - Elizabeth Arden Green Tea Scent Perfume 3.4 oz.: $31.95 ($9.40/oz · $0.32/ml) (was $52.00, -39%) at Perfumania: https://www.perfumania.com/products/elizabeth-arden-green-tea-scent-women-eau-de-parfum-spray?variant=31839020253317
-- Billie Eilish Eilish No.2 Perfume 3.4 oz.: $43.95 ($12.93/oz · $0.44/ml) (was $72.00, -39%) at FragranceShop: https://www.fragranceshop.com/product/billie-eilish-no-2-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Dolce & Gabbana Light Blue Perfume 3.3 oz: $91.99 ($27.88/oz · $0.94/ml) (was $150.00, -39%) at FragranceNet: https://www.fragrancenet.com/perfume/dolce-and-gabbana/d-and-g-light-blue/edt
+- Billie Eilish Eilish No.2 Perfume 3.4 oz.: $43.95 ($12.93/oz · $0.44/ml) (was $72.00, -39%) at FragranceShop: https://www.fragranceshop.com/product/billie-eilish-no-2-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Jean Paul Gaultier Ultra Male Cologne 4.2 oz.: $75.95 ($18.08/oz · $0.61/ml) (was $125.00, -39%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-ultra-male-cologne-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz
 - Jean Paul Gaultier Le Male Elixir Cologne 4.2 oz.: $96.95 ($23.08/oz · $0.78/ml) (was $160.00, -39%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-elixir-cologne-for-men/?attribute_pa_size=parfum-spray-4-2-oz
 - Burberry Touch Cologne 3.3 oz: $64.99 ($19.69/oz · $0.67/ml) (was $105.00, -38%) at FragranceNet: https://www.fragrancenet.com/cologne/burberry/burberry-touch/edt
-- Versace Bright Crystal Absolu Perfume 3.0 oz.: $70.95 ($23.65/oz · $0.80/ml) (was $110.00, -36%) at FragranceShop: https://www.fragranceshop.com/product/versace-bright-crystal-absolu-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Calvin Klein CK Everyone 6.7 oz: $56.99 ($8.51/oz · $0.29/ml) (was $89.00, -36%) at FragranceNet: https://www.fragrancenet.com/fragrances/calvin-klein/ck-everyone/edt
+- Versace Bright Crystal Absolu Perfume 3.0 oz.: $70.95 ($23.65/oz · $0.80/ml) (was $110.00, -36%) at FragranceShop: https://www.fragranceshop.com/product/versace-bright-crystal-absolu-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Prada Paradoxe Perfume 3.0 oz.: $107.95 ($35.98/oz · $1.22/ml) (was $170.00, -36%) at FragranceShop: https://www.fragranceshop.com/product/prada-paradoxe-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Valentino Donna Born In Roma Perfume 1.7 oz.: $94.95 ($55.85/oz · $1.89/ml) (was $145.00, -35%) at FragranceShop: https://www.fragranceshop.com/product/valentino-donna-born-in-roma-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-1-7-oz
 - Giorgio Armani Si Passione Perfume 1.0 oz.: $59.95 ($59.95/oz · $2.03/ml) (was $92.00, -35%) at FragranceShop: https://www.fragranceshop.com/product/armani-si-passione-for-women/?attribute_pa_size=eau-de-parfum-spray-1-0-oz
@@ -65,15 +65,15 @@
 - Hugo Boss Bottled No. 6 Cologne 3.4 oz.: $95.95 ($28.22/oz · $0.95/ml) (was $143.00, -33%) at Perfumania: https://www.perfumania.com/products/bottled-no-6-cologne-for-men?variant=40886186803333
 - Giorgio Armani Code Cologne 4.2 oz.: $70.95 ($16.89/oz · $0.57/ml) (was $106.00, -33%) at FragranceShop: https://www.fragranceshop.com/product/armani-code-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz
 - Giorgio Armani Acqua Di Gio Cologne 3.4 oz.: $67.95 ($19.99/oz · $0.68/ml) (was $99.00, -31%) at FragranceShop: https://www.fragranceshop.com/product/acqua-di-gio-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
-- Xerjoff Casamorati Mefisto Cologne 3.4 oz.: $229.99 ($67.64/oz · $2.29/ml) (was $330.00, -30%) at Perfumania: https://www.perfumania.com/products/casamorati-mefisto-cologne?variant=41547243225221
+- Xerjoff Casamorati Mefisto Cologne 3.4 oz.: $206.27 ($60.67/oz · $2.05/ml) (was $305.00, -32%) at eCosmetics: https://www.ecosmetics.com/product/mefisto-eau-de-parfum-2/?attribute_pa_xerjoff_size=xerjoff_34oz
 - Giorgio Armani Acqua Di Gio Profondo Cologne 6.7 oz.: $128.95 ($19.25/oz · $0.65/ml) (was $185.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/acqua-di-gio-profondo-for-men/?attribute_pa_size=eau-de-parfum-spray-6-7-oz
 - Burberry Hero Cologne 3.4 oz.: $99.95 ($29.40/oz · $0.99/ml) (was $140.00, -29%) at Perfumania: https://www.perfumania.com/products/burberry-hero-cologne-eau-de-toilette-for-men?variant=40725795930245
 - Prada Luna Rossa Ocean Cologne 3.3 oz.: $81.95 ($24.83/oz · $0.84/ml) (was $115.00, -29%) at FragranceShop: https://www.fragranceshop.com/product/prada-luna-rossa-ocean-for-men/?attribute_pa_size=eau-de-toilette-spray-3-3-oz
 - Versace Versace Pour Homme Cologne 1.0 oz.: $49.99 ($49.99/oz · $1.69/ml) (was $69.00, -28%) at Perfumania: https://www.perfumania.com/products/versace-pour-homme-cologne-mens-eau-de-toilette?variant=31838887182469
 - Carolina Herrera Bad Boy Cologne 3.4 oz.: $78.95 ($23.22/oz · $0.79/ml) (was $110.00, -28%) at FragranceShop: https://www.fragranceshop.com/product/carolina-herrera-bad-boy-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
-- Azzaro Wanted Cologne 3.4 oz.: $65.95 ($19.40/oz · $0.66/ml) (was $90.00, -27%) at FragranceShop: https://www.fragranceshop.com/product/azzaro-wanted-night-for-men/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Paco Rabanne Olympea Perfume 1.7 oz.: $59.95 ($35.26/oz · $1.19/ml) (was $82.00, -27%) at Perfumania: https://www.perfumania.com/products/olympea-eau-de-parfum-spray-for-women-by-paco-rabanne?variant=31839144083589
 - Coach Coach Cologne 2.0 oz.: $68.95 ($34.48/oz · $1.17/ml) (was $94.00, -27%) at Perfumania: https://www.perfumania.com/products/coach-for-men-eau-de-toilette?variant=31839425462405
+- Azzaro Wanted Cologne 3.4 oz.: $65.95 ($19.40/oz · $0.66/ml) (was $90.00, -27%) at FragranceShop: https://www.fragranceshop.com/product/azzaro-wanted-night-for-men/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Yves Saint Laurent Y Intense Cologne 3.3 oz.: $109.95 ($33.32/oz · $1.13/ml) (was $150.00, -27%) at FragranceShop: https://www.fragranceshop.com/product/ysl-y-intense-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-3-3-oz
 - Yves Saint Laurent Libre Perfume 3.0 oz.: $122.95 ($40.98/oz · $1.39/ml) (was $166.00, -26%) at FragranceShop: https://www.fragranceshop.com/product/yves-saint-laurent-libre-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Paco Rabanne 1 Million Lucky Cologne 6.7 oz.: $122.95 ($18.35/oz · $0.62/ml) (was $163.00, -25%) at FragranceShop: https://www.fragranceshop.com/product/1-million-lucky-for-men/?attribute_pa_size=eau-de-toilette-spray-6-7-oz
@@ -123,8 +123,8 @@ https://scentdealsdaily.com/fragrance/montblanc-legend-blue-cologne/
 https://scentdealsdaily.com/fragrance/calvin-klein-free-cologne/
 https://scentdealsdaily.com/fragrance/billie-eilish-your-turn-perfume/
 https://scentdealsdaily.com/fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/
-https://scentdealsdaily.com/fragrance/azzaro-chrome-legend-cologne/
 https://scentdealsdaily.com/fragrance/calvin-klein-ck-everyone-unisex-fragrance/
+https://scentdealsdaily.com/fragrance/azzaro-chrome-legend-cologne/
 https://scentdealsdaily.com/fragrance/calvin-klein-eternity-perfume/
 https://scentdealsdaily.com/fragrance/calvin-klein-ck-one/
 https://scentdealsdaily.com/fragrance/davidoff-cool-water-cologne/
@@ -163,13 +163,13 @@ https://scentdealsdaily.com/fragrance/abercrombie-fitch-fierce-cologne-6-7-oz/
 https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-beau-cologne/
 https://scentdealsdaily.com/fragrance/yves-saint-laurent-l-homme-cologne/
 https://scentdealsdaily.com/fragrance/elizabeth-arden-green-tea-scent-perfume/
-https://scentdealsdaily.com/fragrance/billie-eilish-eilish-no-2-perfume/
 https://scentdealsdaily.com/fragrance/dolce-gabbana-light-blue-perfume/
+https://scentdealsdaily.com/fragrance/billie-eilish-eilish-no-2-perfume/
 https://scentdealsdaily.com/fragrance/jean-paul-gaultier-ultra-male-cologne/
 https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-elixir-cologne/
 https://scentdealsdaily.com/fragrance/burberry-touch-cologne/
-https://scentdealsdaily.com/fragrance/versace-bright-crystal-absolu-perfume/
 https://scentdealsdaily.com/fragrance/calvin-klein-ck-everyone/
+https://scentdealsdaily.com/fragrance/versace-bright-crystal-absolu-perfume/
 https://scentdealsdaily.com/fragrance/prada-paradoxe-perfume/
 https://scentdealsdaily.com/fragrance/valentino-donna-born-in-roma-perfume/
 https://scentdealsdaily.com/fragrance/giorgio-armani-si-passione-perfume/
@@ -185,9 +185,9 @@ https://scentdealsdaily.com/fragrance/burberry-hero-cologne/
 https://scentdealsdaily.com/fragrance/prada-luna-rossa-ocean-cologne/
 https://scentdealsdaily.com/fragrance/versace-versace-pour-homme-cologne/
 https://scentdealsdaily.com/fragrance/carolina-herrera-bad-boy-cologne/
-https://scentdealsdaily.com/fragrance/azzaro-wanted-cologne/
 https://scentdealsdaily.com/fragrance/paco-rabanne-olympea-perfume/
 https://scentdealsdaily.com/fragrance/coach-coach-cologne/
+https://scentdealsdaily.com/fragrance/azzaro-wanted-cologne/
 https://scentdealsdaily.com/fragrance/yves-saint-laurent-y-intense-cologne/
 https://scentdealsdaily.com/fragrance/yves-saint-laurent-libre-perfume/
 https://scentdealsdaily.com/fragrance/paco-rabanne-1-million-lucky-cologne-6-7-oz/

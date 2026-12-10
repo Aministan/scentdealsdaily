@@ -14,7 +14,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PATH = os.path.join(ROOT, "data", "price-history.json")
 CAP_DAYS = 400
-MERCHANTS = ("FragranceShop", "Perfumania", "FragranceNet")
+MERCHANTS = ("FragranceShop", "Perfumania", "FragranceNet", "eCosmetics")
 try:
     from zoneinfo import ZoneInfo
     ET = ZoneInfo("America/New_York")

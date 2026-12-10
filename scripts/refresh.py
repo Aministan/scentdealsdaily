@@ -326,6 +326,11 @@ def main():
         print(f"multi-retailer skipped: {exc}", file=sys.stderr)
     deals=[d for d in deals if (d.get("pct_off") or 0)>=15]
     deals.sort(key=lambda d:-d["pct_off"])
+    try:
+        import ecosmetics
+        ecosmetics.attach(deals)
+    except Exception as exc:
+        print(f"ecosmetics skipped: {exc}", file=sys.stderr)
     sku_n=links.attach_image_skus(deals)+links.attach_image_skus(gifts)+links.attach_image_skus(dupes)
     if sku_n:
         print(f"image sku: {sku_n} rows tagged from an fs###### photo", file=sys.stderr)
