@@ -11826,6 +11826,18 @@
   "date": "2026-12-09"
  },
  {
+  "sku": "FS1191403",
+  "merchant": "FragranceShop",
+  "price": 122.95,
+  "date": "2026-12-10"
+ },
+ {
+  "sku": "FS1191403",
+  "merchant": "Perfumania",
+  "price": 132.95,
+  "date": "2026-12-10"
+ },
+ {
   "sku": "FS1191489",
   "merchant": "FragranceShop",
   "price": 54.95,
