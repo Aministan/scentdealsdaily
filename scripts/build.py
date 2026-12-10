@@ -3707,16 +3707,28 @@ def kept_fragrance_parts(d):
     full=fullname(d)
     short=_kept_desc_name(d)
     title=fit([f"Check Today's Price: {_kept_label(d)}", f"{_kept_label(d)}: Check Today's Price", _kept_label(d)])
+    if d.get("id")=="fs-ch-good-girl-blush-edp-2-7":
+        title=fit([
+            "Good Girl Blush Sale: Check Today's Price",
+            "Good Girl Blush Deals: Check Today's Price",
+            title,
+        ])
     when=checked_dt(d.get("checked"))
     old=when is not None and (_FRESH_NOW-when).total_seconds()/3600.0>FRESH_HIDE_H
     size_bit=sz(d.get("size") or "")
     h1=" ".join(bit for bit in (full, size_bit) if bit)
     if old:
         when_day=checked_date(d.get("checked"))
-        desc=fit([
+        desc_cands=[
             f"{short} was last checked {when_day}. That price is not listed. Open the store page for today's price.",
             f"{short} last checked {when_day}. Check the store page for today's price.",
-        ],160)
+        ]
+        if d.get("id")=="fs-ch-good-girl-blush-edp-2-7":
+            desc_cands=[
+                f"Good Girl Blush sale: last checked {when_day}. That price is not listed. Open the store for Good Girl deals.",
+                f"Good Girl deals: Blush was last checked {when_day}. Check the store page for today's price.",
+            ]+desc_cands
+        desc=fit(desc_cands,160)
         faqs=[(f"Why is there no price for {short}?",
             f"The last check was {when_day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.")]
         note=f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
