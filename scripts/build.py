@@ -1028,8 +1028,11 @@ def _config_roundup(raw):
     lead=raw.get("lead_id")
     have={d.get("id") for d in items}
     if lead and lead not in have:
-        print(f"SKIP /best/{slug_s}/: lead {lead} left the price check")
-        return None
+        if raw.get("lead_soft"):
+            print(f"/best/{slug_s}/: lead {lead} left the price check; another priced bottle leads")
+        else:
+            print(f"SKIP /best/{slug_s}/: lead {lead} left the price check")
+            return None
     if len(items)<3:
         return None
     notes={i["id"]: i["notes"] for i in (raw.get("items") or []) if isinstance(i, dict) and i.get("id") and i.get("notes")}
@@ -1246,6 +1249,19 @@ def bestchips(): return ("<section class='box'><h2 style='margin-top:0'>Shop by 
     +"".join(f"<a href='{PREFIX}/best/{r['slug']}/'>{e(r['title'])}</a>" for r in ROUNDUPS)
     +"".join(f"<a href='{PREFIX}/dupes/{h['slug']}/'>{e(h['title'])}</a>" for h in HUBS)
     +"".join(f"<a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}</a>" for v in VS)+"</div></section>") if (ROUNDUPS or HUBS or VS) else ""
+# Evergreen occasion lists. A slug is linked only after that roundup still has enough priced bottles.
+OCCASION_PAGES=(
+    ("winter-colognes-under-100", "Winter colognes under $100"),
+    ("office-colognes-under-100", "Office colognes under $100"),
+    ("date-night-colognes-under-100", "Date-night colognes under $100"),
+    ("long-lasting-colognes-under-100", "Long-lasting colognes under $100"),
+    ("compliment-getting-colognes-under-100", "Compliment-getting colognes under $100"),
+)
+def occasion_chips():
+    built={r["slug"] for r in ROUNDUPS}
+    bits=[f"<a href='{PREFIX}/best/{slug}/'>{e(label)}</a>" for slug, label in OCCASION_PAGES if slug in built]
+    if not bits: return ""
+    return "<p class='chips' id='occasion-colognes'>"+"".join(bits)+"</p>"
 # New holiday landings lead the chip row. A guide that missed its bottle minimum is already gone.
 _NOV23_GIFTS=(
     "la-vie-est-belle-black-friday-deal",
@@ -2200,6 +2216,7 @@ page("index.html",_home_title,
  f"<h1>{e(_home_h1)}</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
  +lead_offer(deals, prefer=proven_bottle(deals))
+ +occasion_chips()
  +proven_picks_html()
  +proven_deal_links_html()
  +selling_now_html()
@@ -2505,6 +2522,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
       gdesc,
       f"<h1>{h1_text}</h1><p class='sub'>Prices checked {e(when)}.{sub_links}</p>"
       +lead_offer(ds, prefer=hub_lead)
+      +(occasion_chips() if g=="men" else "")
       +(proven_picks_html() if g=="men" else "")
       +"<!--proven-also-->"
       +fold_html
@@ -3363,7 +3381,8 @@ def proven_help(d):
     size_p=(f"This bottle is {sz(d.get('size') or '')} {d.get('type') or 'fragrance'} at ${d['price']:.2f}.")
     if copy.get("size_note"):
         size_p+=" "+copy["size_note"]
-    chips=_present_chips(copy["links"])
+    occasion=[(f"/best/{slug}/", label) for slug, label in OCCASION_PAGES if any(r["slug"]==slug and d in r["items"] for r in ROUNDUPS)]
+    chips=_present_chips(tuple(copy["links"])+tuple(occasion))
     html=(f"<section class='box'><h2 style='margin-top:0'>Size and concentration</h2><p>{e(size_p)}</p>"
           f"<h2>How it smells</h2><p>{e(copy['smell'])}</p><p>{e(copy['occasion'])}</p>"
           +(f"<p class='chips'>{chips}</p>" if chips else "")+"</section>")
@@ -3398,19 +3417,54 @@ _SALE_H2={
     "fs-lancome-la-vie-est-belle-edp-3-4": "La Vie Est Belle sale, 3.4 oz",
     "lancome-la-vie-est-belle-perfume-eau-de-parfum-for-women": "La Vie Est Belle sale",
 }
+# Rising search wording from Dec 10, 2026 demand: "deals" and "sale". The price stays the checked price.
+_SEARCH_TITLE={
+    "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 3.4 oz Deals: {P}",
+    "fs-jpg-le-male-elixir-parfum-4-2": "Buy Le Male Elixir Deals: {P}",
+    "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense Deals: {P}",
+    "fs-ch-good-girl-blush-edp-2-7": "Buy Good Girl Blush Sale: {P}",
+    "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz Deals: {P}",
+    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male Deals: {P}",
+}
+_SEARCH_H1={
+    "fs-azzaro-most-wanted-parfum-3-4": "Most Wanted Parfum 3.4 oz Deals: {P}",
+    "fs-jpg-le-male-elixir-parfum-4-2": "Le Male Elixir Deals: {P}",
+    "fs-azzaro-most-wanted-intense-edp-3-4": "Most Wanted Intense Deals: {P}",
+    "fs-ch-good-girl-blush-edp-2-7": "Good Girl Blush Sale: {P}",
+    "fs-ysl-black-opium-edp-3-0": "Black Opium 3.0 oz Deals: {P}",
+    "fs-jpg-ultra-male-edt-4-2": "Ultra Male Deals: {P}",
+}
+_SEARCH_META={
+    "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 3.4 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "fs-jpg-le-male-elixir-parfum-4-2": "Buy Le Male Elixir deals for Christmas 2026 at {P}, {pct}% off at {retailer}. Prices checked {when}.",
+    "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "fs-ch-good-girl-blush-edp-2-7": "Buy the Good Girl Blush sale for {P} at {retailer}. Good Girl deals, prices checked {when}.",
+    "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male deals for Christmas 2026 at {P}, {pct}% off at {retailer}. Prices checked {when}.",
+}
+def _sized(label, size):
+    """Add the size once. Labels that already name the size stay as they are."""
+    size=(size or "").strip()
+    if size and size.lower() not in (label or "").lower():
+        return f"{label} {size}".strip()
+    return label
 def seller_h1(d):
     Z=sz(d.get("size") or "")
     P=f"${d['price']:.2f}"
     label=seller_label(d)
-    cands=[f"{label} {Z}: {P}", f"{label}: {P}", label]
+    sized=_sized(label, Z)
+    cands=[f"{sized}: {P}", f"{label}: {P}", label]
     phrase=_SALE_PHRASE.get(d.get("id"))
     if phrase:
         cands=[f"{phrase} Deal: {P}", f"Buy {phrase} Deal: {P}"]+cands
     if d.get("id") in PROVEN_IDS:
-        cands=[f"{label} {Z} Deal: {P}", f"{label} Deal: {P}"]+cands
+        cands=[f"{sized} Deal: {P}", f"{label} Deal: {P}"]+cands
     if holiday_gift_on() and seller_line(d)=="le-male":
         short_h1=label.replace(" Cologne","").replace(" Perfume","")
         cands=[f"{short_h1} Christmas Gift: {P}", f"{short_h1} December 2026: {P}"]+cands
+    search=_SEARCH_H1.get(d.get("id"))
+    if search:
+        cands=[search.format(P=P)]+cands
     return fit(cands)
 def seller_title_meta(d):
     """Price-led title and meta for a bottle that has sold, or its closest sibling."""
@@ -3421,7 +3475,11 @@ def seller_title_meta(d):
     when=f"{upd:%b %-d, %Y}"
     pct=d.get("pct_off") or 0
     proven=d.get("id") in PROVEN_IDS
+    sized=_sized(label, Z)
     title_cands=[]
+    search=_SEARCH_TITLE.get(d.get("id"))
+    if search:
+        title_cands.append(search.format(P=P))
     phrase=_SALE_PHRASE.get(d.get("id"))
     if phrase:
         title_cands.append(f"Buy {phrase} Deal: {P}")
@@ -3438,7 +3496,7 @@ def seller_title_meta(d):
         )
     if proven:
         title_cands += (
-            f"Buy {label} {Z} Deal: {P}",
+            f"Buy {sized} Deal: {P}",
             f"Buy {label} Deal: {P}",
         )
     title_cands += (
@@ -3451,6 +3509,9 @@ def seller_title_meta(d):
     if not title:
         raise SystemExit(f"{d.get('id')}: seller title does not fit")
     meta_cands=[]
+    search_meta=_SEARCH_META.get(d.get("id"))
+    if search_meta:
+        meta_cands.append(search_meta.format(P=P, retailer=d["retailer"], pct=pct, when=when))
     if phrase:
         meta_cands += (
             f"Buy the {phrase} for {P} at {d['retailer']}. Prices checked {when}.",
@@ -3661,10 +3722,21 @@ def kept_fragrance_parts(d):
         note=f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
         lead="<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
     else:
-        desc=fit([
+        desc_cands=[
             f"{short} is not in today's price check, so this page did not list a price. Open the store page for today's price.",
             f"{short} did not list a price. Check the store page for today's price.",
-        ],160)
+        ]
+        if d.get("id")=="fs-ch-good-girl-blush-edp-2-7":
+            title=fit([
+                "Good Girl Blush Sale: Check Today's Price",
+                "Good Girl Blush Deals: Check Today's Price",
+                f"Check Today's Price: {_kept_label(d)}",
+            ])
+            desc_cands=[
+                "Good Girl Blush sale: this page did not list a price. It is not in today's check. Open the store for Good Girl deals.",
+                "Good Girl deals: Good Girl Blush did not list a price today. Open the store page for today's price.",
+            ]+desc_cands
+        desc=fit(desc_cands,160)
         faqs=[(f"Why is there no price for {short}?",
             "This bottle is not in today's price check, so this page did not list a price. The store page has today's price.")]
         note=f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}</p>" if when else ""
@@ -4149,6 +4221,9 @@ for r in ROUNDUPS:
         link_html=("<p class='chips'>"+"".join(chips)+"</p>") if chips else ""
     lead_html=""
     lead_row=next((d for d in ds if d.get("id")==r.get("lead_id")), None) if r.get("lead_id") else None
+    if lead_row is None and r.get("lead_soft"):
+        live={d.get("id") for d in ds}
+        lead_row=next((d for d in r["items"] if d.get("id") in live), None)
     if lead_row:
         lead_others=[d for d in ds if d is not lead_row]
         also_rows=[]
@@ -10059,10 +10134,60 @@ def audit_keyword_pages():
             raise SystemExit(f"{rel}: the photo is above the Buy button")
         if ">Size and concentration</h2>" not in text or ">How it smells</h2>" not in text:
             raise SystemExit(f"{rel}: missing the size or smell section")
-        if "Deal:" not in html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1)):
-            raise SystemExit(f"{rel}: title does not say Deal")
+        plain_title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
+        if "Deal" not in plain_title and "Sale" not in plain_title:
+            raise SystemExit(f"{rel}: title does not say Deal or Sale")
         print(f"{rel}: keyword section above the FAQ, Buy button above the photo")
 audit_keyword_pages()
+def audit_occasion_pages():
+    """RM-12 occasion roundups. A page that lost its bottles is skipped. A page that built must stay valid."""
+    sm=open(f"{OUT}/sitemap.xml", encoding="utf-8").read()
+    llms=open(f"{OUT}/llms.txt", encoding="utf-8").read()
+    home=open(f"{OUT}/index.html", encoding="utf-8").read()
+    men=_read_built("men/index.html") or ""
+    built=0
+    for slug, _label in OCCASION_PAGES:
+        rel=f"best/{slug}/index.html"
+        text=_read_built(rel)
+        if text is None:
+            print(f"{rel}: not built today, skipped")
+            continue
+        title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
+        desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
+        if len(title)>60:
+            raise SystemExit(f"{rel}: title is {len(title)} chars ({title})")
+        if not (70<=len(desc)<=160):
+            raise SystemExit(f"{rel}: meta is {len(desc)} chars ({desc})")
+        loc=f"{BASE}{PREFIX}/best/{slug}/"
+        if f"<loc>{loc}</loc>" not in sm or loc not in llms:
+            raise SystemExit(f"{loc} missing from sitemap or llms.txt")
+        canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+        if not canon or canon.group(1)!=loc:
+            raise SystemExit(f"{rel}: canonical is not {loc}")
+        if "google-site-verification" not in text or text.count("google-site-verification")<2:
+            raise SystemExit(f"{rel}: missing a Google site-verification tag")
+        lead=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
+        if not lead or "Buy at " not in lead.group(1) or "$" not in lead.group(1):
+            raise SystemExit(f"{rel}: missing the lead price and Buy button")
+        if text.find("lead-offer")>text.find("<table>"):
+            raise SystemExit(f"{rel}: the Buy button is below the price table")
+        for kind in ("ItemList", "FAQPage", "Offer"):
+            if kind not in text:
+                raise SystemExit(f"{rel}: missing {kind}")
+        if "How we pick:" not in text:
+            raise SystemExit(f"{rel}: missing the selection rule")
+        href=f"{PREFIX}/best/{slug}/"
+        if href not in home:
+            raise SystemExit(f"homepage does not link {href}")
+        if href not in men:
+            raise SystemExit(f"/men/ does not link {href}")
+        built+=1
+        print(f"{rel}: {title} ({len(title)}) / meta {len(desc)}")
+    if built and built<3:
+        print(f"occasion pages: only {built} built")
+    else:
+        print(f"occasion pages: {built} built")
+audit_occasion_pages()
 def audit_bf_ctr_pages():
     """Search pages that already get impressions: Black Friday titles, one lead Buy, price order."""
     when=f"{upd:%b %-d, %Y}"

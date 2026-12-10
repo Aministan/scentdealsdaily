@@ -1,5 +1,28 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-10 (Thu) — five occasion cologne lists, seller titles
+
+**Refresh status:** data/deals.json is stamped 2026-12-10T14:50:27Z. This pass did not edit prices and did not edit data/deals.json. eCosmetics matching and video rendering were left alone. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.
+
+**Muse result:** No deal merge. muse_deals.json is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same file as Dec 4, Dec 6, and Dec 7. Every date_checked is 2026-10-15, older than 72 hours. No row has a compare-at price, so none is a verified 15% discount. No row is an approved buy merchant (FragranceShop, Perfumania, FragranceNet, eCosmetics). Skipped: 32 Ulta, 13 eBay, 9 Nordstrom Rack, 1 Sephora, 1 Walmart. No request was made to those URLs. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**RM-12.** Five /best/ pages, same roundup template as the other guides. A missing id is skipped. If the lead bottle is gone, the next bottle still on the list leads and the page still builds. Fewer than three priced bottles skips that page instead of failing the build. Each page states the selection rule, has a lead price and Buy button above the fold, ItemList with Product and Offer, and FAQPage. Notes are lines already stored in the repo. Canonicals are https://scentdealsdaily.com. Linked from the homepage, /men/, the budget-and-scent chip row, and the deal pages of the bottles on the list.
+- /best/winter-colognes-under-100/: 11 men's bottles, $20.95–$96.95. Vanilla, tonka, toffee, cedar, sandalwood, amber, or wood in the stored notes, which the vanilla and woody pages already treat as cooler-weather scents. Lead is Le Male Elixir at $96.95, FragranceShop. Le Male Le Parfum is not in this check, so it is not priced. Title: "Winter Cologne Deals Christmas 2026: 11 Picks From $20.95" (57).
+- /best/office-colognes-under-100/: 10 men's bottles, $23.95–$95.95. Citrus, aquatic, green, or marine notes, the office rule already on the fresh-citrus page. Lead is Acqua di Gio Profondo 3.3 oz at $95.95. The 6.7 oz is $128.95, so the $100 cap leaves it off. CK Free stays off because the stored copy calls it an evening scent. Title: "Office Cologne Deals Christmas 2026: 10 Picks From $23.95" (57).
+- /best/date-night-colognes-under-100/: 10 men's bottles, $20.95–$96.95. A stored "evening" line, or vanilla, tonka, or toffee, which the vanilla page already calls date-night notes. Lead is Le Male Elixir at $96.95. Intense is off this page because the stored copy does not give it a note line. Title: "Date-Night Cologne Deals 2026: 10 Picks From $20.95" (51).
+- /best/long-lasting-colognes-under-100/: 8 men's eaux de parfum and parfums, $45.95–$96.95. Concentration only. No wear time is stored. Lead is Le Male Elixir at $96.95. Ultra Male is eau de toilette and stays off. Wanted by Night and Bottled No. 6 stay off for the same listing conflicts as the older long-lasting page. Sauvage Elixir is $162.95, so the cap leaves it off. Title: "Long-Lasting Cologne Deals 2026: 8 Picks From $45.95" (52).
+- /best/compliment-getting-colognes-under-100/: 9 men's bottles with orders in winners.json, $54.95–$96.95. The order file is the only signal. The page does not claim a compliment count, a rating, or a review. Le Male Le Parfum has the most orders and is not in this check, so the lead is Le Male Elixir at $96.95. Profondo 6.7 oz has orders and is over $100, so it is off. Title: "Compliment Cologne Deals 2026: 9 Picks From $54.95" (50).
+
+**Conversion.** On a 390px-wide viewport the checked price and Buy button sit above the large product photo, and the button is on screen without scrolling, for Most Wanted Parfum 3.4 oz, Le Male Elixir, Most Wanted Intense, Black Opium 3.0 oz, and Ultra Male. Good Girl Blush is not in this price check (last checked Dec 7, 2026), so that page does not invent a price or a Buy button. The plain FragranceShop product URL is the "Check today's price" link. Titles now use the rising "deals" and "sale" wording and no longer repeat the size: "Buy Most Wanted Parfum 3.4 oz Deals: $67.95", "Buy Le Male Elixir Deals: $96.95", "Buy Most Wanted Intense Deals: $66.95", "Buy Black Opium 3.0 oz Deals: $102.95", "Buy Ultra Male Deals: $75.95". Blush's title, with no price, is "Good Girl Blush Sale: Check Today's Price".
+
+**Missing SKU.** A second build with Le Male Elixir, Most Wanted Parfum 3.4 oz, Most Wanted Intense, and Profondo 3.3 oz removed from deals.json exited 0. All five occasion pages stayed up and led with another bottle still on the list. The file was restored and the full build was run again.
+
+**Checks:** local build on the 2026-12-10T14:50:27Z deals file exited 0. Sitemap 341 URLs. The five new URLs are in sitemap.xml and llms.txt. JSON-LD parsed. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. data/deals.json was not edited. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. This pass does not send a separate ping before that run.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-07 (Mon) — Most Wanted, 1 Million Lucky, Dylan Blue Pour Femme, store comparison
 
 **Refresh status:** origin/main at the start of this pass was f8014db9 "daily refresh". data/deals.json is stamped 2026-12-07T01:19:18Z. This pass did not edit prices and did not edit data/deals.json. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.
