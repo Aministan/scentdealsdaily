@@ -1,0 +1,20 @@
+{
+  "updated": "2026-12-10T19:05:24Z",
+  "feed_updated": "2026-12-10T16:57:06Z",
+  "max_age_hours": 48,
+  "rerender": "ran",
+  "stale": [
+    {
+      "file": "le-male-le-parfum-newformat.mp4",
+      "path": "site/media/videos/le-male-le-parfum-newformat.mp4",
+      "sku": "FS191154",
+      "deal_id": "fs-jpg-le-male-le-parfum-4-2",
+      "store": "FragranceShop",
+      "baked_price": 98.95,
+      "feed_price": null,
+      "feed_store": null,
+      "feed_checked": null,
+      "reason": "no current feed price within 48h"
+    }
+  ]
+}
