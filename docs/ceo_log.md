@@ -1,5 +1,40 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-10 (Thu) — HottPerfume
+
+**Refresh status:** data/deals.json in this commit still carries the 2026-12-10T16:57:06Z check, with HottPerfume rows attached on top. The catalog is data/hottperfume.json, checked 2026-12-10T18:28:00Z (pulled about 1:16–1:28 PM ET). Video rendering was not touched. The push triggers daily-refresh, which rebuilds prices, pings IndexNow from the sitemap, and deploys Pages.
+
+**Store.** HottPerfume, Awin advertiser 87957, publisher 3128392, commission 12.5%. The buy button moves there when that price is equal to or lower than every other live store price on the same sealed bottle and size. A higher price is only an "also at" row. The suggested retail price in the file is not shown as a was price. Open-box rows and Versace Bright Crystal, including Absolu, are skipped. A catalog older than three days is not attached. A missing row leaves the page on the other store, or on the no-price page if that was the only price.
+
+**Matches.** 31 bottles matched on brand, name, concentration, and size. 17 of those are now the buy button. La Vie Est Belle eau de toilette did not match the eau de parfum. Le Male Elixir ($109.99 vs FragranceShop $96.95) and Ultra Male ($84.99 vs FragranceShop $75.95) matched and stayed as comparison rows.
+
+**Buy button moved to HottPerfume:**
+- Cool Water 4.2 oz, $39.99, was FragranceNet $39.99
+- Happy 3.4 oz, $48.99, was FragranceNet $57.99
+- Dylan Blue Pour Femme 3.4 oz, $49.99, was FragranceShop $65.95
+- CK One 6.7 oz, $49.99, was FragranceNet $50.99
+- L'Homme 3.3 oz, $59.99, was FragranceShop $89.95
+- Light Blue 3.3 oz, $49.95, was FragranceNet $91.99
+- Touch for men 3.3 oz, $49.99, was FragranceNet $64.99
+- Donna Born In Roma 1.7 oz, $89.99, was FragranceShop $94.95
+- Poeme 3.4 oz, $69.99, was Perfumania $83.95
+- Armani Code 4.2 oz, $59.99, was FragranceShop $70.95
+- Acqua di Gio eau de toilette 3.4 oz, $59.99, was FragranceShop $67.95
+- Libre 3.0 oz, $94.99, was FragranceShop $122.95
+- Invictus 3.4 oz, $54.99, was FragranceShop $63.95
+- Black Opium 1.6 oz, $79.99, was FragranceShop $84.95
+- Good Girl 2.7 oz, $89.99, was FragranceShop $93.95
+- J'adore 3.4 oz, $79.99, was FragranceShop $128.95
+- Sauvage Elixir 2.0 oz, $129.99, was FragranceShop $162.95
+
+**Pages that had no price:** Sauvage eau de parfum 3.4 oz $124.99, Good Girl Blush 2.7 oz $99.99, Uomo Born In Roma Intense 3.4 oz $109.99, and Peace Love & Juicy Couture 3.4 oz $52.99 now have a HottPerfume price and Buy button. Prada Luna Rossa 3.4 oz $114.99 was the same kind of page and was priced too. The Carbon bottle was not used for that page.
+
+**Checks:** local build exited 0. Affiliate hrefs were checked as strings only. No request was made to an Awin, CJ, Rakuten, or /go URL. HottPerfume public pages were read only while writing the refresh parser (sitemap, one product page, one size-price request).
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. This pass does not send a separate ping before that run.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-10 (Thu) — five occasion cologne lists, seller titles
 
 **Refresh status:** data/deals.json is stamped 2026-12-10T14:50:27Z. This pass did not edit prices and did not edit data/deals.json. eCosmetics matching and video rendering were left alone. The push triggers daily-refresh, which owns the next price check and the IndexNow ping of the sitemap.

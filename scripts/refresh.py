@@ -331,6 +331,16 @@ def main():
         ecosmetics.attach(deals)
     except Exception as exc:
         print(f"ecosmetics skipped: {exc}", file=sys.stderr)
+    try:
+        import hottperfume_refresh
+        hottperfume_refresh.update()
+    except Exception as exc:
+        print(f"hottperfume refresh skipped: {exc}", file=sys.stderr)
+    try:
+        import hottperfume
+        hottperfume.attach(deals)
+    except Exception as exc:
+        print(f"hottperfume skipped: {exc}", file=sys.stderr)
     sku_n=links.attach_image_skus(deals)+links.attach_image_skus(gifts)+links.attach_image_skus(dupes)
     if sku_n:
         print(f"image sku: {sku_n} rows tagged from an fs###### photo", file=sys.stderr)

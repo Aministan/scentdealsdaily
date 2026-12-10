@@ -87,6 +87,10 @@ def is_ecosmetics(url):
     if not isinstance(url,str) or not url: return False
     h=_host(url)
     return h=="ecosmetics.com" or h.endswith(".ecosmetics.com")
+def is_hottperfume(url):
+    if not isinstance(url,str) or not url: return False
+    h=_host(url)
+    return h=="hottperfume.com" or h.endswith(".hottperfume.com")
 def is_rakuten(url):
     if not isinstance(url,str) or not url: return False
     h=_host(url)
@@ -95,7 +99,7 @@ def is_cj(url):
     """Any CJ click URL for this publisher (click-101905413-<adid>), whatever the domain or ad id."""
     return isinstance(url,str) and "click-101905413-" in url
 def is_affiliate(url):
-    return is_perfumania(url) or is_fragranceshop(url) or is_fragrancenet(url) or is_ecosmetics(url) or is_cj(url) or is_rakuten(url)
+    return is_perfumania(url) or is_fragranceshop(url) or is_fragrancenet(url) or is_ecosmetics(url) or is_hottperfume(url) or is_cj(url) or is_rakuten(url)
 # Page context for the CJ shopper id. Set with use_sid() before a page's HTML is built.
 CTX={"type":"site","slug":""}
 def _sid_part(s):
@@ -186,6 +190,11 @@ def affiliate_url(url, placement="link", product=""):
         import ecosmetics
         click=ecosmetics.click_for(url)
         if click: return add_sid(click, sid)
+        return url
+    if is_hottperfume(url):
+        import hottperfume
+        click=hottperfume.click_for(url)
+        if click: return click
         return url
     if is_rakuten(url): return url
     if is_fragrancenet(url):
@@ -733,7 +742,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
 {social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
 <header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a>{cm_nav}<a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
-<main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, and eCosmetics. Men's gift pages may also include a sponsored Simpletics link.</p>
+<main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
@@ -905,7 +914,7 @@ def card(d,eager=False):
 <div>{off_html}{sold}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
-<div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else '"was" = retailer\'s listed compare-at price'}</div>
+<div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else ('a crossed-out price is the compare-at already stored for this bottle, not a HottPerfume price' if d.get('retailer')=='HottPerfume' else '"was" = retailer\'s listed compare-at price')}</div>
 {freshness_note_html(d.get('checked'))}
 {also_line(d)}
 {ext_a(d['url'], f"Buy at {e(d.get('retailer') or '')}", cls="btn", placement="grid", product=frag_slug(d))}</article>"""
@@ -1003,6 +1012,8 @@ for _g in D.get("gifts") or []:
         record_row("gift", _g.get("id") or _g.get("name") or "gift", _g.get("checked"))
 import ecosmetics
 ecosmetics.attach(deals)
+import hottperfume
+hottperfume.attach(deals)
 _merchant_moves=merchants.apply_rows(deals)+merchants.apply_rows(D.get("dupes") or [])
 ecosmetics.finish(deals)
 with open(f"{ROOT}/data/deals.json","w", encoding="utf-8") as _deal_file:
@@ -1381,12 +1392,28 @@ def lead_offer(rows, week_row=None, prefer=None):
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}</div>")
+def fs_row(d):
+    """FragranceShop price for this bottle. The buy button may already be another store."""
+    if not isinstance(d, dict) or d.get("in_stock") is False:
+        return None
+    if d.get("retailer")=="FragranceShop" and d.get("url"):
+        price=d.get("price")
+        if isinstance(price,(int,float)) and not isinstance(price,bool) and price>0 and price_is_current(d.get("checked")):
+            return {"price":float(price),"url":d["url"],"checked":d.get("checked")}
+    for c in d.get("comps") or []:
+        if not isinstance(c, dict) or c.get("retailer")!="FragranceShop" or not c.get("url"):
+            continue
+        price=c.get("price")
+        if isinstance(price,bool) or not isinstance(price,(int,float)) or price<=0:
+            continue
+        checked=c.get("checked") or d.get("checked")
+        if not price_is_current(checked):
+            continue
+        return {"price":float(price),"url":c["url"],"checked":checked}
+    return None
 def fs_fold_ok(d):
-    """A sealed FragranceShop bottle with a current checked price. Sets, testers, and decants stay out."""
-    if not price_is_current(d.get("checked")): return False
-    if d.get("retailer")!="FragranceShop" or d.get("in_stock") is False: return False
-    if isinstance(d.get("price"), bool) or not isinstance(d.get("price"), (int, float)): return False
-    if not d.get("url"): return False
+    """A sealed bottle that still has a current FragranceShop price. Sets, testers, and decants stay out."""
+    if fs_row(d) is None: return False
     blob=" ".join(str(d.get(k) or "") for k in ("name","type","size","url")).lower()
     if re.search(r"\b(tester|testers|decant|decants)\b", blob): return False
     if "gift set" in blob or "coffret" in blob: return False
@@ -1450,14 +1477,15 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
     if len(picks)<3: return ""
     bits=[]
     for d in picks:
+        offer=fs_row(d) or d
         size=sz(d.get("size") or "")
         size_bit=f" · {e(size)}" if size else ""
         thumb=bottle_thumb(d, False)
         bits.append(
             f"{_price_card_open('fold-deal', thumb)}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span> <span class='meta'>at FragranceShop</span>{unit_bits(d)}</p>"
-            f"{ext_a(d['url'], 'Buy at FragranceShop →', cls='btn', placement='cta', product=frag_slug(d))}"
+            f"<p class='lead-price'><span class='price'>${float(offer['price']):.2f}</span> <span class='meta'>at FragranceShop</span>{unit_bits(dict(d, price=offer['price']))}</p>"
+            f"{ext_a(offer['url'], 'Buy at FragranceShop →', cls='btn', placement='cta', product=frag_slug(d))}"
             "</div>")
     hub=""
     if any("most wanted" in f"{d.get('brand') or ''} {d.get('name') or ''}".lower() for d in picks):
@@ -1583,7 +1611,7 @@ def reader_favorites_html(genders=None):
     return ("<section class='box' id='reader-favorites'><h2 style='margin-top:0'>Reader favorites</h2>"
             "<p class='meta'>Based on orders through ScentDealsDaily since Oct 2026.</p>"
             "<ol>"+"".join(bits)+"</ol>"+hub+"</section>")
-_SELL_STORES=("FragranceShop","Perfumania","FragranceNet","eCosmetics")
+_SELL_STORES=("FragranceShop","Perfumania","FragranceNet","eCosmetics","HottPerfume")
 _SELL_FOCUS=("FS1191490","FS191152","FS190162")
 _SELL_SKIP=("bright crystal","heavenscent","heaven scent")
 _HISTORY_ROWS=None
@@ -1625,8 +1653,8 @@ def _best_offer(d):
     if not rows and _sellable(d):
         rows.append({"retailer":d["retailer"],"price":round(float(d["price"]), 2),"url":d["url"]})
     if not rows: return None
-    # eCosmetics is the row only when its price is lower, not when it ties.
-    rows.sort(key=lambda c:(c["price"], c["retailer"]=="eCosmetics", c["retailer"]))
+    # HottPerfume wins a tie. eCosmetics does not.
+    rows.sort(key=lambda c:(c["price"], c["retailer"]!="HottPerfume", c["retailer"]=="eCosmetics", c["retailer"]))
     return rows[0]
 def _earlier_same_store(sku, store, current):
     """Most recent checked price at this store that is not today's price. None when the price has not moved."""
@@ -1652,7 +1680,7 @@ def _other_live(d, offer):
         if price<=0: continue
         rows.append({"retailer":store,"price":price})
     if not rows: return None
-    rows.sort(key=lambda c:(c["price"], c["retailer"]=="eCosmetics", c["retailer"]))
+    rows.sort(key=lambda c:(c["price"], c["retailer"]!="HottPerfume", c["retailer"]=="eCosmetics", c["retailer"]))
     return rows[0]
 def _compare_clause(d, offer):
     """One calm comparison: an earlier price at this store, or a live price at another named store."""
@@ -1867,7 +1895,7 @@ def write_winner_gift_pages():
             ("Where does the comparison come from?",
              (clause[0].upper()+clause[1:]+".") if clause else "This page states the checked price and the store. It does not add a second price."),
             ("Do you list testers, decants, or Amazon?",
-             "No. This is a sealed bottle at FragranceShop, Perfumania, FragranceNet, or eCosmetics."),
+             "No. This is a sealed bottle at FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume."),
         ]
         chips=[]
         frag=f"/fragrance/{frag_slug(d)}/"
@@ -2099,7 +2127,7 @@ def fs_sale_banner():
     return f"<p class='bf-banner'><a href='{PREFIX}/black-friday-fragrance-deals/'>FragranceShop Black Friday picks</a></p>"
 def fs_bf_picks(limit=12):
     """Proven FragranceShop sellers, then designer bottles by bestseller rank and percent off."""
-    pool=[d for d in deals if fs_fold_ok(d) and isinstance(d.get("was"), (int, float)) and not isinstance(d.get("was"), bool) and d["was"]>d["price"]]
+    pool=[d for d in deals if d.get("retailer")=="FragranceShop" and fs_fold_ok(d) and isinstance(d.get("was"), (int, float)) and not isinstance(d.get("was"), bool) and d["was"]>d["price"]]
     pinned=_fold_pins(pool, _PROVEN_GRID)
     seen={d.get("id") for d in pinned}
     ranks={}
@@ -2495,7 +2523,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         (f"What is the lowest {noun} price right now?",
          f"The lowest price we checked is ${lo_p:.2f} for {fullname(lo)}{size_bit} at {lo['retailer']}, {lo['pct_off']}% off. {len(ds)} bottles are on this page. Prices checked {upd_h}."),
         (f"Are these {query} authentic?",
-         "Yes. Every bottle is at Perfumania, FragranceShop, FragranceNet, or eCosmetics. We do not list marketplace sellers, testers, or Amazon."),
+         "Yes. Every bottle is at Perfumania, FragranceShop, FragranceNet, eCosmetics, or HottPerfume. We do not list marketplace sellers, testers, or Amazon."),
         ("How often are these prices checked?",
          f"Prices are re-checked daily. This page shows the check from {upd_h}. A deal under 15% off is dropped."),
     ]
@@ -2744,18 +2772,18 @@ page("sponsor/index.html",f"Advertise on {NAME}: Featured Fragrance Deals","Reac
 <p>Contact: <a href="mailto:hello@scentdealsdaily.com">hello@scentdealsdaily.com</a> (pricing on request).</p></div>""")
 page("disclosure/index.html",fit(["Affiliate Disclosure: Commissions at No Extra Cost",f"Affiliate Disclosure | {NAME}"]),"How ScentDealsDaily earns money: retailer affiliate commissions at no extra cost to you and clearly labeled sponsored spots. Deals are always ranked by % off.",
  """<h1>Affiliate disclosure</h1><div class='box'><p>We may earn a commission when you buy through our links, at no extra cost to you.</p>
-<p>Some links on this site are affiliate links, including links to Perfumania, FragranceShop, FragranceNet, and eCosmetics. If you buy through them, we may earn a commission at no extra cost to you. This never changes which deals we list. When the same sealed bottle is in stock at more than one of these stores and the higher price is within 5% of the cheapest, the buy button goes to the higher-commission store. A wider gap keeps the lower price. eCosmetics is the buy button only when its price is lower than every other store on that bottle and size. A higher eCosmetics price is listed beside the others. The other stores are noted beside the button.</p>
+<p>Some links on this site are affiliate links, including links to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. If you buy through them, we may earn a commission at no extra cost to you. This never changes which deals we list. When the same sealed bottle is in stock at more than one of FragranceShop, Perfumania, and FragranceNet and the higher price is within 5% of the cheapest, the buy button goes to the higher-commission store. A wider gap keeps the lower price. eCosmetics is the buy button only when its price is lower than every other store on that bottle and size. A higher eCosmetics price is listed beside the others. HottPerfume pays 12.5%. It is the buy button when its price is equal to or lower than the other stores on that bottle and size. A higher HottPerfume price is listed beside the others. HottPerfume's suggested retail price is not shown as a was price. The other stores are noted beside the button.</p>
 <p>Men's cologne gift pages may include a sponsored link to Simpletics, a men's hair-styling kit (sea salt spray, texture powder, and hair clay). That link is labeled Sponsored. It does not change the fragrance prices.</p>
 <p>As an Amazon Associate we may earn from qualifying purchases (once enrolled). Sponsored placements are always labeled "Sponsored".</p>
 <p>"Was" prices are the retailer's own listed compare-at / retail price at the time we checked. Prices and stock change; always confirm at checkout.</p></div>""")
 page("about/index.html", fit(["About ScentDealsDaily: How Prices Are Checked", "About ScentDealsDaily"]),
  fit([
-    "ScentDealsDaily is an independent deal site. We read prices on Perfumania, FragranceShop, and FragranceNet pages, and from the eCosmetics catalog. Affiliate commissions do not change the price, and we do not invent one.",
+    "ScentDealsDaily is an independent deal site. We read prices on Perfumania, FragranceShop, FragranceNet, and HottPerfume pages, and from the eCosmetics catalog. Affiliate commissions do not change the price, and we do not invent one.",
     "Independent deal site. Prices are read on the retailers' own pages. We may earn an affiliate commission and we do not invent a price.",
  ], 160),
  f"""<h1>About ScentDealsDaily</h1>
 <div class='box'><p>ScentDealsDaily is an independent deal site. We are not a fragrance house and we do not sell the bottles ourselves.</p>
-<p>Each price is read on the retailer's own product page at Perfumania, FragranceShop, or FragranceNet, or from the eCosmetics catalog for a bottle already listed here. If that source does not show a price, we do not invent one, and the bottle is left off the deal list.</p>
+<p>Each price is read on the retailer's own product page at Perfumania, FragranceShop, FragranceNet, or HottPerfume, or from the eCosmetics catalog for a bottle already listed here. If that source does not show a price, we do not invent one, and the bottle is left off the deal list. A HottPerfume catalog older than three days is not shown as a current price.</p>
 <p>Some links are affiliate links. If you buy through one, we may earn a commission at no extra cost to you. That commission does not change the price on the retailer's page, and it does not add a price we did not read there.</p>
 <p>The date on a deal is the last time that price was checked. Stock and prices change. Confirm the amount at checkout.</p>
 <p><a href='{PREFIX}/how-we-check-prices/'>How we check prices</a> names the stores, the daily schedule, the sellers left out, and what the compare-at price means. <a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>FragranceShop, FragranceNet, and Perfumania</a> compares the shipping, returns, and authenticity pages those three stores publish.</p></div>""")
@@ -3568,9 +3596,9 @@ def seller_lead(d):
         week += " <span class='meta'>Cyber Monday is November 30</span>"
     thumb=bottle_thumb(d, True)
     was=d.get("was")
-    was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) else ""
+    was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
     off=d.get("pct_off")
-    off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
+    off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) and d.get("retailer")!="HottPerfume" else ""
     price=_price_of(d)
     price_html=f"${price:.2f}" if price is not None else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
@@ -3754,6 +3782,73 @@ def kept_fragrance_parts(d):
         note=f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}</p>" if when else ""
         lead="<p>This bottle is not in today's price check, so this page did not list a price.</p>"
     return title, desc, h1, note, lead, faqs
+def write_hottperfume_kept(spec, offer):
+    """Price a published page from HottPerfume when no other store has a current row.
+
+    No suggested retail price. A missing offer is not passed here; the caller
+    keeps the no-price page instead.
+    """
+    price=offer.get("price")
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0 or not offer.get("url"):
+        return False
+    if links.is_tracking_url(offer.get("url")) or not is_hottperfume(offer.get("url")):
+        return False
+    row={"id":spec.get("id") or "","brand":spec.get("brand") or "","name":spec.get("name") or "",
+         "size":spec.get("size") or offer.get("size") or "","type":spec.get("type") or "",
+         "gender":spec.get("gender") if spec.get("gender") in ("men","women","unisex") else "",
+         "retailer":"HottPerfume","price":round(float(price),2),"url":offer["url"],
+         "checked":offer.get("checked") or "","in_stock":True}
+    full=fullname(row)
+    short=_kept_label(row)
+    P=f"${row['price']:.2f}"
+    Z=sz(row["size"])
+    when=checked_h(row["checked"])
+    if row["id"]=="fs-ch-good-girl-blush-edp-2-7":
+        title=fit([f"Buy Good Girl Blush Sale: {P}", f"Good Girl Blush Sale: {P}", f"Good Girl Blush: {P}"])
+        desc=fit([
+            f"Good Girl Blush sale: {P} at HottPerfume for {Z}. Sealed bottle, checked {upd:%b %-d, %Y}.",
+            f"Good Girl Blush is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
+        ],160)
+    else:
+        title=fit([f"Buy {short}: {P}", f"{short} {Z}: {P}", f"{short}: {P}", f"{full}: {P}"])
+        desc=fit([
+            f"{full} {Z} is {P} at HottPerfume. Sealed bottle, checked {upd:%b %-d, %Y}.",
+            f"{full} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
+            f"{short} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
+        ],160)
+    h1=" ".join(bit for bit in (full, Z) if bit)
+    faqs=[
+        (f"What does {short} cost?", f"The checked price is {P} for {Z or 'this size'} at HottPerfume. Checked {when}."),
+        (f"Is {short} in stock?", "HottPerfume had this sealed bottle in stock when its product page was checked."),
+        ("Is this a tester or an open-box bottle?", "No. Open-box bottles and testers are left out. This is the sealed retail size."),
+    ]
+    body=(f"<h1>{e(h1)}</h1>"
+          f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
+          +price_unit_note(row)
+          +buy(row["url"], "HottPerfume", spec["slug"])
+          +f"<p>{e(full)} is {P} at HottPerfume. This page does not show a suggested retail price.</p>"
+          +FRAGRANCE_GIFT_MARK
+          +faqhtml(faqs))
+    product_ld={"@context":"https://schema.org","@type":"Product","name":f"{full} {Z}".strip(),
+                "description":product_description(row),
+                "brand":{"@type":"Brand","name":canon(row["brand"]) if row["brand"] else ""},
+                "offers":{"@type":"Offer","price":f"{row['price']:.2f}","priceCurrency":"USD",
+                          "availability":"https://schema.org/InStock","url":row["url"],
+                          "seller":{"@type":"Organization","name":"HottPerfume"},
+                          "priceValidUntil":PRICE_UNTIL,"validFrom":check_day(row["checked"])}}
+    if not product_ld["brand"]["name"]:
+        product_ld.pop("brand")
+    rel=f"fragrance/{spec['slug']}/index.html"
+    use_sid("deal", spec["slug"])
+    kwargs=share_kwargs(row)
+    photo=existing_product_jpg(spec["slug"])
+    if photo:
+        kwargs["image"]=photo
+    kwargs["price"]=row["price"]
+    page(rel, title, desc, body, [itemlist([row], f"{full} {Z}".strip()), product_ld, faqld(faqs)], **kwargs)
+    FRAGRANCE_PAGES.append((rel, row))
+    print(f"hottperfume kept /fragrance/{spec['slug']}/ at {P}")
+    return True
 def write_kept_fragrance_pages():
     """Keep a /fragrance/ URL after its price row leaves the daily check."""
     doc=_load_published_fragrances()
@@ -3762,10 +3857,18 @@ def write_kept_fragrance_pages():
     for d in deals:
         if d.get("brand") and d.get("name"):
             live[frag_slug(d)]=d
+    hp_fills={}
+    try:
+        for spec, offer in hottperfume.page_fills(deals, set(live)):
+            hp_fills[spec["slug"]]=(spec, offer)
+    except Exception as exc:
+        print(f"hottperfume kept pages skipped: {exc}")
     kept=0
     for spec in doc["pages"]:
         slug_s=spec["slug"]
         if slug_s in live: continue
+        if slug_s in hp_fills and write_hottperfume_kept(*hp_fills[slug_s]):
+            continue
         row=_kept_row(spec)
         title, desc, h1, note, lead, faqs=kept_fragrance_parts(row)
         rel=f"fragrance/{slug_s}/index.html"
@@ -3855,19 +3958,36 @@ for d in deals:
         if isinstance(_cprice, bool) or not isinstance(_cprice, (int, float)): continue
         if float(_cprice)+0.009<float(d["price"]):
             _lower.append(c)
-    if _lower:
+    _hp_other=_other_live(d, {"retailer":d.get("retailer"),"price":d.get("price")}) if d.get("retailer")=="HottPerfume" else None
+    if d.get("retailer")=="HottPerfume":
+        if _hp_other:
+            _price_q=f"As of {upd_h}, HottPerfume is ${d['price']:.2f} for {d['size']}. {_hp_other['retailer']} is ${float(_hp_other['price']):.2f}."
+            _sale_a=f"HottPerfume has this size at ${d['price']:.2f}. {_hp_other['retailer']}'s checked price is ${float(_hp_other['price']):.2f}."
+        else:
+            _price_q=f"As of {upd_h}, the checked price is ${d['price']:.2f} for {d['size']} at HottPerfume."
+            _sale_a=f"HottPerfume has this size at ${d['price']:.2f}. Checked {upd_h}."
+    elif _lower:
         _lo=min(_lower, key=lambda c: float(c["price"]))
         _price_q=(f"As of {upd_h}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within 5%, so the higher-commission store is the buy button.")
+        _sale_a=f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."
     else:
         _price_q=f"As of {upd_h}, the lowest price we verified is ${d['price']:.2f} for {d['size']} at {d['retailer']}, {d['pct_off']}% below {('the $%.2f at %s' % (d['was'],d['was_label'])) if d.get('was_label') else ('its listed $%.2f' % d['was'])}."
+        _sale_a=f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."
+    if d.get("retailer")=="HottPerfume":
+        _auth="HottPerfume is the retailer on this price check for the sealed bottle. Marketplace sellers, open-box bottles, and tester listings are left out."
+    elif d.get("retailer")=="eCosmetics":
+        _auth="eCosmetics is the retailer on this price check for the sealed bottle. Marketplace sellers and tester listings are left out."
+    else:
+        _auth=f"{d['retailer']} is a long-established US fragrance chain selling genuine designer brands. We exclude marketplace sellers and tester listings."
     qs=[(f"What is the cheapest price for {full} right now?", _price_q),
-        (f"Is {full} on sale?",f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."),
-        (f"Is the {d['retailer']} {full} authentic?",
-         "eCosmetics is the retailer on this price check for the sealed bottle. Marketplace sellers and tester listings are left out."
-         if d.get("retailer")=="eCosmetics"
-         else f"{d['retailer']} is a long-established US fragrance chain selling genuine designer brands. We exclude marketplace sellers and tester listings."),
+        (f"Is {full} on sale?", _sale_a),
+        (f"Is the {d['retailer']} {full} authentic?", _auth),
         (f"How much does {full} cost per ounce?",
          ((f"At ${d['price']:.2f} for {d['size']} it works out to ${per_oz(d):.2f} per ounce"
+           +(f" (${per_ml(d):.2f} per ml)" if per_ml(d) else "")
+           +f". {CHECKOUT_NOTE}")
+          if per_oz(d) and d.get("retailer")=="HottPerfume"
+          else (f"At ${d['price']:.2f} for {d['size']} it works out to ${per_oz(d):.2f} per ounce"
            +(f" (${per_ml(d):.2f} per ml)" if per_ml(d) else "")
            +f", and you save ${d['was']-d['price']:.2f} versus the ${d['was']:.2f} listed price. {CHECKOUT_NOTE}")
           if per_oz(d) and isinstance(d.get("was"), (int, float)) and not isinstance(d.get("was"), bool)
@@ -3888,9 +4008,9 @@ for d in deals:
           +seller_lead(d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
         was=d.get("was")
-        was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) else ""
+        was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
         off=d.get("pct_off")
-        off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
+        off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) and d.get("retailer")!="HottPerfume" else ""
         price=_price_of(d)
         price_html=f"${price:.2f}" if price is not None else ""
         head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
@@ -3899,15 +4019,23 @@ for d in deals:
       +price_tracking_html(d)
       +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'><img src='{e(hosted_photo(d) or PLACEHOLDER_SRC)}' alt='{e(full)}' width=220 height=220 fetchpriority=high decoding=async style='object-fit:contain'><div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
       +BREVO_FORM
-      +f"<p>{e(full)} is one of today's best {gl} deals: {d['pct_off']}% {('below the '+e(d['was_label'])+' price') if d.get('was_label') else 'off the listed price'}, a {d['type'].lower() or 'fragrance'} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>"
+      +(f"<p>{e(full)} is ${d['price']:.2f} at HottPerfume"
+        +(f". {e(_hp_other['retailer'])} is ${float(_hp_other['price']):.2f} for this size" if _hp_other else "")
+        +f". It is a {e((d.get('type') or 'fragrance').lower())} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>"
+        if d.get("retailer")=="HottPerfume"
+        else f"<p>{e(full)} is one of today's best {gl} deals: {d['pct_off']}% {('below the '+e(d['was_label'])+' price') if d.get('was_label') else 'off the listed price'}, a {d['type'].lower() or 'fragrance'} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>")
       +"".join(f"<p><b>Comparing?</b> <a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}: prices, size and notes side by side</a></p>" for v in vs_of(d))
       +(f"<h2>{e(_SALE_H2[d.get('id')])}</h2><p>The price on this page is ${d['price']:.2f} at {e(d['retailer'])}, checked {e(checked_h(d.get('checked')))}.</p>" if d.get("id") in _SALE_H2 else "")
       +help_html
       +FRAGRANCE_GIFT_MARK
       +faqhtml(qs)+"<h2>Similar deals today</h2><div class='grid'>"+"".join(card(x) for x in others)+"</div>")
     short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full); P=f"${d['price']:.2f}"; Z=sz(d['size'])
-    save=d['was']-d['price']
-    was_bit=(f"{d['pct_off']}% below the ${d['was']:.2f} {d['was_label']} price" if d.get('was_label') else f"{d['pct_off']}% off the ${d['was']:.2f} list price")
+    if d.get("retailer")=="HottPerfume":
+        save=0
+        was_bit=(f"{_hp_other['retailer']} is ${float(_hp_other['price']):.2f} for this size" if _hp_other else "checked at HottPerfume")
+    else:
+        save=d['was']-d['price']
+        was_bit=(f"{d['pct_off']}% below the ${d['was']:.2f} {d['was_label']} price" if d.get('was_label') else f"{d['pct_off']}% off the ${d['was']:.2f} list price")
     if d.get("id")=="stronger-with-you-intensely-cologne-for-men":
         frag_title=holiday_ctr_title([d], [
             "Stronger With You Intensely Black Friday 2026: {price}",
@@ -3918,10 +4046,18 @@ for d in deals:
     elif line:
         frag_title, frag_desc=seller_title_meta(d)
     else:
-        frag_title=fit([f"{full} {Z} Sale: {P} ({d['pct_off']}% Off) – Cheapest Price {upd:%b %Y}",f"{full} {Z} Sale: {P} ({d['pct_off']}% Off)",f"{short} {Z} Sale: {P} ({d['pct_off']}% Off)",f"{short} {Z}: {P} ({d['pct_off']}% Off)",f"{short}: {P} ({d['pct_off']}% Off)",f"{short.replace(canon(d['brand'])+' ','',1).replace(d['brand']+' ','',1)} {Z}: {P} ({d['pct_off']}% Off)"])
-        frag_desc=fit([f"{full} {Z} is {P} at {d['retailer']}, {was_bit} (save ${save:.2f}). Sealed bottle, checked {upd:%b %-d, %Y}.",
-           f"{full} {Z} is {P} at {d['retailer']}, {was_bit}. Sealed, checked {upd:%b %-d, %Y}.",
-           f"{full} {Z} for {P} at {d['retailer']} ({was_bit}). Checked {upd:%b %-d, %Y}."],160)
+        if d.get("retailer")=="HottPerfume":
+            frag_title=fit([f"Buy {short} {Z}: {P}", f"{short} {Z}: {P}", f"{short}: {P}", f"{full}: {P}"])
+            frag_desc=fit([
+                f"{full} {Z} is {P} at HottPerfume. {was_bit}. Sealed bottle, checked {upd:%b %-d, %Y}.",
+                f"{full} {Z} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
+                f"{short} {Z} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
+            ],160)
+        else:
+            frag_title=fit([f"{full} {Z} Sale: {P} ({d['pct_off']}% Off) – Cheapest Price {upd:%b %Y}",f"{full} {Z} Sale: {P} ({d['pct_off']}% Off)",f"{short} {Z} Sale: {P} ({d['pct_off']}% Off)",f"{short} {Z}: {P} ({d['pct_off']}% Off)",f"{short}: {P} ({d['pct_off']}% Off)",f"{short.replace(canon(d['brand'])+' ','',1).replace(d['brand']+' ','',1)} {Z}: {P} ({d['pct_off']}% Off)"])
+            frag_desc=fit([f"{full} {Z} is {P} at {d['retailer']}, {was_bit} (save ${save:.2f}). Sealed bottle, checked {upd:%b %-d, %Y}.",
+               f"{full} {Z} is {P} at {d['retailer']}, {was_bit}. Sealed, checked {upd:%b %-d, %Y}.",
+               f"{full} {Z} for {P} at {d['retailer']} ({was_bit}). Checked {upd:%b %-d, %Y}."],160)
     page(frag_rel, frag_title, frag_desc, body,
       [itemlist([d], f"{full} {sz(d['size'])}"), prod_ld(d, name=f"{full} {d['size']}", brand=d['brand']), faqld(qs)],
       **share_kwargs(d))
@@ -4196,7 +4332,7 @@ for r in ROUNDUPS:
     SC=r['scope']; KW+=[r['title'].lower().replace('best ','best cheap ').replace(' deals',''),r['title'].lower(),f"designer {N} {SC}"]
     others=[x for x in ROUNDUPS if x is not r]
     NT=r.get('notes') or {}
-    rows="".join(f"<tr><td><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a><div class=meta>{e(d['type'] or '')}{(' · '+e(NT[d['id']])) if d['id'] in NT else ''}</div></td><td>{e(d['size'])}</td><td><b>${d['price']:.2f}</b> <span class=was>${d['was']:.2f}</span></td><td>{('$%.2f' % per_oz(d)) if per_oz(d) else '—'}</td><td><span class=badge>-{d['pct_off']}%</span></td><td>{ext_a(d['url'], 'Buy at '+e(d['retailer']), placement='table', product=frag_slug(d))}</td></tr>" for d in ds)
+    rows="".join(f"<tr><td><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a><div class=meta>{e(d['type'] or '')}{(' · '+e(NT[d['id']])) if d['id'] in NT else ''}</div></td><td>{e(d['size'])}</td><td><b>${d['price']:.2f}</b>{'' if d.get('retailer')=='HottPerfume' else ' <span class=was>$%.2f</span>' % d['was']}</td><td>{('$%.2f' % per_oz(d)) if per_oz(d) else '—'}</td><td>{'' if d.get('retailer')=='HottPerfume' else '<span class=badge>-%s%%</span>' % d['pct_off']}</td><td>{ext_a(d['url'], 'Buy at '+e(d['retailer']), placement='table', product=frag_slug(d))}</td></tr>" for d in ds)
     qs=[(f"What is the cheapest {N} deal {SC} today?",f"As of {upd_h}, the lowest verified price is {fullname(cheap)} {cheap['size']} at ${cheap['price']:.2f} from {cheap['retailer']} ({cheap['pct_off']}% off ${cheap['was']:.2f})."),
         (f"Which {N} {SC} is the best value per ounce?",f"{fullname(val)} at ${per_oz(val):.2f} per ounce (${val['price']:.2f} for {val['size']})." if per_oz(val) else f"{fullname(val)} at ${val['price']:.2f}."),
         (f"Which {N} {SC} has the biggest discount?",f"{fullname(big)}: {big['pct_off']}% off, ${big['price']:.2f} versus ${big['was']:.2f} {('at '+big['was_label']) if big.get('was_label') else 'listed compare-at'}."),
@@ -4336,7 +4472,10 @@ for v in VS:
     ma,mb=per_ml(A),per_ml(B)
     cheaper=min((A,B),key=lambda d:d['price']); value=min((A,B),key=lambda d:per_oz(d) or 999); bigger=max((A,B),key=lambda d:d['pct_off'])
     ca,cb=conc(A['type']),conc(B['type'])
-    def cell(d): return f"<b>${d['price']:.2f}</b> <span class=was>${d['was']:.2f}</span> <span class=badge>-{d['pct_off']}%</span>"
+    def cell(d):
+        if d.get("retailer")=="HottPerfume":
+            return f"<b>${d['price']:.2f}</b>"
+        return f"<b>${d['price']:.2f}</b> <span class=was>${d['was']:.2f}</span> <span class=badge>-{d['pct_off']}%</span>"
     def bt(d): return ext_a(d['url'], f"Buy {e(d.get('name') or fullname(d))} at {e(d['retailer'])}", cls="btn", placement="table", product=frag_slug(d))
     rows=(f"<tr><td>Price today</td><td>{cell(A)}</td><td>{cell(B)}</td></tr>"
       f"<tr><td>Size</td><td>{e(sz(A['size']))}</td><td>{e(sz(B['size']))}</td></tr>"
@@ -5002,7 +5141,7 @@ render_seo_gift("perfume-gifts-for-her-under-50","Perfume gifts for her under $5
     ("Are these prices estimated?",
      f"No. Each price is the price we checked at that row's retailer. Checked {upd_h}."),
     ("Do you include testers?",
-     "No. These are sealed bottles at Perfumania, FragranceShop, FragranceNet, or eCosmetics. Testers, decants, and Amazon are left out."),
+     "No. These are sealed bottles at Perfumania, FragranceShop, FragranceNet, eCosmetics, or HottPerfume. Testers, decants, and Amazon are left out."),
   ] if her_under_50 else [
     ("Are there perfume gifts for her under $50 today?",
      "Not in the deals we checked. No women's perfume we priced today is under $50."),
@@ -5049,7 +5188,7 @@ render_seo_gift("stocking-stuffer-minis","Fragrance minis and travel sizes",
   "Travel sprays and minis from 0.3 oz to 1.0 oz for a stocking, lowest price first. A 1.7 oz bottle stays on the other gift guides.",
   mini_picks,([
     ("What counts as a stocking stuffer here?",
-     "A travel spray, mini, or rollerball from about 0.3 oz to 1.0 oz, priced at Perfumania, FragranceShop, FragranceNet, or eCosmetics. Bottles of 1.7 oz and larger stay on the other gift guides."+roller_line),
+     "A travel spray, mini, or rollerball from about 0.3 oz to 1.0 oz, priced at Perfumania, FragranceShop, FragranceNet, eCosmetics, or HottPerfume. Bottles of 1.7 oz and larger stay on the other gift guides."+roller_line),
     ("What is the lowest travel size you checked?",
      f"{fullname(mini_lo)} is ${mini_lo['price']:.2f} for {sz(mini_lo['size'])} at {mini_lo['retailer']}. {len(mini_picks)} travel sizes are on this page, from ${mini_lo['price']:.2f} to ${max(d['price'] for d in mini_picks):.2f}."),
     ("Are these prices estimated?",
@@ -5411,7 +5550,7 @@ for spec in GIFT_GUIDES:
         faqs.append(("Are these prices estimated?",
             f"No. Every price is copied from a deal we checked. Checked {upd_h}. We do not invent a price."))
         faqs.append(("Do you list testers, decants, or Amazon?",
-            "No. These are sealed bottles at Perfumania, FragranceShop, FragranceNet, or eCosmetics. Testers, decants, and Amazon are left out."))
+            "No. These are sealed bottles at Perfumania, FragranceShop, FragranceNet, eCosmetics, or HottPerfume. Testers, decants, and Amazon are left out."))
     else:
         faqs.append((f"Do you have {h1.lower()} today?",
             "Not in the deals we checked. This page stays up so the address does not disappear, and it fills in when a matching bottle is on sale."))
@@ -7349,12 +7488,12 @@ def _render_one_bf_brand(spec):
         title=f"{brand} Black Friday Deals 2026"
         if len(title)>60: raise SystemExit(f"/black-friday/{slug_s}/: empty title is {len(title)} chars")
         desc=(f"{brand} Black Friday deals. None of the bottles we checked today are this brand at "
-              f"Perfumania, FragranceShop, FragranceNet, or eCosmetics. See the Black Friday hub for priced bottles.")
+              f"Perfumania, FragranceShop, FragranceNet, eCosmetics, or HottPerfume. See the Black Friday hub for priced bottles.")
         if not 70<=len(desc)<=160:
             desc=f"{brand} Black Friday deals. No checked bottle at those stores today. See the Black Friday hub."
         use_sid("bfcm", slug_s)
         page(f"black-friday/{slug_s}/index.html", title, desc,
-             f"<h1>{e(h1)}</h1><p>None of the bottles we checked today are {e(brand)} at Perfumania, FragranceShop, FragranceNet, or eCosmetics.</p>{links_html}{GIFT_DISC}",
+             f"<h1>{e(h1)}</h1><p>None of the bottles we checked today are {e(brand)} at Perfumania, FragranceShop, FragranceNet, eCosmetics, or HottPerfume.</p>{links_html}{GIFT_DISC}",
              index=False, feed=False, robots="noindex,follow", image="/media/pins/holiday-fragrance-gifts.png")
         print(f"black friday brand /black-friday/{slug_s}/: 0 bottles, noindex")
         return
@@ -7775,7 +7914,7 @@ apply_money_chips()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def _merchant_offers(d):
     """Approved prices for one bottle. A missing or stale price is skipped."""
-    stores=("FragranceShop","Perfumania","FragranceNet","eCosmetics")
+    stores=("FragranceShop","Perfumania","FragranceNet","eCosmetics","HottPerfume")
     if not price_is_current(d.get("checked")): return None
     if d.get("in_stock") is False or not d.get("url"): return None
     price=d.get("price")
@@ -7809,7 +7948,7 @@ def write_merchant_guide():
     use_sid("about", "stores")
     checked="Dec 7, 2026"
     when=f"{upd:%b %-d, %Y}"
-    wins={"FragranceShop":[],"Perfumania":[],"FragranceNet":[],"eCosmetics":[]}
+    wins={"FragranceShop":[],"Perfumania":[],"FragranceNet":[],"eCosmetics":[],"HottPerfume":[]}
     tracked=0
     ties=0
     for d in deals:
@@ -7833,7 +7972,7 @@ def write_merchant_guide():
             return "<p>No tracked bottle in this check has this store alone at the lowest price.</p>"
         return "<ul>"+"".join(bits)+"</ul>"
     rows_html=[]
-    for store in ("FragranceShop","Perfumania","FragranceNet","eCosmetics"):
+    for store in ("FragranceShop","Perfumania","FragranceNet","eCosmetics","HottPerfume"):
         rows_html.append(f"<tr><td>{store}</td><td>{len(wins[store])}</td></tr>")
     title=fit([
         "FragranceShop vs FragranceNet vs Perfumania",
@@ -7851,7 +7990,7 @@ def write_merchant_guide():
         raise SystemExit(f"store comparison: meta is {len(desc)} chars ({desc})")
     faqs=[
         ("Which store is cheapest in this price check?",
-         f"This check has {tracked} tracked bottles. FragranceShop is the only lowest price on {len(wins['FragranceShop'])}, Perfumania on {len(wins['Perfumania'])}, FragranceNet on {len(wins['FragranceNet'])}, and eCosmetics on {len(wins['eCosmetics'])}. {ties} bottles are tied at the lowest price and are not counted for one store. A bottle that leaves the check leaves this count."),
+         f"This check has {tracked} tracked bottles. FragranceShop is the only lowest price on {len(wins['FragranceShop'])}, Perfumania on {len(wins['Perfumania'])}, FragranceNet on {len(wins['FragranceNet'])}, eCosmetics on {len(wins['eCosmetics'])}, and HottPerfume on {len(wins['HottPerfume'])}. {ties} bottles are tied at the lowest price and are not counted for one store. A bottle that leaves the check leaves this count."),
         ("Do these pages promise delivery by December 25?",
          "No. FragranceNet's shipping page, read Dec 10, 2026, recommends ordering standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. It does not promise December 25. FragranceShop's shipping page and Perfumania's shipping policy, also read Dec 10, 2026, do not list a Christmas order-by date."),
         ("Where do the policy sentences come from?",
@@ -7861,14 +8000,16 @@ def write_merchant_guide():
         "<h1>FragranceShop, FragranceNet, and Perfumania</h1>"
         f"<p class='sub'>Policy pages checked {checked}. Holiday order-by lines read Dec 10, 2026. The bottle counts use the price check from {e(when)}. This page does not add a coupon code or a rating.</p>"
         "<div class='box'><h2 style='margin-top:0'>Which store is cheapest here</h2>"
-        f"<p>{tracked} tracked bottles have a current price at FragranceShop, Perfumania, FragranceNet, or eCosmetics. A tie at the lowest price is not given to one store. Gift sets, minis, testers, and unboxed bottles are left out. Ulta is compare-at only and is not in this count.</p>"
+        f"<p>{tracked} tracked bottles have a current price at FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. A tie at the lowest price is not given to one store in this table. Gift sets, minis, testers, and unboxed bottles are left out. Ulta is compare-at only and is not in this count.</p>"
         "<p>eCosmetics is listed when the catalog has the same sealed bottle, concentration, and size. It is the buy button only when its price is lower than the other stores. This page does not quote eCosmetics shipping or returns.</p>"
+        "<p>HottPerfume is listed when the same sealed bottle, concentration, and size is in stock there. The buy button is HottPerfume when that price is equal to or lower than the other stores. A higher HottPerfume price stays in the comparison. This page does not quote HottPerfume shipping or returns, and it does not use HottPerfume's suggested retail price.</p>"
         "<table><thead><tr><th>Store</th><th>Bottles where it is the only lowest price</th></tr></thead><tbody>"
         +"".join(rows_html)+"</tbody></table>"
         +"<h3>FragranceShop examples</h3>"+examples(wins["FragranceShop"])
         +"<h3>Perfumania examples</h3>"+examples(wins["Perfumania"])
         +"<h3>FragranceNet examples</h3>"+examples(wins["FragranceNet"])
         +"<h3>eCosmetics examples</h3>"+examples(wins["eCosmetics"])
+        +"<h3>HottPerfume examples</h3>"+examples(wins["HottPerfume"])
         +"</div>"
         "<div class='box'><h2 style='margin-top:0'>Shipping</h2>"
         "<p>FragranceShop's shipping page says standard shipping in the lower 48 states costs $7.95, and is free for U.S. orders over $50, with delivery in 5-10 business days excluding weekends and holidays. "
@@ -7926,7 +8067,7 @@ def write_how_we_check():
         ("Which stores are checked, and how often?",
          "The daily-refresh workflow runs every day at 11:17 UTC, and also when main is pushed. It reads Perfumania's public product JSON, FragranceShop's public store API, and FragranceNet's public product pages. A miss is not filled in with a guessed price."),
         ("Which sellers are left out?",
-         "Buy buttons can go to FragranceShop, Perfumania, FragranceNet, or eCosmetics. eCosmetics is the button only when its price is lower than the other stores on that bottle and size. Ulta can appear as a stored compare-at price and is not a buy button. Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are left off by host. Bestseller lists also skip Versace Bright Crystal by name. Testers, unboxed bottles, decants, samples, and body products are skipped when matching a sealed spray."),
+         "Buy buttons can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. eCosmetics is the button only when its price is lower than the other stores on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores. A higher price is only listed beside them. Ulta can appear as a stored compare-at price and is not a buy button. Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are left off by host. Bestseller lists also skip Versace Bright Crystal, including Absolu. Testers, unboxed bottles, decants, samples, and body products are skipped when matching a sealed spray."),
         ("What does the compare-at price mean?",
          "On a Perfumania deal it is that variant's compare-at price when it is higher than the selling price. On FragranceShop it is the store's regular price when that is higher. On FragranceNet it is the retail price printed on that size's page when it is higher. If the selling store's own compare-at is under 15% off, the page can use the highest stored price from another authorized retailer, such as an Ulta price already saved in the config, and it names that retailer. A deal still under 15% off is dropped."),
         ("What happens when a price is old?",
@@ -7934,24 +8075,24 @@ def write_how_we_check():
         ("What if a bottle leaves the price check?",
          "It is recorded as dropped and is not given an old price. A product page that was already published stays at the same URL without a price. Winner hubs skip that bottle and still publish the hub URL."),
         ("Do commissions change the listed price?",
-         "No. The price is the one read on the store page. When two of FragranceShop, Perfumania, and FragranceNet are within 5%, rounded to the cent, the buy button goes to the higher-commission store. Those rates are FragranceShop 5%, Perfumania 4%, and FragranceNet 0.10%. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. A switch that would leave the deal under 15% off the stored compare-at is skipped."),
+         "No. The price is the one read on the store page. When two of FragranceShop, Perfumania, and FragranceNet are within 5%, rounded to the cent, the buy button goes to the higher-commission store. Those rates are HottPerfume 12.5%, FragranceShop 5%, Perfumania 4%, and FragranceNet 0.10%. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores. A higher HottPerfume price does not take the button. A switch that would leave the deal under 15% off the stored compare-at is skipped."),
     ]
     body=(
         "<h1>How we check prices</h1>"
         f"<p class='sub'>What the daily refresh actually does. This page does not add a bottle price. File date {e(when)}.</p>"
         "<div class='box'><h2 style='margin-top:0'>The daily check</h2>"
         "<p>GitHub Actions runs the daily-refresh workflow at 11:17 UTC, about 7:17 AM Eastern during daylight time and 6:17 AM Eastern in winter. The same workflow also runs when main is pushed. It runs the price refresh, then builds this site.</p>"
-        "<p>Perfumania prices come from the public Shopify product JSON for each handle in the config, plus the storefront file that says whether a variant is in stock. The refresh waits between products. FragranceShop prices come from that store's public product API. A bottle is attached only when the brand, name, concentration, and size match a sealed spray. FragranceNet prices are read from the public product page. A blocked FragranceNet fetch keeps the last price already stored for that row. eCosmetics prices come from the Commission Junction catalog saved on December 10, 2026. A row is added only when the name, concentration, and size match a sealed bottle already on the site, and only when that catalog row is in stock.</p>"
+        "<p>Perfumania prices come from the public Shopify product JSON for each handle in the config, plus the storefront file that says whether a variant is in stock. The refresh waits between products. FragranceShop prices come from that store's public product API. A bottle is attached only when the brand, name, concentration, and size match a sealed spray. FragranceNet prices are read from the public product page. A blocked FragranceNet fetch keeps the last price already stored for that row. eCosmetics prices come from the Commission Junction catalog saved on December 10, 2026. A row is added only when the name, concentration, and size match a sealed bottle already on the site, and only when that catalog row is in stock. HottPerfume prices come from public product pages saved in data/hottperfume.json. The daily refresh can re-read those pages when the file is older than about 18 hours. A file older than three days is not shown as a current price. A missing size is skipped. Open-box bottles and Versace Bright Crystal, including Absolu, are left out.</p>"
         "<p>The refresh does not request an affiliate click URL. It uses the plain retailer product URL.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>Stores we list, and stores we leave out</h2>"
-        "<p>A buy button can go to FragranceShop, Perfumania, FragranceNet, or eCosmetics. eCosmetics is the button only when its catalog price is lower than the other stores on that bottle and size. Ulta is not a buy button. An Ulta amount is used only when the config already stored it as a compare-at price.</p>"
+        "<p>A buy button can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. eCosmetics is the button only when its catalog price is lower than the other stores on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores on that bottle and size. Its suggested retail price is not used as a was price. Ulta is not a buy button. An Ulta amount is used only when the config already stored it as a compare-at price.</p>"
         "<p>Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are excluded by host. Bestseller lists also skip a product whose name matches Versace Bright Crystal. Testers, unboxed bottles, decants, samples, minis, oils, and body products are skipped when the match is for a sealed spray.</p>"
         "<p>A deal is published only when it is at least 15% below its compare-at price. Gift-catalog minis and boxed sets are listed at the checked price without that 15% rule. They still have to be in stock on the store page.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>The compare-at price</h2>"
         "<p>The crossed-out price is a price the store page listed, not a number this site made up. For Perfumania it is the variant compare-at price when that is higher than the selling price. For FragranceShop it is the regular price from the store API when that is higher. For FragranceNet it is the retail price printed for that size when that is higher.</p>"
         "<p>If the selling store's own compare-at is under 15% off, the refresh can use the highest stored price from another authorized retailer for the same bottle and label that retailer. Those stored rows include Ulta prices already saved in the config. They are not re-fetched from Ulta during the daily run. A row that is still under 15% off is dropped.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>Freshness</h2>"
-        "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and it links the plain store page so you can see today's price there.</p>"
+        "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and it links the plain store page so you can see today's price there. A HottPerfume file older than three days is left off the same way, even when the rest of the check is current.</p>"
         "<p>If more than a fifth of the Perfumania fetches fail and the previous file is under 48 hours old, the refresh keeps that file instead of publishing a short list. If more than half of the FragranceShop fetches fail on the same terms, the previous FragranceShop prices for those rows are kept. If the FragranceShop catalog fetch fails the same way, the previous catalog rows are kept. If the gift catalog comes back empty, the previous gift rows are kept.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>A bottle that drops out</h2>"
         "<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
@@ -9973,7 +10114,7 @@ def _proven_grid_labels():
     )
     labels=[]
     for spec, label in pairs:
-        if any(d.get("retailer")=="FragranceShop" and _fold_match(d, spec) for d in deals):
+        if any(fs_fold_ok(d) and _fold_match(d, spec) for d in deals):
             labels.append(label)
     return labels
 def audit_proven_grids():
@@ -10838,8 +10979,9 @@ def audit_nov23_pages():
             raise SystemExit(f"{rel}: the photo is above the Buy button")
         block=text[lead_at:img_at]
         week_ok=(not bf_week_on()) or bool(when_re.search(block))
-        if not week_ok or f"${d['price']:.2f}" not in block or "Buy at FragranceShop" not in block:
-            raise SystemExit(f"{rel}: missing the Black Friday week line, the checked price, or the FragranceShop Buy button")
+        buy_label=f"Buy at {d.get('retailer') or ''}"
+        if not week_ok or f"${d['price']:.2f}" not in block or buy_label not in block:
+            raise SystemExit(f"{rel}: missing the Black Friday week line, the checked price, or the {d.get('retailer')} Buy button")
         best_slug=_SOLD_BEST[deal_id]
         if not any(r["slug"]==best_slug for r in ROUNDUPS):
             print(f"{rel}: week line above the photo, ${d['price']:.2f} at FragranceShop; /best/{best_slug}/ is not in this build")
@@ -10852,9 +10994,9 @@ def audit_nov23_pages():
             raise SystemExit(f"{best}: the photo is above the Buy button")
         best_block=best_text[best_lead:best_img]
         best_week=(not bf_week_on()) or bool(when_re.search(best_block))
-        if not best_week or f"${d['price']:.2f}" not in best_block or "Buy at FragranceShop" not in best_block:
-            raise SystemExit(f"{best}: missing the Black Friday week line or the FragranceShop Buy button")
-        print(f"{rel}: week line above the photo, ${d['price']:.2f} at FragranceShop")
+        if not best_week or f"${d['price']:.2f}" not in best_block or buy_label not in best_block:
+            raise SystemExit(f"{best}: missing the Black Friday week line or the {d.get('retailer')} Buy button")
+        print(f"{rel}: week line above the photo, ${d['price']:.2f} at {d.get('retailer')}")
     for rel in ("index.html","black-friday/index.html"):
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         img_at=_photo_at(text)
@@ -11260,7 +11402,7 @@ def audit_simpletics():
                 got.append(rel)
             if bool(n)!=want or n>1:
                 raise SystemExit(f"{rel}: simpletics block count {n}, expected {1 if want else 0}")
-            if "awin1.com" in text and not want:
+            if not want and ("awinmid=117109" in text or "simpletics.com" in text):
                 raise SystemExit(f"{rel}: Awin link on a page that is not a men's gift page")
             if not want: continue
             if kit not in text or home not in text:

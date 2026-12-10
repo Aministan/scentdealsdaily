@@ -1,6 +1,7 @@
 """Which approved store gets the buy button when one bottle is priced at two stores.
 
 Rates used for the buy button:
+- HottPerfume, Awin, 12.5%.
 - FragranceShop, CJ, 5% in docs/affiliate-programs.md.
 - Perfumania, CJ, 4%. An older listing said ~10%; the button uses 4%.
 - FragranceNet, Rakuten, 0.10%.
@@ -8,12 +9,15 @@ Rates used for the buy button:
 When the higher price is within 5% of the lower price, the higher-commission store
 is the buy button. FragranceShop's earned commission is far above Perfumania's,
 so a close price lists FragranceShop first. A wider gap keeps the lower price.
-eCosmetics is the button only when its price is lower than every other store.
-It does not take the button because two prices are close. Ulta and other
+HottPerfume is the button when its price is equal to or lower than every other
+store. A higher HottPerfume price stays in the comparison and does not take the
+button. eCosmetics is the button only when its price is lower than every other
+store. It does not take the button because two prices are close. Ulta and other
 compare-at rows are not buy buttons. A switch that would put the deal under
 the 15% floor against the stored compare-at is skipped.
 """
 AFFILIATE_COMMISSION = {
+    "HottPerfume": 12.5,
     "FragranceShop": 5.0,
     "Perfumania": 4.0,
     "FragranceNet": 0.10,
@@ -54,6 +58,15 @@ def prefer(offers):
         rows.append(offer)
     if not rows:
         return None
+    hott = [offer for offer in rows if offer.get("retailer") == "HottPerfume"]
+    if hott:
+        rest = [offer for offer in rows if offer.get("retailer") != "HottPerfume"]
+        hott_price = min(round(_price(offer), 2) for offer in hott)
+        rest_min = min(round(_price(offer), 2) for offer in rest) if rest else None
+        if rest_min is None or hott_price <= rest_min + 1e-9:
+            hott.sort(key=lambda offer: (_price(offer), offer.get("url") or ""))
+            return hott[0]
+        rows = rest
     ecos = [offer for offer in rows if offer.get("retailer") == "eCosmetics"]
     others = [offer for offer in rows if offer.get("retailer") != "eCosmetics"]
     if ecos and others:
@@ -185,4 +198,16 @@ if __name__ == "__main__":
     picked = prefer([tied, close_fs])
     if picked["retailer"] != "FragranceShop":
         raise SystemExit("an equal eCosmetics price should not take the button")
+    hp_eq = {"retailer": "HottPerfume", "price": 19.50, "url": "https://hottperfume.com/a"}
+    picked = prefer([hp_eq, close_fs])
+    if picked["retailer"] != "HottPerfume":
+        raise SystemExit("an equal HottPerfume price should take the button")
+    hp_low = {"retailer": "HottPerfume", "price": 19.00, "url": "https://hottperfume.com/b"}
+    picked = prefer([hp_low, close_fs])
+    if picked["retailer"] != "HottPerfume":
+        raise SystemExit("a lower HottPerfume price should take the button")
+    hp_high = {"retailer": "HottPerfume", "price": 20.00, "url": "https://hottperfume.com/c"}
+    picked = prefer([hp_high, close_fs])
+    if picked["retailer"] != "FragranceShop":
+        raise SystemExit("a higher HottPerfume price should not take the button")
     print("merchants ok")

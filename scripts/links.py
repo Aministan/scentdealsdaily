@@ -116,7 +116,7 @@ def retailer_url(url):
 
     def rank(item):
         host = host_of(item)
-        if host_is(host, "perfumania.com") or host_is(host, "fragranceshop.com") or host_is(host, "fragrancenet.com") or host_is(host, "ecosmetics.com"):
+        if host_is(host, "perfumania.com") or host_is(host, "fragranceshop.com") or host_is(host, "fragrancenet.com") or host_is(host, "ecosmetics.com") or host_is(host, "hottperfume.com"):
             return 0
         return 1
 
@@ -185,17 +185,20 @@ def affiliate_link_ok(url):
     query = urllib.parse.parse_qs(parsed.query)
     inner = (query.get("url") or query.get("murl") or [None])[0]
     if host_is(host, "awin1.com"):
-        # Awin deeplink for Simpletics. Checked as text only; never requested.
+        # Awin deeplinks. Checked as text only; never requested.
         if (parsed.path or "").rstrip("/") != "/cread.php":
             return False
         mid = (query.get("awinmid") or [None])[0]
         affid = (query.get("awinaffid") or [None])[0]
         ued = (query.get("ued") or [None])[0]
-        if mid != "117109" or affid != "3128392" or not ued:
+        if affid != "3128392" or not ued:
             return False
-        if not host_is(host_of(ued), "simpletics.com"):
-            return False
-        return True
+        target = host_of(ued)
+        if mid == "117109" and host_is(target, "simpletics.com"):
+            return True
+        if mid == "87957" and host_is(target, "hottperfume.com"):
+            return True
+        return False
     if host_is(host, "linksynergy.com"):
         # Rakuten Advertising deep link for FragranceNet. Checked as text only.
         if (parsed.path or "").rstrip("/") != "/deeplink":

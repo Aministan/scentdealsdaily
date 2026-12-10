@@ -3,13 +3,13 @@
 
 Deal and gift pages need an ItemList of Product with Offer. Each Offer must
 carry price, priceCurrency USD, availability, and a seller name. Prices have
-to be ones already stored in data/deals.json. AggregateRating is rejected
+to be ones already stored in data/deals.json or a fresh data/hottperfume.json selling price. AggregateRating is rejected
 because this repo has no review data. BreadcrumbList is required on every
 indexable page except the homepage. A visible FAQ section must match FAQPage.
 
 Does not request any URL. Run after scripts/build.py.
 """
-import json, os, re, sys, html, urllib.parse
+import datetime, json, os, re, sys, html, urllib.parse
 
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT=os.path.join(ROOT, "site")
@@ -88,6 +88,26 @@ def known_prices():
         buckets.extend(sales.get("gift_sets") or [])
         for row in buckets:
             take(row)
+    # HottPerfume selling prices from the catalog. compare_at / RRP is not a price we publish.
+    hp_path=os.path.join(os.path.dirname(DEALS), "hottperfume.json")
+    if os.path.isfile(hp_path):
+        try:
+            catalog=json.load(open(hp_path, encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            catalog={}
+        checked=catalog.get("checked") if isinstance(catalog, dict) else ""
+        fresh=False
+        if isinstance(checked, str) and checked.endswith("Z"):
+            try:
+                stamp=datetime.datetime.strptime(checked, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+                fresh=datetime.datetime.now(datetime.timezone.utc)-stamp<=datetime.timedelta(days=3)
+            except ValueError:
+                fresh=False
+        if fresh:
+            for product in catalog.get("products") or []:
+                if isinstance(product, dict) and product.get("available") is not False:
+                    bit=_money(product.get("price"))
+                    if bit: found.add(bit)
     return found
 
 def walk(node):

@@ -72,21 +72,45 @@ def _deal_slug(ns, deal):
     return ns["frag_slug"](deal)
 
 
+def _deal_urls(deal):
+    """Plain product URLs already stored on the deal, including a store that is not the buy button."""
+    urls = []
+    def add(node):
+        if isinstance(node, dict) and node.get("url"):
+            urls.append(node["url"])
+        elif isinstance(node, list):
+            for item in node:
+                add(item)
+    add({"url": deal.get("url")})
+    add(deal.get("also"))
+    add(deal.get("comps"))
+    add(deal.get("fs"))
+    add(deal.get("fn"))
+    return urls
+
+
 def match_deal(row, deals):
-    """An existing deal for this exact store URL and size. A different size stays unmatched."""
+    """An existing deal for this exact store URL and size. A different size stays unmatched.
+
+    The buy button may be another store. The original store URL still counts when it
+    is on a comp, an also row, or the stored FragranceShop block.
+    """
     url = (row.get("url") or "").split("#")[0]
     path = _path(url)
     query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
     size_attr = (query.get("attribute_pa_size") or [""])[0]
     hits = []
     for deal in deals:
-        deal_url = (deal.get("url") or "").split("#")[0]
-        if size_attr:
-            if size_attr in deal_url and _path(deal_url) == path:
+        for deal_url in _deal_urls(deal):
+            deal_url = (deal_url or "").split("#")[0]
+            if size_attr:
+                if size_attr in deal_url and _path(deal_url) == path:
+                    hits.append(deal)
+                    break
+                continue
+            if deal_url.rstrip("/") == url.rstrip("/") or _path(deal_url) == path:
                 hits.append(deal)
-            continue
-        if deal_url.rstrip("/") == url.rstrip("/") or _path(deal_url) == path:
-            hits.append(deal)
+                break
     if size_attr:
         return hits[0] if hits else None
     want = _oz(row.get("size"))
