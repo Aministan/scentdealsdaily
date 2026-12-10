@@ -1,10 +1,10 @@
 {
   "source": "CJ FragranceShop export",
-  "period": "2026-10-15/2026-12-06",
+  "period": "2026-10-15/2026-12-09",
   "merchant": "FragranceShop",
-  "orders": 64,
-  "commission": 308.247,
-  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs. Four original sales posted 2026-12-02 were added on top of those 56 orders. Reversal commissionId 3910400125 (event 2026-12-01T03:36:05Z, sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of the stored posting dates, so it did not reduce the stored totals. On 2026-12-03 a new FS254 sale was added and reversal commissionId 3911154406 removed the stored FS190074 order commissionId 3910445542. Two original sales posted 2026-12-04 were added on top of those 60 orders. Two original sales from 2026-12-05 11:30 PM and 2026-12-06 5:30 PM America/Chicago were added on top of those 62 orders.",
+  "orders": 69,
+  "commission": 329.382,
+  "note": "Per-SKU commission was not in the first export, so those rows leave commission null. Sale is orders times the unit price only when the export stated both for that SKU alone. A shared group does not split orders or sale across its SKUs. slug is set only when data/deals.json has that exact sku. A missing slug is null. Rows added from the Commission Detail API on 2026-11-24 store that action's sale and commission. Orders through 2026-11-27T21:09Z were already in this file. Rows added 2026-11-28 are the later orders only. Three original actions posted 2026-11-28T20:03:07Z through 2026-11-29T00:03:15Z (FS36327, a second FS42082, and a third FS1191490) were added on top of those 47 orders. Six actions posted 2026-11-29T19:30:27Z through 2026-11-30T16:01:07Z were added on top of those 50 orders. The order FS1609853|FS191156 and the order FL3247|FL3248|FL3040|FS192864|FSH33|FS1059|FS917 are not split across SKUs. Four original sales posted 2026-12-02 were added on top of those 56 orders. Reversal commissionId 3910400125 (event 2026-12-01T03:36:05Z, sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of the stored posting dates, so it did not reduce the stored totals. On 2026-12-03 a new FS254 sale was added and reversal commissionId 3911154406 removed the stored FS190074 order commissionId 3910445542. Two original sales posted 2026-12-04 were added on top of those 60 orders. Two original sales from 2026-12-05 11:30 PM and 2026-12-06 5:30 PM America/Chicago were added on top of those 62 orders. Five original sales from 2026-12-06 6:57 PM, 2026-12-06 8:32 PM, 2026-12-08 7:52 AM, 2026-12-08 10:28 PM, and 2026-12-09 3:54 AM America/Chicago were added on top of those 64 orders.",
   "winners": [
     {
       "sku": "FS191154",
@@ -196,13 +196,13 @@
     },
     {
       "sku": "FS1191490",
-      "orders": 5,
+      "orders": 8,
       "unit_price": null,
-      "sale": 339.75,
-      "commission": 16.985,
+      "sale": 543.6,
+      "commission": 27.176,
       "deal_id": "fs-azzaro-most-wanted-parfum-3-4",
       "slug": "azzaro-the-most-wanted-parfum-cologne-3-4-oz",
-      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Parfum Cologne, 3.4 oz, Parfum. Posted 2026-11-26, 2026-11-27, 2026-11-29T00:03:15Z, 2026-11-30T16:01:07Z, and 2026-12-02T21:30:41Z (commissionId 3910705526, sale $67.95, commission $3.397). Combined sale $339.75 and commission $16.985. Reversal commissionId 3910400125 posted 2026-12-02T12:00:25Z for event 2026-12-01T03:36:05Z (sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of these stored orders, so it was not subtracted."
+      "note": "Exact sku match in deals.json: Azzaro The Most Wanted Parfum Cologne, 3.4 oz, Parfum. Posted 2026-11-26, 2026-11-27, 2026-11-29T00:03:15Z, 2026-11-30T16:01:07Z, and 2026-12-02T21:30:41Z (commissionId 3910705526, sale $67.95, commission $3.397). Three more orders posted 2026-12-08T07:52:00-06:00, 2026-12-08T22:28:00-06:00, and 2026-12-09T03:54:00-06:00, each sale $67.95 and commission $3.397. Combined sale $543.60 and commission $27.176. Those sales match the checked price. Reversal commissionId 3910400125 posted 2026-12-02T12:00:25Z for event 2026-12-01T03:36:05Z (sale -$67.95, commission -$3.397, INVALID_CREDIT_CARD) is not one of these stored orders, so it was not subtracted."
     },
     {
       "sku": "FS190074",
@@ -226,13 +226,13 @@
     },
     {
       "sku": "FS190162",
-      "orders": 1,
+      "orders": 2,
       "unit_price": null,
-      "sale": 122.95,
-      "commission": 6.147,
+      "sale": 245.9,
+      "commission": 12.294,
       "deal_id": "fs-armani-acqua-di-gio-profondo-edp-6-7",
       "slug": "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz",
-      "note": "Posted 2026-11-26. Not in deals.json."
+      "note": "Exact sku match in deals.json: Giorgio Armani Acqua Di Gio Profondo Cologne, 6.7 oz, Eau de Parfum. Posted 2026-11-26 and 2026-12-06T18:57:00-06:00. Two orders at $122.95, commission $6.147 each ($12.294). Combined sale $245.90 and commission $12.294."
     },
     {
       "sku": "FS254",
@@ -266,13 +266,13 @@
     },
     {
       "sku": "FS191152",
-      "orders": 7,
+      "orders": 8,
       "unit_price": 94.95,
-      "sale": 664.65,
-      "commission": 33.229,
+      "sale": 760.6,
+      "commission": 38.026,
       "deal_id": "fs-jpg-le-male-elixir-parfum-4-2",
       "slug": "jean-paul-gaultier-le-male-elixir-cologne",
-      "note": "Exact sku match in deals.json: Jean Paul Gaultier Le Male Elixir Cologne, 4.2 oz, Parfum. Seven orders at $94.95, commission $4.747 each. Four posted 2026-11-27 and three posted 2026-11-28 (00:06, 04:03, and 13:32 UTC)."
+      "note": "Exact sku match in deals.json: Jean Paul Gaultier Le Male Elixir Cologne, 4.2 oz, Parfum. Seven orders at $94.95, commission $4.747 each. Four posted 2026-11-27 and three posted 2026-11-28 (00:06, 04:03, and 13:32 UTC). One more order 2026-12-06T20:32:00-06:00, sale $95.95, commission $4.797. Combined sale $760.60 and commission $38.026. unit_price stays 94.95."
     },
     {
       "sku": "FS89509",

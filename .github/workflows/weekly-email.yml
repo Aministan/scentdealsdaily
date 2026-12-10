@@ -1,7 +1,7 @@
 name: weekly-email
 on:
   schedule:
-    - cron: "0 13 * * 5"   # Fri 9:00 AM EDT
+    - cron: "17 13 * * 5"   # Fri 9:17 AM EDT
   workflow_dispatch:
     inputs:
       dry_run:
