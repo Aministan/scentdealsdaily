@@ -173,9 +173,24 @@ def _buy(ns, row):
     return ns["ext_a"](url, f"Buy at {ns['e'](store)}", cls="btn", placement="grid", product=product)
 
 
-def _img(ns, row):
+def _photo_src(ns, row):
+    """Site path for this row's bottle.
+
+    FragranceNet bestseller rows are stored without an image URL. When the row
+    matches a deal we already photographed, use that file instead of the placeholder.
+    """
     slug = _slug(f"{row.get('brand') or ''} {row.get('name') or ''}")
     src = ns["hosted_photo_slug"](slug, row.get("image") or "")
+    if src:
+        return src
+    photo = row.get("_photo") if isinstance(row, dict) else ""
+    if isinstance(photo, str) and photo.startswith("/media/products/") and photo.endswith(".jpg") and ".." not in photo:
+        return photo
+    return ""
+
+
+def _img(ns, row):
+    src = _photo_src(ns, row)
     if not src:
         src = ns["PLACEHOLDER_SRC"]
     alt = _label(row)
@@ -210,8 +225,7 @@ def _list_ld(name, rows, ns=None):
         if row.get("brand"):
             product["brand"] = {"@type": "Brand", "name": row["brand"]}
         if ns:
-            slug = _slug(f"{row.get('brand') or ''} {row.get('name') or ''}")
-            local = ns["hosted_photo_slug"](slug, row.get("image") or "")
+            local = _photo_src(ns, row)
             if local:
                 product["image"] = ns["BASE"] + ns["PREFIX"] + local
         product["offers"] = {
@@ -1562,6 +1576,13 @@ def build_pages(ns):
                 if deal.get("in_stock") is not None:
                     shown["in_stock"] = deal.get("in_stock")
                 shown["_adopted"] = True
+            # The sales row's own image is often blank. The matched deal already has the bottle.
+            if isinstance(deal, dict) and not (shown.get("image") or "").strip():
+                photo = ns["hosted_photo"](deal) or ""
+                if photo:
+                    if shown is row:
+                        shown = dict(row)
+                    shown["_photo"] = photo
             if ns["is_nov15_stamp"](original_checked):
                 bucket = "replaced" if shown.get("_adopted") else "hidden"
                 ns["NOV15"][bucket].append(_label(row))

@@ -253,18 +253,19 @@ def _fn_text(url):
 def _fn_price(url, checked):
     """One sealed size from the product page. Price stays empty when the page has none."""
     status, body = fragrancenet.fetch_text(url)
+    image = fragrancenet.product_image(body) if status == "ok" else ""
     if status != "ok":
-        return None
+        return {"image": image} if image else None
     parsed = fragrancenet.parse_page(body, url)
     if not parsed:
-        return None
+        return {"image": image} if image else None
     variants = [v for v in parsed.get("variants") or [] if not v.get("blocked") and v.get("price")]
     sprays = [v for v in variants if 1.0 <= float(v["oz"]) <= 8.5]
     pool = sprays or variants
     if not pool:
         if parsed.get("price"):
-            return {"price": parsed["price"], "was": parsed.get("was"), "size": f"{parsed.get('heading_oz')} oz"}
-        return None
+            return {"price": parsed["price"], "was": parsed.get("was"), "size": f"{parsed.get('heading_oz')} oz", "image": image}
+        return {"image": image} if image else None
     pool.sort(key=lambda v: (abs(float(v["oz"]) - 3.4), -float(v["oz"])))
     chosen = pool[0]
     was = parsed.get("was") if abs(float(chosen["oz"]) - float(parsed.get("heading_oz") or -1)) < 0.02 else None
@@ -274,7 +275,7 @@ def _fn_price(url, checked):
         was = None
     oz = float(chosen["oz"])
     size = "%g oz" % oz
-    return {"price": price, "was": was, "size": size, "in_stock": parsed.get("in_stock", True)}
+    return {"price": price, "was": was, "size": size, "in_stock": parsed.get("in_stock", True), "image": image}
 
 
 def fetch_fn_bestsellers(checked, limit=15):
@@ -287,9 +288,10 @@ def fetch_fn_bestsellers(checked, limit=15):
         priced = _fn_price(url, checked)
         price = was = None
         size = ""
+        image = ""
         if priced:
             price, was, size = priced.get("price"), priced.get("was"), priced.get("size") or ""
-        image = ""
+            image = priced.get("image") or ""
         row = _row(FN, len(rows) + 1, brand, name, size, "", _gender(name + " " + url), price, was, url, image, checked)
         if not row:
             continue
@@ -353,9 +355,11 @@ def fetch_fn_sets(checked, limit=12):
             continue
         priced = _fn_price(url, checked)
         price = was = None
+        image = ""
         if priced:
             price, was = priced.get("price"), priced.get("was")
-        row = _row(FN, len(rows) + 1, brand, name, "Gift set", "Gift Set", _gender(blob), price, was, url, "", checked)
+            image = priced.get("image") or ""
+        row = _row(FN, len(rows) + 1, brand, name, "Gift set", "Gift Set", _gender(blob), price, was, url, image, checked)
         if not row:
             continue
         rows.append(row)
@@ -626,13 +630,39 @@ def fetch_named_sets(client, checked):
     return rows
 
 
+def _keep_saved_images(rows, previous):
+    """A failed photo read must not replace a photo URL already stored for that page."""
+    saved = {}
+    for old in previous or []:
+        if not isinstance(old, dict):
+            continue
+        url = (old.get("url") or "").split("#")[0].rstrip("/")
+        image = (old.get("image") or "").strip() if isinstance(old.get("image"), str) else ""
+        if url and image and not links.is_tracking_url(image) and not links.is_internal_redirect(image):
+            saved.setdefault(url, image)
+    for row in rows or []:
+        if (row.get("image") or "").strip():
+            continue
+        url = (row.get("url") or "").split("#")[0].rstrip("/")
+        if url in saved:
+            row["image"] = saved[url]
+    return rows
+
+
 def collect(checked=None):
     checked = checked or now_stamp()
+    previous = {}
+    if os.path.isfile(SALES_PATH):
+        try:
+            previous = json.load(open(SALES_PATH, encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = {}
     client = fragranceshop.Client()
     _log("sales data: FragranceShop bestsellers")
     fs_best = fetch_fs_bestsellers(client, checked)
     _log("sales data: FragranceNet bestsellers")
     fn_best = fetch_fn_bestsellers(checked)
+    _keep_saved_images(fn_best, (previous.get("bestsellers") or {}).get("fragrancenet"))
     _log("sales data: gift sets")
     sets = fetch_fs_sets(client, checked) + fetch_named_sets(client, checked) + fetch_fn_sets(checked)
     seen_urls = set()
@@ -644,6 +674,7 @@ def collect(checked=None):
         seen_urls.add(key)
         unique.append(row)
     sets = unique
+    _keep_saved_images(sets, previous.get("gift_sets"))
     # Highest dollar savings first. A set with no compare-at stays at the end, still listed.
     sets.sort(key=lambda r: (-(_savings(r) or -1), r.get("price") if r.get("price") is not None else 10**9, r.get("name") or ""))
     for i, row in enumerate(sets, 1):

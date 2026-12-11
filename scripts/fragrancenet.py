@@ -76,6 +76,41 @@ def plain_text(raw):
     return text
 
 
+_PHOTO = re.compile(
+    r"https://cdn\.fragrancenet\.com/images/photos/(?:box-bottle/|bottle/)?\d+x\d+/\d+\.(?:png|jpe?g|webp)",
+    re.I,
+)
+
+
+def product_image(raw):
+    """Hero bottle photo already printed on a FragranceNet page. Never a tracking URL."""
+    found = []
+    for match in _PHOTO.finditer(raw or ""):
+        url = match.group(0)
+        if links.is_tracking_url(url) or links.is_internal_redirect(url):
+            continue
+        if url not in found:
+            found.append(url)
+    if not found:
+        return ""
+
+    def rank(item):
+        index, url = item
+        low = url.lower()
+        score = 0
+        if "/250x250/" in low:
+            score -= 5
+        elif "/600x600/" in low:
+            score -= 1
+        if "/box-bottle/" in low:
+            score -= 2
+        elif "/bottle/" in low:
+            score -= 1
+        return (score, index)
+
+    return sorted(enumerate(found), key=rank)[0][1]
+
+
 def challenged(text):
     head = (text or "")[:1800].lower()
     return any(s in head for s in (
@@ -388,12 +423,14 @@ def attach(deals, now=None, pages=None):
         if t.get("url") and t["url"] not in urls:
             urls.append(t["url"])
     cache = {}
+    raw_pages = {}
     blocked = []
     if pages is None:
         for url in urls:
             status, body = fetch_text(url)
             time.sleep(PAUSE)
             if status == "ok":
+                raw_pages[url] = body
                 cache[url] = parse_page(body, url)
             elif status == "blocked":
                 blocked.append(url)
@@ -401,6 +438,7 @@ def attach(deals, now=None, pages=None):
                 _log(f"  fn missing {url}")
     else:
         for url, raw in pages.items():
+            raw_pages[url] = raw
             cache[url] = parse_page(raw, url)
     matched = 0
     for t in targets:
@@ -418,11 +456,17 @@ def attach(deals, now=None, pages=None):
                 matched += 1
         spec = t.get("standalone")
         if spec:
+            spec = dict(spec)
+            if not (spec.get("image") or "").strip():
+                spec["image"] = product_image(raw_pages.get(url) or "")
             row = _standalone_row(spec, offer, now)
             if not row:
                 _log(f"  fn standalone under 15% or no retail {spec.get('id')}")
                 continue
             old = by_id.get(row["id"])
+            # A blocked photo on this pass must not wipe a photo we already stored.
+            if old is not None and not (row.get("image") or "").strip() and (old.get("image") or "").strip():
+                row["image"] = old["image"]
             if old is not None:
                 idx = deals.index(old)
                 deals[idx] = row
@@ -692,6 +736,16 @@ def self_check():
     if any(v["price"] == 75.70 for v in eros["variants"]):
         bad += 1
         _log("FAIL coupon price parsed as a size")
+    everyone = (
+        "https://cdn.fragrancenet.com/images/photos/box-bottle/600x600/362910.png)6.7 oz "
+        "https://cdn.fragrancenet.com/images/photos/250x250/362910.png"
+    )
+    if product_image(everyone) != "https://cdn.fragrancenet.com/images/photos/250x250/362910.png":
+        bad += 1
+        _log(f"FAIL product image picked {product_image(everyone)}")
+    if product_image("https://www.anrdoezrs.net/click-1-2") != "":
+        bad += 1
+        _log("FAIL product image accepted a tracking URL")
     if bad:
         raise SystemExit(f"fragrancenet parser check failed ({bad})")
     print(f"fragrancenet parser ok ({len(expect)} sizes)")
@@ -712,7 +766,8 @@ TARGETS = [
     "id":"calvin-klein-ck-one-eau-de-toilette-6-7-oz","brand":"Calvin Klein","name":"CK One","gender":"unisex","type":"Eau de Toilette",
     "image":"https://cdn.fragrancenet.com/images/photos/250x250/115760.png","url_size":True}},
  {"url":"https://www.fragrancenet.com/fragrances/calvin-klein/ck-everyone/edt","size":"6.7 oz","standalone":{
-    "id":"calvin-klein-ck-everyone-eau-de-toilette-6-7-oz","brand":"Calvin Klein","name":"CK Everyone","gender":"unisex","type":"Eau de Toilette"}},
+    "id":"calvin-klein-ck-everyone-eau-de-toilette-6-7-oz","brand":"Calvin Klein","name":"CK Everyone","gender":"unisex","type":"Eau de Toilette",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/362910.png"}},
  {"url":"https://www.fragrancenet.com/cologne/burberry/burberry-touch/edt","size":"3.3 oz","standalone":{
     "id":"burberry-touch-cologne-eau-de-toilette","brand":"Burberry","name":"Touch Cologne","gender":"men","type":"Eau de Toilette",
     "image":"https://cdn.fragrancenet.com/images/photos/250x250/340160.png"}},
