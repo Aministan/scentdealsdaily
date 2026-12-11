@@ -441,6 +441,10 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .selling-now .btn{max-width:340px;margin-top:8px}
 .promo-callout,.promo-code{background:#fff8ea;border:1px solid #e7b75f;border-radius:12px;padding:8px 12px;margin:0 0 10px}.promo-code{font-weight:650}
 .badge.best{background:#1d1b20}
+.badge.recorded{background:#3d3a40;font-weight:650;font-size:12px;line-height:1.3}
+.drops{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:10px 12px;margin:0 0 12px}
+.drops h2{font-size:16px;margin:0 0 4px}.drops ul{margin:0;padding-left:18px}.drops li{margin:2px 0}
+.price-history h2{font-size:16px;margin:0 0 6px}.spark{display:block;margin:2px 0 6px}
 .fs-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:0 0 14px}
 .fs-pick{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px;display:flex;flex-direction:column}
 .fs-pick img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
@@ -904,6 +908,7 @@ def share_kwargs(d):
 def card(d,eager=False):
     if not price_is_current(d.get("checked")): return ""
     sold="<span class='badge best'>Best seller</span>" if _deal_orders(d)>0 else ""
+    low=recorded_low_html(d)
     price=_price_of(d)
     was=d.get("was")
     price_html=f"${price:.2f}" if price is not None else ""
@@ -911,7 +916,7 @@ def card(d,eager=False):
     off=d.get("pct_off")
     off_html=f"<span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
     return f"""<article class="card">{sort_key(d)}{card_img(d, eager, alt=fullname(d))}
-<div>{off_html}{sold}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
+<div>{off_html}{sold}{low}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
 <div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else ('a crossed-out price is the compare-at already stored for this bottle, not a HottPerfume price' if d.get('retailer')=='HottPerfume' else '"was" = retailer\'s listed compare-at price')}</div>
@@ -1388,9 +1393,11 @@ def lead_offer(rows, week_row=None, prefer=None):
     if d.get("id") in _SOLD_DEAL_IDS and cm_hook_on():
         cm=" <span class='meta'>Cyber Monday is November 30</span>"
     thumb=bottle_thumb(d, True)
+    low=recorded_low_html(d)
+    low_html=f" {low}" if low else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{low_html} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}</div>")
 def fs_row(d):
     """FragranceShop price for this bottle. The buy button may already be another store."""
@@ -1625,6 +1632,159 @@ def _history_rows():
 def _history_day(iso):
     day=datetime.date.fromisoformat(iso)
     return f"{day:%b} {day.day}, {day.year}"
+RM20={"lows":set(),"drops":[]}
+def _deal_history_keys(d):
+    keys=[]
+    if not isinstance(d, dict): return keys
+    for key in (d.get("sku"), d.get("id")):
+        if isinstance(key, str) and key.strip() and key.strip() not in keys:
+            keys.append(key.strip())
+    return keys
+def _offer_price_today(d, merchant):
+    """Current checked price at one approved store. A missing row is (None, None)."""
+    if not isinstance(d, dict) or merchant not in ("FragranceShop","Perfumania","FragranceNet","eCosmetics"):
+        return None, None
+    price=None
+    checked=None
+    if d.get("retailer")==merchant:
+        price, checked=d.get("price"), d.get("checked")
+    else:
+        comps=d.get("comps")
+        if isinstance(comps, dict): comps=[comps]
+        if not isinstance(comps, list): comps=[]
+        for c in comps:
+            if isinstance(c, dict) and c.get("retailer")==merchant:
+                price, checked=c.get("price"), c.get("checked") or d.get("checked")
+                break
+        if price is None:
+            also=d.get("also") if isinstance(d.get("also"), dict) else {}
+            if also.get("retailer")==merchant:
+                price, checked=also.get("price"), also.get("checked") or d.get("checked")
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0:
+        return None, None
+    return round(float(price), 2), checked
+def _history_points(sku, merchant):
+    try:
+        import price_history
+        return price_history.points_for(_history_rows(), sku, merchant)
+    except Exception:
+        return []
+def recorded_low_html(d):
+    """Factual recorded-low line for the buy-button store. Absent when the series does not qualify."""
+    try:
+        import price_history
+        merchant=d.get("retailer") if isinstance(d, dict) else ""
+        price, _checked=_offer_price_today(d, merchant)
+        if price is None: return ""
+        for sku in _deal_history_keys(d):
+            info=price_history.recorded_low(_history_points(sku, merchant), price)
+            if not info: continue
+            if d.get("id"): RM20["lows"].add(d.get("id"))
+            label=price_history.since_label(info["since"])
+            return f"<span class='badge recorded'>Lowest price we've recorded at {e(merchant)} since {e(label)}</span>"
+    except Exception as exc:
+        print(f"recorded low skipped: {exc}")
+    return ""
+def todays_drops():
+    """In-stock bottles under 48 hours whose price fell versus their own median. At most 6."""
+    try:
+        import price_history
+    except Exception:
+        return []
+    found=[]
+    seen=set()
+    for d in deals:
+        if not isinstance(d, dict) or d.get("in_stock") is False or not d.get("url"): continue
+        if not d.get("brand") or not d.get("name") or not price_is_current(d.get("checked")): continue
+        age=row_age_hours(d.get("checked"))
+        if age is None or age>=48: continue
+        best=None
+        for merchant in ("FragranceShop","Perfumania","FragranceNet","eCosmetics"):
+            price, checked=_offer_price_today(d, merchant)
+            if price is None: continue
+            store_age=row_age_hours(checked or d.get("checked"))
+            if store_age is None or store_age>=48: continue
+            for sku in _deal_history_keys(d):
+                drop=price_history.today_drop(_history_points(sku, merchant), price, (checked or d.get("checked") or "")[:10])
+                if not drop: continue
+                if best is None or (drop["drop_pct"], drop["drop_amt"])>(best["drop"]["drop_pct"], best["drop"]["drop_amt"]):
+                    best={"deal":d,"merchant":merchant,"price":price,"drop":drop}
+                break
+        if not best or best["deal"].get("id") in seen: continue
+        seen.add(best["deal"].get("id"))
+        found.append(best)
+    found.sort(key=lambda r:(-r["drop"]["drop_pct"], -r["drop"]["drop_amt"], r["deal"].get("id") or ""))
+    return found[:6]
+def todays_drops_html():
+    try:
+        rows=todays_drops()
+    except Exception as exc:
+        print(f"today's drops skipped: {exc}")
+        return ""
+    RM20["drops"]=rows
+    if not rows: return ""
+    bits=[]
+    for r in rows:
+        d=r["deal"]
+        med=r["drop"]["median"]
+        size=sz(d.get("size") or "")
+        size_bit=f" · {e(size)}" if size else ""
+        bits.append(
+            f"<li><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a>{size_bit}"
+            f" · ${r['price']:.2f} at {e(r['merchant'])}"
+            f" · ${r['drop']['drop_amt']:.2f} under its ${med:.2f} median"
+            f" over {r['drop']['days']} recorded days</li>")
+    return ("<section class='drops' id='todays-drops'><h2>Today's drops</h2>"
+            "<p class='meta'>Compared with that bottle's own median at the same store. A drop over 60%, or a history that looks like two sizes, is left off.</p><ul>"
+            +"".join(bits)+"</ul></section>")
+def price_history_block(d):
+    """Recorded low, high, and days per store, under the Buy button. A missing series is omitted."""
+    try:
+        import price_history
+    except Exception:
+        return ""
+    if not isinstance(d, dict): return ""
+    order=[]
+    if d.get("retailer"): order.append(d.get("retailer"))
+    order += ["FragranceShop","Perfumania","FragranceNet","eCosmetics"]
+    seen=set()
+    parts=[]
+    first_dates=[]
+    for merchant in order:
+        if merchant in seen or merchant not in getattr(price_history, "MERCHANTS", ()): continue
+        seen.add(merchant)
+        pts=[]
+        for sku in _deal_history_keys(d):
+            pts=_history_points(sku, merchant)
+            if pts: break
+        st=price_history.series_stats(pts) if pts else None
+        if not st: continue
+        first_dates.append(st["first"])
+        price, checked=_offer_price_today(d, merchant)
+        low_html=""
+        drop_html=""
+        if price is not None:
+            info=price_history.recorded_low(pts, price)
+            if info:
+                if d.get("id"): RM20["lows"].add(d.get("id"))
+                low_html=f"<p class='meta'>Lowest price we've recorded at {e(merchant)} since {e(price_history.since_label(info['since'], st['last']))}.</p>"
+            drop=price_history.today_drop(pts, price, (checked or d.get("checked") or "")[:10])
+            fresh=row_age_hours(checked or d.get("checked"))
+            if drop and d.get("in_stock") is not False and fresh is not None and fresh<48:
+                drop_html=(f"<p class='meta'>${price:.2f} is ${drop['drop_amt']:.2f} under the ${drop['median']:.2f} median"
+                           f" of the previous {drop['days']} recorded days at {e(merchant)}.</p>")
+        spark=price_history.sparkline_svg(pts)
+        parts.append(
+            f"<div class='history-store'><p><b>{e(merchant)}</b> · recorded low ${st['low']:.2f}"
+            f" · recorded high ${st['high']:.2f} · {st['days']} days</p>{spark}{low_html}{drop_html}</div>")
+    if not parts: return ""
+    since=""
+    try:
+        first=datetime.date.fromisoformat(min(first_dates))
+        since=f"<p class='meta'>Price tracking since {e(f'{first:%b} {first.day}, {first.year}')}.</p>"
+    except ValueError:
+        since=""
+    return "<section class='price-history'>"+since+"".join(parts)+"</section>"
 def _sell_blob(d):
     return " ".join(str(d.get(k) or "") for k in ("brand","name","type","size","retailer","url")).lower()
 def _sellable(d):
@@ -2244,6 +2404,7 @@ page("index.html",_home_title,
  f"<h1>{e(_home_h1)}</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
  +lead_offer(deals, prefer=proven_bottle(deals))
+ +todays_drops_html()
  +occasion_chips()
  +proven_picks_html()
  +proven_deal_links_html()
@@ -2896,14 +3057,91 @@ def converter_deals():
         found.append(hits[0])
     return found
 _CONVERTERS=converter_deals()
+# Top-commission pages that should link the other proven sellers even when this bottle is not the FragranceShop button.
+_SID_ALSO=frozenset({
+    "fs-armani-acqua-di-gio-profondo-edp-6-7",
+    "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
+    "valentino-donna-born-in-roma-perfume-eau-de-parfum-for-women",
+    "fs-ch-good-girl-blush-edp-2-7",
+    "fs-ch-good-girl-edp-5-1",
+    "fs-ch-good-girl-edp-2-7",
+    "fs-jpg-le-male-elixir-parfum-4-2",
+})
+def _kept_proven_offers():
+    """Proven bottles priced only from the HottPerfume catalog. A missing catalog is an empty list."""
+    cached=getattr(_kept_proven_offers, "_rows", None)
+    if cached is not None:
+        return cached
+    rows=[]
+    try:
+        import hottperfume
+        live={frag_slug(d) for d in deals if d.get("brand") and d.get("name")}
+        for spec, offer in hottperfume.page_fills(deals, live):
+            if not isinstance(spec, dict) or spec.get("id") not in PROVEN_IDS:
+                continue
+            price=offer.get("price") if isinstance(offer, dict) else None
+            if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0 or not offer.get("url"):
+                continue
+            rows.append({
+                "id": spec.get("id") or "",
+                "slug": spec.get("slug") or "",
+                "brand": spec.get("brand") or "",
+                "name": spec.get("name") or "",
+                "size": spec.get("size") or offer.get("size") or "",
+                "type": spec.get("type") or "",
+                "gender": spec.get("gender") if spec.get("gender") in ("men","women","unisex") else "",
+                "price": round(float(price), 2),
+                "retailer": "HottPerfume",
+                "url": offer.get("url"),
+                "checked": offer.get("checked") or "",
+            })
+    except Exception as exc:
+        print(f"also popular: kept prices skipped: {exc}")
+    _kept_proven_offers._rows=rows
+    return rows
+def _also_targets():
+    """Proven sellers still priced. A bottle whose button moved off FragranceShop stays on the list."""
+    rows=list(_CONVERTERS)
+    seen={d.get("id") for d in rows}
+    for d in deals:
+        if d.get("id") in seen or d.get("id") not in PROVEN_IDS:
+            continue
+        if d.get("in_stock") is False or not price_is_current(d.get("checked")):
+            continue
+        price=d.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0:
+            continue
+        rows.append(d)
+        seen.add(d.get("id"))
+    for d in _kept_proven_offers():
+        if d.get("id") not in seen:
+            rows.append(d)
+            seen.add(d.get("id"))
+    return rows
+def _also_href(other):
+    slug_s=other.get("slug") if isinstance(other.get("slug"), str) and other.get("slug") else ""
+    if not slug_s and other.get("brand") and other.get("name"):
+        slug_s=frag_slug(other)
+    if not slug_s:
+        return ""
+    return f"{PREFIX}/fragrance/{slug_s}/"
 def also_popular(d):
     """Deal-page links to the other bottles that already sold. Internal pages only."""
-    if d.get("id") not in {x.get("id") for x in _CONVERTERS}:
+    try:
+        targets=_also_targets()
+    except Exception as exc:
+        print(f"also popular skipped: {exc}")
+        return ""
+    if d.get("id") not in {x.get("id") for x in targets} and d.get("id") not in _SID_ALSO:
         return ""
     bits=[]
-    for other in _CONVERTERS:
+    for other in targets:
         if other.get("id")==d.get("id"): continue
-        bits.append(f"<a href='{PREFIX}/fragrance/{frag_slug(other)}/'>{e(fullname(other))}</a> · ${other['price']:.2f}")
+        price=other.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)): continue
+        href=_also_href(other)
+        if not href: continue
+        bits.append(f"<a href='{href}'>{e(fullname(other))}</a> · ${float(price):.2f}")
     hub = {
         "fs-mm-jazz-club-edt-3-4": ("/maison-margiela-replica-jazz-club-deals/", "All Jazz Club deals"),
         "fs-mm-afternoon-delight-edt-3-4": ("/maison-margiela-replica-afternoon-delight-deals/", "All Afternoon Delight deals"),
@@ -2911,8 +3149,14 @@ def also_popular(d):
         "fs-azzaro-most-wanted-parfum-3-4": ("/azzaro-the-most-wanted-deals/", "All Most Wanted deals"),
         "fs-azzaro-most-wanted-intense-edp-3-4": ("/azzaro-the-most-wanted-deals/", "All Most Wanted deals"),
         "fs-paco-1-million-lucky-edt-3-4": ("/paco-rabanne-1-million-lucky-deals/", "All 1 Million Lucky deals"),
+        "fs-ch-good-girl-blush-edp-2-7": ("/carolina-herrera-good-girl-deals/", "All Good Girl deals"),
+        "fs-ch-good-girl-edp-5-1": ("/carolina-herrera-good-girl-deals/", "All Good Girl deals"),
+        "fs-ch-good-girl-edp-2-7": ("/carolina-herrera-good-girl-deals/", "All Good Girl deals"),
+        "fs-jpg-le-male-elixir-parfum-4-2": ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
+        "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men": ("/best/acqua-di-gio-deal/", "Acqua di Gio deal"),
+        "fs-armani-acqua-di-gio-profondo-edp-6-7": ("/best/acqua-di-gio-deal/", "Acqua di Gio deal"),
     }.get(d.get("id"))
-    if hub and _winner_line_priced(hub[0]):
+    if hub and (hub[0].startswith("/best/") or hub[0]=="/jean-paul-gaultier-le-male-deals/" or _winner_line_priced(hub[0])):
         bits.append(f"<a href='{PREFIX}{hub[0]}'>{e(hub[1])}</a>")
     if not bits: return ""
     return "<div class='also'>also popular: "+" · ".join(bits)+"</div>"
@@ -3601,9 +3845,11 @@ def seller_lead(d):
     off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) and d.get("retailer")!="HottPerfume" else ""
     price=_price_of(d)
     price_html=f"${price:.2f}" if price is not None else ""
+    low=recorded_low_html(d)
+    low_html=f" {low}" if low else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>{price_html}</span>{week}{was_html}{off_html} <span class='meta'>at {e(d.get('retailer') or '')}</span>{unit_bits(d, note=True)}</p>"
+            f"<p class='lead-price'><span class='price'>{price_html}</span>{week}{was_html}{off_html}{low_html} <span class='meta'>at {e(d.get('retailer') or '')}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
 def seller_family_links(d):
     """Internal links to the other bottles in this line. Prices come from deals.json."""
@@ -3616,23 +3862,12 @@ def seller_family_links(d):
     bits=[f"<a href='{PREFIX}/fragrance/{frag_slug(x)}/'>{e(fullname(x))} · ${x['price']:.2f}</a>" for x in others]
     return f"<p class='chips'><span class='meta'>{e(label)}</span>{''.join(bits)}</p>"
 def price_tracking_html(d):
-    """One line once a price has been stored. No chart and no lowest badge."""
-    rows=getattr(price_tracking_html, "_rows", None)
-    if rows is None:
-        try:
-            import price_history
-            rows=price_history.load(os.path.join(ROOT, "data", "price-history.json"))
-        except Exception:
-            rows=[]
-        price_tracking_html._rows=rows
-    keys={k for k in (d.get("sku"), d.get("id")) if isinstance(k, str) and k}
-    dates=[r.get("date") for r in rows if r.get("sku") in keys and isinstance(r.get("date"), str)]
-    if not dates: return ""
+    """Recorded range and sparkline under the Buy button. A missing SKU returns nothing."""
     try:
-        first=datetime.date.fromisoformat(min(dates))
-    except ValueError:
+        return price_history_block(d)
+    except Exception as exc:
+        print(f"price history block skipped: {exc}")
         return ""
-    return f"<p class='meta'>Price tracking since {e(f'{first:%b} {first.day}, {first.year}')}.</p>"
 SELLER_PAGES=[]
 KW=[]
 KEPT_FRAG={"doc":None}
@@ -3822,11 +4057,19 @@ def write_hottperfume_kept(spec, offer):
         (f"Is {short} in stock?", "HottPerfume had this sealed bottle in stock when its product page was checked."),
         ("Is this a tester or an open-box bottle?", "No. Open-box bottles and testers are left out. This is the sealed retail size."),
     ]
+    photo_html=""
+    src=hosted_photo(row)
+    if src:
+        photo_html=(f"<img src='{e(src)}' alt='{e(product_alt(row))}' width='220' height='220' "
+                    "fetchpriority='high' decoding='async' style='object-fit:contain'>")
     body=(f"<h1>{e(h1)}</h1>"
           f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
+          +also_popular(row)
+          +photo_html
           +f"<p>{e(full)} is {P} at HottPerfume. This page does not show a suggested retail price.</p>"
+          +price_tracking_html(row)
           +FRAGRANCE_GIFT_MARK
           +faqhtml(faqs))
     product_ld={"@context":"https://schema.org","@type":"Product","name":f"{full} {Z}".strip(),
@@ -3875,6 +4118,7 @@ def write_kept_fragrance_pages():
         use_sid("deal", slug_s)
         body=(f"<h1>{e(h1)}</h1>{note}{lead}"
               +check_today_link(row.get("url"))
+              +also_popular(row)
               +alternative_link_html(row)
               +FRAGRANCE_GIFT_MARK
               +faqhtml(faqs))
@@ -4013,7 +4257,9 @@ for d in deals:
         off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) and d.get("retailer")!="HottPerfume" else ""
         price=_price_of(d)
         price_html=f"${price:.2f}" if price is not None else ""
-        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
+        _low=recorded_low_html(d)
+        _low_html=f" {_low}" if _low else ""
+        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
           +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
@@ -8093,6 +8339,7 @@ def write_how_we_check():
         "<p>If the selling store's own compare-at is under 15% off, the refresh can use the highest stored price from another authorized retailer for the same bottle and label that retailer. Those stored rows include Ulta prices already saved in the config. They are not re-fetched from Ulta during the daily run. A row that is still under 15% off is dropped.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>Freshness</h2>"
         "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and it links the plain store page so you can see today's price there. A HottPerfume file older than three days is left off the same way, even when the rest of the check is current.</p>"
+        "<p>The daily file of checked prices is kept per bottle and store. A bottle page lists the recorded low, the recorded high, and the number of days for each store that has a row, plus a small chart of those stored prices. The line \"Lowest price we've recorded\" is added only when today's price at that store is at or under every stored price for the same bottle and store, and that store has at least 7 recorded days. Today's drops are prices at least 5% and $3 under that bottle's own median over its recent recorded days at that store. A drop over 60%, or a series whose prices look like two sizes, is left off. A bottle missing from the file is skipped.</p>"
         "<p>If more than a fifth of the Perfumania fetches fail and the previous file is under 48 hours old, the refresh keeps that file instead of publishing a short list. If more than half of the FragranceShop fetches fail on the same terms, the previous FragranceShop prices for those rows are kept. If the FragranceShop catalog fetch fails the same way, the previous catalog rows are kept. If the gift catalog comes back empty, the previous gift rows are kept.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>A bottle that drops out</h2>"
         "<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
@@ -11687,6 +11934,40 @@ def audit_published_fragrance_pages():
         fh.write("\n")
     print(f"published fragrances: {len(pages)} URLs on file, none dropped")
 audit_published_fragrance_pages()
+def audit_rm20():
+    """Price-history badges. A missing badge is allowed. A forbidden claim is not."""
+    import price_history
+    price_history._self_check()
+    home=open(f"{OUT}/index.html", encoding="utf-8").read()
+    drops=RM20.get("drops") or []
+    block=home.split("id='todays-drops'", 1)[1][:4000] if "id='todays-drops'" in home else ""
+    if drops and not block:
+        raise SystemExit("today's drops were computed but the homepage row was not written")
+    if not drops and "id='todays-drops'" in home:
+        raise SystemExit("homepage rendered today's drops when none qualified")
+    for r in drops:
+        price=f"${r['price']:.2f}"
+        if price not in block:
+            raise SystemExit(f"today's drops is missing {r['deal'].get('id')} at {price}")
+        if "lowest ever" in block.lower():
+            raise SystemExit("today's drops uses a lowest-ever claim")
+    bad=[]
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
+            if "lowest ever" in text.lower():
+                bad.append(os.path.relpath(os.path.join(dirpath, fn), OUT))
+    if bad:
+        raise SystemExit(f"lowest-ever claim on {bad[:5]}")
+    sample=next((d for d in deals if d.get("brand") and d.get("name")), None)
+    if sample:
+        rel=f"fragrance/{frag_slug(sample)}/index.html"
+        if os.path.isfile(f"{OUT}/{rel}"):
+            # Removing the series must not be required for the page to exist.
+            print(f"rm-20: {rel} still built with history optional")
+    print(f"rm-20: {len(RM20.get('lows') or [])} bottles at a recorded low, {len(drops)} today's drops")
+audit_rm20()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:

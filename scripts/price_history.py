@@ -9,6 +9,7 @@ leaves the price check keeps its older rows and does not fail the refresh.
 import datetime
 import json
 import os
+import statistics
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -75,6 +76,159 @@ def offers_for(deal):
         also = deal.get("also") if isinstance(deal.get("also"), dict) else {}
         add(also.get("retailer"), also.get("price"))
     return found
+
+
+# A recorded low needs a week of this bottle at this store. A one-day dip is not enough.
+LOW_MIN_DAYS = 7
+# Today's drop is measured against this bottle's own recent prices, not another size or a list price.
+DROP_WINDOW = 14
+DROP_MIN_DAYS = 2
+DROP_MIN_PCT = 0.05
+DROP_MIN_DOLLARS = 3.0
+DROP_MAX_PCT = 0.60
+# Prior prices this far apart look like two sizes recorded under one SKU.
+SPAN_RATIO = 1.75
+
+
+def points_for(rows, sku, merchant):
+    """One price per day for this SKU and store, oldest first. A missing series is empty."""
+    if not isinstance(sku, str) or not sku.strip() or merchant not in MERCHANTS:
+        return []
+    sku = sku.strip()
+    by_day = {}
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        if row.get("sku") != sku or row.get("merchant") != merchant:
+            continue
+        day = _day(row.get("date"))
+        price = _price(row.get("price"))
+        if not day or price is None:
+            continue
+        by_day[day] = price
+    return sorted(by_day.items())
+
+
+def series_stats(points):
+    """Recorded low, high, and day count. An empty series is None."""
+    if not points:
+        return None
+    prices = [price for _day, price in points]
+    days = [day for day, _price in points]
+    return {"low": min(prices), "high": max(prices), "days": len(points), "first": days[0], "last": days[-1]}
+
+
+def since_label(day, latest=None):
+    """'Nov 27'. A different year keeps the year. Never 'ever'."""
+    try:
+        stamp = datetime.date.fromisoformat(day)
+    except (TypeError, ValueError):
+        return ""
+    if latest:
+        try:
+            if stamp.year != datetime.date.fromisoformat(latest).year:
+                return f"{stamp:%b} {stamp.day}, {stamp.year}"
+        except ValueError:
+            pass
+    return f"{stamp:%b} {stamp.day}"
+
+
+def recorded_low(points, price, min_days=LOW_MIN_DAYS):
+    """Today's price is at or under every stored price for this SKU and store, with enough days.
+
+    A shorter series, a higher price, or a missing price returns None. It does not raise.
+    """
+    amount = _price(price)
+    if amount is None or not points or len(points) < min_days:
+        return None
+    low = min(stored for _day, stored in points)
+    if amount > low + 1e-9:
+        return None
+    return {"since": points[0][0], "low": low, "days": len(points)}
+
+
+def _prior_points(points, price, today):
+    """Stored days before today. When today is not labeled, the last matching price is today."""
+    amount = _price(price)
+    if amount is None:
+        return []
+    today = _day(today)
+    if today:
+        for day, stored in points:
+            if day == today and abs(stored - amount) > 0.50:
+                return None
+        return [(day, stored) for day, stored in points if day != today]
+    if points and abs(points[-1][1] - amount) < 0.009:
+        return points[:-1]
+    return list(points)
+
+
+def today_drop(points, price, today=None):
+    """A drop versus this series' own median. Data-error rows return None.
+
+    The baseline is the last 14 stored days before today. The price has to be
+    under the previous stored day, and at least 5% and $3 under that median.
+    A drop over 60%, or a baseline whose high and low look like two sizes, is rejected.
+    """
+    amount = _price(price)
+    if amount is None or not points:
+        return None
+    prior = _prior_points(points, amount, today)
+    if prior is None:
+        return None
+    window = prior[-DROP_WINDOW:]
+    if len(window) < DROP_MIN_DAYS:
+        return None
+    values = [stored for _day, stored in window]
+    if min(values) <= 0 or max(values) / min(values) > SPAN_RATIO:
+        return None
+    median = statistics.median(values)
+    if median <= 0:
+        return None
+    drop_amt = round(median - amount, 2)
+    drop_pct = drop_amt / median
+    if drop_pct > DROP_MAX_PCT or amount < window[-1][1] * (1 - DROP_MAX_PCT):
+        return None
+    if drop_pct + 1e-12 < DROP_MIN_PCT or drop_amt + 1e-9 < DROP_MIN_DOLLARS:
+        return None
+    if amount >= window[-1][1] - 0.009:
+        return None
+    return {"median": round(median, 2), "drop_amt": drop_amt, "drop_pct": drop_pct, "days": len(window)}
+
+
+def sparkline_svg(points, width=120, height=28):
+    """Inline SVG of stored prices. Fewer than two days is an empty string. No script and no remote URL."""
+    if not points or len(points) < 2:
+        return ""
+    values = [price for _day, price in points]
+    low, high = min(values), max(values)
+    span = high - low or 1.0
+    coords = []
+    last = len(values) - 1
+    for i, value in enumerate(values):
+        x = 2 + (width - 4) * (i / last)
+        y = 2 + (height - 4) * (1 - (value - low) / span)
+        coords.append(f"{x:.1f},{y:.1f}")
+    label = f"Recorded prices from ${low:.2f} to ${high:.2f}"
+    return (
+        f"<svg class='spark' width='{width}' height='{height}' viewBox='0 0 {width} {height}' "
+        f"role='img' aria-label='{label}'><polyline fill='none' stroke='#6b2d5c' stroke-width='1.5' "
+        f"points='{' '.join(coords)}'/></svg>"
+    )
+
+
+def badges_for(rows, sku, merchant, price, today=None):
+    """Stats, recorded-low, and drop for one offer. A missing SKU is an empty result."""
+    try:
+        points = points_for(rows, sku, merchant)
+        return {
+            "stats": series_stats(points),
+            "low": recorded_low(points, price),
+            "drop": today_drop(points, price, today),
+            "spark": sparkline_svg(points),
+        }
+    except Exception:
+        return {"stats": None, "low": None, "drop": None, "spark": ""}
 
 
 def load(path=PATH):
@@ -186,6 +340,49 @@ def _self_check():
         os.remove(path)
         if load(path):
             raise SystemExit("a missing file did not read as empty")
+    flat = [(f"2026-11-{day:02d}", 10.0) for day in range(27, 31)]
+    flat += [(f"2026-12-{day:02d}", 10.0) for day in range(1, 4)]
+    if recorded_low(flat, 10) is None or len(flat) < 7:
+        raise SystemExit("a flat week should be the recorded low")
+    if recorded_low(flat[:6], 10) is not None:
+        raise SystemExit("six days is not a recorded low")
+    if recorded_low(flat, 10.50) is not None:
+        raise SystemExit("a higher price was called the recorded low")
+    drop_days = [(f"2026-12-{day:02d}", 23.95) for day in range(1, 11)]
+    fell = today_drop(drop_days + [("2026-12-11", 19.95)], 19.95, "2026-12-11")
+    if not fell or fell["drop_amt"] < 3 or fell["drop_pct"] < 0.05:
+        raise SystemExit(f"a $4 drop under the bottle's own median was rejected ({fell})")
+    if today_drop(drop_days + [("2026-12-11", 21.95)], 21.95, "2026-12-11") is not None:
+        raise SystemExit("a drop under $3 was kept")
+    if today_drop([(f"2026-12-{day:02d}", 100.0) for day in range(1, 11)] + [("2026-12-11", 96.0)], 96.0, "2026-12-11") is not None:
+        raise SystemExit("a drop under 5% was kept")
+    cliff = [(f"2026-12-{day:02d}", 100.0) for day in range(1, 11)] + [("2026-12-11", 30.0)]
+    if today_drop(cliff, 30.0, "2026-12-11") is not None:
+        raise SystemExit("a drop over 60% was kept")
+    mixed = [("2026-12-01", 20.0), ("2026-12-02", 20.0), ("2026-12-03", 50.0), ("2026-12-04", 18.0)]
+    if today_drop(mixed, 18.0, "2026-12-04") is not None:
+        raise SystemExit("a size-span history was kept as a drop")
+    held = drop_days + [("2026-12-11", 19.95), ("2026-12-12", 19.95)]
+    if today_drop(held, 19.95, "2026-12-12") is not None:
+        raise SystemExit("a drop that already happened yesterday was called today's drop")
+    gone = badges_for([], "MISSING", "FragranceShop", 10, "2026-12-11")
+    if gone["stats"] or gone["low"] or gone["drop"] or gone["spark"]:
+        raise SystemExit("a SKU missing from price history did not come back empty")
+    rows = [{"sku": "KEEP", "merchant": "FragranceShop", "price": 10, "date": f"2026-12-{day:02d}"} for day in range(1, 11)]
+    rows.append({"sku": "DROP", "merchant": "FragranceShop", "price": 10, "date": "2026-12-01"})
+    deals = [{"sku": "KEEP", "price": 8}, {"sku": "DROP", "price": 10}]
+    deals = [deal for deal in deals if deal["sku"] != "DROP"]
+    rows = [row for row in rows if row["sku"] != "DROP"]
+    if any(deal["sku"] == "DROP" for deal in deals) or any(row["sku"] == "DROP" for row in rows):
+        raise SystemExit("the removed SKU was still in the test inputs")
+    kept = badges_for(rows, "KEEP", "FragranceShop", 8, "2026-12-11")
+    missing = badges_for(rows, "DROP", "FragranceShop", 10, "2026-12-11")
+    if not kept["stats"] or missing["stats"] or missing["low"] or missing["drop"]:
+        raise SystemExit("removing a SKU from the deals and the history failed the other bottle or raised")
+    if "lowest ever" in sparkline_svg(drop_days).lower() or "<script" in sparkline_svg(drop_days):
+        raise SystemExit("the sparkline is not a plain inline chart")
+    if not sparkline_svg(drop_days).startswith("<svg"):
+        raise SystemExit("two stored days did not draw a sparkline")
     print("price history ok")
 
 

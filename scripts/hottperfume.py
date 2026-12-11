@@ -358,6 +358,29 @@ def _other_prices(deal):
     return prices
 
 
+def _newer_checked(current, prior):
+    """Keep a newer stamp already stored on the deal. A rebuild must not roll it backward."""
+    best = current if isinstance(current, str) else ""
+    best_dt = checked_dt(best)
+    for raw in prior or []:
+        if not isinstance(raw, str) or not raw:
+            continue
+        dt = checked_dt(raw)
+        if dt and (best_dt is None or dt > best_dt):
+            best, best_dt = raw, dt
+    return best or current
+
+
+def _hott_checked(deal):
+    times = []
+    if isinstance(deal, dict) and deal.get("retailer") == RETAILER:
+        times.append(deal.get("checked"))
+    for comp in (deal.get("comps") if isinstance(deal, dict) else None) or []:
+        if isinstance(comp, dict) and comp.get("retailer") == RETAILER:
+            times.append(comp.get("checked"))
+    return times
+
+
 def _strip(deal):
     original = [c for c in (deal.get("comps") or []) if isinstance(c, dict)]
     comps = [c for c in original if c.get("retailer") != RETAILER]
@@ -417,15 +440,16 @@ def attach(deals, checked=None):
     for deal in deals or []:
         if not isinstance(deal, dict):
             continue
+        prior_checked = _hott_checked(deal)
         comps = _strip(deal)
         product = choose(deal, grouped)
         if product is None:
             _restore(deal)
             continue
         key = plain_link(product) + "|" + str(product_size(product))
-        picks.append((deal, product, comps, key))
+        picks.append((deal, product, comps, key, prior_checked))
         used.setdefault(key, []).append(deal_concentration(deal))
-    for deal, product, comps, key in picks:
+    for deal, product, comps, key, prior_checked in picks:
         concs = {item for item in used.get(key, []) if item}
         if len(concs) > 1 and not product_concentration(product):
             _restore(deal)
@@ -435,7 +459,7 @@ def attach(deals, checked=None):
             # No other live price on this row. The published-page fill covers that case.
             _restore(deal)
             continue
-        offer = _offer(product, checked, deal.get("size"))
+        offer = _offer(product, _newer_checked(checked, prior_checked), deal.get("size"))
         if "was" in offer or "compare_at_price" in offer:
             raise RuntimeError("HottPerfume offer must not carry a was price")
         comps.append(offer)
@@ -610,4 +634,8 @@ if __name__ == "__main__":
         raise SystemExit("a catalog older than 3 days should be stale")
     if "awin1.com" not in click_url(plain) or not links.affiliate_link_ok(click_url(plain)):
         raise SystemExit("awin deeplink should pass the string check")
+    if _newer_checked("2026-12-10T18:28:00Z", ["2026-12-11T14:36:51Z"]) != "2026-12-11T14:36:51Z":
+        raise SystemExit("a newer stored check should not roll back to the catalog stamp")
+    if _newer_checked("2026-12-12T18:28:00Z", ["2026-12-11T14:36:51Z"]) != "2026-12-12T18:28:00Z":
+        raise SystemExit("a newer catalog stamp should replace the stored check")
     print("hottperfume ok")

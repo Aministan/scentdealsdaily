@@ -1,5 +1,32 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-11 (Fri) — optimizer: RM-20 price-history badges
+
+**Refresh status:** data/deals.json in this commit is still the 2026-12-11T13:44:58Z check. Prices were not edited. A rebuild was calling `hottperfume.attach` with the catalog stamp (2026-12-10T18:28:00Z) and writing that older time over a newer HottPerfume check. The attach now keeps the newer of the two stamps, so a rebuild does not roll a Dec 11 check back to Dec 10. The price is still the catalog price.
+
+**RM-20.** scripts/price_history.py reads data/price-history.json (15 days, 2026-11-27 through 2026-12-11). The build renders the badges. A missing SKU or a missing history file returns nothing and does not stop the build. `python3 scripts/price_history.py` checks the rules, including a SKU removed from a deals list and from the history rows. A second full build with Calvin Klein Eternity Air (`fs-ck-eternity-air-men-edt-3-4`, SKU FS190120) removed from data/deals.json and from data/price-history.json exited 0. The page stayed up. Today's drops went from 3 to 2. The files were restored and the full build was run again.
+
+**Recorded low.** Shown only when today's price at that store is at or under every stored price for the same SKU and store, and that store has at least 7 recorded days. The line is "Lowest price we've recorded at {store} since {first day}". On this file, 76 buy-button stores qualify. Many of those prices have not moved, so today is tied with the stored minimum. Six are strictly under every earlier day at that store: Eternity Air 3.4 oz $19.95 at FragranceShop (was $23.95), Montblanc Legend 6.7 oz $52.95 (was $54.95), Le Beau 4.2 oz $75.95 (was $77.95), Donna Born In Roma 1.7 oz $88.95 (was $94.95), Y Intense 3.3 oz $104.95 (was $109.95), and Libre 3.0 oz $121.95 (was $122.95).
+
+**Today's drops.** A price under that bottle's own median for the previous recorded days, by at least 5% and $3, and also under the previous stored day. A drop over 60%, or a history whose high and low look like two sizes, is left off. The homepage row is in-stock rows checked in the last 48 hours, at most 6. Three qualify:
+- Calvin Klein Eternity Air Cologne 3.4 oz, $19.95 at FragranceShop, $4.00 under its $23.95 median (12 days).
+- Paco Rabanne 1 Million Royal Cologne 3.4 oz, $81.95 at FragranceShop, $9.00 under its $90.95 median (3 days).
+- Valentino Donna Born In Roma Perfume 1.7 oz, $88.95 at FragranceShop, $6.00 under its $94.95 median (12 days).
+
+Bottle pages add the recorded low, recorded high, and day count per store, with an inline SVG of the stored prices. The existing store-comparison table is unchanged. No priceValidUntil field was added.
+
+**Rising names.** Jean Paul Gaultier Le Male Elixir and Azzaro The Most Wanted Parfum are the two names with a mention spike in the Dec 11 demand file. Both were already pins in the homepage FragranceShop row, and their titles already use the deals wording. Neither price fell today, so neither is in Today's drops. Donna Born In Roma is in that row because its FragranceShop price fell.
+
+**Top SIDs.** Price and Buy sit above the product photo, with the checked time, on Acqua di Gio Profondo 6.7 oz ($128.95, FragranceShop, Dec 11, 2026 9:44 AM ET), Acqua di Gio 3.4 oz ($59.99, HottPerfume, Dec 11, 2026 10:36 AM ET), Good Girl 2.7 oz ($89.99, HottPerfume), Le Male Elixir ($96.95, FragranceShop), Donna Born In Roma ($88.95, FragranceShop), and Good Girl Blush ($99.99, HottPerfume, catalog checked 2026-12-10T18:28:00Z). Each of those pages links the other proven sellers that still have a checked price. HottPerfume is the button when its price is equal or lower: Acqua di Gio $59.99 versus FragranceShop $66.95, and Good Girl 2.7 oz $89.99 versus FragranceShop $93.95. Donna Born In Roma is $89.99 at HottPerfume and $88.95 at FragranceShop, $1.04 apart, so the button stays FragranceShop and HottPerfume is the first also-at row. Le Male Elixir is $109.99 at HottPerfume and $96.95 at FragranceShop, so HottPerfume stays an also-at row. Profondo 6.7 oz has no HottPerfume row. Good Girl 5.1 oz was last checked Dec 7, 2026 and is not in the HottPerfume catalog, so that page does not list a price. It links the other proven sellers and the plain FragranceShop URL. /best/good-girl-blush-deal/ stays unpublished while Blush is absent from deals.json. The fragrance page has the catalog price. No new hub was added. Acqua di Gio, Profondo, Donna Born In Roma, and Good Girl already have pages. No page states a Christmas delivery cutoff.
+
+**Muse result:** No deal merge. The uploaded file is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same file as Dec 4, Dec 6, Dec 7, and Dec 10. Every date_checked is 2026-10-15, older than 72 hours. No row has a compare-at price, so none is a verified 15% discount. No row is an approved buy merchant. Skipped: 32 Ulta, 13 eBay, 9 Nordstrom Rack, 1 Sephora, 1 Walmart. No request was made to those URLs. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**Checks:** local build on the 2026-12-11T13:44:58Z deals file exited 0. Sitemap 342 URLs. JSON-LD parsed. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. Canonicals are https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** daily-refresh runs scripts/indexnow.py after the build, against the sitemap. This pass does not send a separate ping before that run.
+
+**Deploy:** this push goes straight to main and triggers daily-refresh (refresh + build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-10 (Thu) — HottPerfume
 
 **Refresh status:** data/deals.json in this commit still carries the 2026-12-10T16:57:06Z check, with HottPerfume rows attached on top. The catalog is data/hottperfume.json, checked 2026-12-10T18:28:00Z (pulled about 1:16–1:28 PM ET). Video rendering was not touched. The push triggers daily-refresh, which rebuilds prices, pings IndexNow from the sitemap, and deploys Pages.
