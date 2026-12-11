@@ -12934,5 +12934,1091 @@
   "merchant": "Perfumania",
   "price": 49.99,
   "date": "2026-12-10"
+ },
+ {
+  "sku": "FS1191489",
+  "merchant": "FragranceShop",
+  "price": 54.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1191489",
+  "merchant": "Perfumania",
+  "price": 88.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1191490",
+  "merchant": "FragranceShop",
+  "price": 67.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1191490",
+  "merchant": "Perfumania",
+  "price": 106.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1191490",
+  "merchant": "eCosmetics",
+  "price": 115.6,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1380",
+  "merchant": "FragranceShop",
+  "price": 27.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1380",
+  "merchant": "Perfumania",
+  "price": 29.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS14026",
+  "merchant": "FragranceShop",
+  "price": 57.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS14026",
+  "merchant": "eCosmetics",
+  "price": 165.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS16013",
+  "merchant": "FragranceShop",
+  "price": 70.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS16013",
+  "merchant": "Perfumania",
+  "price": 115.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609680",
+  "merchant": "FragranceShop",
+  "price": 43.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609681",
+  "merchant": "FragranceShop",
+  "price": 39.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609727",
+  "merchant": "FragranceShop",
+  "price": 78.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609727",
+  "merchant": "eCosmetics",
+  "price": 124.67,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609745",
+  "merchant": "FragranceShop",
+  "price": 20.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609745",
+  "merchant": "eCosmetics",
+  "price": 80.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609839",
+  "merchant": "FragranceShop",
+  "price": 84.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1609839",
+  "merchant": "eCosmetics",
+  "price": 126.03,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS17148",
+  "merchant": "FragranceShop",
+  "price": 21.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS17148",
+  "merchant": "Perfumania",
+  "price": 29.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "FragranceNet",
+  "price": 52.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "FragranceShop",
+  "price": 29.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "Perfumania",
+  "price": 90.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1719",
+  "merchant": "eCosmetics",
+  "price": 123.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS17277",
+  "merchant": "FragranceShop",
+  "price": 23.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS17277",
+  "merchant": "Perfumania",
+  "price": 62.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS17277",
+  "merchant": "eCosmetics",
+  "price": 44.1,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190011",
+  "merchant": "FragranceShop",
+  "price": 57.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190074",
+  "merchant": "FragranceShop",
+  "price": 66.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190074",
+  "merchant": "Perfumania",
+  "price": 99.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190082",
+  "merchant": "FragranceShop",
+  "price": 43.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190082",
+  "merchant": "Perfumania",
+  "price": 68.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190120",
+  "merchant": "FragranceShop",
+  "price": 19.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190120",
+  "merchant": "Perfumania",
+  "price": 82.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190120",
+  "merchant": "eCosmetics",
+  "price": 72.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190134",
+  "merchant": "FragranceShop",
+  "price": 162.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190162",
+  "merchant": "FragranceShop",
+  "price": 128.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190162",
+  "merchant": "Perfumania",
+  "price": 166.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190162",
+  "merchant": "eCosmetics",
+  "price": 240.36,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190174",
+  "merchant": "FragranceShop",
+  "price": 80.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS190400",
+  "merchant": "FragranceShop",
+  "price": 104.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191120",
+  "merchant": "FragranceShop",
+  "price": 95.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191120",
+  "merchant": "eCosmetics",
+  "price": 134.19,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191149",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191149",
+  "merchant": "Perfumania",
+  "price": 114.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191149",
+  "merchant": "eCosmetics",
+  "price": 113.33,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191152",
+  "merchant": "FragranceShop",
+  "price": 96.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191156",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191205",
+  "merchant": "FragranceShop",
+  "price": 81.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191211",
+  "merchant": "FragranceShop",
+  "price": 107.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191211",
+  "merchant": "eCosmetics",
+  "price": 151.41,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191220",
+  "merchant": "FragranceShop",
+  "price": 45.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191220",
+  "merchant": "Perfumania",
+  "price": 87.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191220",
+  "merchant": "eCosmetics",
+  "price": 88.14,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191249",
+  "merchant": "FragranceShop",
+  "price": 70.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191249",
+  "merchant": "eCosmetics",
+  "price": 142.19,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191812",
+  "merchant": "FragranceShop",
+  "price": 80.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191812",
+  "merchant": "Perfumania",
+  "price": 127.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS191812",
+  "merchant": "eCosmetics",
+  "price": 153.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS193349",
+  "merchant": "FragranceNet",
+  "price": 154.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS193349",
+  "merchant": "FragranceShop",
+  "price": 88.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS193349",
+  "merchant": "Perfumania",
+  "price": 120.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS1948",
+  "merchant": "FragranceShop",
+  "price": 128.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS2119",
+  "merchant": "FragranceShop",
+  "price": 16.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS21361",
+  "merchant": "FragranceNet",
+  "price": 32.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS21361",
+  "merchant": "FragranceShop",
+  "price": 20.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS21361",
+  "merchant": "Perfumania",
+  "price": 19.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "FragranceNet",
+  "price": 45.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "FragranceShop",
+  "price": 23.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "Perfumania",
+  "price": 34.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS22172",
+  "merchant": "eCosmetics",
+  "price": 38.66,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS23395",
+  "merchant": "FragranceShop",
+  "price": 85.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS23404",
+  "merchant": "FragranceShop",
+  "price": 61.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS23404",
+  "merchant": "Perfumania",
+  "price": 79.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS23404",
+  "merchant": "eCosmetics",
+  "price": 95.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "FragranceNet",
+  "price": 129.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "FragranceShop",
+  "price": 66.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "Perfumania",
+  "price": 108.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS254",
+  "merchant": "eCosmetics",
+  "price": 96.11,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS25773",
+  "merchant": "FragranceNet",
+  "price": 94.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS25773",
+  "merchant": "FragranceShop",
+  "price": 52.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS25773",
+  "merchant": "Perfumania",
+  "price": 76.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS25773",
+  "merchant": "eCosmetics",
+  "price": 72.64,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS25866",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS316",
+  "merchant": "FragranceShop",
+  "price": 25.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS316",
+  "merchant": "Perfumania",
+  "price": 68.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS36327",
+  "merchant": "FragranceShop",
+  "price": 63.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS36327",
+  "merchant": "Perfumania",
+  "price": 108.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS36327",
+  "merchant": "eCosmetics",
+  "price": 130.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS36521",
+  "merchant": "FragranceShop",
+  "price": 93.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS36521",
+  "merchant": "Perfumania",
+  "price": 136.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS36521",
+  "merchant": "eCosmetics",
+  "price": 164.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS370",
+  "merchant": "FragranceShop",
+  "price": 23.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS370",
+  "merchant": "Perfumania",
+  "price": 31.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS42081",
+  "merchant": "FragranceShop",
+  "price": 84.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS42081",
+  "merchant": "eCosmetics",
+  "price": 140.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS42082",
+  "merchant": "FragranceShop",
+  "price": 102.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS42082",
+  "merchant": "Perfumania",
+  "price": 142.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS42082",
+  "merchant": "eCosmetics",
+  "price": 174.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS43936",
+  "merchant": "FragranceShop",
+  "price": 31.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS43936",
+  "merchant": "Perfumania",
+  "price": 55.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS43936",
+  "merchant": "eCosmetics",
+  "price": 115.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS533",
+  "merchant": "FragranceShop",
+  "price": 104.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS533",
+  "merchant": "eCosmetics",
+  "price": 142.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS7128",
+  "merchant": "FragranceShop",
+  "price": 28.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS7128",
+  "merchant": "Perfumania",
+  "price": 39.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88115",
+  "merchant": "FragranceShop",
+  "price": 65.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88115",
+  "merchant": "Perfumania",
+  "price": 86.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88115",
+  "merchant": "eCosmetics",
+  "price": 83.41,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88558",
+  "merchant": "FragranceShop",
+  "price": 93.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88558",
+  "merchant": "Perfumania",
+  "price": 136.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88558",
+  "merchant": "eCosmetics",
+  "price": 164.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88642",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88642",
+  "merchant": "eCosmetics",
+  "price": 108.35,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88837",
+  "merchant": "FragranceShop",
+  "price": 75.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88837",
+  "merchant": "Perfumania",
+  "price": 104.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88923",
+  "merchant": "FragranceShop",
+  "price": 65.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88923",
+  "merchant": "Perfumania",
+  "price": 115.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS88923",
+  "merchant": "eCosmetics",
+  "price": 91.53,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89133",
+  "merchant": "FragranceShop",
+  "price": 52.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89133",
+  "merchant": "Perfumania",
+  "price": 67.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89601",
+  "merchant": "FragranceShop",
+  "price": 122.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89601",
+  "merchant": "Perfumania",
+  "price": 142.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89675",
+  "merchant": "FragranceShop",
+  "price": 78.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89675",
+  "merchant": "eCosmetics",
+  "price": 131.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89872",
+  "merchant": "FragranceShop",
+  "price": 68.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89872",
+  "merchant": "eCosmetics",
+  "price": 120.08,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89989",
+  "merchant": "FragranceShop",
+  "price": 121.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS89989",
+  "merchant": "eCosmetics",
+  "price": 185.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90297",
+  "merchant": "FragranceShop",
+  "price": 22.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90297",
+  "merchant": "eCosmetics",
+  "price": 40.67,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90358",
+  "merchant": "FragranceShop",
+  "price": 14.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90529",
+  "merchant": "FragranceShop",
+  "price": 68.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90750",
+  "merchant": "FragranceShop",
+  "price": 52.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90750",
+  "merchant": "Perfumania",
+  "price": 98.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90750",
+  "merchant": "eCosmetics",
+  "price": 134.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90840",
+  "merchant": "FragranceShop",
+  "price": 81.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS90840",
+  "merchant": "eCosmetics",
+  "price": 154.69,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS91077",
+  "merchant": "FragranceShop",
+  "price": 59.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS91077",
+  "merchant": "eCosmetics",
+  "price": 87.72,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS912083",
+  "merchant": "FragranceNet",
+  "price": 127.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS912083",
+  "merchant": "FragranceShop",
+  "price": 70.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS912083",
+  "merchant": "Perfumania",
+  "price": 115.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "FS9668",
+  "merchant": "FragranceShop",
+  "price": 89.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "billie-eilish-perfume-eau-de-parfum-for-women",
+  "merchant": "Perfumania",
+  "price": 68.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "bottled-no-6-cologne-for-men",
+  "merchant": "Perfumania",
+  "price": 95.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "burberry-hero-cologne-eau-de-toilette-for-men",
+  "merchant": "Perfumania",
+  "price": 99.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "burberry-touch-cologne-eau-de-toilette",
+  "merchant": "FragranceNet",
+  "price": 64.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "burberry-touch-cologne-eau-de-toilette",
+  "merchant": "eCosmetics",
+  "price": 112.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "cafe-rose-eau-de-parfum-spray-for-women-by-tom-ford",
+  "merchant": "Perfumania",
+  "price": 199.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "cafe-rose-eau-de-parfum-spray-for-women-by-tom-ford",
+  "merchant": "eCosmetics",
+  "price": 240.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-ck-everyone-eau-de-toilette-6-7-oz",
+  "merchant": "FragranceNet",
+  "price": 56.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-ck-everyone-eau-de-toilette-6-7-oz",
+  "merchant": "eCosmetics",
+  "price": 98.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-ck-one-eau-de-toilette-6-7-oz",
+  "merchant": "FragranceNet",
+  "price": 50.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-ck-one-eau-de-toilette-6-7-oz",
+  "merchant": "eCosmetics",
+  "price": 79.25,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-ck-one-eau-de-toilette-unisex-fragrance",
+  "merchant": "Perfumania",
+  "price": 24.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-ck-one-eau-de-toilette-unisex-fragrance",
+  "merchant": "eCosmetics",
+  "price": 64.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-eternity-cologne-eau-de-toilette",
+  "merchant": "FragranceNet",
+  "price": 51.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "calvin-klein-obsession-eau-de-parfum",
+  "merchant": "FragranceNet",
+  "price": 40.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "casamorati-mefisto-cologne",
+  "merchant": "Perfumania",
+  "price": 229.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "casamorati-mefisto-cologne",
+  "merchant": "eCosmetics",
+  "price": 206.27,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "ck-everyone-unisex-fragrance",
+  "merchant": "FragranceNet",
+  "price": 41.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "ck-everyone-unisex-fragrance",
+  "merchant": "Perfumania",
+  "price": 29.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "clinique-happy-eau-de-parfum-3-4-oz",
+  "merchant": "FragranceNet",
+  "price": 57.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "coach-for-men-eau-de-toilette",
+  "merchant": "Perfumania",
+  "price": 68.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "davidoff-cool-water-eau-de-toilette",
+  "merchant": "FragranceNet",
+  "price": 39.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "dolce-gabbana-light-blue-eau-de-toilette",
+  "merchant": "FragranceNet",
+  "price": 91.99,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "dolce-gabbana-light-blue-eau-de-toilette",
+  "merchant": "eCosmetics",
+  "price": 148.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "elizabeth-arden-green-tea-scent-women-eau-de-parfum-spray",
+  "merchant": "Perfumania",
+  "price": 31.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "fs-lancome-idole-edp-3-4",
+  "merchant": "FragranceShop",
+  "price": 97.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "fs-lancome-idole-edp-3-4",
+  "merchant": "eCosmetics",
+  "price": 157.0,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "hugo-boss-in-motion-mens-eau-de-toilette-spray",
+  "merchant": "Perfumania",
+  "price": 44.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "lancome-poeme-perfume-for-women-eau-de-parfum-spray",
+  "merchant": "Perfumania",
+  "price": 83.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "lancome-poeme-perfume-for-women-eau-de-parfum-spray",
+  "merchant": "eCosmetics",
+  "price": 145.31,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "olympea-eau-de-parfum-spray-for-women-by-paco-rabanne",
+  "merchant": "Perfumania",
+  "price": 59.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "olympea-eau-de-parfum-spray-for-women-by-paco-rabanne",
+  "merchant": "eCosmetics",
+  "price": 81.86,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "stronger-with-you-intensely-cologne-for-men",
+  "merchant": "Perfumania",
+  "price": 86.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "stronger-with-you-intensely-cologne-for-men",
+  "merchant": "eCosmetics",
+  "price": 102.91,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "valentino-uomo-born-in-roma-cologne-eau-de-toilette-for-men",
+  "merchant": "Perfumania",
+  "price": 91.95,
+  "date": "2026-12-11"
+ },
+ {
+  "sku": "versace-pour-homme-cologne-mens-eau-de-toilette",
+  "merchant": "Perfumania",
+  "price": 49.99,
+  "date": "2026-12-11"
  }
 ]
