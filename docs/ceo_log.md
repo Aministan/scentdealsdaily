@@ -1,5 +1,15 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-11 (Fri) — traffic channel on affiliate clicks
+
+**Format.** `scripts/channel.js` (copied to `/channel.js` on each build) stamps the visitor's channel onto CJ and Awin hrefs in the browser. It does not request those URLs. Channel is the landing `utm_source`, saved in sessionStorage and localStorage, otherwise the referrer, otherwise `direct`. Tokens: `x`, `pinterest`, `tiktok`, `youtube`, `google`, `bing`, `facebook`, `instagram`, `reddit`, `newsletter`, `direct`, `other`.
+
+CJ sid stays the page sid from `make_sid` (`<pagetype>-<slug>-<placement>`, the value `audit_product_sids` checks) with the channel in front: `sid=<channel>-<page sid>`. The whole value is at most 64 characters. A longer value keeps the channel and the placement suffix (`cta`, `table`, `grid`, `also`, `link`, `src`) and cuts the middle of the page sid. `data/winners.json` still maps orders by SKU, not by sid. Awin links set `clickref=<channel>` and leave `awinmid`, `awinaffid`, and `ued` as they are.
+
+`scripts/winners_log.py` parses `shopperId` or `sid`. A known prefix is the channel. Anything else, including every sale already in the file, stays `channel` null. `record_action` appends that sale under `sales[]` and does not change the SKU rollup. The sale line includes `from <channel>` when the prefix was there, and `channel unknown` when it was not.
+
+Published links from `scripts/social_links.py`: Pinterest pin `url` fields, TikTok and YouTube captions and bios, the X drafts in `docs/x-posting-plan.md`, and Buffer text all use `?utm_source=<channel>&utm_medium=social`.
+
 ## 2026-12-11 (Fri) — optimizer: RM-20 price-history badges
 
 **Refresh status:** data/deals.json in this commit is still the 2026-12-11T13:44:58Z check. Prices were not edited. A rebuild was calling `hottperfume.attach` with the catalog stamp (2026-12-10T18:28:00Z) and writing that older time over a newer HottPerfume check. The attach now keeps the newer of the two stamps, so a rebuild does not roll a Dec 11 check back to Dec 10. The price is still the catalog price.

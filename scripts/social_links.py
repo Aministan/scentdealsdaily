@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Site URLs we publish on social. Each link carries that channel's utm_source.
+
+Pinterest pin destinations, TikTok and YouTube descriptions and bios, X posts,
+and Buffer text all go through publish_url. The page path stays a normal site
+path. Nothing here builds or requests an affiliate click URL.
+"""
+from __future__ import annotations
+
+SITE = "https://scentdealsdaily.com"
+PUBLISH_CHANNELS = ("pinterest", "tiktok", "youtube", "x")
+
+
+def publish_url(path, source):
+    """Absolute page URL with ?utm_source=<channel>&utm_medium=social.
+
+    path is a site path (/fragrance/example/) or an absolute scentdealsdaily.com
+    URL. A fragment after # is kept. An existing utm_source or utm_medium is
+    replaced so the published channel is the one this call names.
+    """
+    source = (source or "").strip().lower()
+    if source not in PUBLISH_CHANNELS:
+        raise ValueError(f"publish channel must be one of {PUBLISH_CHANNELS}")
+    path = path or "/"
+    frag = ""
+    if "#" in path:
+        path, frag = path.split("#", 1)
+        frag = "#" + frag
+    if path.startswith("http://") or path.startswith("https://"):
+        url = path
+    else:
+        if not path.startswith("/"):
+            path = "/" + path
+        url = SITE + path
+    base, _, query = url.partition("?")
+    kept = [
+        part for part in query.split("&")
+        if part and not part.startswith("utm_source=") and not part.startswith("utm_medium=")
+    ]
+    kept.append("utm_source=" + source)
+    kept.append("utm_medium=social")
+    return base + "?" + "&".join(kept) + frag
+
+
+def buffer_text(channel, body, path):
+    """One Buffer post for a single channel. The link matches that channel."""
+    return (body or "").rstrip() + "\n" + publish_url(path, channel)
+
+
+def video_caption(channel, title, path):
+    """TikTok or YouTube description. The link is that channel's utm_source."""
+    if channel not in ("tiktok", "youtube"):
+        raise ValueError("video caption channel is tiktok or youtube")
+    return (title or "").strip() + "\n" + publish_url(path, channel)
+
+
+def bio_link(channel):
+    """Profile link for TikTok, YouTube, X, or Pinterest."""
+    return publish_url("/", channel)
+
+
+def buffer_templates(path="/", body="Checked fragrance deals at authorized retailers."):
+    """Buffer text for each network we post to. One link, one utm_source."""
+    return [
+        {"channel": channel, "text": buffer_text(channel, body, path)}
+        for channel in PUBLISH_CHANNELS
+    ]

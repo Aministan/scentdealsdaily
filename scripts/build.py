@@ -29,6 +29,7 @@ if os.path.isdir(f"{OUT}/media"):
     shutil.copytree(f"{OUT}/media", f"{_media_tmp}/media")
 if os.path.isdir(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT, exist_ok=True)
+shutil.copyfile(os.path.join(ROOT, "scripts", "channel.js"), os.path.join(OUT, "channel.js"))
 BASE=os.environ.get("SITE_URL","https://scentdealsdaily.com").rstrip("/")
 _b=urllib.parse.urlsplit(BASE); BASE=urllib.parse.urlunsplit((_b.scheme,_b.netloc.lower(),_b.path,"",""))  # CI passes "Aministan.github.io"; canonicals, sitemap and IndexNow need the lowercase host
 PREFIX=os.environ.get("PATH_PREFIX","")  # custom domain scentdealsdaily.com serves from the root (was /scentdealsdaily on aministan.github.io)
@@ -750,7 +751,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
-<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -11968,6 +11969,30 @@ def audit_rm20():
             print(f"rm-20: {rel} still built with history optional")
     print(f"rm-20: {len(RM20.get('lows') or [])} bottles at a recorded low, {len(drops)} today's drops")
 audit_rm20()
+def audit_channel_js():
+    """The click stamp is on every page. Static CJ sids stay the page sid; the script adds the channel."""
+    js_path=f"{OUT}/channel.js"
+    if not os.path.isfile(js_path):
+        raise SystemExit("channel.js was not copied into the site")
+    js=open(js_path, encoding="utf-8").read()
+    if "clickref" not in js or "fitSid" not in js:
+        raise SystemExit("channel.js is missing the sid or clickref stamp")
+    pages=0
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
+            rel=os.path.relpath(os.path.join(dirpath, fn), OUT)
+            if f'src="{PREFIX}/channel.js"' not in text:
+                raise SystemExit(f"{rel}: missing channel.js")
+            pages+=1
+            if 'rel="nofollow sponsored noopener"' not in text and "rel='nofollow sponsored noopener'" not in text:
+                if "anrdoezrs.net" in text or "awin1.com" in text or "tkqlhce.com" in text:
+                    raise SystemExit(f"{rel}: sponsored rel missing beside an affiliate link")
+    if pages<10:
+        raise SystemExit("channel.js audit saw too few pages")
+    print(f"channel.js: {pages} pages load the click stamp")
+audit_channel_js()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:

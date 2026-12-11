@@ -16,6 +16,7 @@ import sys
 import urllib.parse
 
 import links
+import social_links
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALES_PATH = os.path.join(ROOT, "data", "sales.json")
@@ -504,7 +505,13 @@ def _savings(row):
 
 
 def _pin_record(title, page, image, kind):
-    return {"title": title, "page": page, "image": image, "kind": kind}
+    return {
+        "title": title,
+        "page": page,
+        "url": social_links.publish_url(page, "pinterest"),
+        "image": image,
+        "kind": kind,
+    }
 
 
 def build_pin_posts(sales):
@@ -703,7 +710,7 @@ def write_out(sales):
     json.dump(sales, open(SALES_PATH, "w"), indent=1)
     json.dump({
         "updated": sales.get("updated"),
-        "note": "Daily Pinterest posts read posts[]. Page images are site-hosted /media/products/{slug}.jpg files. FragranceShop CDN urls are not used.",
+        "note": "Daily Pinterest posts read posts[]. url is the pin link with utm_source=pinterest&utm_medium=social. page stays the site path. Page images are site-hosted /media/products/{slug}.jpg files. FragranceShop CDN urls are not used.",
         "posts": posts,
     }, open(PINS_PATH, "w"), indent=1)
     image_rows = []

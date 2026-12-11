@@ -1,70 +1,81 @@
 {
  "updated": "2026-11-16T01:48:33Z",
- "note": "Daily Pinterest posts read posts[]. Page images are site-hosted /media/products/{slug}.jpg files. FragranceShop CDN urls are not used.",
+ "note": "Daily Pinterest posts read posts[]. url is the pin link with utm_source=pinterest&utm_medium=social. page stays the site path. Page images are site-hosted /media/products/{slug}.jpg files. FragranceShop CDN urls are not used.",
  "posts": [
   {
    "title": "Jean Paul Gaultier Le Male Le Parfum",
    "page": "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/",
+   "url": "https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/jean-paul-gaultier-le-male-le-parfum-cologne.jpg",
    "kind": "product"
   },
   {
    "title": "Maison Margiela Replica Jazz Club",
    "page": "/fragrance/maison-margiela-replica-jazz-club/",
+   "url": "https://scentdealsdaily.com/fragrance/maison-margiela-replica-jazz-club/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/maison-margiela-replica-jazz-club.jpg",
    "kind": "product"
   },
   {
    "title": "Lanc\u00f4me La Vie Est Belle",
    "page": "/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/",
+   "url": "https://scentdealsdaily.com/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/lanc-me-la-vie-est-belle-perfume-3-4-oz.jpg",
    "kind": "product"
   },
   {
    "title": "Carolina Herrera Good Girl",
    "page": "/fragrance/carolina-herrera-good-girl-perfume/",
+   "url": "https://scentdealsdaily.com/fragrance/carolina-herrera-good-girl-perfume/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/carolina-herrera-good-girl-perfume.jpg",
    "kind": "product"
   },
   {
    "title": "Fragrance gift sets",
    "page": "/fragrance-gift-sets/",
+   "url": "https://scentdealsdaily.com/fragrance-gift-sets/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/cubano-for-men-set.jpg",
    "kind": "page"
   },
   {
    "title": "Best sellers",
    "page": "/best-sellers/",
+   "url": "https://scentdealsdaily.com/best-sellers/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/afnan-supremacy-collector-s-edition-perfume.jpg",
    "kind": "page"
   },
   {
    "title": "Afnan Supremacy Collector\u2019s Edition Perfume",
    "page": "/fragrance/afnan-supremacy-collector-s-edition-perfume/",
+   "url": "https://scentdealsdaily.com/fragrance/afnan-supremacy-collector-s-edition-perfume/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/afnan-supremacy-collector-s-edition-perfume.jpg",
    "kind": "bestseller"
   },
   {
    "title": "Obsession Cologne",
    "page": "/fragrance/obsession-cologne/",
+   "url": "https://scentdealsdaily.com/fragrance/obsession-cologne/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/obsession-cologne.jpg",
    "kind": "bestseller"
   },
   {
    "title": "Barakkat Rouge 540 Perfume",
    "page": "/fragrance/barakkat-rouge-540-perfume/",
+   "url": "https://scentdealsdaily.com/fragrance/barakkat-rouge-540-perfume/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/barakkat-rouge-540-perfume.jpg",
    "kind": "bestseller"
   },
   {
    "title": "Rasasi Hawas Cologne",
    "page": "/best-sellers/",
+   "url": "https://scentdealsdaily.com/best-sellers/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/rasasi-hawas-cologne.jpg",
    "kind": "bestseller"
   },
   {
    "title": "Abercrombie & Fitch Fierce Cologne",
    "page": "/fragrance/abercrombie-fitch-fierce-cologne/",
+   "url": "https://scentdealsdaily.com/fragrance/abercrombie-fitch-fierce-cologne/?utm_source=pinterest&utm_medium=social",
    "image": "/media/products/abercrombie-fitch-fierce-cologne.jpg",
    "kind": "bestseller"
   }

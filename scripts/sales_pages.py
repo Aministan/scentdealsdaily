@@ -13,6 +13,7 @@ import re
 import urllib.parse
 
 import links
+import social_links
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SALES_PATH = os.path.join(ROOT, "data", "sales.json")
@@ -924,6 +925,11 @@ def _sync_pins(ns, linked):
         image = post.get("image") or ""
         if image and not image.startswith("/media/products/"):
             post["image"] = f"/media/products/{slug}.jpg"
+            changed = True
+    for post in data.get("posts") or []:
+        url = social_links.publish_url(post.get("page") or "/", "pinterest")
+        if post.get("url") != url:
+            post["url"] = url
             changed = True
     if changed:
         json.dump(data, open(PINS_PATH, "w"), indent=1)
