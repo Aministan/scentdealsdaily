@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-10T19:03:16Z",
+  "updated": "2026-12-12T04:22:28Z",
   "videos": [
     {
       "file": "1-million-lucky-newformat.mp4",
@@ -84,10 +84,10 @@
       "sku": "FS90750",
       "deal_id": "fs-montblanc-legend-edt-6-7",
       "store": "FragranceShop",
-      "price": 54.95,
-      "checked": "2026-12-01T00:00:00Z",
-      "rendered": null,
-      "source": "legacy-on-screen"
+      "price": 52.95,
+      "checked": "2026-12-12T04:10:44Z",
+      "rendered": "2026-12-12T04:22:28Z",
+      "source": "render"
     },
     {
       "file": "replica-jazz-club-newformat.mp4",
