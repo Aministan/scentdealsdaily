@@ -2,8 +2,14 @@
 """Render calm 9:16 shorts into site/media/videos/.
 
 Visuals follow the navy-and-gold bottle cards already on the site. Each short
-opens with an honest hook, states one checked price fact, and ends on the
-price plus scentdealsdaily.com. No affiliate URL is drawn or requested.
+opens with an honest hook, states the checked store and price, and ends on
+that price plus scentdealsdaily.com. No affiliate URL is drawn or requested.
+The card names the store and the price. It does not mention a compare-at,
+list, or MSRP figure.
+
+The price comes from data/deals.json at render time. A row is used only when
+its checked time is within 48 hours, the retailer is allowed, and the brand
+is not Ray-Ban or Oakley. A miss is skipped. Nothing is filled in.
 
 Speech is a neural voice from edge-tts (free, no key). The default is
 en-US-BrianMultilingualNeural at -5%: a conversational voice, short sentences,
@@ -15,16 +21,16 @@ mix is loudness-normalized to about -14 LUFS. If edge-tts is unreachable, a
 local Piper voice (PIPER_MODEL, default en_US-ryan-high) or CMU Flite is used as a fallback. The click
 and the music bed are generated in this script, so both are original.
 
-Usage: render_newformat_videos.py [--only jazz] [--out-dir DIR]
+Usage: render_newformat_videos.py [--only jazz] [--out-dir DIR] [--dry-prices]
 Env: SDD_TTS_ENGINE (edge|piper), SDD_TTS_VOICE (default en-US-BrianMultilingualNeural), SDD_TTS_RATE (default -5%).
 
-Prices were read on Nov 27, 2026 from the live ScentDealsDaily product pages,
-which matched data/deals.json (checked 2026-11-27T01:27:40Z):
-  Le Male Le Parfum 4.2 oz  $98.95 vs $142.00 compare-at
-  1 Million Lucky 3.4 oz    $75.95 vs $92.00 compare-at
-  Replica Jazz Club 3.4 oz  $81.95 vs $170.00 compare-at
+Each successful render updates site/media/videos/manifest.json with the SKU,
+store, and price baked into that file. scripts/check_video_prices.py compares
+the manifest with the current feed.
 """
 import argparse
+import datetime
+import json
 import math
 import os
 import shutil
@@ -34,12 +40,15 @@ import subprocess
 import tempfile
 import time
 import wave
+from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(ROOT, "scripts", "fonts")
 OUT_DIR = os.path.join(ROOT, "site", "media", "videos")
+MANIFEST = os.path.join(OUT_DIR, "manifest.json")
+DEALS_PATH = os.path.join(ROOT, "data", "deals.json")
 W, H = 1080, 1920
 NAVY = (14, 24, 48)
 GOLD = (224, 177, 90)
@@ -49,124 +58,391 @@ FPS = 30
 XFADE = 0.40
 HOOK_HOLD = 2.20
 END_HOLD = 5.00
+MAX_AGE = datetime.timedelta(hours=48)
+ET = ZoneInfo("America/New_York")
+# Marketplace and off-limits retailers. A video never names one of these.
+EXCLUDED_STORES = (
+    "amazon", "ebay", "walmart", "perfumesamerica", "nordstrom rack", "sephora",
+)
+EXCLUDED_BRANDS = ("ray-ban", "rayban", "oakley")
+STORE_SPOKEN = {
+    "FragranceShop": "Fragrance Shop",
+    "FragranceNet": "Fragrance Net",
+    "Perfumania": "Perfumania",
+}
+_ONES = (
+    "zero one two three four five six seven eight nine ten eleven twelve "
+    "thirteen fourteen fifteen sixteen seventeen eighteen nineteen"
+).split()
+_TENS = "zero ten twenty thirty forty fifty sixty seventy eighty ninety".split()
+_MONTHS = (
+    "January February March April May June July August September October "
+    "November December"
+).split()
+_ORDS = (
+    "zeroth first second third fourth fifth sixth seventh eighth ninth tenth "
+    "eleventh twelfth thirteenth fourteenth fifteenth sixteenth seventeenth "
+    "eighteenth nineteenth twentieth twenty-first twenty-second twenty-third "
+    "twenty-fourth twenty-fifth twenty-sixth twenty-seventh twenty-eighth "
+    "twenty-ninth thirtieth thirty-first"
+).split()
 
-PRODUCTS = [
+# legacy_price is the price already on screen in an existing file. The renderer
+# does not reuse it. scripts/check_video_prices.py uses it until a new render
+# writes the manifest entry.
+SPECS = [
     {
         "file": "le-male-le-parfum-newformat.mp4",
+        "sku": "FS191154",
+        "deal_id": "fs-jpg-le-male-le-parfum-4-2",
         "image": "site/media/products/jean-paul-gaultier-le-male-le-parfum-cologne.jpg",
         "title": "Le Male Le Parfum",
+        "spoken": "Jean Paul Gaultier Le Male Le Parfum",
         "line": "Eau de Parfum Intense · 4.2 oz",
-        "price": "$98.95",
-        "was": "$142.00",
+        "size_spoken": "four point two ounce",
         "knockout": True,
-        "speech": (
-            "Jean Paul Gaultier Le Male Le Parfum, the four point two ounce bottle. "
-            "Fragrance Shop has it for ninety-eight ninety-five... "
-            "and the listed compare-at price is a hundred forty-two dollars."
-        ),
+        "legacy_price": 98.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-11-27T00:00:00Z",
     },
     {
         "file": "1-million-lucky-newformat.mp4",
+        "sku": "FS88837",
+        "deal_id": "fs-paco-1-million-lucky-edt-3-4",
         "image": "site/media/products/paco-rabanne-1-million-lucky-cologne.jpg",
         "title": "1 Million Lucky",
+        "spoken": "Paco Rabanne One Million Lucky",
         "line": "Eau de Toilette · 3.4 oz",
-        "price": "$75.95",
-        "was": "$92.00",
+        "size_spoken": "three point four ounce",
         "knockout": False,
-        "speech": (
-            "Paco Rabanne One Million Lucky, the three point four ounce bottle. "
-            "Fragrance Shop has it for seventy-five ninety-five... "
-            "and the listed compare-at price is ninety-two dollars."
-        ),
+        "legacy_price": 75.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-11-27T00:00:00Z",
     },
     {
         "file": "replica-jazz-club-newformat.mp4",
+        "sku": "FS1609839",
+        "deal_id": "fs-mm-jazz-club-edt-3-4",
         "image": "site/media/products/maison-margiela-replica-jazz-club.jpg",
         "title": "Replica Jazz Club",
+        "spoken": "Maison Margiela Replica Jazz Club",
         "line": "Eau de Toilette · 3.4 oz",
-        "price": "$81.95",
-        "was": "$170.00",
+        "size_spoken": "three point four ounce",
         "knockout": True,
-        "speech": (
-            "Maison Margiela Replica Jazz Club, the three point four ounce bottle. "
-            "Fragrance Shop has it for eighty-one ninety-five... "
-            "and the listed compare-at price is a hundred seventy dollars."
-        ),
+        "legacy_price": 81.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-11-27T00:00:00Z",
     },
     {
         "file": "jean-paul-gaultier-ultra-male-cologne-newformat.mp4",
+        "sku": "FS191156",
+        "deal_id": "fs-jpg-ultra-male-edt-4-2",
         "image": "site/media/products/jean-paul-gaultier-ultra-male-cologne.jpg",
         "title": "Ultra Male",
+        "spoken": "Jean Paul Gaultier Ultra Male",
         "line": "Eau de Toilette · 4.2 oz",
-        "price": "$77.95",
-        "was": "$125.00",
+        "size_spoken": "four point two ounce",
         "knockout": True,
-        "checked": "Dec 1, 2026",
-        "checked_spoken": "December first",
-        # Live FragranceShop variation FS191156, Dec 1, 2026. Matches deals.json (checked 2026-11-30).
-        "speech": (
-            "Jean Paul Gaultier Ultra Male. "
-            "The four point two ounce bottle. "
-            "Fragrance Shop has it for seventy-seven ninety-five. "
-            "The compare-at price is one hundred twenty-five dollars."
-        ),
+        "legacy_price": 77.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-12-01T00:00:00Z",
     },
     {
         "file": "montblanc-legend-cologne-newformat.mp4",
+        "sku": "FS90750",
+        "deal_id": "fs-montblanc-legend-edt-6-7",
         "image": "site/media/products/montblanc-legend-cologne.jpg",
         "title": "Montblanc Legend",
+        "spoken": "Montblanc Legend",
         "line": "Eau de Toilette · 6.7 oz",
-        "price": "$54.95",
-        "was": "$126.00",
+        "size_spoken": "six point seven ounce",
         "knockout": False,
-        "checked": "Dec 1, 2026",
-        "checked_spoken": "December first",
-        # Live FragranceShop variation FS90750, Dec 1, 2026. Matches deals.json (checked 2026-11-30).
-        "speech": (
-            "Montblanc Legend. "
-            "The six point seven ounce bottle. "
-            "Fragrance Shop has it for fifty-four ninety-five. "
-            "The compare-at price is one hundred twenty-six dollars."
-        ),
+        "legacy_price": 54.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-12-01T00:00:00Z",
     },
     {
         "file": "carolina-herrera-very-good-girl-perfume-newformat.mp4",
+        "sku": "FS191812",
+        "deal_id": "fs-ch-very-good-girl-edp-1-7",
         "image": "site/media/products/carolina-herrera-very-good-girl-perfume.jpg",
         "title": "Very Good Girl",
+        "spoken": "Carolina Herrera Very Good Girl",
         "line": "Eau de Parfum · 1.7 oz",
-        "price": "$80.95",
-        "was": "$125.00",
+        "size_spoken": "one point seven ounce",
         "knockout": True,
-        "checked": "Dec 1, 2026",
-        "checked_spoken": "December first",
-        # Live product page, Dec 1, 2026: $80.95, compare-at $125. deals.json still said $76.95.
-        "speech": (
-            "Carolina Herrera Very Good Girl. "
-            "The one point seven ounce bottle. "
-            "Fragrance Shop has it for eighty ninety-five. "
-            "The compare-at price is one hundred twenty-five dollars."
-        ),
+        "legacy_price": 80.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-12-01T00:00:00Z",
     },
     {
         "file": "dior-sauvage-elixir-cologne-newformat.mp4",
+        "sku": "FS190134",
+        "deal_id": "fs-dior-sauvage-elixir-edp-2",
         "image": "site/media/products/dior-sauvage-elixir-cologne.jpg",
         "title": "Sauvage Elixir",
+        "spoken": "Dior Sauvage Elixir",
         "line": "Eau de Parfum · 2.0 oz",
-        "price": "$162.95",
-        "was": "$193.00",
+        "size_spoken": "two ounce",
         "knockout": False,
-        "checked": "Dec 1, 2026",
-        "checked_spoken": "December first",
-        # Live FragranceShop variation FS190134 for this product page, Dec 1, 2026: $162.95 vs $193.
-        # deals.json still said $159.95.
-        "speech": (
-            "Dior Sauvage Elixir. "
-            "The two ounce bottle. "
-            "Fragrance Shop has it for one hundred sixty-two ninety-five. "
-            "The compare-at price is one hundred ninety-three dollars."
-        ),
+        "legacy_price": 162.95,
+        "legacy_store": "FragranceShop",
+        "legacy_checked": "2026-12-01T00:00:00Z",
+    },
+    {
+        "file": "azzaro-the-most-wanted-parfum-cologne-3-4-oz-newformat.mp4",
+        "sku": "FS1191490",
+        "deal_id": "fs-azzaro-most-wanted-parfum-3-4",
+        "image": "site/media/products/azzaro-the-most-wanted-parfum-cologne-3-4-oz.jpg",
+        "title": "The Most Wanted Parfum",
+        "spoken": "Azzaro The Most Wanted Parfum",
+        "line": "Parfum · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
+        "sku": "FS191152",
+        "deal_id": "fs-jpg-le-male-elixir-parfum-4-2",
+        "image": "site/media/products/jean-paul-gaultier-le-male-elixir-cologne.jpg",
+        "title": "Le Male Elixir",
+        "spoken": "Jean Paul Gaultier Le Male Elixir",
+        "line": "Parfum · 4.2 oz",
+        "size_spoken": "four point two ounce",
+        "knockout": True,
     },
 ]
+
+
+def cents(amount):
+    return int(round(float(amount) * 100))
+
+
+def spoken_int(n):
+    n = int(n)
+    if n < 0 or n > 999:
+        raise ValueError(f"price word out of range: {n}")
+    if n < 20:
+        return _ONES[n]
+    if n < 100:
+        tens, rest = divmod(n, 10)
+        return _TENS[tens] if rest == 0 else f"{_TENS[tens]}-{_ONES[rest]}"
+    hundreds, rest = divmod(n, 100)
+    head = f"{_ONES[hundreds]} hundred"
+    return head if rest == 0 else f"{head} {spoken_int(rest)}"
+
+
+def spoken_price(amount):
+    amount = round(float(amount), 2)
+    dollars = int(amount)
+    cents_n = int(round((amount - dollars) * 100))
+    if cents_n == 0:
+        word = "dollar" if dollars == 1 else "dollars"
+        return f"{spoken_int(dollars)} {word}"
+    return f"{spoken_int(dollars)} {spoken_int(cents_n)}"
+
+
+def load_feed(path=DEALS_PATH):
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict) or not isinstance(data.get("deals"), list):
+        raise SystemExit(f"{path} has no deals list")
+    return data
+
+
+def _checked_dt(deal):
+    raw = deal.get("checked") or ""
+    return datetime.datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(
+        tzinfo=datetime.timezone.utc
+    )
+
+
+def fresh(deal, now=None):
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    try:
+        checked = _checked_dt(deal)
+    except (TypeError, ValueError):
+        return False
+    age = now - checked
+    return datetime.timedelta(0) <= age <= MAX_AGE
+
+
+def allowed_store(name):
+    folded = (name or "").lower().replace("-", " ").replace("_", " ")
+    return not any(block in folded for block in EXCLUDED_STORES)
+
+
+def allowed_brand(name):
+    folded = (name or "").lower().replace("-", " ")
+    return not any(block in folded for block in EXCLUDED_BRANDS)
+
+
+def find_deal(feed, spec):
+    deals = feed.get("deals") or []
+    deal_id = spec.get("deal_id")
+    if deal_id:
+        for deal in deals:
+            if deal.get("id") == deal_id:
+                return deal
+    sku = spec.get("sku")
+    hits = [deal for deal in deals if sku and deal.get("sku") == sku]
+    if len(hits) == 1:
+        return hits[0]
+    return None
+
+
+def offers_for(deal):
+    """Lead price first, then each compared store. Each row carries its own checked time."""
+    rows = [{
+        "retailer": deal.get("retailer") or "",
+        "price": deal.get("price"),
+        "checked": deal.get("checked"),
+        "brand": deal.get("brand") or "",
+    }]
+    for comp in deal.get("comps") or []:
+        if isinstance(comp, dict):
+            rows.append({
+                "retailer": comp.get("retailer") or "",
+                "price": comp.get("price"),
+                "checked": comp.get("checked") or deal.get("checked"),
+                "brand": deal.get("brand") or "",
+            })
+    also = deal.get("also")
+    if isinstance(also, dict):
+        rows.append({
+            "retailer": also.get("retailer") or "",
+            "price": also.get("price"),
+            "checked": also.get("checked") or deal.get("checked"),
+            "brand": deal.get("brand") or "",
+        })
+    return [row for row in rows if row.get("price") not in (None, "")]
+
+
+def pick_offer(deal, store=None):
+    rows = offers_for(deal)
+    if store:
+        for row in rows:
+            if row["retailer"] == store:
+                return row
+        return None
+    return rows[0] if rows else None
+
+
+def checked_label(deal):
+    moment = _checked_dt(deal).astimezone(ET)
+    shown = f"{moment.strftime('%b')} {moment.day}, {moment.year}"
+    spoken = f"{_MONTHS[moment.month - 1]} {_ORDS[moment.day]}"
+    return shown, spoken
+
+
+def resolve(spec, feed, now=None):
+    """Return (product, reason). product is None when the short must not be made.
+
+    An existing short keeps the store already named on screen when that store
+    still has a fresh price. A new short uses the deal's lead store.
+    """
+    deal = find_deal(feed, spec)
+    if not deal:
+        return None, "no current feed price within 48h"
+    offer = None
+    named = spec.get("legacy_store")
+    if named:
+        current = pick_offer(deal, named)
+        if current and allowed_store(current["retailer"]) and fresh(current, now):
+            offer = current
+    if offer is None:
+        offer = pick_offer(deal)
+    if not offer:
+        return None, "no current feed price within 48h"
+    retailer = offer.get("retailer") or ""
+    if not allowed_store(retailer):
+        return None, f"store not allowed: {retailer}"
+    if not allowed_brand(offer.get("brand") or "") or not allowed_brand(spec.get("spoken") or ""):
+        return None, "brand not allowed"
+    if not fresh(offer, now):
+        return None, "feed price older than 48h"
+    shown, spoken_day = checked_label(offer)
+    price = round(float(offer["price"]), 2)
+    store_spoken = STORE_SPOKEN.get(retailer, retailer)
+    speech = (
+        f"{spec['spoken']}. "
+        f"The {spec['size_spoken']} bottle. "
+        f"{store_spoken} has it for {spoken_price(price)}."
+    )
+    low = speech.lower()
+    for banned in ("hurry", "today only", "compare-at", "compare at", "msrp", "list price", "compliment"):
+        if banned in low:
+            raise SystemExit(f"speech refused ({banned}): {speech}")
+    product = {
+        "file": spec["file"],
+        "image": spec["image"],
+        "title": spec["title"],
+        "line": spec["line"],
+        "knockout": spec["knockout"],
+        "price": f"${price:.2f}",
+        "price_value": price,
+        "store": retailer,
+        "checked": shown,
+        "checked_spoken": spoken_day,
+        "checked_iso": offer.get("checked"),
+        "sku": spec["sku"],
+        "deal_id": spec["deal_id"],
+        "speech": speech,
+    }
+    return product, None
+
+
+def load_manifest(path=MANIFEST):
+    if not os.path.isfile(path):
+        return {"updated": None, "videos": []}
+    with open(path, encoding="utf-8") as handle:
+        data = json.load(handle)
+    if not isinstance(data, dict):
+        return {"updated": None, "videos": []}
+    videos = data.get("videos") if isinstance(data.get("videos"), list) else []
+    return {"updated": data.get("updated"), "videos": videos}
+
+
+def legacy_entry(spec):
+    if spec.get("legacy_price") is None:
+        return None
+    return {
+        "file": spec["file"],
+        "path": f"site/media/videos/{spec['file']}",
+        "sku": spec["sku"],
+        "deal_id": spec["deal_id"],
+        "store": spec.get("legacy_store"),
+        "price": round(float(spec["legacy_price"]), 2),
+        "checked": spec.get("legacy_checked"),
+        "rendered": None,
+        "source": "legacy-on-screen",
+    }
+
+
+def write_manifest(videos, updated, path=MANIFEST):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    payload = {"updated": updated, "videos": sorted(videos, key=lambda row: row["file"])}
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(payload, handle, indent=2)
+        handle.write("\n")
+    return payload
+
+
+def record_render(product, rendered_at, path=MANIFEST):
+    data = load_manifest(path)
+    videos = [row for row in data["videos"] if row.get("file") != product["file"]]
+    videos.append({
+        "file": product["file"],
+        "path": f"site/media/videos/{product['file']}",
+        "sku": product["sku"],
+        "deal_id": product["deal_id"],
+        "store": product["store"],
+        "price": product["price_value"],
+        "checked": product["checked_iso"],
+        "rendered": rendered_at,
+        "source": "render",
+    })
+    return write_manifest(videos, rendered_at, path)
 
 
 def font(name, size):
@@ -345,8 +621,7 @@ def card_product(product):
     paste_center(image, bottle, 430)
     price_y = 1320
     center(draw, product["price"], price_y, display(108), GOLD)
-    center(draw, "at FragranceShop", price_y + 130, sans(36, semibold=True), CREAM)
-    center(draw, f"Compare-at {product['was']}", price_y + 184, sans(32), MUTED)
+    center(draw, f"at {product['store']}", price_y + 130, sans(36, semibold=True), CREAM)
     center(draw, checked_line(product), 1728, sans(28), MUTED)
     center(draw, "ScentDealsDaily  ·  Ad", 1790, sans(26), GOLD)
     return image
@@ -362,7 +637,7 @@ def card_end(product):
         center(draw, line, y, display(64), CREAM)
         y += 80
     center(draw, product["price"], y + 40, display(120), GOLD)
-    center(draw, f"Compare-at {product['was']}  ·  FragranceShop", y + 190, sans(34), MUTED)
+    center(draw, f"at {product['store']}", y + 190, sans(40, semibold=True), CREAM)
     center(draw, "scentdealsdaily.com", 1500, display(52), CREAM)
     center(draw, checked_line(product), 1620, sans(30), MUTED)
     return image
@@ -419,7 +694,7 @@ def synth_click(path):
 
 # Spoken once at the end of every short, matching the end card.
 def checked_line(product):
-    return f"Price checked {product.get('checked', 'Nov 27, 2026')} and may change"
+    return f"Price checked {product['checked']} and may change"
 
 
 def outro_for(product):
@@ -445,14 +720,25 @@ VOICE_CHAIN = (
 DEFAULT_PIPER = os.path.expanduser("~/.local/share/piper-voices/en_US-ryan-high.onnx")
 
 
+def _tool(name):
+    found = shutil.which(name)
+    if found:
+        return found
+    candidate = os.path.expanduser(os.path.join("~", ".local", "bin", name))
+    if os.path.isfile(candidate) and os.access(candidate, os.X_OK):
+        return candidate
+    return None
+
+
 def _raw_tts(text, path):
     """Synthesize the whole line in one pass. Returns the raw audio path."""
     raw = path + ".raw.mp3"
-    if os.environ.get("SDD_TTS_ENGINE", "edge") == "edge" and shutil.which("edge-tts"):
+    edge = _tool("edge-tts")
+    if os.environ.get("SDD_TTS_ENGINE", "edge") == "edge" and edge:
         for attempt in range(4):
             try:
                 subprocess.check_call(
-                    ["edge-tts", "--voice", TTS_VOICE, f"--rate={TTS_RATE}",
+                    [edge, "--voice", TTS_VOICE, f"--rate={TTS_RATE}",
                      "--text", text, "--write-media", raw],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                 )
@@ -536,8 +822,9 @@ def render_product(product, work, out_dir=OUT_DIR):
         f"loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,"
         f"afade=t=out:st={max(0.0, total - 0.6):.3f}:d=0.6[a]"
     )
+    partial = out + ".partial.mp4"
     cmd = [
-        "ffmpeg", "-y",
+        "ffmpeg", "-y", "-v", "error",
         "-framerate", str(FPS), "-loop", "1", "-t", f"{HOOK_HOLD:.3f}", "-i", hook_p,
         "-framerate", str(FPS), "-loop", "1", "-t", f"{product_span:.3f}", "-i", mid_p,
         "-framerate", str(FPS), "-loop", "1", "-t", f"{END_HOLD:.3f}", "-i", end_p,
@@ -548,23 +835,54 @@ def render_product(product, work, out_dir=OUT_DIR):
         "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
         "-movflags", "+faststart",
         "-t", f"{total:.3f}",
-        out,
+        partial,
     ]
-    subprocess.check_call(cmd)
-    print(f"wrote {out} ({total:.2f}s, voice {voice_len:.2f}s)")
+    try:
+        subprocess.check_call(cmd)
+    except Exception:
+        if os.path.exists(partial):
+            os.remove(partial)
+        raise
+    os.replace(partial, out)
+    print(f"wrote {out} ({total:.2f}s, voice {voice_len:.2f}s, {product['store']} {product['price']})")
     return hook_p, mid_p, end_p, out
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--only", help="render products whose file name contains this")
+    parser.add_argument("--only", action="append", default=[], help="render products whose file, sku, or deal id contains this. Repeatable.")
     parser.add_argument("--out-dir", default=OUT_DIR)
+    parser.add_argument("--dry-prices", action="store_true", help="print the feed price and speech, and do not render")
     args = parser.parse_args()
     os.makedirs(args.out_dir, exist_ok=True)
-    products = [p for p in PRODUCTS if not args.only or args.only in p["file"]]
+    feed = load_feed()
+    now = datetime.datetime.now(datetime.timezone.utc)
+    selected = []
+    for spec in SPECS:
+        blob = " ".join(str(spec.get(key) or "") for key in ("file", "sku", "deal_id"))
+        if args.only and not any(part in blob for part in args.only):
+            continue
+        selected.append(spec)
+    if args.only and not selected:
+        raise SystemExit("no product matched --only")
+    rendered_at = now.strftime("%Y-%m-%dT%H:%M:%SZ")
+    failed = False
     with tempfile.TemporaryDirectory(prefix="sdd-video-") as work:
-        for product in products:
+        for spec in selected:
+            product, reason = resolve(spec, feed, now)
+            if product is None:
+                print(f"skip {spec['file']}: {reason}")
+                failed = True
+                continue
+            print(f"{spec['sku']} {product['store']} {product['price']} checked {product['checked_iso']}")
+            print(f"  {product['speech']}")
+            if args.dry_prices:
+                continue
             render_product(product, work, args.out_dir)
+            if os.path.abspath(args.out_dir) == os.path.abspath(OUT_DIR):
+                record_render(product, rendered_at)
+    if failed and not args.dry_prices:
+        raise SystemExit("one or more videos were not rendered")
 
 
 if __name__ == "__main__":

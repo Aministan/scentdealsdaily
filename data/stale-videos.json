@@ -1,0 +1,20 @@
+{
+  "updated": "2026-12-12T03:11:07Z",
+  "feed_updated": "2026-12-11T19:07:51Z",
+  "max_age_hours": 48,
+  "rerender": "not requested",
+  "stale": [
+    {
+      "file": "montblanc-legend-cologne-newformat.mp4",
+      "path": "site/media/videos/montblanc-legend-cologne-newformat.mp4",
+      "sku": "FS90750",
+      "deal_id": "fs-montblanc-legend-edt-6-7",
+      "store": "FragranceShop",
+      "baked_price": 54.95,
+      "feed_price": 52.95,
+      "feed_store": "FragranceShop",
+      "feed_checked": "2026-12-11T19:07:51Z",
+      "reason": "baked price does not match the feed"
+    }
+  ]
+}

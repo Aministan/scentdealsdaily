@@ -1,0 +1,104 @@
+{
+  "updated": "2026-12-10T19:03:16Z",
+  "videos": [
+    {
+      "file": "1-million-lucky-newformat.mp4",
+      "path": "site/media/videos/1-million-lucky-newformat.mp4",
+      "sku": "FS88837",
+      "deal_id": "fs-paco-1-million-lucky-edt-3-4",
+      "store": "FragranceShop",
+      "price": 75.95,
+      "checked": "2026-11-27T00:00:00Z",
+      "rendered": null,
+      "source": "legacy-on-screen"
+    },
+    {
+      "file": "azzaro-the-most-wanted-parfum-cologne-3-4-oz-newformat.mp4",
+      "path": "site/media/videos/azzaro-the-most-wanted-parfum-cologne-3-4-oz-newformat.mp4",
+      "sku": "FS1191490",
+      "deal_id": "fs-azzaro-most-wanted-parfum-3-4",
+      "store": "FragranceShop",
+      "price": 67.95,
+      "checked": "2026-12-10T16:57:06Z",
+      "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    },
+    {
+      "file": "carolina-herrera-very-good-girl-perfume-newformat.mp4",
+      "path": "site/media/videos/carolina-herrera-very-good-girl-perfume-newformat.mp4",
+      "sku": "FS191812",
+      "deal_id": "fs-ch-very-good-girl-edp-1-7",
+      "store": "FragranceShop",
+      "price": 80.95,
+      "checked": "2026-12-01T00:00:00Z",
+      "rendered": null,
+      "source": "legacy-on-screen"
+    },
+    {
+      "file": "dior-sauvage-elixir-cologne-newformat.mp4",
+      "path": "site/media/videos/dior-sauvage-elixir-cologne-newformat.mp4",
+      "sku": "FS190134",
+      "deal_id": "fs-dior-sauvage-elixir-edp-2",
+      "store": "FragranceShop",
+      "price": 162.95,
+      "checked": "2026-12-01T00:00:00Z",
+      "rendered": null,
+      "source": "legacy-on-screen"
+    },
+    {
+      "file": "jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
+      "path": "site/media/videos/jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
+      "sku": "FS191152",
+      "deal_id": "fs-jpg-le-male-elixir-parfum-4-2",
+      "store": "FragranceShop",
+      "price": 96.95,
+      "checked": "2026-12-10T16:57:06Z",
+      "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    },
+    {
+      "file": "jean-paul-gaultier-ultra-male-cologne-newformat.mp4",
+      "path": "site/media/videos/jean-paul-gaultier-ultra-male-cologne-newformat.mp4",
+      "sku": "FS191156",
+      "deal_id": "fs-jpg-ultra-male-edt-4-2",
+      "store": "FragranceShop",
+      "price": 75.95,
+      "checked": "2026-12-10T16:57:06Z",
+      "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    },
+    {
+      "file": "le-male-le-parfum-newformat.mp4",
+      "path": "site/media/videos/le-male-le-parfum-newformat.mp4",
+      "sku": "FS191154",
+      "deal_id": "fs-jpg-le-male-le-parfum-4-2",
+      "store": "FragranceShop",
+      "price": 98.95,
+      "checked": "2026-11-27T00:00:00Z",
+      "rendered": null,
+      "source": "legacy-on-screen"
+    },
+    {
+      "file": "montblanc-legend-cologne-newformat.mp4",
+      "path": "site/media/videos/montblanc-legend-cologne-newformat.mp4",
+      "sku": "FS90750",
+      "deal_id": "fs-montblanc-legend-edt-6-7",
+      "store": "FragranceShop",
+      "price": 54.95,
+      "checked": "2026-12-01T00:00:00Z",
+      "rendered": null,
+      "source": "legacy-on-screen"
+    },
+    {
+      "file": "replica-jazz-club-newformat.mp4",
+      "path": "site/media/videos/replica-jazz-club-newformat.mp4",
+      "sku": "FS1609839",
+      "deal_id": "fs-mm-jazz-club-edt-3-4",
+      "store": "FragranceShop",
+      "price": 84.95,
+      "checked": "2026-12-10T16:57:06Z",
+      "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    }
+  ]
+}
