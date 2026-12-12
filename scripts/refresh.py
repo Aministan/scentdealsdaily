@@ -291,6 +291,13 @@ def main():
     # FragranceShop-only bottles and gift sets. A miss is skipped; the price is never filled in.
     catalog_before=(_fs.STATS["transient"], _fs.STATS["total"])
     added, added_gifts=_fs.merge_catalog(deals, gifts, now)
+    try:
+        prev_keep=json.load(open(out))
+    except Exception:
+        prev_keep={}
+    kept_prices=_fs.preserve_transient(deals, gifts, prev_keep)
+    if kept_prices:
+        print(f"fragranceshop transient: kept {kept_prices} last verified prices", file=sys.stderr)
     catalog_tried=_fs.STATS["total"]-catalog_before[1]
     catalog_failed=_fs.STATS["transient"]-catalog_before[0]
     if catalog_tried and catalog_failed/catalog_tried>0.5 and os.path.exists(out):
@@ -298,12 +305,25 @@ def main():
             prev_cat=json.load(open(out))
         except Exception:
             prev_cat={}
+        oos_ids=set()
+        for spec in _fs._catalog_items():
+            if not isinstance(spec, dict):
+                continue
+            raw_id=spec.get("product") if spec.get("kind")=="set" else spec.get("vid")
+            if not raw_id:
+                continue
+            if _fs.OUTCOMES.get(f"{_fs.API}/{int(raw_id)}")=="oos":
+                oos_ids.add(spec.get("id"))
         have={d.get("id") for d in deals}
         for old in prev_cat.get("deals") or []:
             if not str(old.get("id") or "").startswith("fs-") or old.get("id") in have:
                 continue
+            if old.get("id") in oos_ids:
+                continue
             if old.get("retailer")!="FragranceShop" or not old.get("price") or not old.get("url"):
                 continue
+            old=dict(old)
+            old["price_kept"]="transient"
             deals.append(old)
             have.add(old.get("id"))
         ghave={g.get("id") for g in gifts}
@@ -314,7 +334,7 @@ def main():
                 continue
             gifts.append(old)
         print(f"fragranceshop catalog degraded ({catalog_failed}/{catalog_tried}); kept previous catalog rows", file=sys.stderr)
-    deals=[d for d in deals if (d.get("pct_off") or 0)>=15]
+    deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")=="transient"]
     deals.sort(key=lambda d:-d["pct_off"])
     # Same brand, name, size, and concentration across the three feeds.
     # A miss leaves the single row. A dropped feed row just is not added.
@@ -324,7 +344,7 @@ def main():
         multi_retailer.attach(deals, now)
     except Exception as exc:
         print(f"multi-retailer skipped: {exc}", file=sys.stderr)
-    deals=[d for d in deals if (d.get("pct_off") or 0)>=15]
+    deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")=="transient"]
     deals.sort(key=lambda d:-d["pct_off"])
     try:
         import ecosmetics

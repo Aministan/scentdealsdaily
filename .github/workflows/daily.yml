@@ -2,39 +2,27 @@ name: daily-refresh
 on:
   schedule: [{cron: "17 11 * * *"}]   # ~7:17 AM ET daily
   workflow_dispatch: {}
-  push: {branches: [main]}
-# Newest push or schedule wins. An older checkout must not deploy over a later one.
+# A code push must not cancel a price refresh. The data commit starts the deploy workflow.
 concurrency:
-  group: daily-refresh
-  cancel-in-progress: true
-permissions: {contents: write, pages: write, id-token: write}
+  group: price-refresh
+  cancel-in-progress: false
+permissions: {contents: write}
 jobs:
-  build:
+  refresh:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: python3 scripts/refresh.py
+        env:
+          HP_SCOPE: matched
       - run: python3 -m pip install --disable-pip-version-check 'Pillow>=10.4,<12' edge-tts
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       # Re-render a short whose baked price drifted, when edge-tts can run.
-      # A miss still writes data/stale-videos.json and does not block the deploy.
+      # A miss still writes data/stale-videos.json and does not block the data push.
       - run: python3 scripts/check_video_prices.py --rerender || python3 scripts/check_video_prices.py
-      - run: python3 scripts/build.py
-        env:
-          SITE_URL: https://scentdealsdaily.com
-          PATH_PREFIX: ""
-      - run: python3 scripts/indexnow.py || true
-        env:
-          PATH_PREFIX: ""
       - run: |
           git config user.name "scentdeals-bot"; git config user.email "actions@users.noreply.github.com"
-          git add data/deals.json data/price-history.json data/bf_brand_pages.json data/sales.json data/pin_posts.json data/published_fragrances.json data/stale-videos.json site/media/products site/media/videos && git commit -m "daily refresh" || true; git push || true
-      - uses: actions/upload-pages-artifact@v3
-        with: {path: site}
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: {name: github-pages}
-    steps: [{uses: actions/deploy-pages@v4}]
+          git pull --rebase origin main || true
+          git add data/deals.json data/price-history.json data/bf_brand_pages.json data/sales.json data/pin_posts.json data/published_fragrances.json data/hottperfume.json data/stale-videos.json site/media/products site/media/videos && git commit -m "daily refresh" || true; git push || true

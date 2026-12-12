@@ -46,6 +46,24 @@ def _log(msg):
 
 
 STATS = {"transient": 0, "total": 0}
+# Last result for a store API URL: ok, missing, oos, or transient (403 / 429 / 5xx).
+OUTCOMES = {}
+
+
+def retry_wait(attempt, retry_after=None):
+    """Seconds to wait before another try. Retry-After wins. Otherwise 4, 8, 16, 32, 60."""
+    if retry_after is not None:
+        try:
+            return min(60.0, float(retry_after))
+        except (TypeError, ValueError):
+            pass
+    try:
+        step = int(attempt)
+    except (TypeError, ValueError):
+        step = 0
+    if step < 0:
+        step = 0
+    return float(min(60, 4 * 2 ** step))
 
 
 class Client:
@@ -82,35 +100,37 @@ class Client:
             if body is not None:
                 self._pace(0.4)
                 self._cache[url] = body
+                OUTCOMES[url] = "ok"
                 return body
             if code == 404:
                 _log(f"  ! fs 404 {url}")
                 self._pace(0.4)
                 self._cache[url] = None
+                OUTCOMES[url] = "missing"
                 return None
-            if code in (403, 429, 500, 502, 503, 504, None) and i < tries - 1 and code != 403:
-                w = wait if wait is not None else min(60, 4 * 2 ** i)
-                _log(f"  ~ fs {code} retry in {w:.0f}s")
-                time.sleep(w)
-                last = code
-                continue
-            # Cloudflare challenge, or retries exhausted: one reader attempt on 403/challenge.
-            if code == 403 or (isinstance(body, str)):
+            # Cloudflare often answers 403. Read the same public JSON, then back off and retry.
+            if code in (403, None) and i in (0, 2, 4):
                 parsed, status, ra = self._via_reader(url)
                 if parsed is not None:
                     self._pace(PAUSE)
                     self._cache[url] = parsed
+                    OUTCOMES[url] = "ok"
                     return parsed
-                if status == 429 and i < tries - 1:
-                    w = ra if ra is not None else min(60, 4 * 2 ** i)
-                    _log(f"  ~ fs reader 429 retry in {w:.0f}s")
-                    time.sleep(w)
-                    continue
+                if status == 429 and ra is not None:
+                    wait = ra
+                last = status or code
+            if code in (403, 429, 500, 502, 503, 504, None) and i < tries - 1:
+                w = retry_wait(i, wait)
+                _log(f"  ~ fs {code} retry in {w:.0f}s")
+                time.sleep(w)
+                last = code
+                continue
             last = code
             break
         _log(f"  ! fs failed {url} ({last})")
         self.transient += 1
         STATS["transient"] += 1
+        OUTCOMES[url] = "transient"
         self._pace(0.4)
         return None
 
@@ -169,7 +189,7 @@ def _reader_json(raw):
     content = ""
     if isinstance(data, dict):
         inner = data.get("data") if isinstance(data.get("data"), dict) else data
-        content = (inner or {}).get("content") or ""
+        content = (inner or {}).get("content") or (inner or {}).get("text") or ""
     text = content.strip()
     if text.startswith("```"):
         text = text.split("\n", 1)[1].rsplit("```", 1)[0].strip()
@@ -481,12 +501,14 @@ def search(client, query):
 
 
 def variation(client, vid):
-    data = client.get_json(f"{API}/{int(vid)}")
+    url = f"{API}/{int(vid)}"
+    data = client.get_json(url)
     if not isinstance(data, dict) or not data.get("prices"):
         return None
     if data.get("is_in_stock") is False or data.get("is_purchasable") is False:
         why = "out of stock" if data.get("is_in_stock") is False else "not purchasable"
         _log(f"  fs {why} {data.get('id')} {(data.get('name') or '')[:48]} {(data.get('variation') or '')[:48]}")
+        OUTCOMES[url] = "oos"
         return None
     label = data.get("variation") or data.get("name") or ""
     if _blocked(label) or _blocked(data.get("slug") or ""):
@@ -873,6 +895,64 @@ def merge_catalog(deals, gifts, now, client=None):
         gift_urls.add(row["url"])
         added_gifts += 1
     return added, added_gifts
+
+
+def preserve_transient(deals, gifts, previous):
+    """Keep the last verified price when FragranceShop answered 403, 429, or 5xx.
+
+    A confirmed out-of-stock variation is not put back. The stored checked time
+    stays, so a price older than 48 hours still shows that date.
+    """
+    if not isinstance(previous, dict):
+        return 0
+    kept = 0
+    old_deals = {}
+    for row in previous.get("deals") or []:
+        if isinstance(row, dict) and row.get("id"):
+            old_deals[row["id"]] = row
+    have = {row.get("id") for row in deals or []}
+    for spec in _catalog_items():
+        if not isinstance(spec, dict) or spec.get("kind") == "set" or not spec.get("vid"):
+            continue
+        url = f"{API}/{int(spec['vid'])}"
+        if OUTCOMES.get(url) != "transient":
+            continue
+        old = old_deals.get(spec.get("id"))
+        if not isinstance(old, dict) or spec.get("id") in have:
+            continue
+        price = old.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price <= 0 or not old.get("url"):
+            continue
+        row = dict(old)
+        row["price_kept"] = "transient"
+        deals.append(row)
+        have.add(row.get("id"))
+        kept += 1
+        _log(f"  fs kept last price {row.get('id')} ${float(price):.2f} checked {row.get('checked')}")
+    old_gifts = {}
+    for row in previous.get("gifts") or []:
+        if isinstance(row, dict) and row.get("id"):
+            old_gifts[row["id"]] = row
+    ghave = {row.get("id") for row in gifts or []}
+    for spec in _catalog_items():
+        if not isinstance(spec, dict) or spec.get("kind") != "set" or not spec.get("product"):
+            continue
+        url = f"{API}/{int(spec['product'])}"
+        if OUTCOMES.get(url) != "transient":
+            continue
+        old = old_gifts.get(spec.get("id"))
+        if not isinstance(old, dict) or spec.get("id") in ghave:
+            continue
+        if not old.get("price") or not old.get("url"):
+            continue
+        row = dict(old)
+        row["price_kept"] = "transient"
+        gifts.append(row)
+        ghave.add(row.get("id"))
+        kept += 1
+    if kept:
+        _log(f"fragranceshop: kept {kept} last verified prices after a transient fetch failure")
+    return kept
 
 
 if __name__ == "__main__":

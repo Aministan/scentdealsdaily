@@ -328,14 +328,35 @@ def choose(deal, products):
 
 
 def _offer(product, checked, size):
-    """Live selling price only. compare_at_price is not copied."""
+    """Live selling price only. compare_at_price is not copied.
+
+    A row refreshed on its own keeps that timestamp. The catalog file time is
+    the fallback for rows the last full crawl checked together.
+    """
+    stamp = checked
+    own = product.get("checked") if isinstance(product, dict) else None
+    if isinstance(own, str) and own.strip():
+        stamp = own
     return {
         "retailer": RETAILER,
         "price": live_price(product),
         "url": plain_link(product),
-        "checked": checked,
+        "checked": stamp,
         "size": size,
     }
+
+
+def _usable_products(products, feed_checked):
+    """Rows whose own check, or the catalog file check, is still inside three days."""
+    usable = []
+    for product in products or []:
+        if not isinstance(product, dict):
+            continue
+        own = product.get("checked")
+        stamp = own if isinstance(own, str) and own.strip() else feed_checked
+        if is_fresh(stamp):
+            usable.append(product)
+    return usable
 
 
 def _other_prices(deal):
@@ -426,14 +447,15 @@ def attach(deals, checked=None):
     products, feed_checked = load_feed()
     if checked is None:
         checked = feed_checked
-    if not isinstance(checked, str) or not is_fresh(checked):
+    usable = _usable_products(products, feed_checked)
+    if not usable:
         for deal in deals or []:
             if isinstance(deal, dict):
                 _strip(deal)
                 _restore(deal)
         _log("hottperfume: catalog is missing or older than 3 days; prices left off")
         return 0
-    grouped = _bucket(products)
+    grouped = _bucket(usable)
     listed = 0
     used = {}
     picks = []
@@ -480,7 +502,8 @@ def page_fills(deals, live_slugs):
     higher HottPerfume price cannot become the only price on a second URL.
     """
     products, checked = load_feed()
-    if not is_fresh(checked):
+    products = _usable_products(products, checked)
+    if not products:
         return []
     grouped = _bucket(products)
     taken = set()
@@ -514,13 +537,10 @@ def match_page(spec, products=None):
     """One catalog row for a published page, or None."""
     if products is None:
         products, checked = load_feed()
-        if not is_fresh(checked):
-            return None
     else:
         _, checked = load_feed()
-        if not is_fresh(checked):
-            return None
-    if not isinstance(spec, dict):
+    products = _usable_products(products, checked)
+    if not products or not isinstance(spec, dict):
         return None
     product = choose(spec, _bucket(products))
     if product is None:

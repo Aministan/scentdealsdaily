@@ -1,5 +1,5 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-11T13:44:58Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-11T19:07:51Z.
 
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $19.95 ($5.87/oz · $0.20/ml) (was $104.00, -81%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
@@ -91,6 +91,7 @@
 - Billie Eilish Eilish Perfume 3.4 oz.: $68.95 ($20.28/oz · $0.69/ml) (was $82.00, -16%) at Perfumania: https://www.perfumania.com/products/billie-eilish-perfume-eau-de-parfum-for-women?variant=40211488931973
 - Valentino Uomo Born In Roma Cologne 1.7 oz.: $91.95 ($54.09/oz · $1.83/ml) (was $110.00, -16%) at Perfumania: https://www.perfumania.com/products/valentino-uomo-born-in-roma-cologne-eau-de-toilette-for-men?variant=40908118196357
 - Dior Sauvage Elixir Cologne 2.0 oz.: $129.99 ($65.00/oz · $2.20/ml) (was $193.00, -33%) at HottPerfume: https://hottperfume.com/dior-sauvage-elixir
+- Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz.: $98.95 ($23.56/oz · $0.80/ml) (was $142.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz
 - Dior Eau Sauvage Cologne 3.4 oz.: $104.95 ($30.87/oz · $1.04/ml) (was $125.00, -16%) at FragranceShop: https://www.fragranceshop.com/product/eau-sauvage-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
 - Versace Eros Cologne 1.7 oz.: $52.95 ($31.15/oz · $1.05/ml) (was $62.00, -15%) at FragranceShop: https://www.fragranceshop.com/product/versace-eros-for-men/?attribute_pa_size=eau-de-toilette-spray-1-7-oz
 
@@ -206,6 +207,7 @@ https://scentdealsdaily.com/fragrance/prada-luna-rossa-cologne/
 https://scentdealsdaily.com/fragrance/billie-eilish-eilish-perfume/
 https://scentdealsdaily.com/fragrance/valentino-uomo-born-in-roma-cologne/
 https://scentdealsdaily.com/fragrance/dior-sauvage-elixir-cologne/
+https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
 https://scentdealsdaily.com/fragrance/dior-eau-sauvage-cologne/
 https://scentdealsdaily.com/fragrance/versace-eros-cologne/
 https://scentdealsdaily.com/fragrance/abercrombie-fitch-fierce-cologne/
@@ -229,7 +231,6 @@ https://scentdealsdaily.com/fragrance/gianni-versace-versace-eros/
 https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio/
 https://scentdealsdaily.com/fragrance/giorgio-armani-my-way-perfume/
 https://scentdealsdaily.com/fragrance/hermes-h24-eau-de-toilette/
-https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
 https://scentdealsdaily.com/fragrance/juicy-couture-peace-love-juicy-couture-perfume/
 https://scentdealsdaily.com/fragrance/juicy-couture-viva-la-juicy/
 https://scentdealsdaily.com/fragrance/lattafa-khamrah-perfume/
@@ -268,15 +269,19 @@ https://scentdealsdaily.com/best/fragrance-deals-under-30/
 https://scentdealsdaily.com/best/luxury-fragrance-deals/
 https://scentdealsdaily.com/best/stronger-with-you-intensely-deal/
 https://scentdealsdaily.com/best/gucci-bloom-deal/
+https://scentdealsdaily.com/best/le-male-elixir-deal/
 https://scentdealsdaily.com/best/montblanc-legend-deal/
 https://scentdealsdaily.com/best/bad-boy-deal/
+https://scentdealsdaily.com/best/ultra-male-deal/
 https://scentdealsdaily.com/best/most-wanted-parfum-deal/
 https://scentdealsdaily.com/best/black-opium-deal/
 https://scentdealsdaily.com/best/black-opium-3-oz-deal/
 https://scentdealsdaily.com/best/most-wanted-3-4-deal/
+https://scentdealsdaily.com/best/le-male-le-parfum-deal/
 https://scentdealsdaily.com/best/la-vie-est-belle-deal/
 https://scentdealsdaily.com/best/good-girl-deal/
 https://scentdealsdaily.com/best/1-million-lucky-deal/
+https://scentdealsdaily.com/best/cyber-monday-cologne-deal/
 https://scentdealsdaily.com/best/acqua-di-gio-deal/
 https://scentdealsdaily.com/best/invictus-deal/
 https://scentdealsdaily.com/best/mens-fragrances-under-100/
@@ -316,6 +321,7 @@ https://scentdealsdaily.com/vs/eilish-vs-la-vie-est-belle/
 https://scentdealsdaily.com/vs/cool-water-vs-acqua-di-gio/
 https://scentdealsdaily.com/vs/light-blue-vs-clinique-happy/
 https://scentdealsdaily.com/vs/eros-vs-acqua-di-gio/
+https://scentdealsdaily.com/vs/le-male-le-parfum-vs-elixir/
 https://scentdealsdaily.com/gifts/
 https://scentdealsdaily.com/gifts/for-him/
 https://scentdealsdaily.com/gifts/for-her/
@@ -335,6 +341,8 @@ https://scentdealsdaily.com/gifts/best-selling-cologne-gifts-black-friday/
 https://scentdealsdaily.com/gifts/black-friday-best-selling-perfume-gifts/
 https://scentdealsdaily.com/gifts/la-vie-est-belle-christmas-gifts/
 https://scentdealsdaily.com/gifts/best-selling-womens-perfume-gifts-under-100/
+https://scentdealsdaily.com/gifts/famous-fragrance-gifts-under-100/
+https://scentdealsdaily.com/gifts/le-male-christmas-gifts/
 https://scentdealsdaily.com/gifts/calvin-klein-christmas-fragrance-deals/
 https://scentdealsdaily.com/gifts/black-friday-calvin-klein-under-30/
 https://scentdealsdaily.com/gifts/christmas-gift-sets-for-her-under-50/
@@ -382,6 +390,7 @@ https://scentdealsdaily.com/gifts/christmas-cologne-gifts-for-dad-under-100/
 https://scentdealsdaily.com/gifts/la-vie-est-belle-black-friday-deal/
 https://scentdealsdaily.com/gifts/good-girl-vs-la-vie-est-belle/
 https://scentdealsdaily.com/gifts/cyber-monday-womens-perfume-under-100/
+https://scentdealsdaily.com/gifts/le-male-le-parfum-or-elixir/
 https://scentdealsdaily.com/gifts/afternoon-delight-good-girl-gift/
 https://scentdealsdaily.com/gifts/azzaro-most-wanted-christmas-gift/
 https://scentdealsdaily.com/gifts/le-male-elixir-gift-for-him/

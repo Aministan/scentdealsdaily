@@ -6,8 +6,10 @@ product-attributes endpoint for a size that is in stock. Awin deeplinks are
 built as text and never requested. A failed pass keeps the file already on disk.
 
 The pull waits between products. A file checked within about 18 hours is left
-as it is, so a push that already has today's catalog does not crawl the store
-again. Open-box bottles and Versace Bright Crystal, including Absolu, are left out.
+as it is, so a run that already has today's catalog does not crawl the store
+again. A normal refresh re-checks only the bottles already matched to the site.
+The full sitemap crawl is the weekly discovery pass. Open-box bottles and
+Versace Bright Crystal, including Absolu, are left out.
 """
 from __future__ import annotations
 
@@ -20,6 +22,7 @@ import sys
 import time
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 import links
 
@@ -29,8 +32,10 @@ ORIGIN = "https://hottperfume.com"
 SITEMAP = ORIGIN + "/xmlsitemap.php?type=products&page=1"
 UA = "Mozilla/5.0 (compatible; ScentDealsDailyBot/1.0; +https://scentdealsdaily.com)"
 PAUSE = float(os.environ.get("HP_PAUSE", "1.0"))
+MATCH_PAUSE = float(os.environ.get("HP_MATCH_PAUSE", "0.25"))
 ATTR_PAUSE = float(os.environ.get("HP_ATTR_PAUSE", "0.4"))
 FRESH_HOURS = float(os.environ.get("HP_FRESH_HOURS", "18"))
+MATCH_WORKERS = max(1, int(os.environ.get("HP_WORKERS", "6")))
 AWIN_MID = "87957"
 AWIN_AFFID = "3128392"
 _SKIP = re.compile(
@@ -308,17 +313,118 @@ def _age_hours(checked):
     return (datetime.datetime.now(datetime.timezone.utc) - dt).total_seconds() / 3600.0
 
 
-def update(path=FEED_PATH, force=False):
-    """Refresh the catalog when it is older than about 18 hours.
+def scope_from(argv=None, env=None):
+    """full crawls the sitemap. matched re-checks bottles the site already tracks."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    if "--full" in args:
+        return "full"
+    raw = env if env is not None else os.environ.get("HP_SCOPE", "matched")
+    return "full" if str(raw or "").strip().lower() == "full" else "matched"
 
-    Returns True when a new file was written. A miss keeps the previous file.
+
+def _norm_url(url):
+    if not isinstance(url, str):
+        return ""
+    return url.split("?", 1)[0].rstrip("/")
+
+
+def tracked_product_urls(products):
+    """Plain HottPerfume URLs for bottles already on a deal, published page, or winner.
+
+    The sitemap is not read. Awin deeplinks are not returned and are not requested.
     """
     import hottperfume
-    products, checked = hottperfume.load_feed(path)
-    age = _age_hours(checked)
-    if not force and age is not None and age < FRESH_HOURS and products:
-        _log(f"hottperfume refresh: catalog is {age:.1f}h old; left as it is")
-        return False
+    grouped = hottperfume._bucket(products)
+    want = set()
+    specs = []
+
+    def take_rows(rows):
+        for row in rows or []:
+            if not isinstance(row, dict):
+                continue
+            specs.append(row)
+            link = row.get("url") or ""
+            if links.is_tracking_url(link) or links.is_internal_redirect(link):
+                continue
+            if links.host_is(links.host_of(link), "hottperfume.com"):
+                want.add(_norm_url(link))
+
+    try:
+        deals = json.load(open(os.path.join(ROOT, "data", "deals.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        deals = {}
+    if isinstance(deals, dict):
+        take_rows(deals.get("deals"))
+        take_rows(deals.get("gifts"))
+        take_rows(deals.get("dupes"))
+    try:
+        published = json.load(open(os.path.join(ROOT, "data", "published_fragrances.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        published = {}
+    pages = published.get("pages") if isinstance(published, dict) else []
+    take_rows(pages)
+    by_slug = {}
+    for page in pages or []:
+        if isinstance(page, dict) and page.get("slug"):
+            by_slug[page["slug"]] = page
+    try:
+        winners = json.load(open(os.path.join(ROOT, "data", "winners.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        winners = {}
+    for row in (winners.get("winners") if isinstance(winners, dict) else []) or []:
+        if isinstance(row, dict) and row.get("slug") in by_slug:
+            specs.append(by_slug[row["slug"]])
+    for spec in specs:
+        if not spec.get("brand") or not spec.get("name"):
+            continue
+        product = hottperfume.choose(spec, grouped)
+        if product is None:
+            continue
+        link = hottperfume.plain_link(product)
+        if link:
+            want.add(_norm_url(link))
+    urls = []
+    seen = set()
+    for product in products or []:
+        link = hottperfume.plain_link(product) if isinstance(product, dict) else ""
+        key = _norm_url(link)
+        if not key or key not in want or key in seen:
+            continue
+        seen.add(key)
+        urls.append(link.split("?", 1)[0])
+    return urls
+
+
+def _fetch_page(url, pause):
+    """One public product page. Returns (url, rows or None). None means the fetch failed."""
+    opener = _opener()
+    if pause:
+        time.sleep(pause)
+    raw = _get(opener, url)
+    if not raw:
+        return url, None
+    html = raw.decode("utf-8", "replace")
+    pending = parse_page(html, url)
+    return url, _fill_prices(opener, url, pending)
+
+
+def _write(path, payload):
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump(payload, fh, indent=1)
+        fh.write("\n")
+    os.replace(tmp, path)
+
+
+def _load_doc(path):
+    try:
+        data = json.load(open(path, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def _full_update(path):
     opener = _opener()
     urls = _sitemap(opener)
     if len(urls) < 50:
@@ -339,6 +445,8 @@ def update(path=FEED_PATH, force=False):
         _log(f"hottperfume refresh: only {len(rows)} sizes; kept the previous file")
         return False
     now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    for row in rows:
+        row.pop("checked", None)
     payload = {
         "checked": now,
         "checked_note": "Pulled from hottperfume.com public product pages.",
@@ -349,16 +457,84 @@ def update(path=FEED_PATH, force=False):
         "commission": "12.5%",
         "products": rows,
     }
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as fh:
-        json.dump(payload, fh, indent=1)
-        fh.write("\n")
-    os.replace(tmp, path)
-    _log(f"hottperfume refresh: wrote {len(rows)} sizes")
+    _write(path, payload)
+    _log(f"hottperfume refresh: wrote {len(rows)} sizes from the full catalog")
     return True
 
 
+def _matched_update(path, force=False):
+    """Re-check product pages the site already matches. Other catalog rows stay."""
+    import hottperfume
+    doc = _load_doc(path)
+    products, checked = hottperfume.load_feed(path)
+    age = _age_hours(checked)
+    matched_age = _age_hours(doc.get("matched_checked"))
+    fresh = (age is not None and age < FRESH_HOURS) or (matched_age is not None and matched_age < FRESH_HOURS)
+    if not force and fresh and products:
+        shown = matched_age if matched_age is not None and (age is None or matched_age < age) else age
+        _log(f"hottperfume refresh: catalog is {shown:.1f}h old; left as it is")
+        return False
+    urls = tracked_product_urls(products)
+    if len(urls) < 5:
+        _log(f"hottperfume refresh: only {len(urls)} matched pages; kept the previous file")
+        return False
+    _log(f"hottperfume refresh: checking {len(urls)} matched pages with {MATCH_WORKERS} workers")
+    found = {}
+    with ThreadPoolExecutor(max_workers=MATCH_WORKERS) as pool:
+        for url, rows in pool.map(lambda item: _fetch_page(item, MATCH_PAUSE), urls):
+            found[_norm_url(url)] = rows
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    kept = []
+    replaced = set()
+    for product in products:
+        link = hottperfume.plain_link(product) if isinstance(product, dict) else ""
+        key = _norm_url(link)
+        if key not in found:
+            kept.append(product)
+            continue
+        if key in replaced:
+            continue
+        rows = found[key]
+        if rows is None:
+            kept.append(product)
+            continue
+        replaced.add(key)
+        for row in rows:
+            clean = {k: v for k, v in row.items() if not str(k).startswith("_")}
+            clean["checked"] = now
+            kept.append(clean)
+    if len(kept) < 200:
+        _log(f"hottperfume refresh: matched pass left {len(kept)} sizes; kept the previous file")
+        return False
+    doc["products"] = kept
+    doc["matched_checked"] = now
+    doc["matched_note"] = "Matched bottles were re-read from public product pages. The full sitemap crawl is separate."
+    if not doc.get("checked"):
+        doc["checked"] = now
+    _write(path, doc)
+    refreshed = sum(1 for rows in found.values() if rows is not None)
+    _log(f"hottperfume refresh: updated {refreshed} matched pages, {len(kept)} sizes kept")
+    return True
+
+
+def update(path=FEED_PATH, force=False, scope=None):
+    """Refresh prices. Normal runs check matched bottles. scope=full crawls the sitemap.
+
+    Returns True when a new file was written. A miss keeps the previous file.
+    """
+    chosen = scope or scope_from()
+    if chosen == "full":
+        return _full_update(path)
+    return _matched_update(path, force=force)
+
+
 if __name__ == "__main__":
+    if scope_from(["--full"], env="matched") != "full":
+        raise SystemExit("full flag")
+    if scope_from([], env="matched") != "matched":
+        raise SystemExit("matched is the normal scope")
+    if scope_from([], env="full") != "full":
+        raise SystemExit("HP_SCOPE=full")
     sample = """
     <script type="application/ld+json">{"@type":"Product","name":"Givenchy Ange ou Demon Eau de Parfum","brand":{"@type":"Brand","name":"GIVENCHY"}}</script>
     <script>var BCData = {"product_attributes":{"in_stock_attributes":[508],"instock":true,"price":{"without_tax":{"value":74.99}}}};</script>
@@ -376,4 +552,12 @@ if __name__ == "__main__":
         raise SystemExit("deeplink shape")
     if deeplink("https://www.awin1.com/cread.php"):
         raise SystemExit("a tracking URL must not be wrapped")
+    sample_urls = tracked_product_urls([
+        {"title": "Sample", "brand": "Sample", "size": "1 oz", "price": 10, "available": True,
+         "product_url": "https://hottperfume.com/sample", "awin_deeplink": deeplink("https://hottperfume.com/sample")},
+    ])
+    if any("awin1.com" in url for url in sample_urls):
+        raise SystemExit("matched refresh must not queue an Awin URL")
     print("hottperfume refresh ok")
+    if "--full" in sys.argv or "--matched" in sys.argv:
+        update()
