@@ -405,12 +405,33 @@ def record_row(kind, key, raw):
 def freshness_note_html(raw):
     if row_freshness(raw)!="note": return ""
     return f"<p class='meta fresh-note'>last checked {e(checked_date(raw))}</p>"
-def check_today_link(url, label="Check today's price"):
-    """Plain retailer product page. Tracking and /go links are not used."""
+def out_of_stock_note(url):
+    """One sentence for a bottle page whose last store link has no current price."""
+    plain=links.retailer_url(url) if url else ""
+    if is_fragranceshop(plain):
+        return "<p>Currently out of stock at FragranceShop.</p>"
+    if is_hottperfume(plain):
+        return "<p>Currently out of stock at HottPerfume.</p>"
+    if is_fragrancenet(plain):
+        return "<p>Currently out of stock at FragranceNet.</p>"
+    if is_perfumania(plain):
+        return "<p>Currently out of stock at Perfumania.</p>"
+    if is_ecosmetics(plain):
+        return "<p>Currently out of stock at eCosmetics.</p>"
+    return ""
+def check_today_link(url, label=None):
+    """Tracked store CTA. A plain merchant product URL is never the href."""
     plain=links.retailer_url(url) if url else ""
     if not isinstance(plain, str) or not plain.startswith(("http://","https://")): return ""
     if links.is_tracking_url(plain) or links.is_internal_redirect(plain): return ""
-    return f"<p><a href='{e(plain)}' rel='noopener' target='_blank'>{e(label)}</a></p>"
+    if label is None:
+        if is_fragranceshop(plain): label="Check current price at FragranceShop"
+        elif is_perfumania(plain): label="Check current price at Perfumania"
+        elif is_fragrancenet(plain): label="Check current price at FragranceNet"
+        elif is_hottperfume(plain): label="Check current price at HottPerfume"
+        elif is_ecosmetics(plain): label="Check current price at eCosmetics"
+        else: return ""
+    return "<p>"+ext_a(plain, e(label), cls="btn", style="max-width:340px", placement="cta")+"</p>"
 CSS="""*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1b20;background:#faf8f5}
 a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
@@ -2083,7 +2104,7 @@ def proven_deal_links_html():
     bits=[]
     for deal_id in _SOLD_DEAL_IDS:
         d=by_id.get(deal_id)
-        if not d or d.get("retailer")!="FragranceShop": continue
+        if not d or d.get("in_stock") is False or not price_is_current(d.get("checked")): continue
         if not isinstance(d.get("price"), (int, float)) or isinstance(d.get("price"), bool): continue
         label=_pick_label(d)
         bits.append(f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(label)} ${d['price']:.2f}</a>")
@@ -3945,16 +3966,32 @@ def closest_alternative(row):
         score+=2*len(tokens & dt)
         if row.get("gender") and d.get("gender")==row.get("gender"): score+=1
         if score<5: continue
-        key=(score, len(bigrams & db), len(tokens & dt), d.get("id") or "")
+        # Same name beats a flanker that only adds a word (Good Girl before Very Good Girl).
+        extra=len(dt-tokens)
+        missing=len(tokens-dt)
+        key=(score, -extra, -missing, len(bigrams & db), len(tokens & dt))
         if best_key is None or key>best_key:
             best_key=key
             best=d
     return best
 def alternative_link_html(row):
+    """Same-line bottle that is still priced, with its live price and a tracked Buy button."""
     alt=closest_alternative(row)
     if not alt: return ""
     href=f"{PREFIX}/fragrance/{frag_slug(alt)}/"
-    return f"<p>In stock: <a href='{href}'>{e(fullname(alt))}</a>.</p>"
+    price=_price_of(alt)
+    retailer=alt.get("retailer") or ""
+    if price is not None:
+        price_bit=f", {money(price)} at {e(retailer)}."
+    else:
+        price_bit="."
+    bits=f"<p>In stock from the same line: <a href='{href}'>{e(fullname(alt))}</a>{price_bit}</p>"
+    if price is not None and alt.get("url"):
+        bits+=buy(alt["url"], retailer, frag_slug(alt))
+    return bits
+def missing_price_links(row):
+    """Tracked check-price CTA plus a same-line Buy button. No plain merchant href."""
+    return out_of_stock_note(row.get("url"))+check_today_link(row.get("url"))+alternative_link_html(row)
 def _kept_label(d):
     """Short name for the title. Size stays out so a long name still fits 60 characters."""
     full=fullname(d)
@@ -4063,10 +4100,12 @@ def write_hottperfume_kept(spec, offer):
     if src:
         photo_html=(f"<img src='{e(src)}' alt='{e(product_alt(row))}' width='220' height='220' "
                     "fetchpriority='high' decoding='async' style='object-fit:contain'>")
+    use_sid("deal", spec["slug"])
     body=(f"<h1>{e(h1)}</h1>"
           f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
+          +(out_of_stock_note(spec.get("url"))+check_today_link(spec.get("url")) if is_fragranceshop(spec.get("url")) else "")
           +also_popular(row)
           +photo_html
           +f"<p>{e(full)} is {P} at HottPerfume. This page does not show a suggested retail price.</p>"
@@ -4083,7 +4122,6 @@ def write_hottperfume_kept(spec, offer):
     if not product_ld["brand"]["name"]:
         product_ld.pop("brand")
     rel=f"fragrance/{spec['slug']}/index.html"
-    use_sid("deal", spec["slug"])
     kwargs=share_kwargs(row)
     photo=existing_product_jpg(spec["slug"])
     if photo:
@@ -4118,9 +4156,8 @@ def write_kept_fragrance_pages():
         rel=f"fragrance/{slug_s}/index.html"
         use_sid("deal", slug_s)
         body=(f"<h1>{e(h1)}</h1>{note}{lead}"
-              +check_today_link(row.get("url"))
+              +missing_price_links(row)
               +also_popular(row)
-              +alternative_link_html(row)
               +FRAGRANCE_GIFT_MARK
               +faqhtml(faqs))
         kwargs=share_kwargs(row)
@@ -4149,8 +4186,7 @@ def write_kept_fragrance_pages():
             _title, desc, h1, note, lead, faqs=kept_fragrance_parts(row)
             title=fit([h1 or "Fragrance"])
             body=(f"<h1>{e(h1)}</h1>{note}{lead}"
-                  +check_today_link(row.get("url"))
-                  +alternative_link_html(row)
+                  +missing_price_links(row)
                   +f"<p><a href='{target}'>{e(h1)}</a></p>"
                   +faqhtml(faqs))
             page(rel, title, desc, body, [faqld(faqs)], index=False, feed=False, canonical=canon, robots="noindex,follow", refresh=canon)
@@ -4159,7 +4195,7 @@ def write_kept_fragrance_pages():
 for d in deals:
     full=fullname(d); s=frag_slug(d); use_sid("deal", s)
     frag_rel=f"fragrance/{s}/index.html"
-    if not price_is_current(d.get("checked")):
+    if not price_is_current(d.get("checked")) and d.get("price_kept")!="transient":
         when_day=checked_date(d.get("checked"))
         short=_kept_desc_name(d)
         stale_title=fit([f"Check Today's Price: {_kept_label(d)}", f"{_kept_label(d)}: Check Today's Price", _kept_label(d)])
@@ -4172,8 +4208,7 @@ for d in deals:
         stale_body=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}</h1>"
             f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
             "<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
-            +check_today_link(d.get("url"))
-            +alternative_link_html(d)
+            +missing_price_links(d)
             +FRAGRANCE_GIFT_MARK
             +faqhtml(stale_faqs))
         page(frag_rel, stale_title, stale_desc, stale_body, [faqld(stale_faqs)], feed=False, **share_kwargs(d))
@@ -4276,6 +4311,10 @@ for d in deals:
       +help_html
       +FRAGRANCE_GIFT_MARK
       +faqhtml(qs)+"<h2>Similar deals today</h2><div class='grid'>"+"".join(card(x) for x in others)+"</div>")
+    if d.get("price_kept")=="transient" and row_freshness(d.get("checked"))!="fresh":
+        kept_note=(f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}. "
+                   "Today's FragranceShop check did not finish, so this is the last verified price.</p>")
+        body=body.replace("</h1>", "</h1>"+kept_note, 1)
     short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full); P=f"${d['price']:.2f}"; Z=sz(d['size'])
     if d.get("retailer")=="HottPerfume":
         save=0
@@ -8312,13 +8351,13 @@ def write_how_we_check():
         raise SystemExit(f"how we check prices: title is {len(title)} chars ({title})")
     faqs=[
         ("Which stores are checked, and how often?",
-         "The daily-refresh workflow runs every day at 11:17 UTC, and also when main is pushed. It reads Perfumania's public product JSON, FragranceShop's public store API, and FragranceNet's public product pages. A miss is not filled in with a guessed price."),
+         "The price refresh runs every day at 11:17 UTC. A push to main builds and deploys the site from the prices already on file, so a site fix does not wait on a catalog crawl. The refresh reads Perfumania's public product JSON, FragranceShop's public store API, and FragranceNet's public product pages. A miss is not filled in with a guessed price. A FragranceShop 403, 429, or 5xx is retried. If it still fails, the last verified price and its checked time stay."),
         ("Which sellers are left out?",
          "Buy buttons can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. eCosmetics is the button only when its price is lower than the other stores on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores. A higher price is only listed beside them. Ulta can appear as a stored compare-at price and is not a buy button. Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are left off by host. Bestseller lists also skip Versace Bright Crystal, including Absolu. Testers, unboxed bottles, decants, samples, and body products are skipped when matching a sealed spray."),
         ("What does the compare-at price mean?",
          "On a Perfumania deal it is that variant's compare-at price when it is higher than the selling price. On FragranceShop it is the store's regular price when that is higher. On FragranceNet it is the retail price printed on that size's page when it is higher. If the selling store's own compare-at is under 15% off, the page can use the highest stored price from another authorized retailer, such as an Ulta price already saved in the config, and it names that retailer. A deal still under 15% off is dropped."),
         ("What happens when a price is old?",
-         "A row older than 48 hours shows the last-checked date. A row older than 72 hours is left off the cards and out of the price markup. The page stays up and links the plain store page for today's price. If a refresh fails for more than a fifth of Perfumania fetches and the previous file is under 48 hours old, that file is kept. A blocked FragranceNet fetch keeps the last checked FragranceNet price."),
+         "A row older than 48 hours shows the last-checked date. A row older than 72 hours is left off the cards and out of the price markup, unless that row was kept because a FragranceShop fetch failed and the last verified price is still the one on the page. The page stays up. Its check-price link is the tracked store link, with a sid. If a refresh fails for more than a fifth of Perfumania fetches and the previous file is under 48 hours old, that file is kept. A blocked FragranceNet fetch keeps the last checked FragranceNet price."),
         ("What if a bottle leaves the price check?",
          "It is recorded as dropped and is not given an old price. A product page that was already published stays at the same URL without a price. Winner hubs skip that bottle and still publish the hub URL."),
         ("Do commissions change the listed price?",
@@ -8328,8 +8367,8 @@ def write_how_we_check():
         "<h1>How we check prices</h1>"
         f"<p class='sub'>What the daily refresh actually does. This page does not add a bottle price. File date {e(when)}.</p>"
         "<div class='box'><h2 style='margin-top:0'>The daily check</h2>"
-        "<p>GitHub Actions runs the daily-refresh workflow at 11:17 UTC, about 7:17 AM Eastern during daylight time and 6:17 AM Eastern in winter. The same workflow also runs when main is pushed. It runs the price refresh, then builds this site.</p>"
-        "<p>Perfumania prices come from the public Shopify product JSON for each handle in the config, plus the storefront file that says whether a variant is in stock. The refresh waits between products. FragranceShop prices come from that store's public product API. A bottle is attached only when the brand, name, concentration, and size match a sealed spray. FragranceNet prices are read from the public product page. A blocked FragranceNet fetch keeps the last price already stored for that row. eCosmetics prices come from the Commission Junction catalog saved on December 10, 2026. A row is added only when the name, concentration, and size match a sealed bottle already on the site, and only when that catalog row is in stock. HottPerfume prices come from public product pages saved in data/hottperfume.json. The daily refresh can re-read those pages when the file is older than about 18 hours. A file older than three days is not shown as a current price. A missing size is skipped. Open-box bottles and Versace Bright Crystal, including Absolu, are left out.</p>"
+        "<p>GitHub Actions runs the price refresh at 11:17 UTC, about 7:17 AM Eastern during daylight time and 6:17 AM Eastern in winter. A push to main builds and deploys the site without crawling the stores again. The daily refresh re-checks HottPerfume pages for bottles the site already tracks. The full HottPerfume sitemap crawl runs weekly.</p>"
+        "<p>Perfumania prices come from the public Shopify product JSON for each handle in the config, plus the storefront file that says whether a variant is in stock. The refresh waits between products. FragranceShop prices come from that store's public product API. A 403, 429, or 5xx is retried with backoff. If the fetch still fails, the last verified price and its checked time stay on the row. A confirmed out-of-stock size is not given that old price. A bottle is attached only when the brand, name, concentration, and size match a sealed spray. FragranceNet prices are read from the public product page. A blocked FragranceNet fetch keeps the last price already stored for that row. eCosmetics prices come from the Commission Junction catalog saved on December 10, 2026. A row is added only when the name, concentration, and size match a sealed bottle already on the site, and only when that catalog row is in stock. HottPerfume prices come from public product pages saved in data/hottperfume.json. A matched re-check older than about 18 hours reads those tracked pages again. The full catalog crawl is weekly. A price older than three days is not shown as current. A missing size is skipped. Open-box bottles and Versace Bright Crystal, including Absolu, are left out.</p>"
         "<p>The refresh does not request an affiliate click URL. It uses the plain retailer product URL.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>Stores we list, and stores we leave out</h2>"
         "<p>A buy button can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. eCosmetics is the button only when its catalog price is lower than the other stores on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores on that bottle and size. Its suggested retail price is not used as a was price. Ulta is not a buy button. An Ulta amount is used only when the config already stored it as a compare-at price.</p>"
@@ -8339,12 +8378,12 @@ def write_how_we_check():
         "<p>The crossed-out price is a price the store page listed, not a number this site made up. For Perfumania it is the variant compare-at price when that is higher than the selling price. For FragranceShop it is the regular price from the store API when that is higher. For FragranceNet it is the retail price printed for that size when that is higher.</p>"
         "<p>If the selling store's own compare-at is under 15% off, the refresh can use the highest stored price from another authorized retailer for the same bottle and label that retailer. Those stored rows include Ulta prices already saved in the config. They are not re-fetched from Ulta during the daily run. A row that is still under 15% off is dropped.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>Freshness</h2>"
-        "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and it links the plain store page so you can see today's price there. A HottPerfume file older than three days is left off the same way, even when the rest of the check is current.</p>"
+        "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and the check-price button is a tracked store link. A price kept after a failed FragranceShop fetch stays on the page with that last-checked date. A HottPerfume price older than three days is left off the same way, even when the rest of the check is current.</p>"
         "<p>The daily file of checked prices is kept per bottle and store. A bottle page lists the recorded low, the recorded high, and the number of days for each store that has a row, plus a small chart of those stored prices. The line \"Lowest price we've recorded\" is added only when today's price at that store is at or under every stored price for the same bottle and store, and that store has at least 7 recorded days. Today's drops are prices at least 5% and $3 under that bottle's own median over its recent recorded days at that store. A drop over 60%, or a series whose prices look like two sizes, is left off. A bottle missing from the file is skipped.</p>"
         "<p>If more than a fifth of the Perfumania fetches fail and the previous file is under 48 hours old, the refresh keeps that file instead of publishing a short list. If more than half of the FragranceShop fetches fail on the same terms, the previous FragranceShop prices for those rows are kept. If the FragranceShop catalog fetch fails the same way, the previous catalog rows are kept. If the gift catalog comes back empty, the previous gift rows are kept.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>A bottle that drops out</h2>"
         "<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
-        "<p>A product URL that was already published stays up after its row leaves the check. It shows no price and points at the plain store page. Winner hubs skip a bottle that is not in the check. The hub URL is still written. If none of that line is priced, the hub says so and is left out of the sitemap.</p></div>"
+        "<p>A product URL that was already published stays up after its row leaves the check. It shows no price. The button says to check the current price at the store and uses that store's tracked link. When FragranceShop is the store, the page says it is currently out of stock there. If another approved store has that bottle in stock, or a close bottle from the same line is in stock, the page shows that price and a tracked Buy button. Winner hubs skip a bottle that is not in the check. The hub URL is still written. If none of that line is priced, the hub says so and is left out of the sitemap.</p></div>"
         "<div class='box'><h2 style='margin-top:0'>Affiliate disclosure</h2>"
         "<p>We may earn a commission when you buy through a link, at no extra cost to you. That commission does not change the price on the store page. Among FragranceShop, Perfumania, and FragranceNet the button uses FragranceShop at 5%, Perfumania at 4%, and FragranceNet at 0.10%. When the higher price is within 5% of the lower price, rounded to the cent, the higher-commission store is the button. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. It is not given the button just because the prices are close. A move that would leave the deal under 15% off the stored compare-at is skipped. The other approved price is noted beside the button when we have one.</p>"
         "<p>Men's cologne gift pages may include a sponsored Simpletics link. It is labeled Sponsored. It is not a fragrance price.</p>"
@@ -11890,14 +11929,19 @@ def audit_published_fragrance_pages():
     else:
         if "did not list a price" not in text and "more than 72 hours old" not in text:
             raise SystemExit(f"{cologne}: missing the no-price line")
-        needles=["https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/"]
+        if "Currently out of stock at FragranceShop" not in text:
+            raise SystemExit(f"{cologne}: missing the out-of-stock note")
+        if "Check current price at FragranceShop" not in text:
+            raise SystemExit(f"{cologne}: missing the tracked FragranceShop CTA")
+        if "anrdoezrs.net/click-101905413-16941523" not in text or "sid=" not in text:
+            raise SystemExit(f"{cologne}: the check-price link is not a CJ url with a sid")
+        if re.search(r"""href=['"]https://www\.fragranceshop\.com/product/""", text):
+            raise SystemExit(f"{cologne}: plain FragranceShop product link")
         if any(isinstance(d, dict) and d.get("id")=="fs-jpg-le-male-elixir-parfum-4-2" for d in deals):
-            needles.append("/fragrance/jean-paul-gaultier-le-male-elixir-cologne/")
-        for needle in needles:
-            if needle not in text:
-                raise SystemExit(f"{cologne}: missing {needle}")
-        if "Check today's price" not in text and "Check today&#x27;s price" not in text:
-            raise SystemExit(f"{cologne}: missing the store price link")
+            if "/fragrance/jean-paul-gaultier-le-male-elixir-cologne/" not in text:
+                raise SystemExit(f"{cologne}: missing the Le Male Elixir alternative")
+            if "Buy at FragranceShop" not in text and "Buy at HottPerfume" not in text:
+                raise SystemExit(f"{cologne}: the in-stock alternative has no tracked Buy button")
         if "product:price:amount" in text or re.search(r'"@type":\s*"Offer"', text):
             raise SystemExit(f"{cologne}: a missing price row still published a price")
     short="fragrance/jean-paul-gaultier-le-male-le-parfum/index.html"
@@ -11993,6 +12037,105 @@ def audit_channel_js():
         raise SystemExit("channel.js audit saw too few pages")
     print(f"channel.js: {pages} pages load the click stamp")
 audit_channel_js()
+_TRACKED_HREF=re.compile(
+    r"anrdoezrs\.net|jdoqocy\.com|tkqlhce\.com|dpbolvw\.net|kqzyfj\.com|emjcd\.com|awin1\.com|linksynergy\.com|click-101905413-",
+    re.I,
+)
+_PRODUCT_HOST=re.compile(r"(^|\.)(fragranceshop|hottperfume|fragrancenet|perfumania|ecosmetics)\.com$", re.I)
+_CTA_TEXT=re.compile(r"^(buy\b|check current price|check today's price)", re.I)
+def _anchor_bits(text):
+    found=[]
+    for attrs, inner in re.findall(r"<a\b([^>]*)>(.*?)</a>", text, re.I|re.S):
+        href_m=re.search(r"""href\s*=\s*(?:"([^"]*)"|'([^']*)')""", attrs, re.I)
+        href=html.unescape((href_m.group(1) or href_m.group(2) or "") if href_m else "")
+        label=html.unescape(re.sub(r"<[^>]+>", "", inner))
+        label=re.sub(r"\s+", " ", label).strip()
+        found.append((href, label))
+    return found
+def _href_tracked(href):
+    if not href:
+        return False
+    if _TRACKED_HREF.search(href):
+        return True
+    return links.is_tracking_url(href)
+def audit_tracked_product_links():
+    """Every bottle page has a tracked Buy or check-price link. A plain merchant product href is an error.
+
+    A winner with 2 or more orders that is out of stock or has no price is printed. That warning does not stop the build.
+    """
+    js_path=f"{OUT}/channel.js"
+    if not os.path.isfile(js_path) or os.path.getsize(js_path)<100:
+        raise SystemExit("channel.js was not built")
+    untracked=[]
+    bottles=0
+    bare=0
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"):
+                continue
+            path=os.path.join(dirpath, fn)
+            rel=os.path.relpath(path, OUT).replace(os.sep, "/")
+            text=open(path, encoding="utf-8").read()
+            anchors=_anchor_bits(text)
+            tracked_cta=False
+            for href, label in anchors:
+                if not _CTA_TEXT.search(label):
+                    continue
+                host=(urllib.parse.urlparse(href).hostname or "") if href.startswith(("http://","https://")) else ""
+                product=_PRODUCT_HOST.search(host) is not None or "/product/" in href
+                if _href_tracked(href):
+                    tracked_cta=True
+                    continue
+                if product or href.startswith(("http://","https://")):
+                    untracked.append(f"{rel}: {label[:60]} -> {href[:140]}")
+            if rel.startswith("fragrance/") and rel.endswith("/index.html") and rel.count("/")==2 and rel not in FRAG_ALIAS_RELS:
+                bottles+=1
+                if not tracked_cta:
+                    bare+=1
+                    untracked.append(f"{rel}: no tracked Buy or check-price link")
+    if untracked:
+        for line in untracked[:40]:
+            print("UNTRACKED", line)
+        raise SystemExit(f"{len(untracked)} untracked product links")
+    print(f"tracked product links: {bottles} bottle pages, 0 untracked Buy or check-price links")
+    try:
+        winners=json.load(open(os.path.join(ROOT, "data", "winners.json"), encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        print("WARNING: winners.json could not be read; top-seller stock was not checked")
+        return
+    warned=0
+    for row in winners.get("winners") or []:
+        if not isinstance(row, dict):
+            continue
+        orders=row.get("orders")
+        if not isinstance(orders, int):
+            orders=row.get("orders_group_count") if isinstance(row.get("orders_group_count"), int) else 0
+        if orders<2:
+            continue
+        slug_s=row.get("slug") or ""
+        sku=row.get("sku") or ""
+        if not slug_s:
+            print(f"WARNING: winner {sku} has {orders} orders and no bottle page slug")
+            warned+=1
+            continue
+        page_path=f"{OUT}/fragrance/{slug_s}/index.html"
+        if not os.path.isfile(page_path):
+            print(f"WARNING: winner {sku} ({slug_s}, {orders} orders) has no bottle page")
+            warned+=1
+            continue
+        page=open(page_path, encoding="utf-8").read()
+        priced="product:price:amount" in page or "class='price'" in page or 'class="price"' in page
+        oos="Currently out of stock at FragranceShop" in page
+        missing="did not list a price" in page or "more than 72 hours old, so it is not listed" in page
+        if oos or missing or not priced:
+            why="out of stock at FragranceShop" if oos else "no current price on the bottle page"
+            print(f"WARNING: winner {sku} ({slug_s}, {orders} orders) {why}")
+            warned+=1
+    if warned:
+        print(f"WARNING: {warned} top-selling bottles are out of stock or missing a price")
+    else:
+        print("winners: every bottle with 2 or more orders still has a price on its page")
+audit_tracked_product_links()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:

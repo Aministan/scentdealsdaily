@@ -3812,6 +3812,38 @@
    }
   },
   {
+   "id": "fs-jpg-le-male-le-parfum-4-2",
+   "brand": "Jean Paul Gaultier",
+   "name": "Le Male Le Parfum Cologne",
+   "size": "4.2 oz.",
+   "type": "Eau de Parfum Intense",
+   "gender": "men",
+   "price": 98.95,
+   "was": 142.0,
+   "pct_off": 30,
+   "retailer": "FragranceShop",
+   "url": "https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz",
+   "image": "https://www.fragranceshop.com/wp-content/uploads/2025/04/fs191154.jpg",
+   "checked": "2026-12-12T02:56:44Z",
+   "in_stock": true,
+   "comps": [
+    {
+     "retailer": "FragranceShop",
+     "price": 98.95,
+     "url": "https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz",
+     "checked": "2026-12-12T02:56:44Z"
+    }
+   ],
+   "fs": {
+    "price": 98.95,
+    "was": 142.0,
+    "url": "https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz",
+    "name": "Jean Paul Gaultier Le Male Le Parfum Cologne for Men",
+    "variation": "size: Eau de Parfum Intense Spray 4.2 oz"
+   },
+   "sku": "FS191154"
+  },
+  {
    "id": "fs-dior-eau-sauvage-edt-3-4",
    "brand": "Dior",
    "name": "Eau Sauvage Cologne",

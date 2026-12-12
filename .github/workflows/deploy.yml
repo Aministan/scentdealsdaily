@@ -1,0 +1,32 @@
+name: deploy
+on:
+  push: {branches: [main]}
+  workflow_dispatch: {}
+# A site fix deploys from the prices already on file. It does not crawl stores.
+# Newest push wins so an older checkout cannot deploy over a later one.
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+permissions: {contents: read, pages: write, id-token: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python3 -m pip install --disable-pip-version-check 'Pillow>=10.4,<12'
+      - run: python3 scripts/build.py
+        env:
+          SITE_URL: https://scentdealsdaily.com
+          PATH_PREFIX: ""
+      - run: python3 scripts/indexnow.py || true
+        env:
+          PATH_PREFIX: ""
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: {name: github-pages}
+    steps: [{uses: actions/deploy-pages@v4}]
