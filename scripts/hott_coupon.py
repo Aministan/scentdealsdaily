@@ -1,0 +1,161 @@
+#!/usr/bin/env python3
+"""HottPerfume reader code. One switch in data/config.json.
+
+stores.HottPerfume.coupon.active turns the note on or off everywhere.
+The sentence is the offer HottPerfume sent: extra 10% off orders of $50
+or more, code SCENTDEALS. It is not a store price. Nothing here subtracts
+10% from a bottle price, and nothing says the code combines with another promotion.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CONFIG = os.path.join(ROOT, "data", "config.json")
+DEALS = os.path.join(ROOT, "data", "deals.json")
+RETAILER = "HottPerfume"
+
+
+def coupon_from(doc):
+    """The active coupon dict, or None when the switch is off or the fields are empty."""
+    if not isinstance(doc, dict):
+        return None
+    stores = doc.get("stores")
+    if not isinstance(stores, dict):
+        return None
+    store = stores.get(RETAILER)
+    if not isinstance(store, dict):
+        return None
+    coupon = store.get("coupon")
+    if not isinstance(coupon, dict) or coupon.get("active") is not True:
+        return None
+    code = str(coupon.get("code") or "").strip()
+    terms = str(coupon.get("terms") or "").strip()
+    if not code or not terms:
+        return None
+    return {
+        "code": code,
+        "terms": terms,
+        "min_order": coupon.get("min_order"),
+        "percent_off": coupon.get("percent_off"),
+    }
+
+
+def load(path=CONFIG):
+    try:
+        doc = json.load(open(path, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    return coupon_from(doc)
+
+
+def caption_line(retailer):
+    """One caption sentence when the buy button is HottPerfume. Empty for every other store."""
+    if retailer != RETAILER:
+        return ""
+    coupon = load()
+    if not coupon:
+        return ""
+    return (
+        f"Extra 10% off orders of $50 or more at HottPerfume with code {coupon['code']}. "
+        "The price is before the code."
+    )
+
+
+def site_button(deal):
+    """The buy-button store for one bottle. Does not mutate the deal.
+
+    Same rule as the site: HottPerfume when its live price ties or beats the
+    other stores, then the 15% compare-at floor. A higher HottPerfume price
+    stays off the button.
+    """
+    import merchants
+    if not isinstance(deal, dict):
+        return {}
+    also = deal.get("also")
+    trial = {
+        "retailer": deal.get("retailer"),
+        "price": deal.get("price"),
+        "url": deal.get("url"),
+        "was": deal.get("was"),
+        "pct_off": deal.get("pct_off"),
+        "checked": deal.get("checked"),
+        "comps": deal.get("comps"),
+        "also": dict(also) if isinstance(also, dict) else also,
+    }
+    merchants.apply_deal(trial)
+    return trial
+
+
+def _slug(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+
+
+def page_path(deal):
+    text = f"{deal.get('brand') or ''} {deal.get('name') or ''}"
+    if deal.get("url_size"):
+        text = f"{text} {deal.get('size') or ''}"
+    return "/fragrance/" + _slug(text) + "/"
+
+
+def retailer_for_page(page, deals_path=DEALS):
+    """Buy-button store for a bottle page, or "" when the page is not a deal row."""
+    page = page or ""
+    if not page.startswith("/"):
+        page = "/" + page
+    page = page.split("?", 1)[0].split("#", 1)[0]
+    if not page.endswith("/"):
+        page += "/"
+    try:
+        doc = json.load(open(deals_path, encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return ""
+    for deal in doc.get("deals") or []:
+        if isinstance(deal, dict) and page_path(deal) == page:
+            return site_button(deal).get("retailer") or ""
+    return ""
+
+
+if __name__ == "__main__":
+    coupon = load()
+    if not coupon or coupon.get("code") != "SCENTDEALS":
+        raise SystemExit(f"config coupon: {coupon}")
+    if coupon.get("terms") != "Extra 10% off orders of $50 or more":
+        raise SystemExit(f"terms drifted: {coupon.get('terms')}")
+    if coupon.get("percent_off") != 10 or coupon.get("min_order") != 50:
+        raise SystemExit("coupon numbers drifted")
+    line = caption_line("HottPerfume")
+    if "SCENTDEALS" not in line or "orders of $50 or more" not in line or "before the code" not in line:
+        raise SystemExit(line)
+    if caption_line("FragranceShop") or caption_line("Perfumania") or caption_line(""):
+        raise SystemExit("the code leaked onto another store")
+    if "stack" in line.lower() or re.search(r"\$\d", line.replace("$50", "")):
+        raise SystemExit(f"caption invented a price or a stack claim: {line}")
+    off = coupon_from({"stores": {"HottPerfume": {"coupon": {"active": False, "code": "SCENTDEALS", "terms": "Extra 10% off orders of $50 or more"}}}})
+    if off is not None:
+        raise SystemExit("active false did not turn the coupon off")
+    sample = {
+        "retailer": "FragranceShop",
+        "price": 93.95,
+        "url": "https://www.fragranceshop.com/product/good-girl/",
+        "was": 200,
+        "comps": [{"retailer": "HottPerfume", "price": 89.99, "url": "https://hottperfume.com/good-girl", "checked": "2026-12-12T04:22:09Z"}],
+    }
+    if site_button(sample).get("retailer") != "HottPerfume":
+        raise SystemExit("a lower HottPerfume price should be the button")
+    if sample.get("retailer") != "FragranceShop":
+        raise SystemExit("site_button mutated the deal")
+    higher = {
+        "retailer": "FragranceShop",
+        "price": 88.95,
+        "url": "https://www.fragranceshop.com/product/donna/",
+        "was": 180,
+        "comps": [{"retailer": "HottPerfume", "price": 89.99, "url": "https://hottperfume.com/donna"}],
+    }
+    if site_button(higher).get("retailer") != "FragranceShop":
+        raise SystemExit("a higher HottPerfume price should stay off the button")
+    if caption_line(site_button(higher).get("retailer")):
+        raise SystemExit("a second-option bottle got a HottPerfume caption")
+    print("hott coupon ok")

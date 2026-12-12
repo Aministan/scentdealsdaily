@@ -69,6 +69,7 @@ STORE_SPOKEN = {
     "FragranceShop": "Fragrance Shop",
     "FragranceNet": "Fragrance Net",
     "Perfumania": "Perfumania",
+    "HottPerfume": "Hott Perfume",
 }
 _ONES = (
     "zero one two three four five six seven eight nine ten eleven twelve "
@@ -296,6 +297,7 @@ def offers_for(deal):
     rows = [{
         "retailer": deal.get("retailer") or "",
         "price": deal.get("price"),
+        "url": deal.get("url") or "",
         "checked": deal.get("checked"),
         "brand": deal.get("brand") or "",
     }]
@@ -304,6 +306,7 @@ def offers_for(deal):
             rows.append({
                 "retailer": comp.get("retailer") or "",
                 "price": comp.get("price"),
+                "url": comp.get("url") or "",
                 "checked": comp.get("checked") or deal.get("checked"),
                 "brand": deal.get("brand") or "",
             })
@@ -312,6 +315,7 @@ def offers_for(deal):
         rows.append({
             "retailer": also.get("retailer") or "",
             "price": also.get("price"),
+            "url": also.get("url") or "",
             "checked": also.get("checked") or deal.get("checked"),
             "brand": deal.get("brand") or "",
         })
@@ -328,6 +332,34 @@ def pick_offer(deal, store=None):
     return rows[0] if rows else None
 
 
+def button_offer(deal):
+    """The site's buy-button store, with that store's checked time.
+
+    HottPerfume wins a tie or a lower live price. A higher HottPerfume price
+    stays off the button. The 15% compare-at floor is the same one the site uses.
+    """
+    import hott_coupon
+    chosen = hott_coupon.site_button(deal)
+    retailer = chosen.get("retailer") or ""
+    for row in offers_for(deal):
+        if row.get("retailer") != retailer:
+            continue
+        try:
+            if abs(float(row.get("price")) - float(chosen.get("price"))) < 0.009:
+                return row
+        except (TypeError, ValueError):
+            continue
+    if not retailer:
+        return None
+    return {
+        "retailer": retailer,
+        "price": chosen.get("price"),
+        "url": chosen.get("url") or "",
+        "checked": chosen.get("checked"),
+        "brand": deal.get("brand") or "",
+    }
+
+
 def checked_label(deal):
     moment = _checked_dt(deal).astimezone(ET)
     shown = f"{moment.strftime('%b')} {moment.day}, {moment.year}"
@@ -339,19 +371,23 @@ def resolve(spec, feed, now=None):
     """Return (product, reason). product is None when the short must not be made.
 
     An existing short keeps the store already named on screen when that store
-    still has a fresh price. A new short uses the deal's lead store.
+    still has a fresh price. HottPerfume replaces that store when its checked
+    price is fresh and ties or beats the other stores, the same rule as the site.
     """
     deal = find_deal(feed, spec)
     if not deal:
         return None, "no current feed price within 48h"
     offer = None
+    preferred = button_offer(deal)
+    if preferred and preferred.get("retailer") == "HottPerfume" and fresh(preferred, now):
+        offer = preferred
     named = spec.get("legacy_store")
-    if named:
+    if offer is None and named:
         current = pick_offer(deal, named)
         if current and allowed_store(current["retailer"]) and fresh(current, now):
             offer = current
     if offer is None:
-        offer = pick_offer(deal)
+        offer = preferred
     if not offer:
         return None, "no current feed price within 48h"
     retailer = offer.get("retailer") or ""
@@ -369,6 +405,12 @@ def resolve(spec, feed, now=None):
         f"The {spec['size_spoken']} bottle. "
         f"{store_spoken} has it for {spoken_price(price)}."
     )
+    coupon = ""
+    if retailer == "HottPerfume":
+        import hott_coupon
+        coupon = hott_coupon.caption_line(retailer)
+        if coupon:
+            speech = speech + " " + coupon
     low = speech.lower()
     for banned in ("hurry", "today only", "compare-at", "compare at", "msrp", "list price", "compliment"):
         if banned in low:
@@ -388,6 +430,7 @@ def resolve(spec, feed, now=None):
         "sku": spec["sku"],
         "deal_id": spec["deal_id"],
         "speech": speech,
+        "coupon": coupon,
     }
     return product, None
 
@@ -622,6 +665,9 @@ def card_product(product):
     price_y = 1320
     center(draw, product["price"], price_y, display(108), GOLD)
     center(draw, f"at {product['store']}", price_y + 130, sans(36, semibold=True), CREAM)
+    if product.get("coupon"):
+        center(draw, "before code · extra 10% off $50+", price_y + 186, sans(26), CREAM)
+        center(draw, "code SCENTDEALS", price_y + 228, sans(28), GOLD)
     center(draw, checked_line(product), 1728, sans(28), MUTED)
     center(draw, "ScentDealsDaily  ·  Ad", 1790, sans(26), GOLD)
     return image
@@ -638,6 +684,9 @@ def card_end(product):
         y += 80
     center(draw, product["price"], y + 40, display(120), GOLD)
     center(draw, f"at {product['store']}", y + 190, sans(40, semibold=True), CREAM)
+    if product.get("coupon"):
+        center(draw, "before code · extra 10% off $50+", y + 260, sans(28), CREAM)
+        center(draw, "code SCENTDEALS", y + 310, sans(32), GOLD)
     center(draw, "scentdealsdaily.com", 1500, display(52), CREAM)
     center(draw, checked_line(product), 1620, sans(30), MUTED)
     return image

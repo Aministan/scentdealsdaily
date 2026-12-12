@@ -505,13 +505,23 @@ def _savings(row):
 
 
 def _pin_record(title, page, image, kind):
-    return {
+    """One pin. A HottPerfume buy button adds the reader code to caption. Other stores do not."""
+    row = {
         "title": title,
         "page": page,
         "url": social_links.publish_url(page, "pinterest"),
         "image": image,
         "kind": kind,
     }
+    try:
+        import hott_coupon
+        retailer = hott_coupon.retailer_for_page(page)
+    except Exception:
+        retailer = ""
+    line = social_links._coupon_line(retailer)
+    if line:
+        row["caption"] = line
+    return row
 
 
 def build_pin_posts(sales):

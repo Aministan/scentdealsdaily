@@ -462,6 +462,10 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .selling-now .selling-label{margin:0 0 6px;font-size:16px}.selling-now ul{margin:0 0 8px;padding-left:18px}.selling-now li{margin:2px 0}
 .selling-now .btn{max-width:340px;margin-top:8px}
 .promo-callout,.promo-code{background:#fff8ea;border:1px solid #e7b75f;border-radius:12px;padding:8px 12px;margin:0 0 10px}.promo-code{font-weight:650}
+.hp-code{background:#fff8ea;border:1px solid #e7b75f;border-radius:10px;padding:6px 10px;margin:8px 0 0;font-size:13px;line-height:1.35;color:#1d1b20}
+.hp-banner{margin:10px 0 12px}.code-chip{font:inherit;font-weight:750;letter-spacing:.03em;background:#1d1b20;color:#e7b75f;border:0;border-radius:6px;padding:1px 8px;cursor:pointer}
+.code-chip.copied{background:#2e7d4f;color:#fff}.before-code{font-weight:650;color:#6b2d5c}
+.lead-offer>.hp-code,.card>.hp-code{grid-column:1/-1}
 .badge.best{background:#1d1b20}
 .badge.recorded{background:#3d3a40;font-weight:650;font-size:12px;line-height:1.3}
 .drops{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:10px 12px;margin:0 0 12px}
@@ -716,7 +720,64 @@ def simpletics_html():
     if "ued=https%3A%2F%2Fsimpletics.com%2F\"" not in block:
         raise SystemExit("simpletics partial is missing the homepage target")
     return block
+_HP_LINK=re.compile(r"<a\b[^>]*rel=\"nofollow sponsored noopener\"[^>]*>[^<]*HottPerfume[^<]*</a>", re.I)
+_HOTT_COPY_JS=("<script>(function(){document.querySelectorAll('.code-chip').forEach(function(btn){"
+    "btn.addEventListener('click',function(){var code=btn.getAttribute('data-code')||'';"
+    "function done(){btn.classList.add('copied');}"
+    "function fallback(){var t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();"
+    "try{document.execCommand('copy');}catch(err){}t.remove();done();}"
+    "if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(done,fallback);}else{fallback();}"
+    "});});})();</script>")
+def _hott_coupon():
+    import hott_coupon
+    return hott_coupon.load()
+def _hott_note_html():
+    """Coupon chip beside a HottPerfume offer. No price after the code."""
+    coupon=_hott_coupon()
+    if not coupon: return ""
+    code=e(coupon["code"])
+    return ("<p class='hp-code'>Extra 10% off $50+ at HottPerfume with code "
+            f"<button type='button' class='code-chip' data-code='{code}' aria-label='Copy code {code}'>{code}</button>. "
+            "Orders of $50 or more. The price shown is before this code.</p>")
+def _hott_coupon_banner():
+    """Homepage line. Same offer, same switch as the chip beside each HottPerfume button."""
+    coupon=_hott_coupon()
+    if not coupon: return ""
+    code=e(coupon["code"])
+    return ("<p class='hp-code hp-banner'>HottPerfume code "
+            f"<button type='button' class='code-chip' data-code='{code}' aria-label='Copy code {code}'>{code}</button>: "
+            "extra 10% off orders of $50 or more for ScentDealsDaily readers. "
+            "Prices below are the checked prices before this code.</p>")
+def _inside_also(html, start):
+    prev=html.rfind("<div class='also'>", 0, start)
+    if prev<0: return False
+    return html.find("</div>", prev, start)<0
+def _annotate_hott_coupon(html):
+    """Put the reader code next to every HottPerfume offer. Leave every other store alone."""
+    note=_hott_note_html()
+    if not note or not html: return html
+    def also_repl(m):
+        block=m.group(0)
+        if not _HP_LINK.search(block): return block
+        if "before code" not in block:
+            block=block.replace("</div>", " <span class='before-code'>before code</span></div>", 1)
+        return block+note
+    html=re.sub(r"<div class='also'>.*?</div>", also_repl, html, flags=re.S)
+    def link_repl(m):
+        if _inside_also(html, m.start()): return m.group(0)
+        if html[m.end():m.end()+80].lstrip().startswith("<p class='hp-code'"): return m.group(0)
+        return m.group(0)+note
+    html=_HP_LINK.sub(link_repl, html)
+    html=re.sub(r"(<(?:span|div) class=(?:'meta'|\"meta\")>at HottPerfume)(?!, before code)", r"\1, before code", html)
+    html=html.replace(" at HottPerfume ·", " at HottPerfume, before code ·")
+    return html
 def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None):
+    body=_annotate_hott_coupon(body)
+    if path=="index.html":
+        banner=_hott_coupon_banner()
+        if banner and "</h1>" in body: body=body.replace("</h1>", "</h1>"+banner, 1)
+        elif banner: body=banner+body
+    copy_js=_HOTT_COPY_JS if "code-chip" in (body or "") else ""
     if title in TITLES: title=f"{title} ({path.split('/')[0].title()})"
     TITLES.add(title); desc=clip(desc)
     url=f"{BASE}{PREFIX}/{path}".replace("/index.html","/")
@@ -772,7 +833,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
-<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -1040,12 +1101,16 @@ for _g in D.get("gifts") or []:
 import ecosmetics
 ecosmetics.attach(deals)
 import hottperfume
+_HP_MAIN_BEFORE=sum(1 for _d in deals if isinstance(_d, dict) and _d.get("retailer")=="HottPerfume")
 hottperfume.attach(deals)
 _merchant_moves=merchants.apply_rows(deals)+merchants.apply_rows(D.get("dupes") or [])
 ecosmetics.finish(deals)
 with open(f"{ROOT}/data/deals.json","w", encoding="utf-8") as _deal_file:
     json.dump(D, _deal_file, indent=1)
     _deal_file.write("\n")
+_HP_MAIN_AFTER=sum(1 for _d in deals if isinstance(_d, dict) and _d.get("retailer")=="HottPerfume")
+HP_ONLY_PAGES=[]
+print(f"hottperfume buy button: {_HP_MAIN_BEFORE} stored as the retailer, {_HP_MAIN_AFTER} after the tie-or-better rule")
 if _merchant_moves:
     print(f"merchant order: buy button moved on {_merchant_moves} bottles (within 5%, higher commission)")
 else:
@@ -4153,6 +4218,7 @@ def write_hottperfume_kept(spec, offer):
     page(rel, title, desc, body, [itemlist([row], f"{full} {Z}".strip()), product_ld, faqld(faqs)], **kwargs)
     FRAGRANCE_PAGES.append((rel, row))
     print(f"hottperfume kept /fragrance/{spec['slug']}/ at {P}")
+    HP_ONLY_PAGES.append(spec["slug"])
     return True
 def write_kept_fragrance_pages():
     """Keep a /fragrance/ URL after its price row leaves the daily check."""
@@ -8579,16 +8645,25 @@ def write_merchant_guide():
         ("Do these pages promise delivery by December 25?",
          "No. FragranceNet's shipping page, read Dec 10, 2026, recommends ordering standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. It does not promise December 25. FragranceShop's shipping page and Perfumania's shipping policy, also read Dec 10, 2026, do not list a Christmas order-by date."),
         ("Where do the policy sentences come from?",
-         f"Each shipping, returns, and authenticity sentence is quoted from the store page linked beside it. Those pages were checked {checked}. The holiday order-by lines were read Dec 10, 2026. This page does not add a coupon code or a rating."),
+         f"Each shipping, returns, and authenticity sentence is quoted from the store page linked beside it. Those pages were checked {checked}. The holiday order-by lines were read Dec 10, 2026. This page does not add a rating."
+         + (" The HottPerfume reader code is HottPerfume's own offer and is not one of those policy quotes." if _hott_coupon() else " This page does not add a coupon code.")),
     ]
+    hp_offer=""
+    if _hott_coupon():
+        hp_offer=("<p>HottPerfume gave ScentDealsDaily readers code SCENTDEALS: extra 10% off orders of $50 or more. "
+                  "The bottle prices above are the checked prices before that code. This page does not calculate a price after the code, "
+                  "and it does not say the code combines with another promotion.</p>"+_hott_note_html())
     body=(
         "<h1>FragranceShop, FragranceNet, and Perfumania</h1>"
-        f"<p class='sub'>Policy pages checked {checked}. Holiday order-by lines read Dec 10, 2026. The bottle counts use the price check from {e(when)}. This page does not add a coupon code or a rating.</p>"
-        "<div class='box'><h2 style='margin-top:0'>Which store is cheapest here</h2>"
-        f"<p>{tracked} tracked bottles have a current price at FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. A tie at the lowest price is not given to one store in this table. Gift sets, minis, testers, and unboxed bottles are left out. Ulta is compare-at only and is not in this count.</p>"
-        "<p>eCosmetics is listed when the catalog has the same sealed bottle, concentration, and size. It is the buy button only when its price is lower than the other stores. This page does not quote eCosmetics shipping or returns.</p>"
-        "<p>HottPerfume is listed when the same sealed bottle, concentration, and size is in stock there. The buy button is HottPerfume when that price is equal to or lower than the other stores. A higher HottPerfume price stays in the comparison. This page does not quote HottPerfume shipping or returns, and it does not use HottPerfume's suggested retail price.</p>"
-        "<table><thead><tr><th>Store</th><th>Bottles where it is the only lowest price</th></tr></thead><tbody>"
+        f"<p class='sub'>Policy pages checked {checked}. Holiday order-by lines read Dec 10, 2026. The bottle counts use the price check from {e(when)}. "
+        + ("The HottPerfume reader code is in the HottPerfume section. Bottle prices are before that code. This page does not add a rating." if _hott_coupon() else "This page does not add a coupon code or a rating.")
+        + "</p>"
+        + "<div class='box'><h2 style='margin-top:0'>Which store is cheapest here</h2>"
+        +f"<p>{tracked} tracked bottles have a current price at FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. A tie at the lowest price is not given to one store in this table. Gift sets, minis, testers, and unboxed bottles are left out. Ulta is compare-at only and is not in this count.</p>"
+        +"<p>eCosmetics is listed when the catalog has the same sealed bottle, concentration, and size. It is the buy button only when its price is lower than the other stores. This page does not quote eCosmetics shipping or returns.</p>"
+        +"<p>HottPerfume is listed when the same sealed bottle, concentration, and size is in stock there. The buy button is HottPerfume when that price is equal to or lower than the other stores. A higher HottPerfume price stays in the comparison. This page does not quote HottPerfume shipping or returns, and it does not use HottPerfume's suggested retail price.</p>"
+        +hp_offer
+        +"<table><thead><tr><th>Store</th><th>Bottles where it is the only lowest price</th></tr></thead><tbody>"
         +"".join(rows_html)+"</tbody></table>"
         +"<h3>FragranceShop examples</h3>"+examples(wins["FragranceShop"])
         +"<h3>Perfumania examples</h3>"+examples(wins["Perfumania"])
@@ -8596,30 +8671,30 @@ def write_merchant_guide():
         +"<h3>eCosmetics examples</h3>"+examples(wins["eCosmetics"])
         +"<h3>HottPerfume examples</h3>"+examples(wins["HottPerfume"])
         +"</div>"
-        "<div class='box'><h2 style='margin-top:0'>Shipping</h2>"
-        "<p>FragranceShop's shipping page says standard shipping in the lower 48 states costs $7.95, and is free for U.S. orders over $50, with delivery in 5-10 business days excluding weekends and holidays. "
-        "<a href='https://www.fragranceshop.com/shipping-information/' rel='noopener'>FragranceShop shipping</a>.</p>"
-        "<p>FragranceNet's shipping page lists standard shipping as free on orders of $59 or more and $8.95 under $59. The same row prints a transit time of 7-14 business days and an estimated total time of 3-8 business days. "
-        "The same page says to order standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. "
-        "<a href='https://www.fragrancenet.com/help/shippinginfo' rel='noopener'>FragranceNet shipping</a>.</p>"
-        "<p>FragranceShop's shipping page and Perfumania's shipping policy do not list a Christmas order-by date. Read Dec 10, 2026.</p>"
-        "<p>Perfumania publishes two shipping pages, and they do not list the same standard rate. The shipping-and-returns page says standard shipping to the 48 states is free over $59 or $7.50 under $59, in 3-5 business days. The shipping-policy page says standard ground shipping is $6.95 in 4-8 business days. This guide does not choose between those two pages. "
-        "<a href='https://www.perfumania.com/pages/shipping-and-returns' rel='noopener'>Perfumania shipping and returns</a>. "
-        "<a href='https://www.perfumania.com/pages/shipping-policy' rel='noopener'>Perfumania shipping policy</a>.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>Returns</h2>"
-        "<p>FragranceShop says you have 30 days from the delivery date to return unopened merchandise, excluding skincare and haircare, for a refund of the purchase price excluding shipping. Opened products are subject to a 15% restocking fee. Used merchandise cannot be returned for credit or refund. A return authorization number is required. "
-        "<a href='https://www.fragranceshop.com/returns/' rel='noopener'>FragranceShop returns</a>.</p>"
-        "<p>FragranceNet says you may return unopened merchandise, except skincare, haircare, and makeup, in its original condition within 30 days of receipt for a full refund minus shipping charges. A return merchandise authorization number is required. "
-        "<a href='https://www.fragrancenet.com/help/returns_cancellations' rel='noopener'>FragranceNet returns</a>.</p>"
-        "<p>Perfumania's return policy says you may return unopened and unused merchandise in its original condition within 30 days for a full refund. It does not accept returns of cosmetics, hair care, or skincare. "
-        "<a href='https://www.perfumania.com/pages/return-policy' rel='noopener'>Perfumania returns</a>.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>Authenticity</h2>"
-        "<p>FragranceShop's customer service page says: \"Absolutely, all our products are authentic. We pride ourselves on offering only genuine brand-name items.\" "
-        "<a href='https://www.fragranceshop.com/customer-service/' rel='noopener'>FragranceShop customer service</a>.</p>"
-        "<p>FragranceNet's about page answers \"Are the perfumes and colognes on FragranceNet.com 100% authentic?\" with: \"Yes. We sell 100% original fragrances and beauty products, not imitations or knock-offs.\" "
-        "<a href='https://www.fragrancenet.com/help/aboutus' rel='noopener'>FragranceNet about</a>.</p>"
-        "<p>Perfumania's homepage answers \"Is Perfumania authentic?\" with: \"Yes. Every fragrance sold on Perfumania.com and in our 200+ retail stores is 100% authentic, sourced directly from designer brands and authorized distributors.\" "
-        "<a href='https://www.perfumania.com/' rel='noopener'>Perfumania</a>.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>Shipping</h2>"
+        +"<p>FragranceShop's shipping page says standard shipping in the lower 48 states costs $7.95, and is free for U.S. orders over $50, with delivery in 5-10 business days excluding weekends and holidays. "
+        +"<a href='https://www.fragranceshop.com/shipping-information/' rel='noopener'>FragranceShop shipping</a>.</p>"
+        +"<p>FragranceNet's shipping page lists standard shipping as free on orders of $59 or more and $8.95 under $59. The same row prints a transit time of 7-14 business days and an estimated total time of 3-8 business days. "
+        +"The same page says to order standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. "
+        +"<a href='https://www.fragrancenet.com/help/shippinginfo' rel='noopener'>FragranceNet shipping</a>.</p>"
+        +"<p>FragranceShop's shipping page and Perfumania's shipping policy do not list a Christmas order-by date. Read Dec 10, 2026.</p>"
+        +"<p>Perfumania publishes two shipping pages, and they do not list the same standard rate. The shipping-and-returns page says standard shipping to the 48 states is free over $59 or $7.50 under $59, in 3-5 business days. The shipping-policy page says standard ground shipping is $6.95 in 4-8 business days. This guide does not choose between those two pages. "
+        +"<a href='https://www.perfumania.com/pages/shipping-and-returns' rel='noopener'>Perfumania shipping and returns</a>. "
+        +"<a href='https://www.perfumania.com/pages/shipping-policy' rel='noopener'>Perfumania shipping policy</a>.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>Returns</h2>"
+        +"<p>FragranceShop says you have 30 days from the delivery date to return unopened merchandise, excluding skincare and haircare, for a refund of the purchase price excluding shipping. Opened products are subject to a 15% restocking fee. Used merchandise cannot be returned for credit or refund. A return authorization number is required. "
+        +"<a href='https://www.fragranceshop.com/returns/' rel='noopener'>FragranceShop returns</a>.</p>"
+        +"<p>FragranceNet says you may return unopened merchandise, except skincare, haircare, and makeup, in its original condition within 30 days of receipt for a full refund minus shipping charges. A return merchandise authorization number is required. "
+        +"<a href='https://www.fragrancenet.com/help/returns_cancellations' rel='noopener'>FragranceNet returns</a>.</p>"
+        +"<p>Perfumania's return policy says you may return unopened and unused merchandise in its original condition within 30 days for a full refund. It does not accept returns of cosmetics, hair care, or skincare. "
+        +"<a href='https://www.perfumania.com/pages/return-policy' rel='noopener'>Perfumania returns</a>.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>Authenticity</h2>"
+        +"<p>FragranceShop's customer service page says: \"Absolutely, all our products are authentic. We pride ourselves on offering only genuine brand-name items.\" "
+        +"<a href='https://www.fragranceshop.com/customer-service/' rel='noopener'>FragranceShop customer service</a>.</p>"
+        +"<p>FragranceNet's about page answers \"Are the perfumes and colognes on FragranceNet.com 100% authentic?\" with: \"Yes. We sell 100% original fragrances and beauty products, not imitations or knock-offs.\" "
+        +"<a href='https://www.fragrancenet.com/help/aboutus' rel='noopener'>FragranceNet about</a>.</p>"
+        +"<p>Perfumania's homepage answers \"Is Perfumania authentic?\" with: \"Yes. Every fragrance sold on Perfumania.com and in our 200+ retail stores is 100% authentic, sourced directly from designer brands and authorized distributors.\" "
+        +"<a href='https://www.perfumania.com/' rel='noopener'>Perfumania</a>.</p></div>"
         +faqhtml(faqs)
         +f"<p><a href='{PREFIX}/how-we-check-prices/'>How we check prices</a> · <a href='{PREFIX}/about/'>About</a></p>"
     )
@@ -8668,25 +8743,27 @@ def write_how_we_check():
         "<div class='box'><h2 style='margin-top:0'>The daily check</h2>"
         "<p>GitHub Actions runs the price refresh at 11:17 UTC, about 7:17 AM Eastern during daylight time and 6:17 AM Eastern in winter. A push to main builds and deploys the site without crawling the stores again. The daily refresh re-checks HottPerfume pages for bottles the site already tracks. The full HottPerfume sitemap crawl runs weekly.</p>"
         "<p>Perfumania prices come from the public Shopify product JSON for each handle in the config, plus the storefront file that says whether a variant is in stock. The refresh waits between products. FragranceShop prices come from that store's public product API. A 403, 429, or 5xx is retried with backoff. If the fetch still fails, the last verified price and its checked time stay on the row. A confirmed out-of-stock size is not given that old price. A bottle is attached only when the brand, name, concentration, and size match a sealed spray. FragranceNet prices are read from the public product page. A blocked FragranceNet fetch keeps the last price already stored for that row. eCosmetics prices come from the Commission Junction catalog saved on December 10, 2026. A row is added only when the name, concentration, and size match a sealed bottle already on the site, and only when that catalog row is in stock. HottPerfume prices come from public product pages saved in data/hottperfume.json. A matched re-check older than about 18 hours reads those tracked pages again. The full catalog crawl is weekly. A price older than three days is not shown as current. A missing size is skipped. Open-box bottles and Versace Bright Crystal, including Absolu, are left out.</p>"
-        "<p>The refresh does not request an affiliate click URL. It uses the plain retailer product URL.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>Stores we list, and stores we leave out</h2>"
-        "<p>A buy button can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. eCosmetics is the button only when its catalog price is lower than the other stores on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores on that bottle and size. Its suggested retail price is not used as a was price. Ulta is not a buy button. An Ulta amount is used only when the config already stored it as a compare-at price.</p>"
-        "<p>Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are excluded by host. Bestseller lists also skip a product whose name matches Versace Bright Crystal. Testers, unboxed bottles, decants, samples, minis, oils, and body products are skipped when the match is for a sealed spray.</p>"
-        "<p>A deal is published only when it is at least 15% below its compare-at price. Gift-catalog minis and boxed sets are listed at the checked price without that 15% rule. They still have to be in stock on the store page.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>The compare-at price</h2>"
-        "<p>The crossed-out price is a price the store page listed, not a number this site made up. For Perfumania it is the variant compare-at price when that is higher than the selling price. For FragranceShop it is the regular price from the store API when that is higher. For FragranceNet it is the retail price printed for that size when that is higher.</p>"
-        "<p>If the selling store's own compare-at is under 15% off, the refresh can use the highest stored price from another authorized retailer for the same bottle and label that retailer. Those stored rows include Ulta prices already saved in the config. They are not re-fetched from Ulta during the daily run. A row that is still under 15% off is dropped.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>Freshness</h2>"
-        "<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and the check-price button is a tracked store link. A price kept after a failed FragranceShop fetch stays on the page with that last-checked date. A HottPerfume price older than three days is left off the same way, even when the rest of the check is current.</p>"
-        "<p>The daily file of checked prices is kept per bottle and store. A bottle page lists the recorded low, the recorded high, and the number of days for each store that has a row, plus a small chart of those stored prices. The line \"Lowest price we've recorded\" is added only when today's price at that store is at or under every stored price for the same bottle and store, and that store has at least 7 recorded days. Today's drops are prices at least 5% and $3 under that bottle's own median over its recent recorded days at that store. A drop over 60%, or a series whose prices look like two sizes, is left off. A bottle missing from the file is skipped.</p>"
-        "<p>If more than a fifth of the Perfumania fetches fail and the previous file is under 48 hours old, the refresh keeps that file instead of publishing a short list. If more than half of the FragranceShop fetches fail on the same terms, the previous FragranceShop prices for those rows are kept. If the FragranceShop catalog fetch fails the same way, the previous catalog rows are kept. If the gift catalog comes back empty, the previous gift rows are kept.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>A bottle that drops out</h2>"
-        "<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
-        "<p>A product URL that was already published stays up after its row leaves the check. It shows no price. The button says to check the current price at the store and uses that store's tracked link. When FragranceShop is the store, the page says it is currently out of stock there. If another approved store has that bottle in stock, or a close bottle from the same line is in stock, the page shows that price and a tracked Buy button. Winner hubs skip a bottle that is not in the check. The hub URL is still written. If none of that line is priced, the hub says so and is left out of the sitemap.</p></div>"
-        "<div class='box'><h2 style='margin-top:0'>Affiliate disclosure</h2>"
-        "<p>We may earn a commission when you buy through a link, at no extra cost to you. That commission does not change the price on the store page. Among FragranceShop, Perfumania, and FragranceNet the button uses FragranceShop at 5%, Perfumania at 4%, and FragranceNet at 0.10%. When the higher price is within 5% of the lower price, rounded to the cent, the higher-commission store is the button. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. It is not given the button just because the prices are close. A move that would leave the deal under 15% off the stored compare-at is skipped. The other approved price is noted beside the button when we have one.</p>"
-        "<p>Men's cologne gift pages may include a sponsored Simpletics link. It is labeled Sponsored. It is not a fragrance price.</p>"
-        f"<p>More on commissions: <a href='{PREFIX}/disclosure/'>affiliate disclosure</a>. Shipping, returns, and authenticity wording from each store's own pages is on <a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>the store comparison</a>.</p></div>"
+        "<p>The refresh does not request an affiliate click URL. It uses the plain retailer product URL.</p>"
+        +("<p>When the HottPerfume reader code in the config is on, the page shows it beside the HottPerfume price. The price stays the checked selling price. The page does not subtract the code from that price.</p>" if _hott_coupon() else "")
+        +"</div>"
+        +"<div class='box'><h2 style='margin-top:0'>Stores we list, and stores we leave out</h2>"
+        +"<p>A buy button can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. eCosmetics is the button only when its catalog price is lower than the other stores on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores on that bottle and size. Its suggested retail price is not used as a was price. Ulta is not a buy button. An Ulta amount is used only when the config already stored it as a compare-at price.</p>"
+        +"<p>Amazon, eBay, Walmart, PerfumesAmerica, Nordstrom Rack, and Sephora are excluded by host. Bestseller lists also skip a product whose name matches Versace Bright Crystal. Testers, unboxed bottles, decants, samples, minis, oils, and body products are skipped when the match is for a sealed spray.</p>"
+        +"<p>A deal is published only when it is at least 15% below its compare-at price. Gift-catalog minis and boxed sets are listed at the checked price without that 15% rule. They still have to be in stock on the store page.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>The compare-at price</h2>"
+        +"<p>The crossed-out price is a price the store page listed, not a number this site made up. For Perfumania it is the variant compare-at price when that is higher than the selling price. For FragranceShop it is the regular price from the store API when that is higher. For FragranceNet it is the retail price printed for that size when that is higher.</p>"
+        +"<p>If the selling store's own compare-at is under 15% off, the refresh can use the highest stored price from another authorized retailer for the same bottle and label that retailer. Those stored rows include Ulta prices already saved in the config. They are not re-fetched from Ulta during the daily run. A row that is still under 15% off is dropped.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>Freshness</h2>"
+        +"<p>Each row keeps the time it was checked. Older than 48 hours, the page says last checked and the date. Older than 72 hours, the price comes off the card and out of the price markup. The page stays, and the check-price button is a tracked store link. A price kept after a failed FragranceShop fetch stays on the page with that last-checked date. A HottPerfume price older than three days is left off the same way, even when the rest of the check is current.</p>"
+        +"<p>The daily file of checked prices is kept per bottle and store. A bottle page lists the recorded low, the recorded high, and the number of days for each store that has a row, plus a small chart of those stored prices. The line \"Lowest price we've recorded\" is added only when today's price at that store is at or under every stored price for the same bottle and store, and that store has at least 7 recorded days. Today's drops are prices at least 5% and $3 under that bottle's own median over its recent recorded days at that store. A drop over 60%, or a series whose prices look like two sizes, is left off. A bottle missing from the file is skipped.</p>"
+        +"<p>If more than a fifth of the Perfumania fetches fail and the previous file is under 48 hours old, the refresh keeps that file instead of publishing a short list. If more than half of the FragranceShop fetches fail on the same terms, the previous FragranceShop prices for those rows are kept. If the FragranceShop catalog fetch fails the same way, the previous catalog rows are kept. If the gift catalog comes back empty, the previous gift rows are kept.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>A bottle that drops out</h2>"
+        +"<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
+        +"<p>A product URL that was already published stays up after its row leaves the check. It shows no price. The button says to check the current price at the store and uses that store's tracked link. When FragranceShop is the store, the page says it is currently out of stock there. If another approved store has that bottle in stock, or a close bottle from the same line is in stock, the page shows that price and a tracked Buy button. Winner hubs skip a bottle that is not in the check. The hub URL is still written. If none of that line is priced, the hub says so and is left out of the sitemap.</p></div>"
+        +"<div class='box'><h2 style='margin-top:0'>Affiliate disclosure</h2>"
+        +"<p>We may earn a commission when you buy through a link, at no extra cost to you. That commission does not change the price on the store page. Among FragranceShop, Perfumania, and FragranceNet the button uses FragranceShop at 5%, Perfumania at 4%, and FragranceNet at 0.10%. When the higher price is within 5% of the lower price, rounded to the cent, the higher-commission store is the button. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. It is not given the button just because the prices are close. A move that would leave the deal under 15% off the stored compare-at is skipped. The other approved price is noted beside the button when we have one.</p>"
+        +"<p>Men's cologne gift pages may include a sponsored Simpletics link. It is labeled Sponsored. It is not a fragrance price.</p>"
+        +f"<p>More on commissions: <a href='{PREFIX}/disclosure/'>affiliate disclosure</a>. Shipping, returns, and authenticity wording from each store's own pages is on <a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>the store comparison</a>.</p></div>"
         + faqhtml(faqs)
     )
     page("how-we-check-prices/index.html", title, desc, body, [faqld(faqs)], feed=False)
@@ -12342,6 +12419,62 @@ def audit_channel_js():
         raise SystemExit("channel.js audit saw too few pages")
     print(f"channel.js: {pages} pages load the click stamp")
 audit_channel_js()
+def audit_hott_coupon():
+    """The reader code sits beside HottPerfume offers. It is not a new price."""
+    import hott_coupon
+    coupon=hott_coupon.load()
+    if not coupon or coupon.get("code")!="SCENTDEALS" or coupon.get("terms")!="Extra 10% off orders of $50 or more":
+        raise SystemExit(f"HottPerfume coupon config drifted: {coupon}")
+    home=open(f"{OUT}/index.html", encoding="utf-8").read()
+    if "hp-banner" not in home or "SCENTDEALS" not in home or "extra 10% off orders of $50 or more" not in home:
+        raise SystemExit("homepage is missing the HottPerfume coupon line")
+    banner=home.split("hp-banner",1)[1][:800].lower()
+    if "stack" in banner:
+        raise SystemExit("homepage coupon line claims the code stacks")
+    guide=open(f"{OUT}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/index.html", encoding="utf-8").read()
+    if "code SCENTDEALS" not in guide or "orders of $50 or more" not in guide or "does not calculate a price after the code" not in guide:
+        raise SystemExit("store comparison is missing the HottPerfume reader code")
+    sample=next((d for d in deals if d.get("id")=="fs-ch-good-girl-edp-2-7"), None)
+    if not sample or sample.get("retailer")!="HottPerfume":
+        raise SystemExit("Good Girl buy button is not HottPerfume")
+    rel=f"fragrance/{frag_slug(sample)}/index.html"
+    text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+    if "Buy at HottPerfume" not in text or "before code" not in text or "Orders of $50 or more" not in text:
+        raise SystemExit(f"{rel}: missing the coupon note beside the HottPerfume button")
+    if 'rel="nofollow sponsored noopener"' not in text or "awinmid=87957" not in text or "awin1.com/cread.php" not in text:
+        raise SystemExit(f"{rel}: HottPerfume link lost the sponsored rel or the Awin ids")
+    if f"${float(sample['price']):.2f}" not in text:
+        raise SystemExit(f"{rel}: live HottPerfume price is missing")
+    chip=text.split("class='hp-code'",1)[1][:420]
+    after=f"${round(float(sample['price'])*0.9, 2):.2f}"
+    if after in chip or "stack" in chip.lower():
+        raise SystemExit(f"{rel}: coupon note prints an after-code price or a stack claim")
+    second=next((d for d in deals if d.get("id")=="valentino-donna-born-in-roma-perfume-eau-de-parfum-for-women"), None)
+    if not second or second.get("retailer")=="HottPerfume":
+        raise SystemExit("Donna Born In Roma should keep the cheaper store on the button")
+    hp=next((c for c in (second.get("comps") or []) if isinstance(c, dict) and c.get("retailer")=="HottPerfume"), None)
+    if not hp or not (0<float(hp["price"])-float(second["price"])<=max(2, float(second["price"])*0.05)):
+        raise SystemExit("Donna Born In Roma is not the slightly higher HottPerfume case")
+    srel=f"fragrance/{frag_slug(second)}/index.html"
+    spage=open(f"{OUT}/{srel}", encoding="utf-8").read()
+    if f"Buy at {second['retailer']}" not in spage or "SCENTDEALS" not in spage or "before code" not in spage:
+        raise SystemExit(f"{srel}: slightly higher HottPerfume price is missing the coupon note")
+    if f"${float(second['price']):.2f}" not in spage:
+        raise SystemExit(f"{srel}: the cheaper store's live price is missing")
+    pins=json.load(open(os.path.join(ROOT, "data", "pin_posts.json"), encoding="utf-8"))
+    for post in pins.get("posts") or []:
+        cap=post.get("caption") or ""
+        store=hott_coupon.retailer_for_page(post.get("page") or "")
+        if store=="HottPerfume":
+            if "SCENTDEALS" not in cap or "orders of $50 or more" not in cap or "before the code" not in cap:
+                raise SystemExit(f"pin caption missing the code for {post.get('page')}")
+        elif "SCENTDEALS" in cap:
+            raise SystemExit(f"pin caption has the code on a {store or 'non-HottPerfume'} pin ({post.get('page')})")
+    js=open(f"{OUT}/channel.js", encoding="utf-8").read()
+    if "clickref" not in js or "isAwin" not in js:
+        raise SystemExit("channel.js lost the Awin clickref stamp")
+    print(f"hott coupon: {_HP_MAIN_BEFORE} stored as retailer, {_HP_MAIN_AFTER} buy buttons, {len(HP_ONLY_PAGES)} catalog-only pages")
+audit_hott_coupon()
 _TRACKED_HREF=re.compile(
     r"anrdoezrs\.net|jdoqocy\.com|tkqlhce\.com|dpbolvw\.net|kqzyfj\.com|emjcd\.com|awin1\.com|linksynergy\.com|click-101905413-",
     re.I,

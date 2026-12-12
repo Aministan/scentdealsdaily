@@ -1,4 +1,19 @@
 {
+ "stores": {
+  "HottPerfume": {
+   "id": "87957",
+   "network": "Awin",
+   "commission": 12.5,
+   "coupon": {
+    "active": true,
+    "code": "SCENTDEALS",
+    "terms": "Extra 10% off orders of $50 or more",
+    "min_order": 50,
+    "percent_off": 10,
+    "note": "Exclusive for ScentDealsDaily readers. Set active to false to remove the note, the homepage line, and the caption line. The checked price stays the live price. The code is not subtracted from that price."
+   }
+  }
+ },
  "deals": [
   "calvin-klein-free-mens-eau-de-toilette-spray",
   "burberry-touch-women-eau-de-parfum-spray",

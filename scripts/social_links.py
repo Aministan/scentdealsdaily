@@ -47,11 +47,36 @@ def buffer_text(channel, body, path):
     return (body or "").rstrip() + "\n" + publish_url(path, channel)
 
 
-def video_caption(channel, title, path):
-    """TikTok or YouTube description. The link is that channel's utm_source."""
+def _coupon_line(retailer):
+    """HottPerfume reader code, and only when that store is the one named."""
+    if retailer != "HottPerfume":
+        return ""
+    import hott_coupon
+    return hott_coupon.caption_line(retailer)
+
+
+def video_caption(channel, title, path, retailer=""):
+    """TikTok or YouTube description. The link is that channel's utm_source.
+
+    retailer adds the HottPerfume reader code only when the bottle's store is
+    HottPerfume. Another store keeps the title and the link.
+    """
     if channel not in ("tiktok", "youtube"):
         raise ValueError("video caption channel is tiktok or youtube")
-    return (title or "").strip() + "\n" + publish_url(path, channel)
+    body = (title or "").strip()
+    extra = _coupon_line(retailer)
+    if extra:
+        body = body + "\n" + extra
+    return body + "\n" + publish_url(path, channel)
+
+
+def pin_caption(title, path, retailer=""):
+    """Pinterest description. The code is added only for a HottPerfume bottle."""
+    body = (title or "").strip()
+    extra = _coupon_line(retailer)
+    if extra:
+        body = body + "\n" + extra
+    return body + "\n" + publish_url(path, "pinterest")
 
 
 def bio_link(channel):
