@@ -784,6 +784,66 @@
    "pick": "Pick Jazz Club for a smoky evening scent. Pick Bubble Bath for a clean soapy scent. The prices are the ones we checked. Afternoon Delight is the vanilla Replica and stays on its own page.",
    "title_tag": "Buy Jazz Club or Bubble Bath",
    "meta_hook": "Buy the smoky Replica or the clean one."
+  },
+  {
+   "slug": "le-male-le-parfum-vs-ultra-male",
+   "title": "Le Male Le Parfum vs Ultra Male",
+   "a": "fs-jpg-le-male-le-parfum-4-2",
+   "b": "fs-jpg-ultra-male-edt-4-2"
+  },
+  {
+   "slug": "1-million-lucky-vs-invictus",
+   "title": "1 Million Lucky vs Invictus",
+   "a": "fs-paco-1-million-lucky-edt-3-4",
+   "b": "fs-paco-invictus-edt-3-4"
+  },
+  {
+   "slug": "jazz-club-vs-afternoon-delight",
+   "title": "Jazz Club vs Afternoon Delight",
+   "a": "fs-mm-jazz-club-edt-3-4",
+   "b": "fs-mm-afternoon-delight-edt-3-4"
+  },
+  {
+   "slug": "la-vie-est-belle-vs-good-girl",
+   "title": "La Vie Est Belle vs Good Girl",
+   "a": "fs-lancome-la-vie-est-belle-edp-3-4",
+   "b": "fs-ch-good-girl-edp-2-7"
+  },
+  {
+   "slug": "good-girl-vs-libre",
+   "title": "Good Girl vs Libre",
+   "a": "fs-ch-good-girl-edp-2-7",
+   "b": "fs-ysl-libre-edp-3"
+  },
+  {
+   "slug": "le-male-elixir-vs-ultra-male",
+   "title": "Le Male Elixir vs Ultra Male",
+   "a": "fs-jpg-le-male-elixir-parfum-4-2",
+   "b": "fs-jpg-ultra-male-edt-4-2"
+  },
+  {
+   "slug": "most-wanted-parfum-vs-intense",
+   "title": "Most Wanted Parfum vs Intense",
+   "a": "fs-azzaro-most-wanted-parfum-3-4",
+   "b": "fs-azzaro-most-wanted-intense-edp-3-4"
+  },
+  {
+   "slug": "black-opium-vs-libre",
+   "title": "Black Opium vs Libre",
+   "a": "fs-ysl-black-opium-edp-3-0",
+   "b": "fs-ysl-libre-edp-3"
+  },
+  {
+   "slug": "good-girl-vs-very-good-girl",
+   "title": "Good Girl vs Very Good Girl",
+   "a": "fs-ch-good-girl-edp-2-7",
+   "b": "fs-ch-very-good-girl-edp-1-7"
+  },
+  {
+   "slug": "1-million-vs-1-million-lucky",
+   "title": "1 Million vs 1 Million Lucky",
+   "a": "fs-paco-one-million-edt-6-7",
+   "b": "fs-paco-1-million-lucky-edt-6-7"
   }
  ],
  "roundups": [

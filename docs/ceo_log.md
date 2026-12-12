@@ -1,5 +1,40 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-12 (Sat) — RM-16 comparison template v2
+
+**Refresh status:** origin/main at the start of this pass was c3d2b253 "daily refresh". data/deals.json is stamped 2026-12-12T04:10:44Z. This pass did not edit prices and did not edit data/deals.json. A local build rewrites the buy button when a second store is cheaper, then writes that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.
+
+**Muse result:** No deal merge. The uploaded file is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same file as Dec 4, Dec 6, Dec 7, Dec 10, and Dec 11. Every date_checked is 2026-10-15, older than 72 hours. No row has a compare-at price, so none is a verified 15% discount. No row is an approved buy merchant. No request was made to those URLs. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**RM-16.** The /vs/ generator now builds each page from today's price. It shows the price, the size, the price per ounce, and the per-ounce difference. Concentration is read from the product name or the stored type (Eau de Toilette, Eau de Parfum, Eau de Parfum Intense, or Parfum). Official notes are rendered only when both sides have a note and an https source on a brand or retailer host. None of the stored comparisons have that source, so the notes row is omitted. The "Choose A if / Choose B if" block uses only the price, the price per ounce, the concentration, the size, the store, and a recorded-low badge when price history qualifies. Both deal pages are linked. The best price and its Buy button sit above the comparison table. When the two prices are within $2 and the higher one is FragranceShop, FragranceShop is listed first. A wider gap keeps the lower price first. Product, Offer, and FAQ schema are on each priced pair. Titles start with the "X vs Y" query and stay within 60 characters. Metas are 70 to 160 characters.
+
+A bottle that leaves the price check still gets a page. That page is noindex,follow, it is left out of the sitemap, and it does not show a price or a Buy button for the missing bottle. The build does not stop. The wording audit skips a noindex comparison instead of failing the daily refresh. Nine existing pairs are noindex on this file because one bottle is gone: Born in Roma Intense, Eternity Air for women, Stronger With You Intensely's partner, Green Tea, Legend Spirit, CK Defy, Clinique Happy vs Green Tea, H24, and Jazz Club vs Bubble Bath.
+
+**New pairs.** Ten pairs where both bottles have a price today. Le Male Le Parfum vs Elixir was already a page and now uses the same template.
+- /vs/le-male-le-parfum-vs-ultra-male/ — $75.95 vs $98.95, both 4.2 oz at FragranceShop
+- /vs/1-million-lucky-vs-invictus/ — $54.99 at HottPerfume vs $75.95 at FragranceShop, both 3.4 oz
+- /vs/jazz-club-vs-afternoon-delight/ — $78.95 vs $84.95, both 3.4 oz at FragranceShop
+- /vs/la-vie-est-belle-vs-good-girl/ — $89.99 at HottPerfume vs $93.95 at FragranceShop
+- /vs/good-girl-vs-libre/ — $89.99 vs $94.99, both at HottPerfume
+- /vs/le-male-elixir-vs-ultra-male/ — $75.95 vs $96.95, both 4.2 oz at FragranceShop
+- /vs/most-wanted-parfum-vs-intense/ — $66.95 vs $67.95, both 3.4 oz at FragranceShop, within $2
+- /vs/black-opium-vs-libre/ — $94.99 at HottPerfume vs $102.95 at FragranceShop
+- /vs/good-girl-vs-very-good-girl/ — $80.95 at FragranceShop vs $89.99 at HottPerfume
+- /vs/1-million-vs-1-million-lucky/ — $85.95 vs $122.95, both 6.7 oz at FragranceShop
+
+The hub is /vs/. Each priced bottle's deal page links the new pairs with the word Compare. The hub, the new pairs, and the pairs that still have two prices are in the sitemap and llms.txt. Canonicals use https://scentdealsdaily.com. CNAME stays scentdealsdaily.com. Both Google site-verification meta tags stay.
+
+**Holiday.** Search Console, Nov 1 through Dec 11, shows Christmas-query impressions on /gifts/ (9), /gifts/holiday-gift-sets/ (6), /gifts/christmas-cologne-gifts-for-him/ (3), /gifts/winter-cologne-gifts/ (1), /gifts/christmas-cologne-gift-sets/ (1), /gifts/christmas-gift-sets-under-50/ (1), and /gifts/christmas-cologne-gifts-for-son/ (1). The son page is already 404 live. The generator still skips it: 5 priced bottles, and that guide requires 6. It was not rebuilt. The other six pages keep a checked price and a Buy button above the cards. Prices are the 2026-12-12T04:10:44Z check.
+
+Perfumania's shipping policy page, read Dec 12, 2026, states "Holiday Shipping Deadline: Order by December 15 at 3 pm EST." That sentence is on a Christmas gift page only when the lead Buy button is Perfumania, with a link to https://www.perfumania.com/pages/shipping-policy. It is on /gifts/christmas-cologne-gift-sets/, /gifts/christmas-gift-sets-under-50/, and /gifts/holiday-gift-sets/. FragranceNet and FragranceShop shipping pages returned HTTP 403 today, so no cutoff is quoted for them. /gifts/, /gifts/christmas-cologne-gifts-for-him/, and /gifts/winter-cologne-gifts/ lead with FragranceShop, so they do not get the Perfumania line.
+
+**Checks:** local build exited 0. JSON-LD on the new pairs includes Product, AggregateOffer, Offer, and FAQPage. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL. HottPerfume and FragranceShop prices used on the new pairs are the ones already in data/deals.json.
+
+**IndexNow:** the deploy workflow runs scripts/indexnow.py after the build, against the sitemap. This pass pings the new /vs/ URLs after those pages return 200.
+
+**Deploy:** this push goes straight to main and triggers deploy (build + IndexNow + Pages). Live 200s are checked after that run.
+
+
 ## 2026-12-11 (Fri) — traffic channel on affiliate clicks
 
 **Format.** `scripts/channel.js` (copied to `/channel.js` on each build) stamps the visitor's channel onto CJ and Awin hrefs in the browser. It does not request those URLs. Channel is the landing `utm_source`, saved in sessionStorage and localStorage, otherwise the referrer, otherwise `direct`. Tokens: `x`, `pinterest`, `tiktok`, `youtube`, `google`, `bing`, `facebook`, `instagram`, `reddit`, `newsletter`, `direct`, `other`.

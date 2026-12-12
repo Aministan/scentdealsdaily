@@ -1281,11 +1281,24 @@ for h in CFG.get("hubs",[]):
     ms=[x for x in D["dupes"] if any(m in x["original"] for m in h["match"])]
     if len(ms)>=2: HUBS.append(dict(h,items=ms,topic=h["title"].replace("Best ","").replace(" Dupes","")))
 def hub_of(d): return next((h for h in HUBS if d in h["items"]),None)
-VS=[dict(v,A=BYID[v['a']],B=BYID[v['b']]) for v in CFG.get("vs",[]) if v['a'] in BYID and v['b'] in BYID]
-def vs_of(d): return [v for v in VS if d is v['A'] or d is v['B']]
+def _vs_live(deal):
+    """A bottle with a price and a store URL. A missing row or a blank price is None."""
+    if not isinstance(deal, dict) or deal.get("in_stock") is False: return None
+    if _price_of(deal) is None or not deal.get("url") or not deal.get("retailer"): return None
+    if not deal.get("brand") or not deal.get("name"): return None
+    return deal
+VS_ALL=[]
+for _raw in CFG.get("vs", []) or []:
+    if not isinstance(_raw, dict) or not _raw.get("slug") or not _raw.get("title") or not _raw.get("a") or not _raw.get("b"):
+        print("SKIP vs: a comparison is missing a slug, title, or bottle id")
+        continue
+    VS_ALL.append(dict(_raw, A=_vs_live(BYID.get(_raw.get("a"))), B=_vs_live(BYID.get(_raw.get("b")))))
+VS=[v for v in VS_ALL if v.get("A") and v.get("B")]
+def vs_of(d): return [v for v in VS if d is v["A"] or d is v["B"]]
 def bestchips(): return ("<section class='box'><h2 style='margin-top:0'>Shop by budget, scent &amp; dupe guides</h2><div class='chips'>"
     +"".join(f"<a href='{PREFIX}/best/{r['slug']}/'>{e(r['title'])}</a>" for r in ROUNDUPS)
     +"".join(f"<a href='{PREFIX}/dupes/{h['slug']}/'>{e(h['title'])}</a>" for h in HUBS)
+    +(f"<a href='{PREFIX}/vs/'>All comparisons</a>" if VS else "")
     +"".join(f"<a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}</a>" for v in VS)+"</div></section>") if (ROUNDUPS or HUBS or VS) else ""
 # Evergreen occasion lists. A slug is linked only after that roundup still has enough priced bottles.
 OCCASION_PAGES=(
@@ -1381,7 +1394,16 @@ _SOLD_BEST={
     "fs-mm-afternoon-delight-edt-3-4": "afternoon-delight-deal",
     "calvin-klein-free-mens-eau-de-toilette-spray": "ck-free-deal",
 }
-def lead_offer(rows, week_row=None, prefer=None):
+def _perfumania_holiday_deadline():
+    """Only the date Perfumania's own shipping policy page stated on Dec 12, 2026.
+
+    FragranceNet and FragranceShop answered a block page that day, so this line
+    does not quote a cutoff for them. Outside the Christmas window it is empty.
+    """
+    if not holiday_gift_on(): return ""
+    return ("<p class='meta'>Last day Perfumania states for its holiday shipping deadline: order by December 15 at 3 pm EST. "
+            "<a href='https://www.perfumania.com/pages/shipping-policy' rel='noopener'>Perfumania shipping policy</a>, read Dec 12, 2026.</p>")
+def lead_offer(rows, week_row=None, prefer=None, gift=False):
     """Checked price and one Buy button before the rest of the page.
 
     Gift guides use the lowest checked price. prefer is a proven bottle still
@@ -1417,10 +1439,11 @@ def lead_offer(rows, week_row=None, prefer=None):
     thumb=bottle_thumb(d, True)
     low=recorded_low_html(d)
     low_html=f" {low}" if low else ""
+    cutoff=_perfumania_holiday_deadline() if gift and d.get("retailer")=="Perfumania" else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{low_html} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
-            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}</div>")
+            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}{cutoff}</div>")
 def fs_row(d):
     """FragranceShop price for this bottle. The buy button may already be another store."""
     if not isinstance(d, dict) or d.get("in_stock") is False:
@@ -4306,7 +4329,7 @@ for d in deals:
         +f". It is a {e((d.get('type') or 'fragrance').lower())} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>"
         if d.get("retailer")=="HottPerfume"
         else f"<p>{e(full)} is one of today's best {gl} deals: {d['pct_off']}% {('below the '+e(d['was_label'])+' price') if d.get('was_label') else 'off the listed price'}, a {d['type'].lower() or 'fragrance'} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>")
-      +"".join(f"<p><b>Comparing?</b> <a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}: prices, size and notes side by side</a></p>" for v in vs_of(d))
+      +"".join(f"<p><b>Compare</b> <a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}</a></p>" for v in vs_of(d))
       +(f"<h2>{e(_SALE_H2[d.get('id')])}</h2><p>The price on this page is ${d['price']:.2f} at {e(d['retailer'])}, checked {e(checked_h(d.get('checked')))}.</p>" if d.get("id") in _SALE_H2 else "")
       +help_html
       +FRAGRANCE_GIFT_MARK
@@ -4747,68 +4770,342 @@ for h in HUBS:
            f"{len(ms)} {T} dupes from {houses}.{priced} Profiles and cited sources, checked {upd:%b %-d, %Y}.",
            f"{len(ms)} {T} dupes from {houses} compared: scent profiles, cited sources and verified prices"+(f" from ${cheapest['price']:.2f}" if cheapest else "")+"."],160),body,([il] if pr else [])+[faqld(qs)])
 # ---------- head-to-head comparisons (/vs/<slug>/) ----------
-def conc(t):
-    t=(t or "").lower()
-    if "intense" in t and "parfum" in t: return "Eau de Parfum Intense"
-    return "Parfum" if t.startswith("parfum") else "Eau de Parfum" if "parfum" in t else "Eau de Toilette" if "toilette" in t else (t.title() or "—")
-for v in VS:
+_VS_CONC=(
+    ("eau de parfum intense","Eau de Parfum Intense"),
+    ("parfum intense","Eau de Parfum Intense"),
+    ("eau de parfum","Eau de Parfum"),
+    ("eau de toilette","Eau de Toilette"),
+    ("parfum","Parfum"),
+)
+_NOTE_HOSTS=(
+    "fragranceshop.com","perfumania.com","fragrancenet.com","ecosmetics.com","hottperfume.com",
+    "yslbeauty.com","ysl.com","dior.com","chanel.com","armanibeauty.com","giorgioarmani.com",
+    "jeanpaulgaultier.com","carolinaherrera.com","lancome.com","lancomeusa.com",
+    "maisonmargiela.com","rabanne.com","pacorabanne.com","calvinklein.com",
+    "versace.com","valentino.com","gucci.com","prada.com","montblanc.com",
+    "hugoboss.com","clinique.com","elizabetharden.com","dolcegabbana.com",
+    "burberry.com","azzaroparis.com","davidoff.com",
+)
+def _vs_conc(d):
+    """EDT, EDP, or Parfum from the product name or the stored type. Nothing else."""
+    if not isinstance(d, dict): return ""
+    blob=f"{d.get('name') or ''} {d.get('type') or ''}".lower()
+    for needle, label in _VS_CONC:
+        if needle in blob: return label
+    return ""
+def vs_list_order(A, B):
+    """Left column and the first Buy. Within $2, FragranceShop is first. A wider gap keeps the lower price first."""
+    if not A or not B: return A, B
+    if float(A["price"])<=float(B["price"]):
+        cheaper, dearer=A, B
+    else:
+        cheaper, dearer=B, A
+    gap=abs(float(A["price"])-float(B["price"]))
+    if gap<=2.0+1e-9 and dearer.get("retailer")=="FragranceShop" and cheaper.get("retailer")!="FragranceShop":
+        return dearer, cheaper
+    return cheaper, dearer
+def _vs_join(bits):
+    bits=[b for b in bits if b]
+    if not bits: return ""
+    if len(bits)==1: return bits[0]
+    return ", ".join(bits[:-1])+" and "+bits[-1]
+def _band(cands, lo=70, hi=160):
+    """A sentence that fits the meta length. Never raises."""
+    cands=[c.strip() for c in cands if c and c.strip()]
+    for c in cands:
+        if lo<=len(c)<=hi: return c
+    text=cands[0] if cands else "Prices compared from today's price check at authorized retailers."
+    if len(text)>hi: text=clip(text, hi)
+    pad=" Prices are the ones in today's price check."
+    while len(text)<lo and len(text+pad)<=hi:
+        text=(text+pad).strip()
+    if len(text)<lo:
+        text=(text+" Checked at authorized retailers.")[:hi]
+    if len(text)>hi: text=clip(text, hi)
+    return text
+def _vs_title(query, first=None, second=None):
+    """Title starts with the query wording and stays within 60 characters."""
+    query=(query or "Fragrance vs Fragrance").strip()
+    cands=[query]
+    if first and second:
+        cands=[
+            f"{query}: ${first['price']:.2f} vs ${second['price']:.2f}",
+            f"{query} From ${min(first['price'], second['price']):.2f}",
+            f"{query}: Which to Buy?",
+            query,
+        ]
+    for c in cands:
+        if c.startswith(query) and len(c)<=60: return c
+    if len(query)<=60: return query
+    return query[:60].rstrip()
+def _note_url(url):
+    """A brand or retailer https page. Tracking links and other hosts are not a source."""
+    if not isinstance(url, str) or not url.startswith("https://"): return ""
+    if links.is_tracking_url(url) or links.is_internal_redirect(url): return ""
+    host=(urllib.parse.urlparse(url).hostname or "").lower()
+    if host.startswith("www."): host=host[4:]
+    if host in _NOTE_HOSTS or any(host.endswith("."+item) for item in _NOTE_HOSTS): return url
+    return ""
+def _cited_notes(v):
+    """Official notes only when both sides cite a brand or retailer page. Otherwise the row is omitted."""
+    out=[]
+    for side in ("a","b"):
+        text=str(v.get(f"{side}_notes") or "").strip()
+        url=_note_url(v.get(f"{side}_notes_url"))
+        if not text or not url: return None
+        out.append((text, url))
+    return out
+def _vs_labels(v):
+    parts=str(v.get("title") or "").split(" vs ", 1)
+    if len(parts)==2 and parts[0].strip() and parts[1].strip():
+        return parts[0].strip(), parts[1].strip()
+    title=str(v.get("title") or "This bottle").strip()
+    return title, "The other bottle"
+def _vs_buy(d):
+    if not d or not d.get("url") or not d.get("retailer"): return ""
+    return ext_a(d["url"], f"Buy {e(d.get('name') or fullname(d))} at {e(d['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=frag_slug(d))
+def _vs_table_buy(d):
+    if not d or not d.get("url") or not d.get("retailer"): return "—"
+    return ext_a(d["url"], f"Buy {e(d.get('name') or fullname(d))} at {e(d['retailer'])}", cls="btn", placement="table", product=frag_slug(d))
+def _vs_price_cell(d):
+    if not d: return "Not in today's price check"
+    price=_price_of(d)
+    if price is None: return "Not in today's price check"
+    bits=f"<b>${price:.2f}</b>"
+    was=d.get("was")
+    if d.get("retailer")!="HottPerfume" and isinstance(was,(int,float)) and not isinstance(was,bool) and was>price:
+        bits+=f" <span class=was>${was:.2f}</span>"
+        off=d.get("pct_off")
+        if isinstance(off,(int,float)) and not isinstance(off,bool):
+            bits+=f" <span class=badge>-{int(off)}%</span>"
+    return bits
+def _vs_head(d, label):
+    if not d: return e(label)
+    return f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a>"
+def _vs_choose(d, other, label):
+    if not d:
+        return f"{label} is not in today's price check, so this page does not show a price or a purchase link for it."
+    bits=[]
+    if other and float(d["price"])+0.009<float(other["price"]):
+        bits.append(f"the lower price, ${d['price']:.2f}")
+    po, qo=per_oz(d), (per_oz(other) if other else None)
+    if po and qo and po+0.009<qo:
+        bits.append(f"the lower price per ounce, ${po:.2f}/oz")
+    mine, theirs=oz(d.get("size")), (oz(other.get("size")) if other else None)
+    if mine and theirs and mine>theirs+0.05:
+        bits.append(f"the larger bottle, {sz(d.get('size') or '')}")
+    mine_c, their_c=_vs_conc(d), (_vs_conc(other) if other else "")
+    if mine_c and mine_c!=their_c:
+        bits.append(mine_c)
+    if other and d.get("retailer") and d.get("retailer")!=other.get("retailer"):
+        bits.append(f"buying it at {d['retailer']}")
+    if recorded_low_html(d):
+        bits.append(f"the lowest price we've recorded at {d['retailer']}")
+    if not bits:
+        extra=[b for b in (mine_c, f"{sz(d.get('size') or '')} at {d['retailer']}".strip()) if b]
+        bits.append(f"this bottle at ${d['price']:.2f}"+(f", {', '.join(extra)}" if extra else ""))
+    return f"Choose {label} if you want {_vs_join(bits)}."
+def _vs_offer(d, best):
+    if not d: return ""
+    link=f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a>"
+    size=sz(d.get("size") or "")
+    po=per_oz(d)
+    ozbit=f" · ${po:.2f}/oz" if po else ""
+    conc=_vs_conc(d)
+    concbit=f" · {e(conc)}" if conc else ""
+    tag="Best price" if best else e(d.get("retailer") or "Price")
+    low=recorded_low_html(d)
+    lowbit=f" {low}" if low else ""
+    return (f"<div class='lead-offer'><p class='meta'>{tag} · Price checked {e(upd_h)}</p>"
+        f"<p class='lead-name'><b>{link}</b> · {e(size)}{concbit}</p>"
+        f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{lowbit} <span class='meta'>at {e(d['retailer'])}</span>{ozbit}</p>"
+        f"{_vs_buy(d)}</div>")
+def _vs_page(v):
+    """One comparison. A missing price is rendered without that price or Buy button, and the page is noindex."""
+    A, B=v.get("A"), v.get("B")
+    left, right=vs_list_order(A, B)
+    la, lb=_vs_labels(v)
+    swapped=left is B and B is not None
+    left_label, right_label=(lb, la) if swapped else (la, lb)
+    query=str(v.get("title") or f"{la} vs {lb}").strip()
+    indexed=bool(left and right)
+    cheaper=None
+    if left and right:
+        cheaper=left if float(left["price"])<=float(right["price"]) else right
+    elif left or right:
+        cheaper=left or right
+    offers=_vs_offer(left, best=bool(cheaper is left))+_vs_offer(right, best=bool(cheaper is right))
+    pa, pb=(per_oz(left) if left else None), (per_oz(right) if right else None)
+    delta=""
+    if pa and pb:
+        low_side=left if pa<=pb else right
+        low_name=fullname(low_side)
+        delta=f"<tr><td>Per-ounce difference</td><td colspan='2'>${abs(pa-pb):.2f}/oz lower for {e(low_name)}</td></tr>"
+    ca, cb=_vs_conc(left), _vs_conc(right)
+    low_a, low_b=(recorded_low_html(left) if left else ""), (recorded_low_html(right) if right else "")
+    low_row=""
+    if low_a or low_b:
+        low_row=f"<tr><td>Recorded low</td><td>{low_a or '—'}</td><td>{low_b or '—'}</td></tr>"
+    notes=_cited_notes(v)
+    note_row=""
+    if notes:
+        cells=[]
+        for text, url in notes:
+            host=(urllib.parse.urlparse(url).hostname or "").lower()
+            cells.append(f"{e(text)} <a href='{e(url)}' rel='noopener'>Source, {e(host)}</a>")
+        note_row=f"<tr><td>Official notes</td><td>{cells[0]}</td><td>{cells[1]}</td></tr>"
+    def _money(d, rate):
+        if not d: return "—"
+        return f"${rate:.2f}" if rate else "—"
+    rows=(f"<tr><td>Price today</td><td>{_vs_price_cell(left)}</td><td>{_vs_price_cell(right)}</td></tr>"
+        f"<tr><td>Size</td><td>{e(sz(left.get('size') or '')) if left else '—'}</td><td>{e(sz(right.get('size') or '')) if right else '—'}</td></tr>"
+        f"<tr><td>Price per ounce</td><td>{_money(left, pa)}</td><td>{_money(right, pb)}</td></tr>"
+        +delta
+        +f"<tr><td>Concentration</td><td>{e(ca) if ca else '—'}</td><td>{e(cb) if cb else '—'}</td></tr>"
+        +note_row
+        +f"<tr><td>Store</td><td>{e(left['retailer']) if left else '—'}</td><td>{e(right['retailer']) if right else '—'}</td></tr>"
+        +low_row
+        +f"<tr><td>Deal page</td><td>{_vs_head(left, left_label)}</td><td>{_vs_head(right, right_label)}</td></tr>"
+        +f"<tr><td></td><td>{_vs_table_buy(left)}</td><td>{_vs_table_buy(right)}</td></tr>")
+    left_line=_vs_choose(left, right, left_label)
+    right_line=_vs_choose(right, left, right_label)
+    def _choose_html(line):
+        if " if " in line and line.startswith("Choose "):
+            head, tail=line.split(" if ", 1)
+            return f"<p><b>{e(head)} if</b> {e(tail)}</p>"
+        return f"<p>{e(line)}</p>"
+    choose=(f"<div class='box'><h2 style='margin-top:0'>Choose A if / Choose B if</h2>"
+        +_choose_html(left_line)+_choose_html(right_line)+"</div>")
+    qs=[]
+    if left and right:
+        cheap_name=fullname(cheaper)
+        qs.append((f"Which costs less, {fullname(left)} or {fullname(right)}?",
+            f"As of {upd_h}, {cheap_name} is ${cheaper['price']:.2f} for {sz(cheaper.get('size') or '')} at {cheaper['retailer']}."))
+        if pa and pb:
+            val=left if pa<=pb else right
+            qs.append(("Which has the lower price per ounce?",
+                f"{fullname(val)} is ${per_oz(val):.2f} per ounce. The two prices per ounce differ by ${abs(pa-pb):.2f}."))
+        qs.append(("What size and concentration is each?",
+            f"{fullname(left)} is {sz(left.get('size') or '')}"+(f", {ca}" if ca else ", and the product name does not state a concentration")
+            +f". {fullname(right)} is {sz(right.get('size') or '')}"+(f", {cb}" if cb else ", and the product name does not state a concentration")+"."))
+        qs.append(("Which store has each bottle?",
+            f"{fullname(left)} is at {left['retailer']}. {fullname(right)} is at {right['retailer']}."))
+    else:
+        qs.append(("Why is a price missing?",
+            "One or both bottles are not in today's price check, so this page does not show that price or a purchase link."))
+        qs.append(("Where do the prices on this page come from?",
+            f"A price is shown only when that bottle is in today's price check. Checked {upd_h}."))
+    when=f"{upd:%b %-d, %Y}"
+    if left and right:
+        metas=[
+            f"{query}: {fullname(left)} is ${left['price']:.2f} for {sz(left.get('size') or '')} at {left['retailer']}. {fullname(right)} is ${right['price']:.2f} for {sz(right.get('size') or '')} at {right['retailer']}. Checked {when}.",
+            f"{query}. ${left['price']:.2f} ({sz(left.get('size') or '')}) at {left['retailer']} versus ${right['price']:.2f} ({sz(right.get('size') or '')}) at {right['retailer']}. Price per ounce compared. Checked {when}.",
+            f"{query}: compare ${left['price']:.2f} and ${right['price']:.2f}, the size, the concentration, and the store. Checked {when}.",
+        ]
+    else:
+        metas=[
+            f"{query}. One bottle is not in today's price check, so this page does not show that price or a purchase link. Checked {when}.",
+            f"{query}. A missing price is left off this page. No purchase link is added for a bottle that is not in today's check. Checked {when}.",
+        ]
+    title=_vs_title(query, left, right)
+    desc=_band(metas)
+    sub="Prices checked "+e(upd_h) if indexed else "One bottle is not in today's price check"
+    priced=[d for d in (left, right) if d]
+    cards="".join(card(d) for d in priced)
+    card_html=""
+    if cards:
+        card_html=f"<h2>{'Both deals' if len(priced)==2 else 'Deal'}</h2><div class='grid'>{cards}</div>"
+    chips=[f"<a href='{PREFIX}/vs/'>All comparisons</a>"]
+    for d in priced:
+        for x in ROUNDUPS:
+            if d in (x.get("items") or []):
+                chips.append(f"<a href='{PREFIX}/best/{x['slug']}/'>{e(x['title'])}</a>")
+    for x in VS:
+        if x is not v:
+            chips.append(f"<a href='{PREFIX}/vs/{x['slug']}/'>{e(x['title'])}</a>")
+    who=next((d for d in priced if d.get("gender")), None)
+    if who:
+        chips.append(f"<a href='{PREFIX}/{who['gender']}/'>All {who['gender']}'s deals</a>")
+    branded=next((d for d in priced if d.get("brand")), None)
+    if branded:
+        chips.append(f"<a href='{PREFIX}/brands/{bslug(branded['brand'])}/'>All {e(canon(branded['brand']))} deals</a>")
+    # de-dupe chips while keeping order
+    seen=set(); chip_html=[]
+    for bit in chips:
+        if bit in seen: continue
+        seen.add(bit); chip_html.append(bit)
+    body=(f"<h1>{e(query)}</h1><p class='sub'>{sub}</p>{offers}"
+        f"<div class='box'><h2 style='margin-top:0'>Side by side</h2><table><thead><tr><th></th><th>{_vs_head(left, left_label)}</th><th>{_vs_head(right, right_label)}</th></tr></thead><tbody>{rows}</tbody></table>"
+        "<p class='meta'>Prices are the ones in today's price check. Official notes appear only with a brand or retailer source. How a scent wears is not measured here.</p></div>"
+        +BREVO_FORM+choose+faqhtml(qs)+card_html
+        +(VS_GIFT_MARK if indexed else "")
+        +"<p class='chips'>"+"".join(chip_html)+"</p>")
+    ld=[]
+    for d in priced:
+        ld.append(prod_ld(d, name=f"{fullname(d)} {sz(d.get('size') or '')}".strip(), brand=canon(d.get("brand") or "")))
+    ld.append(faqld(qs))
+    return {"body":body,"title":title,"desc":desc,"indexed":indexed,"ld":ld,"query":query}
+def _check_vs_template():
+    """Ordering and a missing bottle. This does not write a page and does not fetch a URL."""
+    fs={"price":20.95,"retailer":"FragranceShop","size":"3.4 oz.","type":"Eau de Toilette","name":"Sample One","brand":"Sample","url":"https://www.fragranceshop.com/product/sample","id":"vs-check-fs","in_stock":True}
+    pm={"price":19.95,"retailer":"Perfumania","size":"3.4 oz.","type":"Eau de Parfum","name":"Sample Two","brand":"Sample","url":"https://www.perfumania.com/products/sample","id":"vs-check-pm","in_stock":True}
+    first, second=vs_list_order(fs, pm)
+    if first.get("retailer")!="FragranceShop":
+        raise SystemExit("within $2, FragranceShop should be listed first")
+    far=dict(fs, price=30.0)
+    first, second=vs_list_order(far, pm)
+    if first.get("retailer")!="Perfumania":
+        raise SystemExit("a gap over $2 should list the lower price first")
+    same=dict(pm, price=19.0, retailer="FragranceShop", url="https://www.fragranceshop.com/product/sample-b")
+    first, second=vs_list_order(dict(fs, price=20.0), same)
+    if abs(first["price"]-19.0)>0.001:
+        raise SystemExit("two FragranceShop prices within $2 should still lead with the lower price")
+    blank=_vs_page({"slug":"missing-vs-missing","title":"Missing vs Missing","A":None,"B":None})
+    if blank["indexed"] or "$" in blank["body"] or "class=\"btn\"" in blank["body"] or "class='btn'" in blank["body"]:
+        raise SystemExit("a pair with no prices rendered a price or a buy button")
+    if not blank["title"].startswith("Missing vs Missing") or len(blank["title"])>60:
+        raise SystemExit(f"missing-pair title {blank['title']!r}")
+    if not (70<=len(blank["desc"])<=160):
+        raise SystemExit(f"missing-pair meta is {len(blank['desc'])} chars")
+    one=_vs_page({"slug":"sample-vs-missing","title":"Sample vs Missing","A":fs,"B":None})
+    if one["indexed"] or "class=\"btn\"" not in one["body"] and "class='btn'" not in one["body"]:
+        raise SystemExit("a one-sided pair should keep the priced bottle's buy button and noindex the page")
+    if "Not in today's price check" not in one["body"]:
+        raise SystemExit("a missing bottle did not say the price is absent")
+    if _cited_notes({"a_notes":"Vanilla","b_notes":"Iris"}) is not None:
+        raise SystemExit("notes without a source URL were kept")
+    print("vs template: missing price noindexes, FragranceShop leads within $2, notes need a source")
+_check_vs_template()
+for v in VS_ALL:
+    built=_vs_page(v)
+    rel=f"vs/{v['slug']}/index.html"
     use_sid("cmp", v["slug"])
-    A,B=v['A'],v['B']; fa,fb=fullname(A),fullname(B); T=v['title']
-    pa,pb=per_oz(A),per_oz(B)
-    ma,mb=per_ml(A),per_ml(B)
-    cheaper=min((A,B),key=lambda d:d['price']); value=min((A,B),key=lambda d:per_oz(d) or 999); bigger=max((A,B),key=lambda d:d['pct_off'])
-    ca,cb=conc(A['type']),conc(B['type'])
-    def cell(d):
-        if d.get("retailer")=="HottPerfume":
-            return f"<b>${d['price']:.2f}</b>"
-        return f"<b>${d['price']:.2f}</b> <span class=was>${d['was']:.2f}</span> <span class=badge>-{d['pct_off']}%</span>"
-    def bt(d): return ext_a(d['url'], f"Buy {e(d.get('name') or fullname(d))} at {e(d['retailer'])}", cls="btn", placement="table", product=frag_slug(d))
-    rows=(f"<tr><td>Price today</td><td>{cell(A)}</td><td>{cell(B)}</td></tr>"
-      f"<tr><td>Size</td><td>{e(sz(A['size']))}</td><td>{e(sz(B['size']))}</td></tr>"
-      f"<tr><td>Price per ounce</td><td>{('$%.2f' % pa) if pa else '—'}</td><td>{('$%.2f' % pb) if pb else '—'}</td></tr>"
-      f"<tr><td>Price per ml</td><td>{unit_money(ma) if ma else '—'}</td><td>{unit_money(mb) if mb else '—'}</td></tr>"
-      f"<tr><td>Concentration</td><td>{e(ca)}</td><td>{e(cb)}</td></tr>"
-      f"<tr><td>Key notes</td><td>{e(v['a_notes'])}</td><td>{e(v['b_notes'])}</td></tr>"
-      f"<tr><td>Buy at</td><td>{e(A['retailer'])}</td><td>{e(B['retailer'])}</td></tr>"
-      f"<tr><td></td><td>{bt(A)}</td><td>{bt(B)}</td></tr>")
-    same_conc=ca==cb
-    RANK={"Eau de Toilette":1,"Eau de Parfum":2,"Eau de Parfum Intense":2,"Parfum":3}
-    def an(x): return ("an " if x[:1].upper() in "AEIOU" else "a ")+x
-    hi,lo=((A,ca),(B,cb)) if RANK.get(ca,0)>=RANK.get(cb,0) else ((B,cb),(A,ca))
-    qs=[(f"Which is cheaper, {fa} or {fb}?",f"As of {upd_h}, {fullname(cheaper)} is the lower price at ${cheaper['price']:.2f} for {sz(cheaper['size'])} ({cheaper['retailer']})."+(f" Per ounce, {fullname(value)} is the better value at ${per_oz(value):.2f}/oz." if per_oz(value) else "")),
-        (f"What is the difference between {fa} and {fb}?",v['difference']),
-        (f"Is {fa} or {fb} stronger?",(f"Both are sold as {ca}, so concentration alone doesn't separate them; performance depends on the composition and your skin." if same_conc else f"{fa} is {an(ca)} and {fb} is {an(cb)}. {hi[1]} has a higher concentration of fragrance oils than {lo[1].lower()}, so {fullname(hi[0])} usually lasts longer and projects more, though skin chemistry matters.")),
-        ("Are these bottles authentic?","Yes. We link to Perfumania, FragranceShop, FragranceNet, and eCosmetics, and exclude marketplace sellers, testers and unboxed bottles. Prices are re-checked daily.")]+[tuple(x) for x in v.get("faq") or []]
-    KW+=[T.lower(),f"{T.lower()} which is better",f"{fa.lower()} or {fb.lower()}"]
-    other=B if cheaper is A else A
-    lead_html=""
-    if v.get("lead_first"):
-        lead_html=(lead_offer([cheaper])
-            +f"<p class='also'>also popular: <a href='{PREFIX}/fragrance/{frag_slug(other)}/'>{e(fullname(other))}</a> · ${other['price']:.2f}</p>")
-    body=(f"<h1>{e(T)}: price, size and notes compared</h1><p class='sub'>Both on sale today · checked {upd_h}</p>{lead_html}<p>{e(v['intro'])}</p>"
-      +f"<div class='box'><h2 style='margin-top:0'>Side by side</h2><table><thead><tr><th></th><th><a href='{PREFIX}/fragrance/{frag_slug(A)}/'>{e(fa)}</a></th><th><a href='{PREFIX}/fragrance/{frag_slug(B)}/'>{e(fb)}</a></th></tr></thead><tbody>{rows}</tbody></table>"
-      +"<p class='meta'>Prices come from each retailer's live product data. Key notes summarize the brand's published notes; how a scent wears is personal.</p></div>"
-      +BREVO_FORM
-      +f"<div class='box'><h2 style='margin-top:0'>Which should you buy?</h2><ul><li><b>Lower price today:</b> {e(fullname(cheaper))} at ${cheaper['price']:.2f}.</li>"
-      +(f"<li><b>Better value per ounce:</b> {e(fullname(value))} at ${per_oz(value):.2f}/oz.</li>" if per_oz(value) else "")
-      +f"<li><b>Bigger discount:</b> {e(fullname(bigger))}, {bigger['pct_off']}% off.</li><li>{e(v['pick'])}</li></ul></div>"
-      +faqhtml(qs)+"<h2>Both deals</h2><div class='grid'>"+card(A)+card(B)+"</div>"
-      +VS_GIFT_MARK
-      +"<p class='chips'>"+"".join(f"<a href='{PREFIX}/best/{x['slug']}/'>{e(x['title'])}</a>" for x in ROUNDUPS if A in x['items'] or B in x['items'])+"".join(f"<a href='{PREFIX}/vs/{x['slug']}/'>{e(x['title'])}</a>" for x in VS if x is not v)+f"<a href='{PREFIX}/{A['gender']}/'>All {A['gender']}'s deals</a><a href='{PREFIX}/brands/{bslug(A['brand'])}/'>All {e(canon(A['brand']))} deals</a></p>")
-    CP=f"${cheaper['price']:.2f}"
-    vs_rel=f"vs/{v['slug']}/index.html"
-    TT=str(v.get("title_tag") or "").strip() or T
-    hook=str(v.get("meta_hook") or "").strip()
-    vs_meta=[]
-    if hook:
-        vs_meta.append(f"{hook} {T}: ${A['price']:.2f} ({sz(A['size'])}) vs ${B['price']:.2f} ({sz(B['size'])}). Checked {upd:%b %-d, %Y}.")
-    vs_meta+=[f"{fa} (${A['price']:.2f}, {sz(A['size'])}) vs {fb} (${B['price']:.2f}, {sz(B['size'])}): price per ounce, concentration and key notes compared. Checked {upd:%b %-d, %Y}.",
-           f"{T}: ${A['price']:.2f} ({sz(A['size'])}) vs ${B['price']:.2f} ({sz(B['size'])}) today. Price per ounce, concentration, key notes and which to buy. Checked {upd:%b %-d}.",
-           f"{T}: ${A['price']:.2f} ({sz(A['size'])}) vs ${B['price']:.2f} ({sz(B['size'])}) today. Price per ounce, key notes and which to buy."]
-    page(vs_rel,fit([f"{TT}: Which to Buy? From {CP}",f"{T}: Which to Buy? Prices From {CP} ({upd:%b %Y}) | {NAME}",f"{T}: Which to Buy? From {CP}",f"{TT}: Which Is Better? From {CP}",f"{T}: Which Is Better? From {CP}",f"{TT} Compared: From {CP}",f"{T} Compared: From {CP}",f"{TT}: From {CP}",f"{T}: From {CP}",f"From {CP}: {TT}",f"{T}: Which to Buy?",f"{T} Compared"]),
-      fit(vs_meta,160),body,
-      [prod_ld(A, name=f"{fa} {sz(A['size'])}", brand=canon(A['brand'])),prod_ld(B, name=f"{fb} {sz(B['size'])}", brand=canon(B['brand'])),faqld(qs)])
-    VS_PAGES.append((vs_rel, v))
+    page(rel, built["title"], built["desc"], built["body"], built["ld"], index=built["indexed"], feed=built["indexed"],
+         robots=None if built["indexed"] else "noindex,follow")
+    if built["indexed"]:
+        VS_PAGES.append((rel, v))
+        print(f"vs {v['slug']}: {built['title']} ({len(built['title'])}) / meta {len(built['desc'])}")
+    else:
+        print(f"vs {v['slug']}: noindex, a bottle has no price today")
+def _write_vs_hub():
+    rows=[]
+    for v in VS:
+        left, right=vs_list_order(v["A"], v["B"])
+        rows.append(f"<li><a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}</a> · ${left['price']:.2f} at {e(left['retailer'])} vs ${right['price']:.2f} at {e(right['retailer'])}</li>")
+    indexed=bool(rows)
+    title=_vs_title("Fragrance vs Fragrance")
+    desc=_band([
+        f"Fragrance vs fragrance comparisons with today's checked price, size, concentration, and price per ounce. {len(rows)} pairs. Checked {upd:%b %-d, %Y}.",
+        f"Side-by-side fragrance comparisons using the prices checked {upd:%b %-d, %Y}. Each pair links both deal pages.",
+    ])
+    body=(f"<h1>Fragrance vs Fragrance</h1><p class='sub'>{len(rows)} priced comparisons · checked {e(upd_h)}</p>"
+        +("<ul>"+"".join(rows)+"</ul>" if rows else "<p>No pair has two checked prices today.</p>")
+        +f"<p><a href='{PREFIX}/gifts/'>Holiday gift guides</a></p>")
+    faqs=[("Where do these comparison prices come from?",
+           f"Each price is the one in today's price check. Checked {upd_h}. A bottle with no price is left off this list.")]
+    page("vs/index.html", title, desc, body, [faqld(faqs)], index=indexed, feed=indexed, robots=None if indexed else "noindex,follow")
+    print(f"vs hub: {title} ({len(title)}) / meta {len(desc)} / {len(rows)} pairs")
+_write_vs_hub()
 # ---------- holiday gift guides (/gifts/...) ----------
 def _sha256_file(path):
     h=hashlib.sha256()
@@ -5305,7 +5602,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         if _her_new:
             who_extra+="<p>"+" ".join(_her_new)+".</p>"
     gift_lead=proven_bottle(deals) if path=="gifts/index.html" else None
-    top, rest_html=fold_offer(lead_offer(picks, prefer=gift_lead), intro, listing)
+    top, rest_html=fold_offer(lead_offer(picks, prefer=gift_lead, gift=True), intro, listing)
     mark=NEW_HOLIDAY_MARK if path=="gifts/index.html" else ""
     form=BREVO_FORM if picks else ""
     _hub_sale=""
@@ -5395,7 +5692,7 @@ def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, fill
     elif slug_s in ("cologne-gifts-for-him-under-100","best-selling-mens-cologne-black-friday","good-girl-black-friday-deal")+_NOV23_GIFTS and picks:
         also="<p class='also'>also popular: "+" · ".join(
             f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a> · ${d['price']:.2f}" for d in picks)+"</p>"
-    top, rest_html=fold_offer((lead_offer(picks, prefer=prefer) if picks else "")+also+row+banner, intro, listing)
+    top, rest_html=fold_offer((lead_offer(picks, prefer=prefer, gift=True) if picks else "")+also+row+banner, intro, listing)
     sub_extra=(f" {season_links_text()}." if slug_s in ("stocking-stuffer-minis","perfume-gifts-for-mother-in-law","veterans-day-cologne-gifts") else "")
     _index=not gift_noindex(slug_s)
     page(f"gifts/{slug_s}/index.html", title, desc,
@@ -6441,7 +6738,9 @@ def apply_vs_gift_guides():
     """
     global VS_GIFT_LINKS
     if not VS_PAGES:
-        raise SystemExit("vs gift guides: no comparison pages")
+        print("vs gift guides: no indexed comparison pages today")
+        VS_GIFT_LINKS=[]
+        return
     if len(VS_PAGES)!=len(VS):
         raise SystemExit(f"vs gift guides: {len(VS_PAGES)} pages for {len(VS)} comparisons")
     if len(VS_PAGES)!=len({rel for rel,_ in VS_PAGES}):
@@ -8468,9 +8767,10 @@ apply_people_buying()
 def audit_vs_gift_links():
     """Every sitemap /vs/ URL links the gift guides that list either bottle, or the /gifts/ hub."""
     paths=_sitemap_paths()
-    vs_urls=sorted(p for p in paths if p.startswith(f"{PREFIX}/vs/"))
+    vs_urls=sorted(p for p in paths if p.startswith(f"{PREFIX}/vs/") and p.rstrip("/")!=f"{PREFIX}/vs")
     if not VS_GIFT_LINKS:
-        raise SystemExit("vs gift guides: nothing was linked")
+        print("vs gift guides: nothing indexed today")
+        return
     want=[]
     for rel, _pairs, _mode, _extra in VS_GIFT_LINKS:
         folder=rel[:-len("index.html")] if rel.endswith("index.html") else rel
@@ -10549,6 +10849,9 @@ def audit_keyword_pages():
         text=_read_built(rel)
         if text is None:
             continue
+        if re.search(r'name="robots" content="noindex', text):
+            print(f"{rel}: noindex, skip the wording audit")
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60:
@@ -10861,7 +11164,9 @@ def audit_layout_fixes():
         if ">varies<" in dupe or ">[1]<" in dupe or ">[1]</a>" in dupe:
             raise SystemExit(f"{sample}: dupe price or sources still look unfinished")
     vs=next((f"vs/{v['slug']}/index.html" for v in VS), None)
-    if vs:
+    if not vs or not os.path.isfile(f"{OUT}/{vs}"):
+        print("layout: no indexed comparison page today")
+    else:
         text=open(f"{OUT}/{vs}", encoding="utf-8").read()
         table=re.search(r"Side by side</h2><table>(.*?)</table>", text, re.S)
         if not table or re.search(r">Buy at [^<]+<", table.group(1)):
