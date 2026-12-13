@@ -1,7 +1,20 @@
 {
-  "updated": "2026-12-12T04:22:28Z",
-  "feed_updated": "2026-12-12T04:10:44Z",
+  "updated": "2026-12-13T03:04:04Z",
+  "feed_updated": "2026-12-13T02:52:23Z",
   "max_age_hours": 48,
   "rerender": "ran",
-  "stale": []
+  "stale": [
+    {
+      "file": "dior-sauvage-elixir-cologne-newformat.mp4",
+      "path": "site/media/videos/dior-sauvage-elixir-cologne-newformat.mp4",
+      "sku": "FS190134",
+      "deal_id": "fs-dior-sauvage-elixir-edp-2",
+      "store": "FragranceShop",
+      "baked_price": 162.95,
+      "feed_price": 129.99,
+      "feed_store": "HottPerfume",
+      "feed_checked": "2026-12-13T03:03:49Z",
+      "reason": "baked price does not match the feed; baked store does not match the feed"
+    }
+  ]
 }
