@@ -466,6 +466,18 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .hp-banner{margin:10px 0 12px}.code-chip{font:inherit;font-weight:750;letter-spacing:.03em;background:#1d1b20;color:#e7b75f;border:0;border-radius:6px;padding:1px 8px;cursor:pointer}
 .code-chip.copied{background:#2e7d4f;color:#fff}.before-code{font-weight:650;color:#6b2d5c}
 .lead-offer>.hp-code,.card>.hp-code{grid-column:1/-1}
+.top-disclosure{font-size:12px;line-height:1.35;color:#6f6976;margin:0 0 6px}
+.card-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+.card-pills .code-chip,.lead-price .code-chip{font-size:12px}
+.mix-deals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.mix-deals>.meta{grid-column:1/-1}
+.mix-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
+.mix-deal .lead-name,.mix-deal .lead-price{margin:2px 0}.mix-deal .price{font-size:20px}.mix-deal .btn{margin-top:6px;padding:8px 10px}
+.mix-deal:has(>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
+.mix-deal:has(>.bottle-thumb)>.card-pills,.mix-deal:has(>.bottle-thumb)>.btn,.mix-deal:has(>.bottle-thumb)>.hp-code{grid-column:1/-1}
+.mix-deal:has(>.bottle-thumb)>.bottle-thumb{grid-column:1;grid-row:2 / span 2;align-self:center}
+.mix-deal:has(>.bottle-thumb)>.lead-name,.mix-deal:has(>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
+@media(max-width:640px){.top-disclosure{margin:0 0 4px}.mix-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.mix-deal{padding:6px 8px}.mix-deal .btn{padding:8px}}
 .badge.best{background:#1d1b20}
 .badge.recorded{background:#3d3a40;font-weight:650;font-size:12px;line-height:1.3}
 .drops{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:10px 12px;margin:0 0 12px}
@@ -748,6 +760,75 @@ def _hott_coupon_banner():
             f"<button type='button' class='code-chip' data-code='{code}' aria-label='Copy code {code}'>{code}</button>: "
             "extra 10% off orders of $50 or more for ScentDealsDaily readers. "
             "Prices below are the checked prices before this code.</p>")
+def _hott_chip():
+    """Copy pill only. No price after the code."""
+    coupon=_hott_coupon()
+    if not coupon: return ""
+    code=e(coupon["code"])
+    return (f"<button type='button' class='code-chip' data-code='{code}' "
+            f"aria-label='Copy code {code}'>{code}</button>")
+_MIX_STORES=("HottPerfume","eCosmetics")
+def _excluded_bottle(d):
+    blob=f"{d.get('brand') or ''} {d.get('name') or ''}".lower()
+    if "bright crystal" in blob: return True
+    if any(bad in blob for bad in ("ray-ban","ray ban","oakley","heavenscent","heaven scent")): return True
+    return False
+def _other_live_prices(d):
+    """Other approved stores' current prices on this bottle. Tracking URLs are not opened."""
+    prices=[]
+    def add(node):
+        if not isinstance(node, dict): return
+        if node.get("retailer") not in merchants.AFFILIATE_COMMISSION: return
+        if node.get("retailer")==d.get("retailer") or not node.get("url"): return
+        if not price_is_current(node.get("checked") or d.get("checked")): return
+        price=node.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0: return
+        prices.append(float(price))
+    for comp in d.get("comps") or []:
+        add(comp)
+    also=d.get("also")
+    if isinstance(also, list):
+        for item in also: add(item)
+    else:
+        add(also)
+    return prices
+def mix_deal(d):
+    """HottPerfume or eCosmetics already holds the lowest or tied-lowest live price.
+
+    Does not move the buy button and does not invent a price.
+    """
+    if not isinstance(d, dict) or _excluded_bottle(d): return False
+    if d.get("retailer") not in _MIX_STORES: return False
+    if d.get("in_stock") is False or not price_is_current(d.get("checked")): return False
+    price=_price_of(d)
+    if price is None or not d.get("url"): return False
+    return not any(other+1e-9<price for other in _other_live_prices(d))
+def savings_badge(d):
+    """Percent already stored on the deal. Nothing here computes a new discount."""
+    off=d.get("pct_off") if isinstance(d, dict) else None
+    if isinstance(off, bool) or not isinstance(off, (int, float)) or int(off)<=0: return ""
+    return f"<span class='badge'>-{int(off)}%</span>"
+def mix_pills(d):
+    """Savings badge and, for HottPerfume, the reader-code pill. Empty for every other store."""
+    if not mix_deal(d): return ""
+    bits=[bit for bit in (savings_badge(d), _hott_chip() if d.get("retailer")=="HottPerfume" else "") if bit]
+    if not bits: return ""
+    return f"<div class='card-pills'>{''.join(bits)}</div>"
+def mix_price_bits(d):
+    """Same badge and pill, without a wrapper, so a lead price stays one element."""
+    if not mix_deal(d): return ""
+    bits=[bit for bit in (savings_badge(d), _hott_chip() if d.get("retailer")=="HottPerfume" else "") if bit]
+    return (" "+" ".join(bits)) if bits else ""
+def _top_disclosure(path):
+    """Homepage, best sellers, fragrance pages, and deal pages. Gift guides stay on the footer line."""
+    rel=(path or "").replace("\\","/").lstrip("/")
+    if rel in ("index.html","best-sellers/index.html"): return True
+    if rel.startswith(("fragrance/","best/")): return True
+    stem=rel[:-len("index.html")].strip("/") if rel.endswith("index.html") else rel.strip("/")
+    return "/" not in stem and stem.endswith("-deals")
+def _disclosure_line():
+    return ("<p class='top-disclosure'>Affiliate disclosure: We may earn a commission when you buy through our links, "
+            f"at no extra cost to you. <a href='{PREFIX}/disclosure/'>Details</a>.</p>")
 def _inside_also(html, start):
     prev=html.rfind("<div class='also'>", 0, start)
     if prev<0: return False
@@ -765,6 +846,7 @@ def _annotate_hott_coupon(html):
     html=re.sub(r"<div class='also'>.*?</div>", also_repl, html, flags=re.S)
     def link_repl(m):
         if _inside_also(html, m.start()): return m.group(0)
+        if "data-mix=" in m.group(0): return m.group(0)
         if html[m.end():m.end()+80].lstrip().startswith("<p class='hp-code'"): return m.group(0)
         return m.group(0)+note
     html=_HP_LINK.sub(link_repl, html)
@@ -810,6 +892,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         price_meta=(f'<meta property="product:price:amount" content="{price:.2f}">'
                     f'<meta property="product:price:currency" content="USD">')
     sort_js=SORT_JS if path in ("men/index.html","women/index.html","best-sellers/index.html") else ""
+    disc=_disclosure_line() if _top_disclosure(path) else ""
     cm_nav=(f'<a href="{p}/cyber-monday-fragrance-deals/">Cyber Monday</a>' if cm_title_on() else "")
     social=(f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">'
              f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
@@ -829,7 +912,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
 {social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
 <header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a>{cm_nav}<a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
-<main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
+<main>{disc}{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
@@ -997,8 +1080,9 @@ def card(d,eager=False):
     price_html=f"${price:.2f}" if price is not None else ""
     was_html=f'<span class="was">${was:.2f}</span>' if isinstance(was,(int,float)) and not isinstance(was,bool) else ""
     off=d.get("pct_off")
-    off_html=f"<span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else ""
-    return f"""<article class="card">{sort_key(d)}{card_img(d, eager, alt=fullname(d))}
+    pills=mix_pills(d)
+    off_html="" if "badge" in pills else (f"<span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else "")
+    return f"""<article class="card">{sort_key(d)}{pills}{card_img(d, eager, alt=fullname(d))}
 <div>{off_html}{sold}{low}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
@@ -1507,7 +1591,7 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False):
     cutoff=_perfumania_holiday_deadline() if gift and d.get("retailer")=="Perfumania" else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{low_html} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{low_html}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}{cutoff}</div>")
 def fs_row(d):
     """FragranceShop price for this bottle. The buy button may already be another store."""
@@ -1609,6 +1693,38 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
         hub=f"<p class='chips'><a href='{PREFIX}/azzaro-the-most-wanted-deals/'>Azzaro The Most Wanted deals</a></p>"
     return ("<div class='fold-deals' id='fs-deals'><p class='meta'>Top FragranceShop deals · Price checked "
             f"{e(upd_h)}</p>"+"".join(bits)+"</div>"+hub)
+def commission_fold_html(rows, skip_ids=()):
+    """Compact row for bottles HottPerfume or eCosmetics already prices lowest.
+
+    The checked price stays the price. The code pill does not subtract 10%.
+    """
+    skipped=set(skip_ids or ())
+    pool=[d for d in rows or [] if mix_deal(d) and d.get("id") not in skipped]
+    pool.sort(key=lambda d:(-(d.get("pct_off") or 0), d["price"], d.get("id") or ""))
+    picks=[]
+    for store in _MIX_STORES:
+        hit=next((d for d in pool if d.get("retailer")==store), None)
+        if hit: picks.append(hit)
+    for d in pool:
+        if len(picks)>=3: break
+        if d not in picks: picks.append(d)
+    picks=picks[:3]
+    if not picks: return ""
+    bits=[]
+    for d in picks:
+        size=sz(d.get("size") or "")
+        size_bit=f" · {e(size)}" if size else ""
+        bits.append(
+            f"<div class='mix-deal'>{mix_pills(d)}{bottle_thumb(d, False)}"
+            f"<p class='lead-name'><a href='{PREFIX}/fragrance/{frag_slug(d)}/'><b>{e(fullname(d))}</b></a>{size_bit}</p>"
+            f"<p class='lead-price'><span class='price'>${float(d['price']):.2f}</span> "
+            f"<span class='meta'>at {e(d['retailer'])}</span></p>"
+            f"{ext_a(d['url'], 'Buy at '+e(d['retailer'])+' →', cls='btn', placement='cta', product=frag_slug(d)).replace('<a ', '<a data-mix=\"1\" ', 1)}"
+            "</div>")
+    stores=", ".join(dict.fromkeys(d["retailer"] for d in picks))
+    print(f"commission mix: {len(picks)} above the fold ({stores})")
+    return ("<div class='mix-deals' id='mix-deals'><p class='meta'>Lowest checked price at HottPerfume or eCosmetics"
+            f" · Price checked {e(upd_h)}</p>"+"".join(bits)+"</div><!--mix-end-->")
 def more_grid(inner, limit=12):
     """Long grids stay in the HTML. A short script hides the tail until Show more."""
     n=inner.count('<article class="card">')+inner.count("<article class='card'>")
@@ -2102,7 +2218,11 @@ def apply_people_buying():
             match=re.search(r"</h1>", body)
         if not match:
             raise SystemExit(f"{rel}: no place for People are buying")
-        body=body[:match.end()]+block+body[match.end():]
+        end=match.end()
+        marker=body.find("<!--mix-end-->", end)
+        if 0<=marker<=end+12000:
+            end=marker+len("<!--mix-end-->")
+        body=body[:end]+block+body[end:]
         open(f"{OUT}/{rel}", "w", encoding="utf-8").write(main[0]+"<main>"+body)
     print("people are buying: "+", ".join("/"+rel[:-len("index.html")] for rel in chosen))
 def _quiet_copy(d, offer):
@@ -2218,7 +2338,7 @@ def shopper_lead():
     thumb=bottle_thumb(d, True)
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
 _PROVEN_GRID=(
     "le male le parfum",
@@ -2514,6 +2634,7 @@ page("index.html",_home_title,
  f"<h1>{e(_home_h1)}</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
  +lead_offer(deals, prefer=proven_bottle(deals))
+ +commission_fold_html(deals, (_home_proven.get("id"),) if isinstance(_home_proven, dict) else ())
  +todays_drops_html()
  +occasion_chips()
  +proven_picks_html()
@@ -3952,14 +4073,16 @@ def seller_lead(d):
     was=d.get("was")
     was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
     off=d.get("pct_off")
-    off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) and d.get("retailer")!="HottPerfume" else ""
+    show_off=isinstance(off,(int,float)) and not isinstance(off,bool) and int(off)>0 and (d.get("retailer")!="HottPerfume" or mix_deal(d))
+    off_html=f" <span class='badge'>-{int(off)}%</span>" if show_off else ""
+    chip=f" {_hott_chip()}" if d.get("retailer")=="HottPerfume" and mix_deal(d) else ""
     price=_price_of(d)
     price_html=f"${price:.2f}" if price is not None else ""
     low=recorded_low_html(d)
     low_html=f" {low}" if low else ""
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>{price_html}</span>{week}{was_html}{off_html}{low_html} <span class='meta'>at {e(d.get('retailer') or '')}</span>{unit_bits(d, note=True)}</p>"
+            f"<p class='lead-price'><span class='price'>{price_html}</span>{week}{was_html}{off_html}{chip}{low_html} <span class='meta'>at {e(d.get('retailer') or '')}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
 def seller_family_links(d):
     """Internal links to the other bottles in this line. Prices come from deals.json."""
@@ -4379,12 +4502,14 @@ for d in deals:
         was=d.get("was")
         was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
         off=d.get("pct_off")
-        off_html=f" <span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) and d.get("retailer")!="HottPerfume" else ""
+        show_off=isinstance(off,(int,float)) and not isinstance(off,bool) and int(off)>0 and (d.get("retailer")!="HottPerfume" or mix_deal(d))
+        off_html=f" <span class='badge'>-{int(off)}%</span>" if show_off else ""
+        chip=f" {_hott_chip()}" if d.get("retailer")=="HottPerfume" and mix_deal(d) else ""
         price=_price_of(d)
         price_html=f"${price:.2f}" if price is not None else ""
         _low=recorded_low_html(d)
         _low_html=f" {_low}" if _low else ""
-        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
+        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
           +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
@@ -4707,7 +4832,7 @@ for r in ROUNDUPS:
     SC=r['scope']; KW+=[r['title'].lower().replace('best ','best cheap ').replace(' deals',''),r['title'].lower(),f"designer {N} {SC}"]
     others=[x for x in ROUNDUPS if x is not r]
     NT=r.get('notes') or {}
-    rows="".join(f"<tr><td><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a><div class=meta>{e(d['type'] or '')}{(' · '+e(NT[d['id']])) if d['id'] in NT else ''}</div></td><td>{e(d['size'])}</td><td><b>${d['price']:.2f}</b>{'' if d.get('retailer')=='HottPerfume' else ' <span class=was>$%.2f</span>' % d['was']}</td><td>{('$%.2f' % per_oz(d)) if per_oz(d) else '—'}</td><td>{'' if d.get('retailer')=='HottPerfume' else '<span class=badge>-%s%%</span>' % d['pct_off']}</td><td>{ext_a(d['url'], 'Buy at '+e(d['retailer']), placement='table', product=frag_slug(d))}</td></tr>" for d in ds)
+    rows="".join(f"<tr><td><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a><div class=meta>{e(d['type'] or '')}{(' · '+e(NT[d['id']])) if d['id'] in NT else ''}</div></td><td>{e(d['size'])}</td><td><b>${d['price']:.2f}</b>{'' if d.get('retailer')=='HottPerfume' else ' <span class=was>$%.2f</span>' % d['was']}</td><td>{('$%.2f' % per_oz(d)) if per_oz(d) else '—'}</td><td>{'' if (d.get('retailer')=='HottPerfume' and not mix_deal(d)) or not isinstance(d.get('pct_off'), (int, float)) or isinstance(d.get('pct_off'), bool) or int(d.get('pct_off') or 0)<=0 else '<span class=badge>-%s%%</span>' % int(d['pct_off'])}</td><td>{ext_a(d['url'], 'Buy at '+e(d['retailer']), placement='table', product=frag_slug(d))}</td></tr>" for d in ds)
     qs=[(f"What is the cheapest {N} deal {SC} today?",f"As of {upd_h}, the lowest verified price is {fullname(cheap)} {cheap['size']} at ${cheap['price']:.2f} from {cheap['retailer']} ({cheap['pct_off']}% off ${cheap['was']:.2f})."),
         (f"Which {N} {SC} is the best value per ounce?",f"{fullname(val)} at ${per_oz(val):.2f} per ounce (${val['price']:.2f} for {val['size']})." if per_oz(val) else f"{fullname(val)} at ${val['price']:.2f}."),
         (f"Which {N} {SC} has the biggest discount?",f"{fullname(big)}: {big['pct_off']}% off, ${big['price']:.2f} versus ${big['was']:.2f} {('at '+big['was_label']) if big.get('was_label') else 'listed compare-at'}."),
@@ -5267,10 +5392,11 @@ def gift_card(d, notes=None):
     was=""
     if isinstance(d.get("was"), (int, float)) and not isinstance(d.get("was"), bool) and d["was"]>d["price"]:
         was=f'<span class="was">${d["was"]:.2f}</span>'
-    badge=f'<div><span class="badge">-{d["pct_off"]}%</span></div>' if d.get("pct_off") else ""
+    pills=mix_pills(d)
+    badge="" if "badge" in pills else (f'<div><span class="badge">-{d["pct_off"]}%</span></div>' if d.get("pct_off") else "")
     label=(f"<div class=meta>compare-at price at {e(d['was_label'])}</div>" if d.get("was_label") else "")
     note=(f"<div class=meta>{e(notes[d['id']])}</div>" if d.get("id") in notes else "")
-    return f"""<article class="card">{card_img(d)}
+    return f"""<article class="card">{pills}{card_img(d)}
 {badge}<div class="brand">{brand_link(d)}</div><div class="nm">{title}{size_bit}</div>
 <div class="meta">{e(gift_detail(d))}</div>{note}
 <div><span class="price">${d['price']:.2f}</span>{was}</div>
@@ -11874,16 +12000,31 @@ def audit_nov26_pages():
     print("nov 26: winner pages keep a Buy above the photo, five new buying pages")
 audit_nov26_pages()
 def audit_nov27_pages():
-    """Black Friday hubs lead with the proven bottle. New deal pages skip a missing SKU."""
+    """Hubs lead with the proven FragranceShop bottle. A later order can change which bottle that is.
+
+    Order count comes from winners.json. A tie keeps the lower checked price.
+    """
+    def hub_lead(rel):
+        if rel=="women/index.html":
+            return proven_bottle([x for x in deals if x.get("gender")=="women"], "women")
+        if rel=="men/index.html":
+            return proven_bottle([x for x in deals if x.get("gender")=="men"], "men")
+        if rel=="black-friday-fragrance-deals/index.html":
+            return proven_bottle(bf_singles)
+        if rel=="best-sellers/index.html":
+            rows=shopper_picks()
+            if not rows: return None
+            return max(rows, key=lambda row:(_deal_orders(row), -(row.get("price") or 0), row.get("id") or ""))
+        return proven_bottle(deals)
     hubs=(
-        ("index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("men/index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("women/index.html", "fs-lancome-la-vie-est-belle-edp-3-4"),
-        ("black-friday-fragrance-deals/index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("gifts/index.html", "fs-jpg-le-male-le-parfum-4-2"),
-        ("best-sellers/index.html", "fs-jpg-le-male-le-parfum-4-2"),
+        "index.html",
+        "men/index.html",
+        "women/index.html",
+        "black-friday-fragrance-deals/index.html",
+        "gifts/index.html",
+        "best-sellers/index.html",
     )
-    for rel, deal_id in hubs:
+    for rel in hubs:
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
@@ -11909,17 +12050,13 @@ def audit_nov27_pages():
             raise SystemExit(f"{rel}: lead Buy is missing the checked price")
         if lead_at<0 or (img_at>=0 and img_at<lead_at):
             raise SystemExit(f"{rel}: the photo is above the Buy button")
-        d=BYID.get(deal_id)
-        if rel=="women/index.html":
-            # The lead is the women's bottle with the most orders still in the check.
-            # A later commission file can put another sold bottle ahead of La Vie Est Belle.
-            d=proven_bottle([x for x in deals if x.get("gender")=="women"], "women") or d
+        d=hub_lead(rel)
         if d:
             if f"${d['price']:.2f}" not in lead.group(1) or fullname(d) not in html.unescape(lead.group(1)):
                 raise SystemExit(f"{rel}: lead is not {fullname(d)} at ${d['price']:.2f}")
             print(f"{rel}: {title} ({len(title)}) / meta {len(desc)} / lead {fullname(d)} ${d['price']:.2f}")
         else:
-            print(f"{rel}: {deal_id} left the price check, lead stayed on a bottle still priced")
+            print(f"{rel}: no proven FragranceShop bottle in this check, lead stayed on a bottle still priced")
     pages=(
         ("best/stronger-with-you-intensely-deal/index.html","/best/stronger-with-you-intensely-deal/","stronger-with-you-intensely-cologne-for-men",
          ("stronger-with-you-intensely-cologne-for-men","fs-armani-code-edt-4-2","giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men"),
@@ -12475,6 +12612,61 @@ def audit_hott_coupon():
         raise SystemExit("channel.js lost the Awin clickref stamp")
     print(f"hott coupon: {_HP_MAIN_BEFORE} stored as retailer, {_HP_MAIN_AFTER} buy buttons, {len(HP_ONLY_PAGES)} catalog-only pages")
 audit_hott_coupon()
+def audit_disclosure_and_mix():
+    """Top disclosure on the named pages. Savings badge and SCENTDEALS stay above the fold when that store is already cheapest."""
+    line="Affiliate disclosure: We may earn a commission when you buy through our links, at no extra cost to you."
+    footer="some links may earn us a commission at no cost to you"
+    checked=0
+    for rel in ("index.html","best-sellers/index.html"):
+        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        main=text.split("<main>",1)[1]
+        if line not in main[:700]:
+            raise SystemExit(f"{rel}: top disclosure is not the first line of the page")
+        if footer not in text.split("</main>",1)[-1]:
+            raise SystemExit(f"{rel}: footer disclosure was removed")
+        if 'rel="nofollow sponsored noopener"' not in text:
+            raise SystemExit(f"{rel}: sponsored rel missing")
+        checked+=1
+    sample=next((d for d in deals if mix_deal(d) and d.get("retailer")=="HottPerfume" and savings_badge(d)), None)
+    eco=next((d for d in deals if mix_deal(d) and d.get("retailer")=="eCosmetics" and savings_badge(d)), None)
+    if sample:
+        rel=f"fragrance/{frag_slug(sample)}/index.html"
+        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        main=text.split("<main>",1)[1]
+        lead=main.split("<div class='lead-offer'>",1)[-1].split("</div>",1)[0]
+        if line not in main[:700]:
+            raise SystemExit(f"{rel}: top disclosure is missing")
+        if "SCENTDEALS" not in lead or "badge" not in lead or f"${float(sample['price']):.2f}" not in lead:
+            raise SystemExit(f"{rel}: HottPerfume lead is missing the savings badge or the code pill")
+        if f"${round(float(sample['price'])*0.9, 2):.2f}" in lead:
+            raise SystemExit(f"{rel}: lead prints a price after the code")
+        checked+=1
+    home=open(f"{OUT}/index.html", encoding="utf-8").read()
+    best=open(f"{OUT}/best-sellers/index.html", encoding="utf-8").read()
+    if any(mix_deal(d) for d in deals):
+        for rel, text in (("index.html", home), ("best-sellers/index.html", best)):
+            if "id='mix-deals'" not in text.split('<article class="card">',1)[0] and "id='mix-deals'" not in text.split("<article class='card'>",1)[0]:
+                raise SystemExit(f"{rel}: lowest HottPerfume or eCosmetics deals are not above the cards")
+            block=text.split("id='mix-deals'",1)[1].split("</div></div>",1)[0]
+            if "Buy at " not in block or "$" not in block:
+                raise SystemExit(f"{rel}: mix row is missing a checked price or a Buy button")
+            if any(mix_deal(d) and d.get("retailer")=="HottPerfume" and d.get("id") not in (None,) for d in deals) and "SCENTDEALS" not in block and "HottPerfume" in block:
+                raise SystemExit(f"{rel}: HottPerfume mix card is missing the code pill")
+            if "class='badge'" not in block and "class=\"badge\"" not in block:
+                raise SystemExit(f"{rel}: mix row is missing the savings badge")
+    deal_page=next((rel for rel in (
+        "best/le-male-elixir-deal/index.html",
+        "jean-paul-gaultier-le-male-deals/index.html",
+    ) if os.path.isfile(f"{OUT}/{rel}")), None)
+    if deal_page:
+        text=open(f"{OUT}/{deal_page}", encoding="utf-8").read()
+        if line not in text.split("<main>",1)[1][:800]:
+            raise SystemExit(f"{deal_page}: top disclosure is missing")
+        checked+=1
+    if eco:
+        print(f"commission mix: eCosmetics lowest includes {eco.get('id')} at ${float(eco['price']):.2f}")
+    print(f"top disclosure: {checked} checked pages, footer disclosure kept")
+audit_disclosure_and_mix()
 _TRACKED_HREF=re.compile(
     r"anrdoezrs\.net|jdoqocy\.com|tkqlhce\.com|dpbolvw\.net|kqzyfj\.com|emjcd\.com|awin1\.com|linksynergy\.com|click-101905413-",
     re.I,

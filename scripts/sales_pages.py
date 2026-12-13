@@ -368,9 +368,15 @@ def _row_html(ns, row, href):
     save_bit = f" <span class='meta'>save ${save:.2f}</span>" if save is not None else ""
     key = ns["sort_key"](row) if callable(ns.get("sort_key")) else ""
     unit = ns["unit_price_html"](row) if callable(ns.get("unit_price_html")) else ""
+    pills = ""
+    byid = ns.get("BYID") if isinstance(ns.get("BYID"), dict) else {}
+    deal = byid.get(row.get("_deal_id")) if row.get("_deal_id") else None
+    if isinstance(deal, dict) and callable(ns.get("mix_deal")) and ns["mix_deal"](deal):
+        pills = ns["mix_pills"](deal)
     return (
         "<article class='card'>"
         + key
+        + pills
         + _img(ns, row)
         + f"<div class='nm'>{link}{size_bit}</div>"
         + f"<div class='price'>{price_html}</div>{save_bit}"
@@ -628,9 +634,15 @@ def _write_best(ns, groups, linked):
     else:
         sale_links = f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
         h1 = "Best sellers"
+    lead_skip = []
+    if shoppers:
+        lead_row = max(shoppers, key=lambda row: (ns["_deal_orders"](row), -(row.get("price") or 0), row.get("id") or ""))
+        if lead_row.get("id"):
+            lead_skip = [lead_row.get("id")]
     parts = [
         f"<h1>{h1}</h1>",
         f"<p class='sub'>Prices checked {ns['e'](when_short)}. {sale_links}.</p>",
+        ns["commission_fold_html"](ns["deals"], lead_skip),
         ns["shopper_lead"](),
         ns["proven_picks_html"](),
         "<p>Ranked the way FragranceShop and FragranceNet list them. A bottle with no sealed-spray price is listed without one. This page does not add ratings.</p>",
@@ -1581,6 +1593,8 @@ def build_pages(ns):
                     shown["store"] = deal.get("retailer")
                 if deal.get("in_stock") is not None:
                     shown["in_stock"] = deal.get("in_stock")
+                if deal.get("id"):
+                    shown["_deal_id"] = deal.get("id")
                 shown["_adopted"] = True
             # The sales row's own image is often blank. The matched deal already has the bottle.
             if isinstance(deal, dict) and not (shown.get("image") or "").strip():
