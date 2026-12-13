@@ -361,6 +361,8 @@ def clip(t,n=160):
     return t+"."
 upd=datetime.datetime.strptime(D["updated"],"%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
 upd_h=upd.astimezone(datetime.timezone(datetime.timedelta(hours=-4))).strftime("%b %-d, %Y %-I:%M %p ET")
+# The price-check time in data/deals.json. Article pins use it as published and modified.
+_ARTICLE_STAMP=D["updated"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(D.get("updated") or "")) else ""
 def checked_h(raw):
     """Price-check time for one row. Same ET format as the file timestamp."""
     m=re.match(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z", str(raw or ""))
@@ -468,7 +470,9 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .hp-banner{margin:10px 0 12px}.code-chip{font:inherit;font-weight:750;letter-spacing:.03em;background:#1d1b20;color:#e7b75f;border:0;border-radius:6px;padding:1px 8px;cursor:pointer}
 .code-chip.copied{background:#2e7d4f;color:#fff}.before-code{font-weight:650;color:#6b2d5c}
 .lead-offer>.hp-code,.card>.hp-code{grid-column:1/-1}
-.top-disclosure{font-size:12px;line-height:1.35;color:#6f6976;margin:0 0 6px}
+.top-disclosure{font-size:11px;line-height:1.25;color:#6f6976;margin:0}
+.lead-offer>.top-disclosure,.fold-deal>.top-disclosure,.mix-deal>.top-disclosure,.card>.top-disclosure,.selling-now>.top-disclosure{grid-column:1/-1;margin:2px 0 0}
+.lead-offer>.top-disclosure+a.btn,.fold-deal>.top-disclosure+a.btn,.mix-deal>.top-disclosure+a.btn,.card>.top-disclosure+a.btn,.selling-now>.top-disclosure+a.btn{margin-top:4px}
 .card-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
 .card-pills .code-chip,.lead-price .code-chip{font-size:12px}
 .mix-deals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
@@ -479,7 +483,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .mix-deal:has(>.bottle-thumb)>.card-pills,.mix-deal:has(>.bottle-thumb)>.btn,.mix-deal:has(>.bottle-thumb)>.hp-code{grid-column:1/-1}
 .mix-deal:has(>.bottle-thumb)>.bottle-thumb{grid-column:1;grid-row:2 / span 2;align-self:center}
 .mix-deal:has(>.bottle-thumb)>.lead-name,.mix-deal:has(>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
-@media(max-width:640px){.top-disclosure{margin:0 0 4px}.mix-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.mix-deal{padding:6px 8px}.mix-deal .btn{padding:8px}}
+@media(max-width:640px){.top-disclosure{margin:0}.mix-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.mix-deal{padding:6px 8px}.mix-deal .btn{padding:8px}}
 .badge.best{background:#1d1b20}
 .badge.recorded{background:#3d3a40;font-weight:650;font-size:12px;line-height:1.3}
 .drops{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:10px 12px;margin:0 0 12px}
@@ -828,9 +832,37 @@ def _top_disclosure(path):
     if rel.startswith(("fragrance/","best/")): return True
     stem=rel[:-len("index.html")].strip("/") if rel.endswith("index.html") else rel.strip("/")
     return "/" not in stem and stem.endswith("-deals")
+def _page_stem(path):
+    rel=(path or "").replace("\\","/").lstrip("/")
+    if rel.endswith("index.html"):
+        rel=rel[:-len("index.html")]
+    return rel.strip("/")
+def _og_kind(path, price):
+    """Pinterest rich pin type. A bottle needs a current price. Deal guides and comparisons are articles."""
+    rel=(path or "").replace("\\","/").lstrip("/")
+    priced=isinstance(price,(int,float)) and not isinstance(price,bool) and price>0
+    if rel.startswith("fragrance/") and priced:
+        return "product"
+    stem=_page_stem(path)
+    if stem.startswith("best/") or stem.startswith("vs/"):
+        return "article"
+    if "/" not in stem and stem.endswith("-deals") and not stem.startswith(("black-friday","cyber-monday")):
+        return "article"
+    return "website"
 def _disclosure_line():
-    return ("<p class='top-disclosure'>Affiliate disclosure: We may earn a commission when you buy through our links, "
-            f"at no extra cost to you. <a href='{PREFIX}/disclosure/'>Details</a>.</p>")
+    day=f"{upd:%b %-d, %Y}"
+    return ("<p class='top-disclosure'>We may earn a commission when you buy through our links. "
+            f"Prices checked {e(day)}. <a href='{PREFIX}/disclosure/'>Details</a>.</p>")
+_BUY_BTN=re.compile(r"""<a\b[^>]*\bclass=["']btn["' ]""")
+def _place_disclosure(path, body):
+    """One short line directly above the first Buy button. No button: leave it at the top of the body."""
+    if not _top_disclosure(path):
+        return body
+    line=_disclosure_line()
+    match=_BUY_BTN.search(body or "")
+    if not match:
+        return line+(body or "")
+    return body[:match.start()]+line+body[match.start():]
 def _inside_also(html, start):
     prev=html.rfind("<div class='also'>", 0, start)
     if prev<0: return False
@@ -855,8 +887,8 @@ def _annotate_hott_coupon(html):
     html=re.sub(r"(<(?:span|div) class=(?:'meta'|\"meta\")>at HottPerfume)(?!, before code)", r"\1, before code", html)
     html=html.replace(" at HottPerfume ·", " at HottPerfume, before code ·")
     return html
-def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None):
-    body=_annotate_hott_coupon(body)
+def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None,in_stock=None):
+    body=_place_disclosure(path, _annotate_hott_coupon(body))
     if path=="index.html":
         banner=_hott_coupon_banner()
         if banner and "</h1>" in body: body=body.replace("</h1>", "</h1>"+banner, 1)
@@ -894,14 +926,22 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         price_meta=(f'<meta property="product:price:amount" content="{price:.2f}">'
                     f'<meta property="product:price:currency" content="USD">')
     sort_js=SORT_JS if path in ("men/index.html","women/index.html","best-sellers/index.html") else ""
-    disc=_disclosure_line() if _top_disclosure(path) else ""
     cm_nav=(f'<a href="{p}/cyber-monday-fragrance-deals/">Cyber Monday</a>' if cm_title_on() else "")
-    social=(f'<meta property="og:type" content="website"><meta property="og:site_name" content="{e(NAME)}">'
+    og_kind=_og_kind(path, price if isinstance(price,(int,float)) and not isinstance(price,bool) else None)
+    rich=""
+    if og_kind=="product":
+        avail="oos" if in_stock is False else "instock"
+        rich=(f'<meta property="og:availability" content="{avail}">'
+              f'<meta property="product:availability" content="{avail}">')
+    elif og_kind=="article" and _ARTICLE_STAMP:
+        rich=(f'<meta property="article:published_time" content="{_ARTICLE_STAMP}">'
+              f'<meta property="article:modified_time" content="{_ARTICLE_STAMP}">')
+    social=(f'<meta property="og:type" content="{og_kind}"><meta property="og:site_name" content="{e(NAME)}">'
              f'<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}">'
              f'<meta property="og:url" content="{canon_url}">'
              f'<meta property="og:image" content="{e(img)}"><meta property="og:image:width" content="{img_w}"><meta property="og:image:height" content="{img_h}">'
              f'<meta property="og:image:alt" content="{e(alt)}">'
-             f'{price_meta}'
+             f'{price_meta}{rich}'
              f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}">'
              f'<meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(img)}">')
     doc=f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -914,7 +954,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
 {social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
 <header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a>{cm_nav}<a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
-<main>{disc}{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
+<main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
@@ -1072,7 +1112,9 @@ def share_kwargs(d):
     if img: out["image"]=img
     if price_is_current(d.get("checked")):
         amount=_price_of(d)
-        if amount is not None: out["price"]=amount
+        if amount is not None:
+            out["price"]=amount
+            out["in_stock"]=d.get("in_stock") is not False
     return out
 def card(d,eager=False):
     if not price_is_current(d.get("checked")): return ""
@@ -4384,6 +4426,7 @@ def write_hottperfume_kept(spec, offer):
     if photo:
         kwargs["image"]=photo
     kwargs["price"]=row["price"]
+    kwargs["in_stock"]=row.get("in_stock") is not False
     page(rel, title, desc, body, [itemlist([row], f"{full} {Z}".strip()), product_ld, faqld(faqs)], **kwargs)
     FRAGRANCE_PAGES.append((rel, row))
     print(f"hottperfume kept /fragrance/{spec['slug']}/ at {P}")
@@ -9333,6 +9376,8 @@ if os.path.isfile(f"{ROOT}/data/sales.json"):
     _sales_rows.extend(_sales_doc.get("gift_sets") or [])
     _sales_rows.extend(_sales_doc.get("le_male") or [])
     product_images.cache(_sales_rows, f"{OUT}/media/products", _sales_photo_slug, _sales_photo_url)
+import deal_pins
+deal_pins.generate(f"{OUT}/media/pins/deals", f"{OUT}/media/products", site_url=BASE)
 
 # Parent crumb labels. The current page uses its own h1. A section missing from
 # the built files is not linked, so /fragrance/, /dupe/, /best/, and /vs/ stay
@@ -9801,6 +9846,7 @@ def audit_share_meta():
     bad=[]
     specific=[]
     defaulted=[]
+    rich={"product":[], "best":[], "vs":[], "hub":[]}
     htmls=0
     prop_re=re.compile(r'<meta\s+property="([^"]+)"\s+content="([^"]*)"', re.I)
     name_re=re.compile(r'<meta\s+name="([^"]+)"\s+content="([^"]*)"', re.I)
@@ -9837,7 +9883,35 @@ def audit_share_meta():
             desc=desc_vals[0] if desc_vals else ""
             if not canon: bad.append(f"{rel}: missing canonical")
             if og_url and canon and og_url!=canon: bad.append(f"{rel}: og:url {og_url} != canonical {canon}")
-            if og_type and og_type!="website": bad.append(f"{rel}: og:type {og_type}")
+            amounts=props.get("product:price:amount") or []
+            currencies=props.get("product:price:currency") or []
+            price_n=None
+            if len(amounts)==1:
+                try: price_n=float(amounts[0])
+                except ValueError: price_n=None
+            kind=_og_kind(rel, price_n)
+            if og_type!=kind: bad.append(f"{rel}: og:type {og_type} expected {kind}")
+            if kind=="product":
+                avail=props.get("og:availability") or []
+                product_avail=props.get("product:availability") or []
+                if avail not in (["instock"], ["oos"]) or product_avail!=avail:
+                    bad.append(f"{rel}: availability {avail} / {product_avail}")
+                if len(amounts)!=1 or currencies!=["USD"]:
+                    bad.append(f"{rel}: product price tags missing")
+                rich["product"].append((rel, avail[0] if avail else "", amounts[0] if amounts else ""))
+            elif kind=="article":
+                if props.get("og:availability") or props.get("product:availability"):
+                    bad.append(f"{rel}: article page has product availability")
+                pub=props.get("article:published_time") or []
+                mod=props.get("article:modified_time") or []
+                if _ARTICLE_STAMP and (pub!=[_ARTICLE_STAMP] or mod!=[_ARTICLE_STAMP]):
+                    bad.append(f"{rel}: article dates {pub} {mod}")
+                stamp=(pub or [""])[0]
+                if rel.startswith("best/"): rich["best"].append((rel, stamp))
+                elif rel.startswith("vs/") and rel!="vs/index.html": rich["vs"].append((rel, stamp))
+                elif rel.endswith("-deals/index.html"): rich["hub"].append((rel, stamp))
+            elif props.get("og:availability") or props.get("product:availability") or props.get("article:published_time"):
+                bad.append(f"{rel}: unexpected rich-pin tags")
             if og_site and og_site!=NAME: bad.append(f"{rel}: og:site_name {og_site}")
             if og_title is not None and title and og_title!=title: bad.append(f"{rel}: og:title does not match <title>")
             if og_desc is not None and desc and og_desc!=desc: bad.append(f"{rel}: og:description does not match meta description")
@@ -9858,11 +9932,18 @@ def audit_share_meta():
                     defaulted.append(page_path)
                 else:
                     specific.append((page_path, parsed.path))
+    for label, need in (("product", 3), ("best", 3), ("vs", 3), ("hub", 3)):
+        if len(rich[label])<need:
+            bad.append(f"pinterest {label} sample set is {len(rich[label])}")
     if bad:
         print("share metadata check failed:")
         for line in bad[:40]: print(" ", line)
         raise SystemExit(f"share metadata check failed ({len(bad)} problems)")
     print(f"share metadata: {htmls} pages, {len(specific)} page-specific images, {len(defaulted)} default images")
+    print("pinterest rich pins:")
+    for label in ("product", "best", "vs", "hub"):
+        for row in rich[label][:3]:
+            print(f"  {label} {row[0]} {row[1]}")
     for url, img in sorted(specific):
         print(f"  specific {url} -> {img}")
 def audit_gift_pins():
@@ -10077,8 +10158,58 @@ apply_breadcrumbs()
 audit_breadcrumbs()
 audit_affiliate_output()
 audit_cards_links_jsonld()
+def audit_deal_pins():
+    """Deal pins use the current deals.json price and a 1000x1500 file. No affiliate URL."""
+    from PIL import Image
+    path=f"{OUT}/media/pins/deals/index.json"
+    if not os.path.isfile(path):
+        raise SystemExit("deal pin index is missing")
+    doc=json.load(open(path, encoding="utf-8"))
+    pins=doc.get("pins") if isinstance(doc, dict) else None
+    if not isinstance(pins, list) or not pins or len(pins)>25:
+        raise SystemExit(f"deal pins: {0 if not isinstance(pins, list) else len(pins)} (want 1 to 25)")
+    if len(pins)<15:
+        print(f"WARNING: deal pins {len(pins)} is under 15; bottles without a current price were skipped")
+    by_slug={}
+    for d in deals:
+        if isinstance(d, dict) and d.get("brand") and d.get("name"):
+            by_slug[frag_slug(d)]=d
+    bad=[]
+    for row in pins:
+        if not isinstance(row, dict):
+            bad.append("deal pin row is not an object")
+            continue
+        slug_s=row.get("slug") or ""
+        d=by_slug.get(slug_s)
+        price=_price_of(d) if d else None
+        got=row.get("price")
+        if d is None or price is None or not isinstance(got, (int, float)) or isinstance(got, bool) or abs(float(got)-price)>0.001 or row.get("store")!=d.get("retailer"):
+            bad.append(f"{slug_s}: {got} at {row.get('store')} is not the current deal")
+            continue
+        if not price_is_current(d.get("checked")):
+            bad.append(f"{slug_s}: price is not current")
+        if row.get("url")!=f"{BASE}{PREFIX}/fragrance/{slug_s}/":
+            bad.append(f"{slug_s}: page url {row.get('url')}")
+        img=row.get("image") or ""
+        local=_local_file(img) if isinstance(img, str) and img.startswith("/media/pins/deals/") and img.endswith(".png") else ""
+        if not local:
+            bad.append(f"{slug_s}: image missing ({img})")
+        elif Image.open(local).size!=(1000,1500):
+            bad.append(f"{slug_s}: image is {Image.open(local).size}")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(row.get("generated") or "")):
+            bad.append(f"{slug_s}: generated date {row.get('generated')}")
+    blob=json.dumps(doc)
+    for host in ("anrdoezrs", "jdoqocy", "tkqlhce", "dpbolvw", "kqzyfj", "awin1.com", "linksynergy"):
+        if host in blob:
+            bad.append(f"affiliate host {host} in deal pin index")
+    if bad:
+        print("deal pin check failed:")
+        for line in bad[:40]: print(" ", line)
+        raise SystemExit(f"deal pin check failed ({len(bad)} problems)")
+    print(f"deal pins: {len(pins)} bottles, each price matches deals.json, each image is 1000x1500")
 audit_share_meta()
 audit_gift_pins()
+audit_deal_pins()
 audit_gift_aliases()
 def audit_bf_landings():
     """The split Black Friday pages are in the sitemap only when they cleared the bottle minimum."""
@@ -12863,16 +12994,32 @@ def audit_hott_coupon():
         raise SystemExit("channel.js lost the Awin clickref stamp")
     print(f"hott coupon: {_HP_MAIN_BEFORE} stored as retailer, {_HP_MAIN_AFTER} buy buttons, {len(HP_ONLY_PAGES)} catalog-only pages")
 audit_hott_coupon()
+def _buy_disclosure(rel, text):
+    """The one-line disclosure sits after the title and directly above the first Buy button."""
+    main=text.split("<main>",1)[1].split("</main>",1)[0]
+    day=f"{upd:%b %-d, %Y}"
+    sentence="We may earn a commission when you buy through our links."
+    at=main.find(sentence)
+    if at<0:
+        raise SystemExit(f"{rel}: disclosure is not in the page body")
+    if f"Prices checked {day}." not in main[at:at+280]:
+        raise SystemExit(f"{rel}: disclosure is missing the checked date")
+    btn=_BUY_BTN.search(main)
+    if not btn or not (at < btn.start() < at+320):
+        raise SystemExit(f"{rel}: disclosure is not directly above the first Buy button")
+    h1=main.find("<h1")
+    if 0<=h1<at:
+        return
+    if h1<0:
+        return
+    raise SystemExit(f"{rel}: disclosure is above the title")
 def audit_disclosure_and_mix():
-    """Top disclosure on the named pages. Savings badge and SCENTDEALS stay above the fold when that store is already cheapest."""
-    line="Affiliate disclosure: We may earn a commission when you buy through our links, at no extra cost to you."
+    """Disclosure above the first Buy. Savings badge and SCENTDEALS stay above the fold when that store is already cheapest."""
     footer="some links may earn us a commission at no cost to you"
     checked=0
     for rel in ("index.html","best-sellers/index.html"):
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
-        main=text.split("<main>",1)[1]
-        if line not in main[:700]:
-            raise SystemExit(f"{rel}: top disclosure is not the first line of the page")
+        _buy_disclosure(rel, text)
         if footer not in text.split("</main>",1)[-1]:
             raise SystemExit(f"{rel}: footer disclosure was removed")
         if 'rel="nofollow sponsored noopener"' not in text:
@@ -12885,8 +13032,7 @@ def audit_disclosure_and_mix():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         main=text.split("<main>",1)[1]
         lead=main.split("<div class='lead-offer'>",1)[-1].split("</div>",1)[0]
-        if line not in main[:700]:
-            raise SystemExit(f"{rel}: top disclosure is missing")
+        _buy_disclosure(rel, text)
         if "SCENTDEALS" not in lead or "badge" not in lead or f"${float(sample['price']):.2f}" not in lead:
             raise SystemExit(f"{rel}: HottPerfume lead is missing the savings badge or the code pill")
         if f"${round(float(sample['price'])*0.9, 2):.2f}" in lead:
@@ -12911,12 +13057,11 @@ def audit_disclosure_and_mix():
     ) if os.path.isfile(f"{OUT}/{rel}")), None)
     if deal_page:
         text=open(f"{OUT}/{deal_page}", encoding="utf-8").read()
-        if line not in text.split("<main>",1)[1][:800]:
-            raise SystemExit(f"{deal_page}: top disclosure is missing")
+        _buy_disclosure(deal_page, text)
         checked+=1
     if eco:
         print(f"commission mix: eCosmetics lowest includes {eco.get('id')} at ${float(eco['price']):.2f}")
-    print(f"top disclosure: {checked} checked pages, footer disclosure kept")
+    print(f"buy disclosure: {checked} checked pages, line sits above the first Buy, footer disclosure kept")
 audit_disclosure_and_mix()
 _TRACKED_HREF=re.compile(
     r"anrdoezrs\.net|jdoqocy\.com|tkqlhce\.com|dpbolvw\.net|kqzyfj\.com|emjcd\.com|awin1\.com|linksynergy\.com|click-101905413-",

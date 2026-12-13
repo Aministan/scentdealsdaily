@@ -95,19 +95,26 @@ def known_prices():
             catalog=json.load(open(hp_path, encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             catalog={}
-        checked=catalog.get("checked") if isinstance(catalog, dict) else ""
-        fresh=False
-        if isinstance(checked, str) and checked.endswith("Z"):
+        # Same rule as hottperfume._usable_products: a row's own checked time, else the file time.
+        now=datetime.datetime.now(datetime.timezone.utc)
+        def fresh_stamp(raw):
+            if not isinstance(raw, str) or not raw.endswith("Z"):
+                return False
             try:
-                stamp=datetime.datetime.strptime(checked, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
-                fresh=datetime.datetime.now(datetime.timezone.utc)-stamp<=datetime.timedelta(days=3)
+                stamp=datetime.datetime.strptime(raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
             except ValueError:
-                fresh=False
-        if fresh:
-            for product in catalog.get("products") or []:
-                if isinstance(product, dict) and product.get("available") is not False:
-                    bit=_money(product.get("price"))
-                    if bit: found.add(bit)
+                return False
+            return now-stamp<=datetime.timedelta(days=3)
+        file_checked=catalog.get("checked") if isinstance(catalog, dict) else ""
+        for product in catalog.get("products") or []:
+            if not isinstance(product, dict) or product.get("available") is False:
+                continue
+            own=product.get("checked")
+            stamp=own if isinstance(own, str) and own.strip() else file_checked
+            if not fresh_stamp(stamp):
+                continue
+            bit=_money(product.get("price"))
+            if bit: found.add(bit)
     return found
 
 def walk(node):
