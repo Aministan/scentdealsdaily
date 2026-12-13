@@ -21,7 +21,8 @@ AFFILIATE_COMMISSION = {
     "FragranceShop": 5.0,
     "Perfumania": 4.0,
     "FragranceNet": 0.10,
-    # Listed so the price can show. The rate is not used to win a close price.
+    # CJ program rate is 8%. Kept at 0 here so a tie or a price within 5%
+    # stays on the lower store. eCosmetics wins only when it is strictly cheaper.
     "eCosmetics": 0.0,
 }
 # Higher price must be <= cheaper * (1 + CLOSE_RATIO).

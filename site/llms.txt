@@ -1,5 +1,5 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-11T19:07:51Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-12T04:10:44Z.
 
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $19.95 ($5.87/oz · $0.20/ml) (was $104.00, -81%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
@@ -66,6 +66,7 @@
 - Giorgio Armani Code Cologne 4.2 oz.: $59.99 ($14.28/oz · $0.48/ml) (was $106.00, -43%) at HottPerfume: https://hottperfume.com/armani-code-cologne
 - Giorgio Armani Acqua Di Gio Cologne 3.4 oz.: $59.99 ($17.64/oz · $0.60/ml) (was $99.00, -39%) at HottPerfume: https://hottperfume.com/acqua-di-gio
 - Xerjoff Casamorati Mefisto Cologne 3.4 oz.: $206.27 ($60.67/oz · $2.05/ml) (was $305.00, -32%) at eCosmetics: https://www.ecosmetics.com/product/mefisto-eau-de-parfum-2/?attribute_pa_xerjoff_size=xerjoff_34oz
+- Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz.: $98.95 ($23.56/oz · $0.80/ml) (was $142.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz
 - Yves Saint Laurent Y Intense Cologne 3.3 oz.: $104.95 ($31.80/oz · $1.08/ml) (was $150.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/ysl-y-intense-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-3-3-oz
 - Giorgio Armani Acqua Di Gio Profondo Cologne 6.7 oz.: $128.95 ($19.25/oz · $0.65/ml) (was $185.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/acqua-di-gio-profondo-for-men/?attribute_pa_size=eau-de-parfum-spray-6-7-oz
 - Burberry Hero Cologne 3.4 oz.: $99.95 ($29.40/oz · $0.99/ml) (was $140.00, -29%) at Perfumania: https://www.perfumania.com/products/burberry-hero-cologne-eau-de-toilette-for-men?variant=40725795930245
@@ -91,7 +92,6 @@
 - Billie Eilish Eilish Perfume 3.4 oz.: $68.95 ($20.28/oz · $0.69/ml) (was $82.00, -16%) at Perfumania: https://www.perfumania.com/products/billie-eilish-perfume-eau-de-parfum-for-women?variant=40211488931973
 - Valentino Uomo Born In Roma Cologne 1.7 oz.: $91.95 ($54.09/oz · $1.83/ml) (was $110.00, -16%) at Perfumania: https://www.perfumania.com/products/valentino-uomo-born-in-roma-cologne-eau-de-toilette-for-men?variant=40908118196357
 - Dior Sauvage Elixir Cologne 2.0 oz.: $129.99 ($65.00/oz · $2.20/ml) (was $193.00, -33%) at HottPerfume: https://hottperfume.com/dior-sauvage-elixir
-- Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz.: $98.95 ($23.56/oz · $0.80/ml) (was $142.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz
 - Dior Eau Sauvage Cologne 3.4 oz.: $104.95 ($30.87/oz · $1.04/ml) (was $125.00, -16%) at FragranceShop: https://www.fragranceshop.com/product/eau-sauvage-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
 - Versace Eros Cologne 1.7 oz.: $52.95 ($31.15/oz · $1.05/ml) (was $62.00, -15%) at FragranceShop: https://www.fragranceshop.com/product/versace-eros-for-men/?attribute_pa_size=eau-de-toilette-spray-1-7-oz
 
@@ -182,6 +182,7 @@ https://scentdealsdaily.com/fragrance/hugo-boss-bottled-no-6-cologne/
 https://scentdealsdaily.com/fragrance/giorgio-armani-code-cologne/
 https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-cologne/
 https://scentdealsdaily.com/fragrance/xerjoff-casamorati-mefisto-cologne/
+https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
 https://scentdealsdaily.com/fragrance/yves-saint-laurent-y-intense-cologne/
 https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz/
 https://scentdealsdaily.com/fragrance/burberry-hero-cologne/
@@ -207,7 +208,6 @@ https://scentdealsdaily.com/fragrance/prada-luna-rossa-cologne/
 https://scentdealsdaily.com/fragrance/billie-eilish-eilish-perfume/
 https://scentdealsdaily.com/fragrance/valentino-uomo-born-in-roma-cologne/
 https://scentdealsdaily.com/fragrance/dior-sauvage-elixir-cologne/
-https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
 https://scentdealsdaily.com/fragrance/dior-eau-sauvage-cologne/
 https://scentdealsdaily.com/fragrance/versace-eros-cologne/
 https://scentdealsdaily.com/fragrance/abercrombie-fitch-fierce-cologne/
@@ -322,6 +322,17 @@ https://scentdealsdaily.com/vs/cool-water-vs-acqua-di-gio/
 https://scentdealsdaily.com/vs/light-blue-vs-clinique-happy/
 https://scentdealsdaily.com/vs/eros-vs-acqua-di-gio/
 https://scentdealsdaily.com/vs/le-male-le-parfum-vs-elixir/
+https://scentdealsdaily.com/vs/le-male-le-parfum-vs-ultra-male/
+https://scentdealsdaily.com/vs/1-million-lucky-vs-invictus/
+https://scentdealsdaily.com/vs/jazz-club-vs-afternoon-delight/
+https://scentdealsdaily.com/vs/la-vie-est-belle-vs-good-girl/
+https://scentdealsdaily.com/vs/good-girl-vs-libre/
+https://scentdealsdaily.com/vs/le-male-elixir-vs-ultra-male/
+https://scentdealsdaily.com/vs/most-wanted-parfum-vs-intense/
+https://scentdealsdaily.com/vs/black-opium-vs-libre/
+https://scentdealsdaily.com/vs/good-girl-vs-very-good-girl/
+https://scentdealsdaily.com/vs/1-million-vs-1-million-lucky/
+https://scentdealsdaily.com/vs/
 https://scentdealsdaily.com/gifts/
 https://scentdealsdaily.com/gifts/for-him/
 https://scentdealsdaily.com/gifts/for-her/
@@ -346,7 +357,6 @@ https://scentdealsdaily.com/gifts/le-male-christmas-gifts/
 https://scentdealsdaily.com/gifts/calvin-klein-christmas-fragrance-deals/
 https://scentdealsdaily.com/gifts/black-friday-calvin-klein-under-30/
 https://scentdealsdaily.com/gifts/christmas-gift-sets-for-her-under-50/
-https://scentdealsdaily.com/gifts/christmas-gift-sets-for-men-under-100/
 https://scentdealsdaily.com/gifts/christmas-cologne-gifts-under-50/
 https://scentdealsdaily.com/gifts/christmas-perfume-gifts-under-50/
 https://scentdealsdaily.com/gifts/perfume-gifts-for-her-under-25/
