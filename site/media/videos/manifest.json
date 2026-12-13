@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-12T04:22:28Z",
+  "updated": "2026-12-13T19:11:07Z",
   "videos": [
     {
       "file": "1-million-lucky-newformat.mp4",
@@ -11,6 +11,17 @@
       "checked": "2026-11-27T00:00:00Z",
       "rendered": null,
       "source": "legacy-on-screen"
+    },
+    {
+      "file": "azzaro-the-most-wanted-intense-cologne-newformat.mp4",
+      "path": "site/media/videos/azzaro-the-most-wanted-intense-cologne-newformat.mp4",
+      "sku": "FS190074",
+      "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
+      "store": "FragranceShop",
+      "price": 66.95,
+      "checked": "2026-12-13T02:52:23Z",
+      "rendered": "2026-12-13T19:07:42Z",
+      "source": "render"
     },
     {
       "file": "azzaro-the-most-wanted-parfum-cologne-3-4-oz-newformat.mp4",
@@ -39,11 +50,33 @@
       "path": "site/media/videos/dior-sauvage-elixir-cologne-newformat.mp4",
       "sku": "FS190134",
       "deal_id": "fs-dior-sauvage-elixir-edp-2",
+      "store": "HottPerfume",
+      "price": 129.99,
+      "checked": "2026-12-13T03:03:49Z",
+      "rendered": "2026-12-13T19:11:07Z",
+      "source": "render"
+    },
+    {
+      "file": "giorgio-armani-acqua-di-gio-cologne-newformat.mp4",
+      "path": "site/media/videos/giorgio-armani-acqua-di-gio-cologne-newformat.mp4",
+      "sku": "FS254",
+      "deal_id": "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
+      "store": "HottPerfume",
+      "price": 59.99,
+      "checked": "2026-12-13T03:03:49Z",
+      "rendered": "2026-12-13T19:11:07Z",
+      "source": "render"
+    },
+    {
+      "file": "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz-newformat.mp4",
+      "path": "site/media/videos/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz-newformat.mp4",
+      "sku": "FS190162",
+      "deal_id": "fs-armani-acqua-di-gio-profondo-edp-6-7",
       "store": "FragranceShop",
-      "price": 162.95,
-      "checked": "2026-12-01T00:00:00Z",
-      "rendered": null,
-      "source": "legacy-on-screen"
+      "price": 128.95,
+      "checked": "2026-12-13T02:52:23Z",
+      "rendered": "2026-12-13T19:07:42Z",
+      "source": "render"
     },
     {
       "file": "jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
@@ -65,6 +98,17 @@
       "price": 75.95,
       "checked": "2026-12-10T16:57:06Z",
       "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    },
+    {
+      "file": "lanc-me-la-vie-est-belle-perfume-3-4-oz-newformat.mp4",
+      "path": "site/media/videos/lanc-me-la-vie-est-belle-perfume-3-4-oz-newformat.mp4",
+      "sku": "FS36521",
+      "deal_id": "fs-lancome-la-vie-est-belle-edp-3-4",
+      "store": "FragranceShop",
+      "price": 93.95,
+      "checked": "2026-12-13T02:52:23Z",
+      "rendered": "2026-12-13T19:07:42Z",
       "source": "render"
     },
     {
@@ -90,6 +134,17 @@
       "source": "render"
     },
     {
+      "file": "paco-rabanne-one-million-cologne-newformat.mp4",
+      "path": "site/media/videos/paco-rabanne-one-million-cologne-newformat.mp4",
+      "sku": "FS23395",
+      "deal_id": "fs-paco-one-million-edt-6-7",
+      "store": "FragranceShop",
+      "price": 85.95,
+      "checked": "2026-12-13T02:52:23Z",
+      "rendered": "2026-12-13T19:11:07Z",
+      "source": "render"
+    },
+    {
       "file": "replica-jazz-club-newformat.mp4",
       "path": "site/media/videos/replica-jazz-club-newformat.mp4",
       "sku": "FS1609839",
@@ -98,6 +153,17 @@
       "price": 84.95,
       "checked": "2026-12-10T16:57:06Z",
       "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    },
+    {
+      "file": "yves-saint-laurent-black-opium-perfume-3-0-oz-newformat.mp4",
+      "path": "site/media/videos/yves-saint-laurent-black-opium-perfume-3-0-oz-newformat.mp4",
+      "sku": "FS42082",
+      "deal_id": "fs-ysl-black-opium-edp-3-0",
+      "store": "FragranceShop",
+      "price": 102.95,
+      "checked": "2026-12-13T02:52:23Z",
+      "rendered": "2026-12-13T19:07:42Z",
       "source": "render"
     }
   ]

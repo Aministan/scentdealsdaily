@@ -186,9 +186,9 @@ SPECS = [
         "line": "Eau de Parfum · 2.0 oz",
         "size_spoken": "two ounce",
         "knockout": False,
-        "legacy_price": 162.95,
-        "legacy_store": "FragranceShop",
-        "legacy_checked": "2026-12-01T00:00:00Z",
+        "legacy_price": 129.99,
+        "legacy_store": "HottPerfume",
+        "legacy_checked": "2026-12-13T03:03:49Z",
     },
     {
         "file": "azzaro-the-most-wanted-parfum-cologne-3-4-oz-newformat.mp4",
@@ -211,6 +211,72 @@ SPECS = [
         "line": "Parfum · 4.2 oz",
         "size_spoken": "four point two ounce",
         "knockout": True,
+    },
+    {
+        "file": "azzaro-the-most-wanted-intense-cologne-newformat.mp4",
+        "sku": "FS190074",
+        "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
+        "image": "site/media/products/azzaro-the-most-wanted-intense-cologne.jpg",
+        "title": "The Most Wanted Intense",
+        "spoken": "Azzaro The Most Wanted Intense",
+        "line": "Eau de Parfum · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz-newformat.mp4",
+        "sku": "FS190162",
+        "deal_id": "fs-armani-acqua-di-gio-profondo-edp-6-7",
+        "image": "site/media/products/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz.jpg",
+        "title": "Acqua di Gio Profondo",
+        "spoken": "Giorgio Armani Acqua di Gio Profondo",
+        "line": "Eau de Parfum · 6.7 oz",
+        "size_spoken": "six point seven ounce",
+        "knockout": True,
+    },
+    {
+        "file": "yves-saint-laurent-black-opium-perfume-3-0-oz-newformat.mp4",
+        "sku": "FS42082",
+        "deal_id": "fs-ysl-black-opium-edp-3-0",
+        "image": "site/media/products/yves-saint-laurent-black-opium-perfume-3-0-oz.jpg",
+        "title": "Black Opium",
+        "spoken": "Yves Saint Laurent Black Opium",
+        "line": "Eau de Parfum · 3.0 oz",
+        "size_spoken": "three ounce",
+        "knockout": True,
+    },
+    {
+        "file": "lanc-me-la-vie-est-belle-perfume-3-4-oz-newformat.mp4",
+        "sku": "FS36521",
+        "deal_id": "fs-lancome-la-vie-est-belle-edp-3-4",
+        "image": "site/media/products/lanc-me-la-vie-est-belle-perfume-3-4-oz.jpg",
+        "title": "La Vie Est Belle",
+        "spoken": "Lancome La Vie Est Belle",
+        "line": "Eau de Parfum · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "giorgio-armani-acqua-di-gio-cologne-newformat.mp4",
+        "sku": "FS254",
+        "deal_id": "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
+        "image": "site/media/products/giorgio-armani-acqua-di-gio-cologne.jpg",
+        "title": "Acqua di Gio",
+        "spoken": "Giorgio Armani Acqua di Gio",
+        "line": "Eau de Toilette · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": False,
+    },
+    {
+        "file": "paco-rabanne-one-million-cologne-newformat.mp4",
+        "sku": "FS23395",
+        "deal_id": "fs-paco-one-million-edt-6-7",
+        "image": "site/media/products/paco-rabanne-one-million-cologne.jpg",
+        "title": "1 Million",
+        "spoken": "Paco Rabanne One Million",
+        "line": "Eau de Toilette · 6.7 oz",
+        "size_spoken": "six point seven ounce",
+        "knockout": False,
     },
 ]
 
@@ -832,19 +898,36 @@ def render_product(product, work, out_dir=OUT_DIR):
     mid.save(mid_p)
     end.save(end_p)
     voice = os.path.join(work, stem + "-voice.wav")
-    speak(product["speech"] + " " + outro_for(product), voice)
-    voice_len = float(
-        subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", voice],
-            text=True,
-        ).strip()
-    )
-    voice_start = 0.45
-    product_span = max(12.0, voice_start + voice_len + 1.3)
-    first_offset = HOOK_HOLD - XFADE
-    combined = first_offset + product_span
-    offset2 = combined - XFADE
-    total = offset2 + END_HOLD
+    spoken = product["speech"] + " " + outro_for(product)
+    speak(spoken, voice)
+
+    def voice_seconds():
+        return float(
+            subprocess.check_output(
+                ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", voice],
+                text=True,
+            ).strip()
+        )
+
+    def timeline(voice_len):
+        voice_start = 0.45
+        product_span = max(12.0, voice_start + voice_len + 1.3)
+        first_offset = HOOK_HOLD - XFADE
+        combined = first_offset + product_span
+        offset2 = combined - XFADE
+        total = offset2 + END_HOLD
+        return voice_start, product_span, first_offset, offset2, total
+
+    voice_len = voice_seconds()
+    voice_start, product_span, first_offset, offset2, total = timeline(voice_len)
+    coupon = (product.get("coupon") or "").strip()
+    if total > 25 and coupon and product["speech"].rstrip().endswith(coupon):
+        # The card still names the code. The spoken line keeps the price so the
+        # short stays inside 15-25 seconds.
+        spoken = product["speech"][: -len(coupon)].strip() + " " + outro_for(product)
+        speak(spoken, voice)
+        voice_len = voice_seconds()
+        voice_start, product_span, first_offset, offset2, total = timeline(voice_len)
     if not 15 <= total <= 25:
         raise SystemExit(f"{product['file']}: duration {total:.2f}s is outside 15-25")
     bed = os.path.join(work, stem + "-bed.wav")

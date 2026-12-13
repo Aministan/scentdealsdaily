@@ -4042,7 +4042,10 @@ def seller_h1(d):
     P=f"${d['price']:.2f}"
     label=seller_label(d)
     sized=_sized(label, Z)
-    cands=[f"{sized}: {P}", f"{label}: {P}", label]
+    # Every candidate carries the buy-button price. fit() used to fall back to the
+    # bare name once a candidate passed 60 characters, so the h1 could omit the
+    # price the title and the Buy button still showed.
+    cands=[f"{sized}: {P}", f"{label}: {P}"]
     phrase=_SALE_PHRASE.get(d.get("id"))
     if phrase:
         cands=[f"{phrase} Deal: {P}", f"Buy {phrase} Deal: {P}"]+cands
@@ -4054,7 +4057,8 @@ def seller_h1(d):
     search=_SEARCH_H1.get(d.get("id"))
     if search:
         cands=[search.format(P=P)]+cands
-    return fit(cands)
+    priced=[c for c in cands if P in c]
+    return fit(priced or cands, 120)
 def seller_title_meta(d):
     """Price-led title and meta for a bottle that has sold, or its closest sibling."""
     label=seller_label(d)
@@ -4387,7 +4391,7 @@ def write_hottperfume_kept(spec, offer):
             f"{full} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
             f"{short} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
         ],160)
-    h1=" ".join(bit for bit in (full, Z) if bit)
+    h1=(" ".join(bit for bit in (full, Z) if bit) + f": {P}").strip()
     faqs=[
         (f"What does {short} cost?", f"The checked price is {P} for {Z or 'this size'} at HottPerfume. Checked {when}."),
         (f"Is {short} in stock?", "HottPerfume had this sealed bottle in stock when its product page was checked."),
@@ -4581,11 +4585,14 @@ for d in deals:
         when_row=checked_h(d.get("checked"))
         day=re.match(r"(.+?\d{4})", when_row)
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
-        head=(f"<h1>{e(full)} {e(sz(d['size']))}</h1><p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
+        head=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1><p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
           +seller_lead(d)+shopper_row+also_line(d))
     elif line or _deal_orders(d)>0:
         when_row=checked_h(d.get("checked"))
-        head=(f"<h1>{e(seller_h1(d) if line else full+' '+sz(d.get('size') or ''))}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
+        # Same figure as seller_lead's Buy button. A sold bottle outside a seller
+        # line used to print the name only, so the h1 did not show that price.
+        priced_h1=seller_h1(d) if line else f"{full} {sz(d.get('size') or '')}: ${d['price']:.2f}"
+        head=(f"<h1>{e(priced_h1)}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
           +seller_lead(d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
         was=d.get("was")
@@ -4598,7 +4605,7 @@ for d in deals:
         price_html=f"${price:.2f}" if price is not None else ""
         _low=recorded_low_html(d)
         _low_html=f" {_low}" if _low else ""
-        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
+        head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: {price_html}</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
           +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
@@ -13163,47 +13170,65 @@ def audit_tracked_product_links():
         print("winners: every bottle with 2 or more orders still has a price on its page")
 audit_tracked_product_links()
 def audit_title_prices():
-    """A bottle-page title price must be that page's current row.
+    """Title, meta, and h1 use the same price as that page's Buy button.
 
-    A missing or stale row has no price in the title. A title with no price does
-    not fail. Gift-set and dupe titles are priced by their own generators.
+    The button price is the row after the merchant rule. The h1 used to drop it:
+    seller headings fell back to a bare name past 60 characters, and a sold
+    bottle outside a seller line printed the name only. The title was still
+    formatted from that same row, so a heading could disagree with the button.
+    A missing or stale row has no price in the title or the h1. A comparison
+    store may appear later in the meta; the first price is the button price.
     """
     price_re=re.compile(r"\$([0-9]{1,4}(?:,[0-9]{3})*\.[0-9]{2})")
-    current=set()
-    for d in deals:
-        price=_price_of(d)
-        if price is None or not price_is_current(d.get("checked")):
-            continue
-        current.add(round(float(price), 2))
     bad=[]
-    seen=set()
+    seen=0
     for rel, d in FRAGRANCE_PAGES:
-        seen.add(rel)
         path=f"{OUT}/{rel}"
         if not os.path.isfile(path):
             continue
         text=open(path, encoding="utf-8").read()
         title_m=re.search(r"<title>(.*?)</title>", text, re.S)
-        if not title_m:
+        h1_m=re.search(r"<h1>(.*?)</h1>", text, re.S)
+        desc_m=re.search(r'<meta name="description" content="([^"]*)"', text)
+        if not title_m or not h1_m or not desc_m:
+            bad.append(f"{rel}: missing title, h1, or meta")
             continue
         title=html.unescape(title_m.group(1))
-        amounts=[round(float(raw.replace(",","")), 2) for raw in price_re.findall(title)]
+        h1=html.unescape(h1_m.group(1))
+        desc=html.unescape(desc_m.group(1))
+        title_amts=[round(float(raw.replace(",","")), 2) for raw in price_re.findall(title)]
+        h1_amts=[round(float(raw.replace(",","")), 2) for raw in price_re.findall(h1)]
+        desc_amts=[round(float(raw.replace(",","")), 2) for raw in price_re.findall(desc)]
         row_price=_price_of(d)
         fresh=price_is_current(d.get("checked")) and row_price is not None
         transient=d.get("price_kept")=="transient" and row_price is not None
         if not fresh and not transient:
-            if amounts:
-                bad.append(f"{rel}: title has a price but the row is missing or stale")
+            if title_amts or h1_amts:
+                bad.append(f"{rel}: title or h1 has a price but the row is missing or stale")
             continue
         expect=round(float(row_price), 2)
-        for amt in amounts:
-            if abs(amt-expect)>0.001:
-                bad.append(f"{rel}: title ${amt:.2f} is not this page's current row ${expect:.2f}")
+        seen+=1
+        if not title_amts or any(abs(amt-expect)>0.001 for amt in title_amts):
+            bad.append(f"{rel}: title {title_amts or title!r} is not the buy button ${expect:.2f}")
+        if not h1_amts or any(abs(amt-expect)>0.001 for amt in h1_amts):
+            bad.append(f"{rel}: h1 {h1!r} is not the buy button ${expect:.2f}")
+        if not desc_amts or abs(desc_amts[0]-expect)>0.001:
+            bad.append(f"{rel}: meta {desc_amts[:2]} does not lead with the buy button ${expect:.2f}")
+        if "<div class='lead-offer'>" in text:
+            lead=text.split("<div class='lead-offer'>",1)[1].split("</div>",1)[0]
+        else:
+            lead=text.split("<h1>",1)[-1][:900]
+        lead_amts=[round(float(raw.replace(",","")), 2) for raw in price_re.findall(lead)]
+        if not lead_amts or abs(lead_amts[0]-expect)>0.001:
+            bad.append(f"{rel}: lead price {lead_amts[:1]} is not the buy button ${expect:.2f}")
+        amount_m=re.search(r'property="product:price:amount" content="([0-9.]+)"', text)
+        if amount_m and abs(round(float(amount_m.group(1)), 2)-expect)>0.001:
+            bad.append(f"{rel}: product price meta {amount_m.group(1)} is not the buy button ${expect:.2f}")
     if bad:
         for line in bad[:25]:
             print("TITLE PRICE", line)
-        raise SystemExit(f"{len(bad)} title prices do not match the current row")
-    print(f"title prices: {len(seen)} fragrance titles match their current row")
+        raise SystemExit(f"{len(bad)} title, meta, or h1 prices do not match the buy button")
+    print(f"title prices: {seen} fragrance title, meta, and h1 prices match the buy button")
 audit_title_prices()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
