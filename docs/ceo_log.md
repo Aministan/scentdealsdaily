@@ -1,5 +1,34 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-13 (Sun) optimizer
+
+**Refresh status:** origin/main at the start of this pass was 68ad721b. data/deals.json is the 2026-12-13T02:52:23Z check. This pass did not edit prices in that file. A local build still rewrites the buy button when a second store is cheaper, then writes that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.
+
+**Muse result:** No deal merge. muse_deals.json is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same file as earlier this month. No verified 15% discount was merged. demand.json was not merged. No prices, ratings, reviews, scent notes, dates, or codes were invented.
+
+**Christmas shipping.** data/shipping.json quotes each linked store's own page, checked 2026-12-13. A buy-button line uses the earliest published order-by time that has not passed, and it is empty after that time or after December 25. A store with no published date gets no order-by line. A missing merchant or a missing bottle does not stop the build.
+- Perfumania, https://www.perfumania.com/pages/shipping-policy : banner "Holiday Shipping Deadline: Order by December 15 at 3 pm EST." The same page's table says standard ground is 4-8 business days at $6.95. https://www.perfumania.com/policies/shipping-policy says standard is 3-5 business days, free over $59 or $7.50 under $59. Both are quoted. This page does not choose between them.
+- FragranceNet, https://www.fragrancenet.com/help/shippinginfo : Express by December 20 at 12 p.m. EST, or Overnight by December 21 at 12 p.m. EST, for delivery by December 24. Express is not guaranteed. Overnight is. A direct request from this host returned HTTP 403. The same plain URL was read through a document fetch. No affiliate URL was requested.
+- HottPerfume, https://hottperfume.com/shipping-returns/ : standard December 19, priority December 21, express December 22 at 5 p.m. The page says it cannot guarantee arrival. The "most likely" lines are not recorded as deadlines.
+- FragranceShop, https://www.fragranceshop.com/shipping-information/ : no holiday order-by date. Standard delivery in the lower 48 states is 5-10 business days. A direct request returned HTTP 403. The same plain URL was read through a document fetch.
+- eCosmetics, https://www.ecosmetics.com/shipping/ : no holiday order-by date. Standard is 2-8 business days. Expedited is 2-4 business days.
+
+The page is /christmas-shipping-deadlines-2026/. Title "Christmas Shipping Deadlines 2026" (33). Meta is 136 characters. FAQPage and BreadcrumbList. It links the six bottles that have sold when they still have a current price: Le Male Le Parfum, La Vie Est Belle, Good Girl, Le Male Elixir, Afternoon Delight, and CK Free. The lead Buy line is "Christmas delivery: order by <date> (per <merchant> shipping page, checked Dec 13, 2026)." Good Girl's button is HottPerfume, so that page says order by December 19 for standard shipping. Le Male Elixir, Le Male Le Parfum, and La Vie Est Belle lead with FragranceShop, which published no order-by date, so those lead buttons do not get a date. /christmas-shipping-deadlines-2026/ and /coupons/ are in the footer.
+
+**Titles.** A bottle page title price is the current row after the merchant rule. Acqua di Gio eau de toilette 3.4 oz is $59.99 at HottPerfume and $66.95 at FragranceShop. HottPerfume is lower, so the title is "Buy Giorgio Armani Acqua Di Gio 3.4 oz: $59.99" and the meta also names the FragranceShop price. A missing or stale row has no price in the title. The build fails if a fragrance title price is not that page's current row. A comparison price older than 72 hours cannot take the buy button. Casamorati Mefisto stays $229.99 at Perfumania, checked Dec 13. The eCosmetics $206.27 row was checked Dec 10 and is not shown.
+
+**Coupons.** data/coupons.json has one code: HottPerfume SCENTDEALS, extra 10% off orders of $50 or more, sent via Awin on Dec 12, 2026, last verified that day, no expiry was included. /coupons/ lists it and does not subtract it from a bottle price. An expired row is left off. If none are current, the page stays up and is noindex.
+
+**Thin guide.** /gifts/christmas-gift-sets-for-her-under-50/ has 3 women's sets under $50 today. The guide asks for 4. The URL stays, noindex,follow, and it is left out of the sitemap.
+
+**Missing SKU.** A second build with Le Male Elixir removed from data/deals.json exited 0. The shipping page omitted that bottle and kept the other links. The coupons page stayed. The file was restored and the full build was run again.
+
+**Checks:** local build exited 0. Sitemap and llms.txt include the shipping page and /coupons/. The feed includes both. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. Canonicals are https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** the deploy workflow runs scripts/indexnow.py after the build, against the sitemap. This pass pings the new URLs after those pages return 200.
+
+**Deploy:** this push goes straight to main and triggers deploy (build + IndexNow + Pages). Live 200s are checked after that run.
+
 ## 2026-12-12 (Sat) — RM-16 comparison template v2
 
 **Refresh status:** origin/main at the start of this pass was c3d2b253 "daily refresh". data/deals.json is stamped 2026-12-12T04:10:44Z. This pass did not edit prices and did not edit data/deals.json. A local build rewrites the buy button when a second store is cheaper, then writes that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.

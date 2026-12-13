@@ -785,6 +785,7 @@ def _write_family(ns, family, sets):
         f"<p class='lead-name'><b>{ns['e'](ns['fullname'](lead))}</b> · {ns['e'](ns['sz'](lead.get('size') or ''))}</p>"
         f"<p class='lead-price'><span class='price'>{lead_price}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span></p>"
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
+        + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
         "<h2>Choose a bottle</h2>"
         "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Official notes</th></tr></thead><tbody>"
@@ -1464,6 +1465,7 @@ def _write_winner_hub(ns, hub, sets):
         + (ns["unit_bits"](lead) if callable(ns.get("unit_bits")) else "")
         + "</p>"
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
+        + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
         f"<h2>{ns['e'](table_h)}</h2>"
         "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>$/oz</th><th>Official notes</th></tr></thead><tbody>"

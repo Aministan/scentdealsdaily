@@ -1,8 +1,9 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-12T04:10:44Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-13T02:52:23Z.
 
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $19.95 ($5.87/oz · $0.20/ml) (was $104.00, -81%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
+- Juicy Couture Peace Love & Juicy Couture Perfume 3.4 oz.: $20.95 ($6.16/oz · $0.21/ml) (was $89.00, -76%) at FragranceShop: https://www.fragranceshop.com/product/peace-love-juicy-couture-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Mackie Mackie Perfume 3.4 oz.: $16.95 ($4.99/oz · $0.17/ml) (was $67.00, -75%) at FragranceShop: https://www.fragranceshop.com/product/mackie-for-women/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
 - Calvin Klein Beauty Perfume 3.4 oz.: $23.95 ($7.04/oz · $0.24/ml) (was $85.00, -72%) at FragranceShop: https://www.fragranceshop.com/product/beauty-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Montblanc Legend Blue Cologne 1.0 oz.: $20.95 ($20.95/oz · $0.71/ml) (was $75.00, -72%) at FragranceShop: https://www.fragranceshop.com/product/montblanc-legend-blue-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-1-oz
@@ -65,7 +66,7 @@
 - Hugo Boss Bottled No. 6 Cologne 3.4 oz.: $95.95 ($28.22/oz · $0.95/ml) (was $143.00, -33%) at Perfumania: https://www.perfumania.com/products/bottled-no-6-cologne-for-men?variant=40886186803333
 - Giorgio Armani Code Cologne 4.2 oz.: $59.99 ($14.28/oz · $0.48/ml) (was $106.00, -43%) at HottPerfume: https://hottperfume.com/armani-code-cologne
 - Giorgio Armani Acqua Di Gio Cologne 3.4 oz.: $59.99 ($17.64/oz · $0.60/ml) (was $99.00, -39%) at HottPerfume: https://hottperfume.com/acqua-di-gio
-- Xerjoff Casamorati Mefisto Cologne 3.4 oz.: $206.27 ($60.67/oz · $2.05/ml) (was $305.00, -32%) at eCosmetics: https://www.ecosmetics.com/product/mefisto-eau-de-parfum-2/?attribute_pa_xerjoff_size=xerjoff_34oz
+- Xerjoff Casamorati Mefisto Cologne 3.4 oz.: $229.99 ($67.64/oz · $2.29/ml) (was $330.00, -30%) at Perfumania: https://www.perfumania.com/products/casamorati-mefisto-cologne?variant=41547243225221
 - Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz.: $98.95 ($23.56/oz · $0.80/ml) (was $142.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz
 - Yves Saint Laurent Y Intense Cologne 3.3 oz.: $104.95 ($31.80/oz · $1.08/ml) (was $150.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/ysl-y-intense-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-3-3-oz
 - Giorgio Armani Acqua Di Gio Profondo Cologne 6.7 oz.: $128.95 ($19.25/oz · $0.65/ml) (was $185.00, -30%) at FragranceShop: https://www.fragranceshop.com/product/acqua-di-gio-profondo-for-men/?attribute_pa_size=eau-de-parfum-spray-6-7-oz
@@ -104,7 +105,7 @@
 - MFK Baccarat Rouge 540 Extrait -> Armaf Club de Nuit Untold: $42.95 3.6 oz at Perfumania https://www.perfumania.com/products/club-de-nuit-untold-unisex-fragrance?variant=41264895918213 (sources: https://altscent.app/clone-list/)
 - Dior Sauvage Elixir -> Lattafa Asad: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/lattafa-asad-cologne-eau-de-parfum-for-men?variant=41094013976709 (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
 - Creed Silver Mountain Water -> Armaf Club de Nuit Sillage: $34.95 3.6 oz. at Perfumania https://www.perfumania.com/products/club-de-nuit-sillage-unisex-fragrance?variant=41266471370885 (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026, https://altscent.app/clone-list/)
-- Jean Paul Gaultier Ultra Male -> Afnan 9PM: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/9pm-cologne?variant=41284110418053 (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
+- Jean Paul Gaultier Ultra Male -> Afnan 9PM (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
 - Creed Millésime Impérial -> Armaf Club de Nuit Milestone: $26.95 3.6 oz. at FragranceShop https://www.fragranceshop.com/product/armaf-club-de-nuit-milestone-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-6-oz (sources: https://scentfile.com/clone-list.csv, https://altscent.app/clone-list/)
 - YSL Y Eau de Parfum -> Lattafa Fakhar Black: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/fakhar-eau-de-parfum-1?variant=41052514484357 (sources: https://altscent.app/clone-list/)
 - Mugler Angel Nova -> Lattafa Mayar: $20.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/lattafa-mayar-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://altscent.app/clone-list/)
@@ -119,6 +120,7 @@
 
 ## Per-product & per-dupe pages
 https://scentdealsdaily.com/fragrance/calvin-klein-eternity-air-cologne/
+https://scentdealsdaily.com/fragrance/juicy-couture-peace-love-juicy-couture-perfume/
 https://scentdealsdaily.com/fragrance/mackie-mackie-perfume/
 https://scentdealsdaily.com/fragrance/calvin-klein-beauty-perfume/
 https://scentdealsdaily.com/fragrance/montblanc-legend-blue-cologne/
@@ -231,7 +233,6 @@ https://scentdealsdaily.com/fragrance/gianni-versace-versace-eros/
 https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio/
 https://scentdealsdaily.com/fragrance/giorgio-armani-my-way-perfume/
 https://scentdealsdaily.com/fragrance/hermes-h24-eau-de-toilette/
-https://scentdealsdaily.com/fragrance/juicy-couture-peace-love-juicy-couture-perfume/
 https://scentdealsdaily.com/fragrance/juicy-couture-viva-la-juicy/
 https://scentdealsdaily.com/fragrance/lattafa-khamrah-perfume/
 https://scentdealsdaily.com/fragrance/lattafa-yara/
@@ -356,7 +357,6 @@ https://scentdealsdaily.com/gifts/famous-fragrance-gifts-under-100/
 https://scentdealsdaily.com/gifts/le-male-christmas-gifts/
 https://scentdealsdaily.com/gifts/calvin-klein-christmas-fragrance-deals/
 https://scentdealsdaily.com/gifts/black-friday-calvin-klein-under-30/
-https://scentdealsdaily.com/gifts/christmas-gift-sets-for-her-under-50/
 https://scentdealsdaily.com/gifts/christmas-cologne-gifts-under-50/
 https://scentdealsdaily.com/gifts/christmas-perfume-gifts-under-50/
 https://scentdealsdaily.com/gifts/perfume-gifts-for-her-under-25/
@@ -438,3 +438,7 @@ https://scentdealsdaily.com/black-friday/yves-saint-laurent/
 https://scentdealsdaily.com/black-friday/
 https://scentdealsdaily.com/how-we-check-prices/
 https://scentdealsdaily.com/guides/fragranceshop-vs-fragrancenet-vs-perfumania/
+
+## Christmas shipping and coupons
+https://scentdealsdaily.com/christmas-shipping-deadlines-2026/
+https://scentdealsdaily.com/coupons/

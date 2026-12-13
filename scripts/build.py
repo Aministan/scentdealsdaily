@@ -51,8 +51,10 @@ def _load_gift_noindex():
         raise SystemExit("data/noindex_gifts.json needs a slugs list of page slugs")
     return frozenset(slugs)
 GIFT_NOINDEX=_load_gift_noindex()
+# Guides that fall under their minimum stay on disk as noindex,follow.
+_THIN_GIFT_NOINDEX=set()
 def gift_noindex(slug):
-    return bool(slug) and slug in GIFT_NOINDEX
+    return bool(slug) and (slug in GIFT_NOINDEX or slug in _THIN_GIFT_NOINDEX)
 # Related-link rail on each /gifts/ page. Indexed, proven, or Search Console pages only.
 GIFT_RELATED_RAIL=(
     "christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100",
@@ -915,7 +917,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <main>{disc}{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
-<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
+<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
@@ -937,6 +939,7 @@ _COMPARE_HUBS=(
 )
 def feed_kind(path):
     if path.startswith("fragrance/"): return "deal"
+    if path.startswith("christmas-shipping-deadlines-2026") or path.startswith("coupons/"): return "compare"
     if path.startswith(_COMPARE_HUBS): return "compare"
     if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
     if path.startswith("dupes/") and path!="dupes/index.html": return "hub"
@@ -1187,6 +1190,19 @@ ecosmetics.attach(deals)
 import hottperfume
 _HP_MAIN_BEFORE=sum(1 for _d in deals if isinstance(_d, dict) and _d.get("retailer")=="HottPerfume")
 hottperfume.attach(deals)
+def _offer_is_current(node, fallback):
+    """A comparison price older than 72 hours must not replace a current one."""
+    if not isinstance(node, dict):
+        return False
+    return price_is_current(node.get("checked") or fallback)
+for _d in deals:
+    if not isinstance(_d, dict):
+        continue
+    _comps=_d.get("comps")
+    if isinstance(_comps, list):
+        _d["comps"]=[_c for _c in _comps if _offer_is_current(_c, _d.get("checked"))]
+    if isinstance(_d.get("also"), dict) and not _offer_is_current(_d.get("also"), _d.get("checked")):
+        _d.pop("also", None)
 _merchant_moves=merchants.apply_rows(deals)+merchants.apply_rows(D.get("dupes") or [])
 ecosmetics.finish(deals)
 with open(f"{ROOT}/data/deals.json","w", encoding="utf-8") as _deal_file:
@@ -1412,12 +1428,30 @@ for _alias in GIFT_ALIASES:
         raise SystemExit(f"gift alias {_aslug}: canonical_slug {_target} is not a gift guide")
     if _aslug in _live_slugs:
         raise SystemExit(f"gift alias {_aslug} is also a live guide")
+def _published_gift_slugs():
+    """Gift URLs already in git. A thin day noindexes those instead of deleting them."""
+    try:
+        import subprocess
+        out=subprocess.check_output(["git","ls-files","site/gifts"], cwd=ROOT, text=True)
+    except Exception:
+        return set()
+    slugs=set()
+    for line in out.splitlines():
+        parts=line.strip().split("/")
+        if len(parts)>=4 and parts[0]=="site" and parts[1]=="gifts" and parts[-1]=="index.html":
+            slugs.add(parts[2])
+    return slugs
+_PUBLISHED_GIFTS=_published_gift_slugs()
 _kept_guides=[]
 for _g in GIFT_GUIDES:
     _need=_g.get("min_bottles")
     if isinstance(_need, int) and not isinstance(_need, bool) and len(_g.get("picks") or [])<_need:
-        print(f"SKIP gift page /gifts/{_g['slug']}/: only {len(_g.get('picks') or [])} bottles, need {_need}. Page was not generated.")
-        continue
+        if _g.get("slug") in _PUBLISHED_GIFTS:
+            print(f"gift page /gifts/{_g['slug']}/: only {len(_g.get('picks') or [])} bottles, need {_need}. Page stays up, noindex.")
+            _THIN_GIFT_NOINDEX.add(_g["slug"])
+        else:
+            print(f"SKIP gift page /gifts/{_g['slug']}/: only {len(_g.get('picks') or [])} bottles, need {_need}. Page was not generated.")
+            continue
     _kept_guides.append(_g)
 GIFT_GUIDES=_kept_guides
 # Relative paths of gift URLs that stay up but canonicalize to another guide.
@@ -1543,15 +1577,20 @@ _SOLD_BEST={
     "fs-mm-afternoon-delight-edt-3-4": "afternoon-delight-deal",
     "calvin-klein-free-mens-eau-de-toilette-spray": "ck-free-deal",
 }
-def _perfumania_holiday_deadline():
-    """Only the date Perfumania's own shipping policy page stated on Dec 12, 2026.
+def christmas_delivery_line(retailer):
+    """Order-by line for the lead store. Empty when that store published no open date.
 
-    FragranceNet and FragranceShop answered a block page that day, so this line
-    does not quote a cutoff for them. Outside the Christmas window it is empty.
+    A missing merchant, a missing shipping file, or a date that has passed
+    returns nothing. The line is not shown outside the Christmas title window,
+    and shipping.py also hides it after December 25.
     """
-    if not holiday_gift_on(): return ""
-    return ("<p class='meta'>Last day Perfumania states for its holiday shipping deadline: order by December 15 at 3 pm EST. "
-            "<a href='https://www.perfumania.com/pages/shipping-policy' rel='noopener'>Perfumania shipping policy</a>, read Dec 12, 2026.</p>")
+    try:
+        if not holiday_gift_on():
+            return ""
+        import shipping
+        return shipping.line_html(retailer) or ""
+    except Exception:
+        return ""
 def lead_offer(rows, week_row=None, prefer=None, gift=False):
     """Checked price and one Buy button before the rest of the page.
 
@@ -1588,11 +1627,11 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False):
     thumb=bottle_thumb(d, True)
     low=recorded_low_html(d)
     low_html=f" {low}" if low else ""
-    cutoff=_perfumania_holiday_deadline() if gift and d.get("retailer")=="Perfumania" else ""
+    deliver=christmas_delivery_line(d.get("retailer"))
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{low_html}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
-            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}{cutoff}</div>")
+            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}{deliver}</div>")
 def fs_row(d):
     """FragranceShop price for this bottle. The buy button may already be another store."""
     if not isinstance(d, dict) or d.get("in_stock") is False:
@@ -2146,10 +2185,14 @@ def _best_price_buy(rows):
     label="Buy at "+e(offer["retailer"])
     return ext_a(offer["url"], label, cls="btn", style="max-width:340px", placement="cta", product=frag_slug(d))
 def holiday_ship_note():
-    """FragranceNet's own shipping page, read Dec 10, 2026. No other store's cutoff is stated."""
-    return ("<p class='meta'>FragranceNet's <a href='https://www.fragrancenet.com/help/shippinginfo' rel='noopener'>shipping page</a> "
-            "says to order standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. "
-            "That date is FragranceNet's. Read Dec 10, 2026.</p>")
+    """FragranceNet's own shipping page. Empty once those published dates have passed."""
+    try:
+        if not holiday_gift_on():
+            return ""
+        import shipping
+        return shipping.line_html("FragranceNet") or ""
+    except Exception:
+        return ""
 def selling_now_html():
     """Homepage module. Prices and store names come from the current price check."""
     rows=selling_now_rows()
@@ -2336,10 +2379,11 @@ def shopper_lead():
         stamp=f"Proven pick · Price checked {e(upd_h)}"
     cm=" <span class='meta'>Cyber Monday is November 30</span>" if d.get("id") in _SOLD_DEAL_IDS and cm_hook_on() else ""
     thumb=bottle_thumb(d, True)
+    deliver=christmas_delivery_line(d.get("retailer"))
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
-            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
+            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}{deliver}</div>")
 _PROVEN_GRID=(
     "le male le parfum",
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
@@ -4070,6 +4114,7 @@ def seller_lead(d):
     if d.get("id") in PROVEN_IDS and cm_hook_on():
         week += " <span class='meta'>Cyber Monday is November 30</span>"
     thumb=bottle_thumb(d, True)
+    deliver=christmas_delivery_line(d.get("retailer"))
     was=d.get("was")
     was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
     off=d.get("pct_off")
@@ -4083,7 +4128,7 @@ def seller_lead(d):
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>{price_html}</span>{week}{was_html}{off_html}{chip}{low_html} <span class='meta'>at {e(d.get('retailer') or '')}</span>{unit_bits(d, note=True)}</p>"
-            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}</div>")
+            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d))}{ship}{deliver}</div>")
 def seller_family_links(d):
     """Internal links to the other bottles in this line. Prices come from deals.json."""
     line=seller_line(d)
@@ -4316,6 +4361,7 @@ def write_hottperfume_kept(spec, offer):
           f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
+          +christmas_delivery_line("HottPerfume")
           +(out_of_stock_note(spec.get("url"))+check_today_link(spec.get("url")) if is_fragranceshop(spec.get("url")) else "")
           +also_popular(row)
           +photo_html
@@ -4510,7 +4556,7 @@ for d in deals:
         _low=recorded_low_html(d)
         _low_html=f" {_low}" if _low else ""
         head=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}: cheapest price today</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
-          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+also_line(d)+also_popular(d))
+          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
       +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'><img src='{e(hosted_photo(d) or PLACEHOLDER_SRC)}' alt='{e(full)}' width=220 height=220 fetchpriority=high decoding=async style='object-fit:contain'><div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
@@ -5331,8 +5377,13 @@ def write_gift_pin(slug, title):
 def gift_blob(d):
     return " ".join(str(d.get(k) or "") for k in ("name","brand","type","size","retailer","url")).lower()
 def gift_ok(d):
-    """A checked bottle we can recommend. Testers, decants, and Amazon stay out."""
+    """A checked bottle we can recommend. Testers, decants, and Amazon stay out.
+
+    A row older than 72 hours is not a current price. Leaving it in a card list
+    while ItemList skips it fails the build, so the card is omitted too.
+    """
     if d.get("in_stock") is False: return False
+    if not price_is_current(d.get("checked")): return False
     if isinstance(d.get("price"), bool) or not isinstance(d.get("price"), (int, float)): return False
     if not d.get("url") or not d.get("retailer"): return False
     blob=gift_blob(d)
@@ -8719,8 +8770,8 @@ def write_merchant_guide():
     """RM-11. Shipping, returns, and authenticity quoted from the stores' own pages.
 
     The cheapest-store counts are computed from this price check. A bottle that
-    leaves the check leaves the count. No code or rating is added. The only
-    order-by dates are the ones FragranceNet prints on its own shipping page.
+    leaves the check leaves the count. No code or rating is added. Holiday
+    order-by lines are the ones each store printed on its own page on Dec 13, 2026.
     """
     use_sid("about", "stores")
     checked="Dec 7, 2026"
@@ -8769,9 +8820,9 @@ def write_merchant_guide():
         ("Which store is cheapest in this price check?",
          f"This check has {tracked} tracked bottles. FragranceShop is the only lowest price on {len(wins['FragranceShop'])}, Perfumania on {len(wins['Perfumania'])}, FragranceNet on {len(wins['FragranceNet'])}, eCosmetics on {len(wins['eCosmetics'])}, and HottPerfume on {len(wins['HottPerfume'])}. {ties} bottles are tied at the lowest price and are not counted for one store. A bottle that leaves the check leaves this count."),
         ("Do these pages promise delivery by December 25?",
-         "No. FragranceNet's shipping page, read Dec 10, 2026, recommends ordering standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. It does not promise December 25. FragranceShop's shipping page and Perfumania's shipping policy, also read Dec 10, 2026, do not list a Christmas order-by date."),
+         "No. This page does not promise December 25. FragranceNet's shipping page, read Dec 13, 2026, says to order Express by December 20 at 12 p.m. EST, or Overnight by December 21 at 12 p.m. EST, for delivery by December 24. Express is not guaranteed. Overnight is. Perfumania's shipping policy page shows a banner: Holiday Shipping Deadline: Order by December 15 at 3 pm EST. HottPerfume's shipping page lists standard shipping through December 19 and says it cannot guarantee arrival. FragranceShop and eCosmetics do not publish a holiday order-by date. The Christmas shipping deadlines page quotes each of those pages."),
         ("Where do the policy sentences come from?",
-         f"Each shipping, returns, and authenticity sentence is quoted from the store page linked beside it. Those pages were checked {checked}. The holiday order-by lines were read Dec 10, 2026. This page does not add a rating."
+         f"Each shipping, returns, and authenticity sentence is quoted from the store page linked beside it. Those pages were checked {checked}. The holiday order-by lines were read Dec 13, 2026. This page does not add a rating."
          + (" The HottPerfume reader code is HottPerfume's own offer and is not one of those policy quotes." if _hott_coupon() else " This page does not add a coupon code.")),
     ]
     hp_offer=""
@@ -8781,7 +8832,7 @@ def write_merchant_guide():
                   "and it does not say the code combines with another promotion.</p>"+_hott_note_html())
     body=(
         "<h1>FragranceShop, FragranceNet, and Perfumania</h1>"
-        f"<p class='sub'>Policy pages checked {checked}. Holiday order-by lines read Dec 10, 2026. The bottle counts use the price check from {e(when)}. "
+        f"<p class='sub'>Policy pages checked {checked}. Holiday order-by lines read Dec 13, 2026. The bottle counts use the price check from {e(when)}. "
         + ("The HottPerfume reader code is in the HottPerfume section. Bottle prices are before that code. This page does not add a rating." if _hott_coupon() else "This page does not add a coupon code or a rating.")
         + "</p>"
         + "<div class='box'><h2 style='margin-top:0'>Which store is cheapest here</h2>"
@@ -8800,10 +8851,11 @@ def write_merchant_guide():
         +"<div class='box'><h2 style='margin-top:0'>Shipping</h2>"
         +"<p>FragranceShop's shipping page says standard shipping in the lower 48 states costs $7.95, and is free for U.S. orders over $50, with delivery in 5-10 business days excluding weekends and holidays. "
         +"<a href='https://www.fragranceshop.com/shipping-information/' rel='noopener'>FragranceShop shipping</a>.</p>"
-        +"<p>FragranceNet's shipping page lists standard shipping as free on orders of $59 or more and $8.95 under $59. The same row prints a transit time of 7-14 business days and an estimated total time of 3-8 business days. "
-        +"The same page says to order standard ground by December 17 at 12 p.m. EST, or overnight by December 21 at 12 p.m. EST, for delivery by December 24. "
+        +"<p>FragranceNet's shipping page, read Dec 13, 2026, lists Holiday Express shipping (transit 1-3 business days, free on orders of $59 or more and $8.95 under $59), No-Rush shipping (transit 2-7 business days, free on orders of $59 or more and $5.95 under $59), and 1-Business Day shipping (same day if ordered by 12 p.m. ET, starting at $17.95). "
+        +"For delivery by December 24 it says to order Express by December 20 at 12 p.m. EST, or Overnight by December 21 at 12 p.m. EST. Express is not a guaranteed service. Overnight is. "
         +"<a href='https://www.fragrancenet.com/help/shippinginfo' rel='noopener'>FragranceNet shipping</a>.</p>"
-        +"<p>FragranceShop's shipping page and Perfumania's shipping policy do not list a Christmas order-by date. Read Dec 10, 2026.</p>"
+        +"<p>FragranceShop's shipping page, read Dec 13, 2026, does not list a Christmas order-by date. Perfumania's shipping policy page shows this banner: Holiday Shipping Deadline: Order by December 15 at 3 pm EST. "
+        +"<a href='"+PREFIX+"/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a> quotes each store's page, including HottPerfume and eCosmetics.</p>"
         +"<p>Perfumania publishes two shipping pages, and they do not list the same standard rate. The shipping-and-returns page says standard shipping to the 48 states is free over $59 or $7.50 under $59, in 3-5 business days. The shipping-policy page says standard ground shipping is $6.95 in 4-8 business days. This guide does not choose between those two pages. "
         +"<a href='https://www.perfumania.com/pages/shipping-and-returns' rel='noopener'>Perfumania shipping and returns</a>. "
         +"<a href='https://www.perfumania.com/pages/shipping-policy' rel='noopener'>Perfumania shipping policy</a>.</p></div>"
@@ -8963,6 +9015,194 @@ def assert_404_unlisted():
     if n!=len(PAGES):
         raise SystemExit(f"sitemap has {n} urls, page index has {len(PAGES)}")
     print(f"404.html excluded from sitemap ({n} urls), llms.txt, feed.xml, and IndexNow")
+def _ship_checked_label(raw):
+    text=str(raw or "").strip()
+    if len(text)>=10:
+        try:
+            day=datetime.date.fromisoformat(text[:10])
+        except ValueError:
+            return text
+        return f"{day:%b} {day.day}, {day.year}"
+    return text
+def write_christmas_shipping():
+    """One page of quoted shipping deadlines. A missing store or bottle is left out."""
+    try:
+        import shipping
+        doc=shipping.load()
+    except Exception as exc:
+        print(f"christmas shipping: {exc}")
+        doc={"merchants":[]}
+    rows=[r for r in (doc.get("merchants") or []) if isinstance(r, dict) and r.get("merchant")]
+    checked=_ship_checked_label(doc.get("checked") or "2026-12-13")
+    sections=[]
+    dated=[]
+    undated=[]
+    for row in rows:
+        name=str(row.get("merchant") or "").strip()
+        source=str(row.get("source") or "").strip()
+        source_html=""
+        if source.startswith("https://") and not links.is_tracking_url(source) and not links.is_internal_redirect(source):
+            source_html=f"<a href='{e(source)}' rel='noopener'>{e(name)} shipping page</a>"
+        bits=[f"<h2>{e(name)}</h2>"]
+        note=str(row.get("holiday_note") or "").strip()
+        if note:
+            bits.append(f"<p>{e(note)}</p>")
+        deadlines=[item for item in (row.get("deadlines") or []) if isinstance(item, dict) and str(item.get("quote") or "").strip()]
+        transit=[item for item in (row.get("transit") or []) if isinstance(item, dict) and str(item.get("time") or "").strip()]
+        if deadlines:
+            dated.append(name)
+            body_rows=[]
+            for item in deadlines:
+                method=str(item.get("method") or "").strip()
+                quote=str(item.get("quote") or "").strip()
+                passed=""
+                try:
+                    import shipping as _shipping
+                    if not _shipping.deadline_open(item, doc=doc):
+                        passed=" That order-by time has passed."
+                except Exception:
+                    passed=""
+                body_rows.append(f"<tr><td>{e(method)}</td><td>{e(quote)}{e(passed)}</td></tr>")
+            bits.append("<table><thead><tr><th>Method</th><th>What that page says</th></tr></thead><tbody>"+"".join(body_rows)+"</tbody></table>")
+        else:
+            undated.append(name)
+            bits.append("<p>This page does not state a holiday order-by date.</p>")
+        if transit:
+            trows=[]
+            for item in transit:
+                detail=str(item.get("detail") or "").strip()
+                trows.append(f"<tr><td>{e(item.get('method') or '')}</td><td>{e(item.get('time') or '')}</td><td>{e(detail)}</td></tr>")
+            bits.append("<table><thead><tr><th>Method</th><th>Transit time</th><th>What that page says</th></tr></thead><tbody>"+"".join(trows)+"</tbody></table>")
+        if source_html:
+            bits.append(f"<p class='meta'>Source: {source_html}. Checked {e(_ship_checked_label(row.get('checked') or doc.get('checked')))}.</p>")
+        sections.append("".join(bits))
+    by_id={d.get("id"): d for d in deals if isinstance(d, dict)}
+    bottle_ids=(
+        "fs-jpg-le-male-le-parfum-4-2",
+        "fs-lancome-la-vie-est-belle-edp-3-4",
+        "fs-ch-good-girl-edp-2-7",
+        "fs-jpg-le-male-elixir-parfum-4-2",
+        "fs-mm-afternoon-delight-edt-3-4",
+        "calvin-klein-free-mens-eau-de-toilette-spray",
+    )
+    links_html=[]
+    for deal_id in bottle_ids:
+        d=by_id.get(deal_id)
+        if not isinstance(d, dict) or d.get("in_stock") is False:
+            continue
+        if not price_is_current(d.get("checked")) or _price_of(d) is None:
+            continue
+        if not d.get("brand") or not d.get("name"):
+            continue
+        href=f"{PREFIX}/fragrance/{frag_slug(d)}/"
+        rel=f"fragrance/{frag_slug(d)}/index.html"
+        if not os.path.isfile(f"{OUT}/{rel}"):
+            continue
+        links_html.append(f"<a href='{href}'>{e(fullname(d))}</a>")
+    bottles=("<p>These bottles have a checked price today: "+" · ".join(links_html)+".</p>") if links_html else ""
+    dated_bit=", ".join(dated) if dated else "none of these stores"
+    undated_bit=", ".join(undated) if undated else "none"
+    faqs=[
+        ("Which stores published a Christmas order-by date?",
+         f"On the {checked} read, a holiday order-by date was on the page for {dated_bit}. No holiday order-by date was on the page for {undated_bit}. A store that is not in this list was not given a date."),
+        ("Does an order-by date mean the bottle arrives on December 25?",
+         "No. The date is the one that store published for its own shipping method. HottPerfume says it cannot guarantee arrival. FragranceNet says Express is not a guaranteed service and Overnight is. This page does not turn a transit time into an order-by date."),
+        ("What if the store did not publish a date?",
+         "The table shows the transit time that store published. If the page did not state a transit time either, that store's row says so and this page does not add one."),
+    ]
+    title=fit(["Christmas Shipping Deadlines 2026", "Christmas Delivery Deadlines 2026"])
+    desc=fit([
+        f"Order-by dates and transit times quoted from FragranceShop, FragranceNet, Perfumania, eCosmetics, and HottPerfume. Checked {checked}.",
+        f"Christmas shipping deadlines quoted from each store's own page. Checked {checked}. No date was added.",
+    ], 160)
+    indexed=bool(rows)
+    if indexed:
+        if len(title)>60:
+            raise SystemExit(f"shipping page title is {len(title)} chars ({title})")
+        if not (70<=len(desc)<=160):
+            raise SystemExit(f"shipping page meta is {len(desc)} chars ({desc})")
+    body=(f"<h1>Christmas shipping deadlines 2026</h1>"
+          f"<p class='sub'>Each line is quoted from that store's own shipping page. Checked {e(checked)}. This page does not invent a date.</p>"
+          +"".join(sections)
+          +bottles
+          +f"<p><a href='{PREFIX}/coupons/'>Coupon codes</a> lists only codes this site was sent. "
+          +f"<a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>Store comparison</a> quotes shipping, returns, and authenticity.</p>"
+          +faqhtml(faqs))
+    page("christmas-shipping-deadlines-2026/index.html", title, desc, body,
+         [faqld(faqs)], index=indexed, feed=indexed, robots=None if indexed else "noindex,follow")
+    print(f"christmas shipping: {len(rows)} stores, {len(links_html)} bottle links, indexed={indexed}")
+def write_coupons_page():
+    """Codes in data/coupons.json only. An expired code is left off. The URL stays."""
+    try:
+        import coupons as coupon_mod
+        rows=coupon_mod.live()
+    except Exception as exc:
+        print(f"coupons page: {exc}")
+        rows=[]
+    if not rows:
+        title=fit(["Coupon Codes", "Fragrance Coupon Codes"])
+        desc=fit([
+            "No coupon this site was sent is current. This page does not list a code, and it does not invent one.",
+            "Coupon codes we were sent. None are current, so this page does not list a code.",
+        ], 160)
+        body=("<h1>Coupon codes</h1>"
+              "<p>No coupon this site was sent is current. This page does not list a code.</p>"
+              f"<p><a href='{PREFIX}/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a></p>")
+        page("coupons/index.html", title, desc, body, index=False, feed=False, robots="noindex,follow")
+        print("coupons: no current code, page is noindex")
+        return
+    blocks=[]
+    for row in rows:
+        code=str(row.get("code") or "").strip()
+        merchant=str(row.get("merchant") or "").strip()
+        terms=str(row.get("terms") or "").strip()
+        detail=str(row.get("detail") or "").strip()
+        source=str(row.get("source") or "").strip()
+        verified=_ship_checked_label(row.get("last_verified"))
+        expires=str(row.get("expires") or "").strip()
+        expiry="No expiry date was included with this code." if not expires else f"Expires {e(_ship_checked_label(expires))}."
+        chip=(f"<button type='button' class='code-chip' data-code='{e(code)}' aria-label='Copy code {e(code)}'>{e(code)}</button>")
+        blocks.append(
+            f"<h2>{e(merchant)}</h2>"
+            f"<p>Code {chip}. {e(terms)}.</p>"
+            +(f"<p>{e(detail)}</p>" if detail else "")
+            +f"<p>{e(source)} Last verified {e(verified)}. {expiry}</p>"
+            "<p>This page does not subtract the code from a bottle price.</p>"
+        )
+    first=rows[0]
+    code=str(first.get("code") or "").strip()
+    merchant=str(first.get("merchant") or "").strip()
+    title=fit([
+        f"Coupon Code {code} at {merchant}",
+        f"{merchant} Coupon Code {code}",
+        "Coupon Codes We Hold",
+    ])
+    verified=_ship_checked_label(first.get("last_verified"))
+    desc=fit([
+        f"{merchant} sent code {code} on {verified}: {first.get('terms')}. The bottle price on this site is before that code.",
+        f"Code {code} at {merchant}: {first.get('terms')}. Last verified {verified}. The checked price is before the code.",
+    ], 160)
+    if len(title)>60:
+        raise SystemExit(f"coupons title is {len(title)} chars ({title})")
+    if not (70<=len(desc)<=160):
+        raise SystemExit(f"coupons meta is {len(desc)} chars ({desc})")
+    faqs=[
+        (f"What is the {merchant} code?",
+         f"The code is {code}. {first.get('terms')}. The bottle price on this site is before that code."),
+        ("When was this code verified?",
+         f"Last verified {verified}. {first.get('source')} This page does not add an expiry date that was not included."),
+        ("Does the code change the checked price?",
+         "No. The price on a deal page is the price we checked. The code is not subtracted from that price."),
+    ]
+    body=("<h1>Coupon codes</h1>"
+          "<p class='sub'>Only codes this site was sent. A code past its expiry date is left off. Nothing here is invented.</p>"
+          +"".join(blocks)
+          +f"<p><a href='{PREFIX}/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a></p>"
+          +faqhtml(faqs))
+    page("coupons/index.html", title, desc, body, [faqld(faqs)], feed=True)
+    print(f"coupons: {len(rows)} live code(s)")
+write_christmas_shipping()
+write_coupons_page()
 # rewrite sitemap with new pages + keyword list + IndexNow key
 _sitemap_day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
 open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{_sitemap_day:%Y-%m-%d}</lastmod></url>" for u in PAGES)+"</urlset>\n")
@@ -9058,6 +9298,7 @@ KEY=hashlib.md5(b"scentdealsdaily-indexnow").hexdigest(); open(f"{OUT}/{KEY}.txt
 open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
+with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Christmas shipping and coupons\n"+"\n".join(u for u in PAGES if "/christmas-shipping-deadlines-2026/" in u or "/coupons/" in u)+"\n")
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
 if _media_tmp:
@@ -9992,7 +10233,7 @@ def audit_luxury_and_home_buy():
     card_re=re.compile(r'<article class="card">(.*?)</article>', re.S)
     btn_re=re.compile(r"<a\b[^>]*class=\"btn\"[^>]*>.*?</a>", re.S)
     by_slug={slug: picks for slug, _h1, picks in GIFT_PAGE_PICKS}
-    pages=[("index.html", deals, False)]
+    pages=[("index.html", [d for d in deals if price_is_current(d.get("checked"))], False)]
     for slug in LUXURY_GIFT_SLUGS:
         rel=f"gifts/{slug}/index.html"
         if slug not in by_slug or not os.path.isfile(f"{OUT}/{rel}"):
@@ -10520,6 +10761,14 @@ def audit_nov11_pages():
         rel=f"gifts/{slug}/index.html"
         text=_read_built(rel)
         if text is None:
+            continue
+        if gift_noindex(slug):
+            if "noindex" not in text:
+                raise SystemExit(f"{rel}: a guide under its minimum is still indexed")
+            loc=f"{BASE}{PREFIX}/gifts/{slug}/"
+            if f"<loc>{loc}</loc>" in sm:
+                raise SystemExit(f"{rel}: a noindex guide is in the sitemap")
+            print(f"{rel}: under the minimum, noindex, still on disk")
             continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
@@ -12369,6 +12618,8 @@ def audit_rm06():
             raise SystemExit(f"{rel}: unit price is missing from the list")
     shown=0
     for d in deals:
+        if not price_is_current(d.get("checked")):
+            continue
         pair=unit_pair(d)
         if not pair: continue
         rel=f"fragrance/{frag_slug(d)}/index.html"
@@ -12766,6 +13017,49 @@ def audit_tracked_product_links():
     else:
         print("winners: every bottle with 2 or more orders still has a price on its page")
 audit_tracked_product_links()
+def audit_title_prices():
+    """A bottle-page title price must be that page's current row.
+
+    A missing or stale row has no price in the title. A title with no price does
+    not fail. Gift-set and dupe titles are priced by their own generators.
+    """
+    price_re=re.compile(r"\$([0-9]{1,4}(?:,[0-9]{3})*\.[0-9]{2})")
+    current=set()
+    for d in deals:
+        price=_price_of(d)
+        if price is None or not price_is_current(d.get("checked")):
+            continue
+        current.add(round(float(price), 2))
+    bad=[]
+    seen=set()
+    for rel, d in FRAGRANCE_PAGES:
+        seen.add(rel)
+        path=f"{OUT}/{rel}"
+        if not os.path.isfile(path):
+            continue
+        text=open(path, encoding="utf-8").read()
+        title_m=re.search(r"<title>(.*?)</title>", text, re.S)
+        if not title_m:
+            continue
+        title=html.unescape(title_m.group(1))
+        amounts=[round(float(raw.replace(",","")), 2) for raw in price_re.findall(title)]
+        row_price=_price_of(d)
+        fresh=price_is_current(d.get("checked")) and row_price is not None
+        transient=d.get("price_kept")=="transient" and row_price is not None
+        if not fresh and not transient:
+            if amounts:
+                bad.append(f"{rel}: title has a price but the row is missing or stale")
+            continue
+        expect=round(float(row_price), 2)
+        for amt in amounts:
+            if abs(amt-expect)>0.001:
+                bad.append(f"{rel}: title ${amt:.2f} is not this page's current row ${expect:.2f}")
+    if bad:
+        for line in bad[:25]:
+            print("TITLE PRICE", line)
+        raise SystemExit(f"{len(bad)} title prices do not match the current row")
+    print(f"title prices: {len(seen)} fragrance titles match their current row")
+audit_title_prices()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:
