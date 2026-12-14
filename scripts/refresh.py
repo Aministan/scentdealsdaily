@@ -2,35 +2,283 @@
 """Re-check every deal/dupe price + stock at the retailer, drop dead ones, write data/deals.json.
 Source: Perfumania public Shopify product JSON (https://www.perfumania.com/products/<handle>.json).
 Free, no API key. Run daily (cron / GitHub Actions)."""
-import json, time, urllib.request, urllib.error, datetime, os, sys
+import json, time, urllib.request, urllib.error, datetime, os, sys, copy
 import links
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# python3 scripts/refresh.py loads this file as __main__. FragranceShop imports
+# refresh to share one circuit; pin that name to this module so both see it.
+if __name__=="__main__":
+    sys.modules["refresh"]=sys.modules["__main__"]
 UA="Mozilla/5.0 (compatible; ScentDealsDailyBot/1.0; +https://scentdealsdaily.com)"
 STORE="https://www.perfumania.com"
 PAUSE=float(os.environ.get("REFRESH_PAUSE","1.2"))  # seconds between products; keeps us under Perfumania's rate limit
 FAIL={"transient":0,"total":0}
+# Retailer name for a host the circuit can open. A reader host is not a merchant.
+MERCHANT_DOMAINS=(
+    ("perfumania.com","Perfumania"),
+    ("fragranceshop.com","FragranceShop"),
+    ("fragrancenet.com","FragranceNet"),
+    ("ecosmetics.com","eCosmetics"),
+    ("hottperfume.com","HottPerfume"),
+)
+class HostCircuit:
+    """Stop calling one host for the rest of the run.
+
+    Opens after three consecutive 401/403 responses, four minutes spent failing
+    that host, or 60 seconds of backoff. A success clears the streak. One
+    summary line is logged when the host opens.
+    """
+    AUTH=(401,403)
+    CONSECUTIVE=3
+    BUDGET_S=240.0
+    BACKOFF_CAP_S=60.0
+    def __init__(self):
+        self._open={}
+        self._consec={}
+        self._fail_start={}
+        self._backoff={}
+    def host_of(self, url):
+        return links.host_of(url) or ""
+    def blocked(self, url):
+        host=self.host_of(url)
+        return bool(host) and host in self._open
+    def open_hosts(self):
+        return dict(self._open)
+    def failing(self, url):
+        host=self.host_of(url)
+        return bool(host) and host in self._fail_start and host not in self._open
+    def remaining(self, url):
+        host=self.host_of(url)
+        if not host or host in self._open:
+            return 0.0
+        start=self._fail_start.get(host)
+        if start is None:
+            return self.BUDGET_S
+        return max(0.0, self.BUDGET_S-(time.monotonic()-start))
+    def note_ok(self, url):
+        host=self.host_of(url)
+        if not host or host in self._open:
+            return
+        self._consec[host]=0
+        self._fail_start.pop(host, None)
+        self._backoff[host]=0.0
+    def begin_failure(self, url):
+        host=self.host_of(url)
+        if host and host not in self._open:
+            self._fail_start.setdefault(host, time.monotonic())
+    def note_time(self, url):
+        """Open when this failure streak has used the time budget."""
+        host=self.host_of(url)
+        if not host or host in self._open:
+            return host in self._open
+        self.begin_failure(url)
+        if time.monotonic()-self._fail_start[host]>=self.BUDGET_S:
+            self._trip(host, f"time budget {int(self.BUDGET_S)}s")
+            return True
+        return False
+    def note_auth(self, url, code):
+        """Record a 401 or 403. The third consecutive one opens the host."""
+        host=self.host_of(url)
+        if not host or host in self._open:
+            return host in self._open
+        try:
+            code=int(code)
+        except (TypeError, ValueError):
+            return False
+        if code not in self.AUTH:
+            return False
+        self.begin_failure(url)
+        self._consec[host]=self._consec.get(host, 0)+1
+        if self._consec[host]>=self.CONSECUTIVE:
+            self._trip(host, f"{self._consec[host]} consecutive {code}")
+            return True
+        self.note_time(url)
+        return host in self._open
+    def allow_wait(self, url, seconds):
+        """How long this host may still sleep. The cap stops the next wait."""
+        host=self.host_of(url)
+        if not host or host in self._open:
+            return 0.0
+        try:
+            seconds=float(seconds)
+        except (TypeError, ValueError):
+            seconds=0.0
+        if seconds<0:
+            seconds=0.0
+        room=self.BACKOFF_CAP_S-self._backoff.get(host, 0.0)
+        if room<=0:
+            self._trip(host, f"backoff cap {int(self.BACKOFF_CAP_S)}s")
+            return 0.0
+        return min(seconds, room)
+    def slept(self, url, seconds):
+        host=self.host_of(url)
+        if not host or host in self._open:
+            return
+        try:
+            seconds=float(seconds)
+        except (TypeError, ValueError):
+            return
+        if seconds<=0:
+            return
+        self._backoff[host]=self._backoff.get(host, 0.0)+seconds
+        self.note_time(url)
+        if host not in self._open and self._backoff[host]>=self.BACKOFF_CAP_S:
+            self._trip(host, f"backoff cap {int(self.BACKOFF_CAP_S)}s")
+    def _trip(self, host, why):
+        if not host or host in self._open:
+            return
+        self._open[host]=why
+        print(f"host circuit open {host}: {why}; skipping this host for the rest of the run", file=sys.stderr)
+HOSTS=HostCircuit()
+def blocked_merchants():
+    """Merchant names whose host this run has stopped calling."""
+    found=[]
+    for host in HOSTS.open_hosts():
+        for domain, name in MERCHANT_DOMAINS:
+            if links.host_is(host, domain) and name not in found:
+                found.append(name)
+    return found
+def keep_blocked_merchant_rows(deals, gifts, dupes, dropped, previous, live_ids):
+    """Copy last-known rows for a merchant this run could not fetch.
+
+    The stored checked time is not changed. A row older than 72 hours still
+    follows the build's existing stale handling. live_ids maps a merchant to
+    the ids that merchant did price on this run.
+    """
+    names=blocked_merchants()
+    if not names or not isinstance(previous, dict):
+        return 0
+    live_ids=live_ids or {}
+    kept=0
+    restored=set()
+    by_id={}
+    for i, row in enumerate(deals):
+        if isinstance(row, dict) and row.get("id"):
+            by_id[row["id"]]=i
+    for old in previous.get("deals") or []:
+        if not isinstance(old, dict):
+            continue
+        merchant=old.get("retailer")
+        rid=old.get("id")
+        if merchant not in names or not rid or rid in (live_ids.get(merchant) or ()):
+            continue
+        if not old.get("price") or not old.get("url"):
+            continue
+        row=copy.deepcopy(old)
+        if rid in by_id:
+            deals[by_id[rid]]=row
+        else:
+            deals.append(row)
+            by_id[rid]=len(deals)-1
+        restored.add(rid)
+        kept+=1
+    g_by={}
+    for i, row in enumerate(gifts):
+        if isinstance(row, dict) and row.get("id"):
+            g_by[row["id"]]=i
+    for old in previous.get("gifts") or []:
+        if not isinstance(old, dict):
+            continue
+        merchant=old.get("retailer")
+        rid=old.get("id")
+        if merchant not in names or not rid or rid in (live_ids.get(merchant) or ()):
+            continue
+        if not old.get("price") or not old.get("url"):
+            continue
+        row=copy.deepcopy(old)
+        if rid in g_by:
+            gifts[g_by[rid]]=row
+        else:
+            gifts.append(row)
+            g_by[rid]=len(gifts)-1
+        restored.add(rid)
+        kept+=1
+    d_by={}
+    for i, row in enumerate(dupes):
+        if isinstance(row, dict) and row.get("dupe"):
+            d_by[row["dupe"]]=i
+    for old in previous.get("dupes") or []:
+        if not isinstance(old, dict):
+            continue
+        merchant=old.get("retailer")
+        key=old.get("dupe")
+        if merchant not in names or not key or key in (live_ids.get(merchant) or ()):
+            continue
+        if not old.get("price") or not old.get("url"):
+            continue
+        if key in d_by:
+            dupes[d_by[key]]=copy.deepcopy(old)
+            restored.add(key)
+            kept+=1
+    if restored and isinstance(dropped, list):
+        dropped[:]=[item for item in dropped if item not in restored and not (isinstance(item, str) and item.split(" ",1)[0] in restored)]
+    if kept:
+        stamp=previous.get("updated") or "the previous file"
+        who=", ".join(names)
+        noun="row" if kept==1 else "rows"
+        print(f"kept {kept} {who} {noun} from {stamp} (host blocked; checked times unchanged)", file=sys.stderr)
+    return kept
+def _wait_budget(url, default):
+    """Socket timeout that cannot run past this host's remaining budget."""
+    if not HOSTS.failing(url):
+        return default
+    rem=HOSTS.remaining(url)
+    if rem<=1:
+        HOSTS.note_time(url)
+        return 0
+    return min(default, rem)
 def fetch(url, tries=6):
     """GET JSON with backoff. Perfumania rate-limits bursts (HTTP 429) from CI runners, so retry
     with Retry-After / exponential backoff instead of silently dropping live deals.
-    Tracking and internal redirect URLs are never requested; a plain retailer URL is used instead."""
+    A host that keeps returning 401/403, or that has used its backoff cap, is
+    skipped for the rest of the run. Tracking and internal redirect URLs are
+    never requested; a plain retailer URL is used instead."""
     safe=links.safe_request_url(url)
     if not safe:
         print("  ! refused affiliate tracking url (not requested)", file=sys.stderr)
         return None
     url=safe
+    if HOSTS.blocked(url):
+        return None
     FAIL["total"]+=1
     for i in range(tries):
+        if HOSTS.blocked(url):
+            break
+        timeout=_wait_budget(url, 20)
+        if timeout<=0:
+            break
         try:
-            with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":UA}),timeout=20) as r: return json.load(r)
+            with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":UA}),timeout=timeout) as r:
+                data=json.load(r)
+            HOSTS.note_ok(url)
+            return data
         except urllib.error.HTTPError as e:
             if e.code==404: print("  ! 404",url,file=sys.stderr); return None
-            if e.code in (429,500,502,503,504) and i<tries-1:
-                ra=e.headers.get("Retry-After"); w=float(ra) if ra and ra.replace(".","",1).isdigit() else min(60,4*2**i)
-                print(f"  ~ {e.code} {url.rsplit('/',1)[-1]} retry in {w:.0f}s",file=sys.stderr); time.sleep(w); continue
+            if e.code in HOSTS.AUTH:
+                HOSTS.note_auth(url, e.code)
+            else:
+                HOSTS.begin_failure(url)
+                HOSTS.note_time(url)
+            if HOSTS.blocked(url):
+                break
+            if e.code in (401,403,429,500,502,503,504) and i<tries-1:
+                ra=e.headers.get("Retry-After"); w=float(ra) if ra and str(ra).replace(".","",1).isdigit() else min(60,4*2**i)
+                w=HOSTS.allow_wait(url, w)
+                if w<=0:
+                    break
+                print(f"  ~ {e.code} {url.rsplit('/',1)[-1]} retry in {w:.0f}s",file=sys.stderr); time.sleep(w); HOSTS.slept(url, w); continue
             print("  !",url,e,file=sys.stderr); FAIL["transient"]+=1; return None
         except Exception as e:
-            if i<tries-1: time.sleep(min(60,4*2**i)); continue
-            print("  !",url,e,file=sys.stderr); FAIL["transient"]+=1; return None
+            HOSTS.begin_failure(url)
+            HOSTS.note_time(url)
+            if HOSTS.blocked(url) or i>=tries-1:
+                print("  !",url,e,file=sys.stderr); FAIL["transient"]+=1; return None
+            w=HOSTS.allow_wait(url, min(60,4*2**i))
+            if w<=0:
+                break
+            time.sleep(w); HOSTS.slept(url, w); continue
+    FAIL["transient"]+=1
+    return None
 def get(handle):
     d=fetch(f"{STORE}/products/{handle}.json"); return d["product"] if d else None
 def best_variant(p, require_discount=True):
@@ -183,7 +431,7 @@ def main():
     def avail(handle):
         d=fetch(f"{STORE}/products/{handle}.js")
         return {v["id"]:v["available"] for v in d["variants"]} if d else {}
-    deals=[]; dropped=[]
+    deals=[]; dropped=[]; pm_live=set()
     for h in cfg["deals"]:
         p=get(h); time.sleep(PAUSE)
         if not p: dropped.append(h); continue
@@ -196,6 +444,7 @@ def main():
           "gender":gender(p),"price":round(pr,2),"was":round(c,2),"pct_off":round(pct*100),
           "retailer":"Perfumania","url":f"{STORE}/products/{h}?variant={v['id']}",
           "image":(p.get("image") or {}).get("src"),"checked":now,"in_stock":True})
+        pm_live.add(h)
     # price-comparison deals: Perfumania >=15% below another authorized retailer (Muse.ai sources; eBay/marketplace excluded upstream)
     import re
     for cd in cfg.get("compare_deals",[]):
@@ -212,6 +461,7 @@ def main():
         deals.append({"id":h,"brand":p["vendor"],"name":p["title"],"size":v["title"].strip(),"type":p.get("product_type",""),
           "gender":gender(p),"price":round(pr,2),"was":ref["price"],"was_label":ref["retailer"],"pct_off":round((1-pr/ref["price"])*100),
           "retailer":"Perfumania","url":comps[0]["url"],"image":(p.get("image") or {}).get("src"),"checked":now,"in_stock":True,"comps":comps})
+        pm_live.add(h)
     # FragranceShop is a second CJ retailer. A miss leaves the deal Perfumania-only.
     # FragranceNet is Rakuten. A blocked fetch keeps the last checked FragranceNet price.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -243,6 +493,8 @@ def main():
                     d.update(price=round(pr,2),was=round(c,2) if c>pr else None,size=v["title"].strip(),retailer="Perfumania",
                              url=f"{STORE}/products/{d['handle']}?variant={v['id']}",image=(p.get("image") or {}).get("src"),checked=now)
         if d.get("comps") and d["price"]: d["comps"]=[{"retailer":"Perfumania","price":d["price"],"url":d["url"],"checked":now}]+d["comps"]
+        if d.get("retailer")=="Perfumania" and d.get("checked")==now and d.get("price") and d.get("dupe"):
+            pm_live.add(d["dupe"])
         dupes.append(d)
     attach_fragranceshop([], dupes)
     out=f"{ROOT}/data/deals.json"
@@ -271,7 +523,15 @@ def main():
                     src=old.get(row.get(key))
                     if not src or not src.get("fs") or row.get("fs"): continue
                     if (src.get("size") or "").strip()!= (row.get("size") or "").strip(): continue
-                    _fs._apply(row, {"retailer":"FragranceShop","price":src["fs"]["price"],"was":src["fs"].get("was"),"url":src["fs"]["url"],"matched":src["fs"].get("name"),"variation":src["fs"].get("variation")})
+                    checked=src.get("checked")
+                    _fs._apply(row, {"retailer":"FragranceShop","price":src["fs"]["price"],"was":src["fs"].get("was"),"url":src["fs"]["url"],"matched":src["fs"].get("name"),"variation":src["fs"].get("variation"),"checked":checked})
+                    # The kept FragranceShop price was not re-checked. Leave its stamp.
+                    if checked:
+                        if row.get("retailer")=="FragranceShop":
+                            row["checked"]=checked
+                        for comp in row.get("comps") or []:
+                            if isinstance(comp, dict) and comp.get("retailer")=="FragranceShop":
+                                comp["checked"]=checked
             _restore(deals, prev.get("deals") or [], "id")
             _restore(dupes, prev.get("dupes") or [], "dupe")
             print(f"fragranceshop fetch degraded ({st['transient']}/{st['total']}); kept same-day FragranceShop prices", file=sys.stderr)
@@ -280,6 +540,9 @@ def main():
     # Gift pages read this list. A failed pass keeps the previous list so a blip
     # does not empty stocking and gift-set pages that were already checked.
     gifts=collect_gifts(cfg, now, avail) if cfg.get("gift_catalog") else []
+    for g in gifts:
+        if isinstance(g, dict) and g.get("retailer")=="Perfumania" and g.get("checked")==now and g.get("id"):
+            pm_live.add(g["id"])
     if cfg.get("gift_catalog") and not gifts:
         try:
             prev_gifts=(json.load(open(out)).get("gifts") or [])
@@ -334,6 +597,10 @@ def main():
                 continue
             gifts.append(old)
         print(f"fragranceshop catalog degraded ({catalog_failed}/{catalog_tried}); kept previous catalog rows", file=sys.stderr)
+    keep_blocked_merchant_rows(deals, gifts, dupes, dropped, prev_keep, {
+        "Perfumania": pm_live,
+        "FragranceShop": _fs.LIVE,
+    })
     deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")=="transient"]
     deals.sort(key=lambda d:-d["pct_off"])
     # Same brand, name, size, and concentration across the three feeds.
@@ -372,4 +639,65 @@ def main():
     except Exception as exc:
         print(f"price history skipped: {exc}", file=sys.stderr)
     print(f"{len(deals)} live deals, {len(gifts)} gift rows, {len(dropped)} dropped {dropped}, {sum(1 for d in dupes if d['price'])}/{len(dupes)} dupes priced, {FAIL['transient']}/{FAIL['total']} fetch failures")
-if __name__=="__main__": main()
+def _self_check():
+    """Circuit and kept-row behavior. No network."""
+    url="https://www.fragranceshop.com/wp-json/wc/store/v1/products?search=test"
+    c=HostCircuit()
+    assert not c.blocked(url)
+    assert c.note_auth(url, 403) is False
+    assert c.note_auth(url, 401) is False
+    assert c.note_auth(url, 403) is True
+    assert c.blocked(url)
+    assert c.allow_wait(url, 30)==0.0
+    c2=HostCircuit()
+    pm="https://www.perfumania.com/products/valentino.json"
+    assert c2.allow_wait(pm, 40)==40
+    c2.slept(pm, 40)
+    assert not c2.blocked(pm)
+    assert c2.allow_wait(pm, 30)==20
+    c2.slept(pm, 20)
+    assert c2.blocked(pm)
+    c3=HostCircuit()
+    c3.note_auth(url, 403)
+    c3.slept(url, 4)
+    c3.note_ok(url)
+    assert c3.allow_wait(url, 50)==50
+    assert c3.note_auth(url, 403) is False
+    assert not c3.blocked(url)
+    global HOSTS
+    saved=HOSTS
+    HOSTS=HostCircuit()
+    try:
+        HOSTS.note_auth(url, 403)
+        HOSTS.note_auth(url, 403)
+        HOSTS.note_auth(url, 403)
+        old={"updated":"2026-12-13T02:52:23Z","deals":[
+            {"id":"fs-a","retailer":"FragranceShop","price":19.95,"url":"https://www.fragranceshop.com/product/a","checked":"2026-12-13T02:52:23Z","pct_off":80},
+            {"id":"pm-b","retailer":"Perfumania","price":10,"url":"https://www.perfumania.com/products/b","checked":"2026-12-13T02:52:23Z","pct_off":40},
+        ],"gifts":[
+            {"id":"fs-set","retailer":"FragranceShop","price":30,"url":"https://www.fragranceshop.com/product/set","checked":"2026-12-13T02:52:23Z","kind":"set"},
+        ],"dupes":[]}
+        new=[{"id":"fs-a","retailer":"Perfumania","price":50,"url":"https://www.perfumania.com/products/a","checked":"2026-12-14T16:00:00Z","pct_off":20}]
+        gifts=[]; dupes=[]; dropped=["fs-a"]
+        n=keep_blocked_merchant_rows(new, gifts, dupes, dropped, old, {"FragranceShop":set(),"Perfumania":{"pm-b"}})
+        assert n==2, n
+        assert new[0]["checked"]=="2026-12-13T02:52:23Z"
+        assert new[0]["price"]==19.95 and new[0]["retailer"]=="FragranceShop"
+        assert "price_kept" not in new[0]
+        assert gifts[0]["checked"]=="2026-12-13T02:52:23Z"
+        assert dropped==[]
+        assert all(row["id"]!="pm-b" or row["retailer"]=="Perfumania" for row in new)
+        fresh=[{"id":"fs-a","retailer":"FragranceShop","price":18.0,"url":"https://www.fragranceshop.com/product/a","checked":"2026-12-14T16:00:00Z","pct_off":80}]
+        g2=[]
+        n2=keep_blocked_merchant_rows(fresh, g2, [], [], old, {"FragranceShop":{"fs-a"}})
+        assert n2==1, n2
+        assert fresh[0]["price"]==18.0 and fresh[0]["checked"]=="2026-12-14T16:00:00Z"
+        assert g2[0]["id"]=="fs-set" and g2[0]["checked"]=="2026-12-13T02:52:23Z"
+    finally:
+        HOSTS=saved
+    print("host circuit self-check ok")
+if __name__=="__main__":
+    if "--self-check" in sys.argv:
+        _self_check()
+    else:
+        main()

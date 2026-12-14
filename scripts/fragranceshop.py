@@ -46,8 +46,16 @@ def _log(msg):
 
 
 STATS = {"transient": 0, "total": 0}
+# Deal and gift ids priced from a live store response this run.
+LIVE = set()
 # Last result for a store API URL: ok, missing, oos, or transient (403 / 429 / 5xx).
 OUTCOMES = {}
+
+
+def _circuit():
+    """The refresh run's per-host circuit. One object shared with refresh.py."""
+    import refresh
+    return refresh.HOSTS
 
 
 def retry_wait(attempt, retry_after=None):
@@ -83,7 +91,17 @@ class Client:
     def _pace(self, seconds):
         self._next = time.time() + seconds
 
+    def _fail(self, url, last, hosts):
+        if not hosts.blocked(url):
+            _log(f"  ! fs failed {url} ({last})")
+        self.transient += 1
+        STATS["transient"] += 1
+        OUTCOMES[url] = "transient"
+        self._pace(0.4)
+        return None
+
     def get_json(self, url, tries=6):
+        hosts = _circuit()
         safe = links.safe_request_url(url)
         if not safe:
             _log("  ! fs refused affiliate tracking url (not requested)")
@@ -93,14 +111,29 @@ class Client:
             return self._cache[url]
         self.total += 1
         STATS["total"] += 1
+        if hosts.blocked(url):
+            self.transient += 1
+            STATS["transient"] += 1
+            OUTCOMES[url] = "transient"
+            return None
         self._wait()
         last = None
         for i in range(tries):
-            body, code, wait = self._direct(url)
+            if hosts.blocked(url):
+                break
+            timeout = 25
+            if hosts.failing(url):
+                timeout = hosts.remaining(url)
+                if timeout <= 1:
+                    hosts.note_time(url)
+                    break
+                timeout = min(25, timeout)
+            body, code, wait = self._direct(url, timeout=timeout)
             if body is not None:
                 self._pace(0.4)
                 self._cache[url] = body
                 OUTCOMES[url] = "ok"
+                hosts.note_ok(url)
                 return body
             if code == 404:
                 _log(f"  ! fs 404 {url}")
@@ -108,55 +141,79 @@ class Client:
                 self._cache[url] = None
                 OUTCOMES[url] = "missing"
                 return None
-            # Cloudflare often answers 403. Read the same public JSON, then back off and retry.
-            if code in (403, None) and i in (0, 2, 4):
-                parsed, status, ra = self._via_reader(url)
+            if code in (401, 403):
+                hosts.note_auth(url, code)
+            else:
+                hosts.begin_failure(url)
+                hosts.note_time(url)
+            if hosts.blocked(url):
+                break
+            # Cloudflare often answers 403. One reader pass, then backoff. A success clears the streak.
+            if code in (403, None) and i in (0, 2, 4) and not hosts.blocked(JINA):
+                parsed, status, ra = self._via_reader(url, hosts)
                 if parsed is not None:
                     self._pace(PAUSE)
                     self._cache[url] = parsed
                     OUTCOMES[url] = "ok"
+                    hosts.note_ok(url)
+                    hosts.note_ok(JINA)
                     return parsed
+                if status in (401, 403):
+                    hosts.note_auth(JINA, status)
+                elif status is not None:
+                    hosts.begin_failure(JINA)
+                    hosts.note_time(JINA)
                 if status == 429 and ra is not None:
                     wait = ra
                 last = status or code
-            if code in (403, 429, 500, 502, 503, 504, None) and i < tries - 1:
-                w = retry_wait(i, wait)
+            if hosts.blocked(url):
+                break
+            if code in (401, 403, 429, 500, 502, 503, 504, None) and i < tries - 1:
+                w = hosts.allow_wait(url, retry_wait(i, wait))
+                if w <= 0:
+                    break
                 _log(f"  ~ fs {code} retry in {w:.0f}s")
                 time.sleep(w)
+                hosts.slept(url, w)
                 last = code
                 continue
             last = code
             break
-        _log(f"  ! fs failed {url} ({last})")
-        self.transient += 1
-        STATS["transient"] += 1
-        OUTCOMES[url] = "transient"
-        self._pace(0.4)
-        return None
+        return self._fail(url, last, hosts)
 
-    def _direct(self, url):
+    def _direct(self, url, timeout=25):
         req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
         try:
-            with urllib.request.urlopen(req, timeout=25) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read()
                 if _challenged(raw):
                     return None, 403, None
                 return json.loads(raw.decode("utf-8")), r.status, None
         except urllib.error.HTTPError as e:
             ra = e.headers.get("Retry-After") if e.headers else None
-            wait = float(ra) if ra and ra.replace(".", "", 1).isdigit() else None
+            wait = float(ra) if ra and str(ra).replace(".", "", 1).isdigit() else None
             return None, e.code, wait
         except Exception as e:
             _log(f"  ! fs direct {e}")
             return None, None, None
 
-    def _via_reader(self, url):
+    def _via_reader(self, url, hosts=None):
+        hosts = hosts or _circuit()
+        if hosts.blocked(JINA):
+            return None, 403, None
+        timeout = 70
+        if hosts.failing(JINA):
+            timeout = hosts.remaining(JINA)
+            if timeout <= 1:
+                hosts.note_time(JINA)
+                return None, 403, None
+            timeout = min(70, timeout)
         req = urllib.request.Request(
             JINA + url,
             headers={"User-Agent": UA, "Accept": "application/json"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=70) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 raw = r.read().decode("utf-8", "replace")
                 ra = r.headers.get("Retry-After")
                 wait = float(ra) if ra and str(ra).replace(".", "", 1).isdigit() else None
@@ -542,11 +599,15 @@ def variation(client, vid):
 
 def lookup(client, deal):
     """Find the same brand, name, concentration and size. None if it isn't reliable."""
+    if _circuit().blocked(API):
+        return None
     qs = queries_for(deal)
     product = label = vid = why = None
     used = None
     seen = []
     for q in qs:
+        if _circuit().blocked(API):
+            return None
         products = search(client, q)
         # pages we already considered stay in the pool so a later query can add the right one
         for p in products:
@@ -559,7 +620,7 @@ def lookup(client, deal):
         if why and str(why).startswith("ambiguous"):
             break
     if not product or not vid:
-        if why:
+        if why and not _circuit().blocked(API):
             _log(f"  fs skip {deal.get('brand')} {deal.get('name')}: {why}")
         return None
     offer = variation(client, vid)
@@ -601,8 +662,11 @@ def attach(deals, dupes=None):
     for d in deals:
         offer = lookup(client, d)
         if not offer:
-            _log(f"  fs miss {d.get('brand')} {d.get('name')} {d.get('size')}")
+            if not _circuit().blocked(API):
+                _log(f"  fs miss {d.get('brand')} {d.get('name')} {d.get('size')}")
             continue
+        if d.get("id"):
+            LIVE.add(d["id"])
         matched += 1
         _log(f"  fs {d.get('brand')} {d.get('name')} {d.get('size')}: ${offer['price']:.2f} (was ${offer['was']:.2f}) {offer['matched']} / {offer.get('variation')}")
         _apply(d, offer)
@@ -612,8 +676,11 @@ def attach(deals, dupes=None):
             continue
         offer = lookup(client, dupe_as_deal(d))
         if not offer:
-            _log(f"  fs dupe miss {d.get('dupe')} {d.get('size')}")
+            if not _circuit().blocked(API):
+                _log(f"  fs dupe miss {d.get('dupe')} {d.get('size')}")
             continue
+        if d.get("dupe"):
+            LIVE.add(d["dupe"])
         dupe_matched += 1
         _log(f"  fs dupe {d.get('dupe')} {d.get('size')}: ${offer['price']:.2f} (was ${offer['was']:.2f}) {offer['matched']}")
         _apply(d, offer)
@@ -856,14 +923,18 @@ def catalog_rows(client, now):
     for spec in _catalog_items():
         if not isinstance(spec, dict) or not spec.get("id"):
             continue
+        if _circuit().blocked(API):
+            continue
         if spec.get("kind") == "set":
             row = _gift_from_set(spec, client, now)
             if row:
+                LIVE.add(row["id"])
                 gifts.append(row)
                 _log(f"  fs set {row['brand']} {row['name']}: ${row['price']:.2f} (was ${row['was']:.2f})")
             continue
         row = _deal_from_variation(spec, client, now)
         if row:
+            LIVE.add(row["id"])
             deals.append(row)
             _log(f"  fs catalog {row['brand']} {row['name']} {row['size']}: ${row['price']:.2f} (was ${row['was']:.2f})")
     _log(f"fragranceshop catalog: {len(deals)} bottles, {len(gifts)} gift sets")

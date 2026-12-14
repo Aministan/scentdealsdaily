@@ -10,11 +10,14 @@ permissions: {contents: write}
 jobs:
   refresh:
     runs-on: ubuntu-latest
+    # Default is 6 hours. A blocked host must not hold the runner that long.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: python3 scripts/refresh.py
+        timeout-minutes: 45
         env:
           HP_SCOPE: matched
       - run: python3 -m pip install --disable-pip-version-check 'Pillow>=10.4,<12' edge-tts
