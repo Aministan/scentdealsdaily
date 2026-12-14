@@ -1,5 +1,15 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-14 (Mon) — refresh host circuit
+
+**Hang:** Scheduled daily-refresh [49198621817](https://github.com/Aministan/scentdealsdaily/actions/runs/49198621817) started 2026-12-14T02:28:10Z on 61f897c1 and was cancelled at 08:28Z. `python3 scripts/refresh.py` ran until the 6-hour job limit. FragranceShop's store API returned 403 to the runner on every SKU (`! fs reader 401`, then `~ fs 403 retry in 4s/8s/16s/32s/60s`). data/deals.json stayed at 2026-12-13T02:52:23Z. Nothing deployed.
+
+**Fix:** dceddfdf. A per-host circuit in scripts/refresh.py opens after 3 consecutive 401/403 responses, 4 minutes failing that host, or 60 seconds of backoff. It logs one line and does not call that host again this run. FragranceShop uses the same circuit. A merchant that was not fetched keeps its last rows from data/deals.json, including the original checked time. A kept row older than 72 hours still follows the build's existing stale handling. The daily-refresh job and the refresh step stop after 45 minutes.
+
+**Local run:** `python3 scripts/refresh.py` exited 0 (16:43:37Z–16:59:35Z). FragranceShop priced the deal pass (0/108 failures), then returned 403 during the catalog. The circuit opened after the 4s and 8s retries: `host circuit open www.fragranceshop.com: 3 consecutive 403`. 46 FragranceShop rows stayed at their 2026-12-13T02:52:23Z check. 24 FragranceShop rows fetched before the circuit opened are stamped 2026-12-14T16:43:37Z. No prices were invented. `SITE_URL=https://scentdealsdaily.com python3 scripts/build.py` exited 0. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**Deploy:** this push to main triggers deploy. daily-refresh is started with workflow_dispatch after the push.
+
 ## 2026-12-13 (Sun) optimizer
 
 **Refresh status:** origin/main at the start of this pass was 68ad721b. data/deals.json is the 2026-12-13T02:52:23Z check. This pass did not edit prices in that file. A local build still rewrites the buy button when a second store is cheaper, then writes that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.
