@@ -8,7 +8,7 @@
 
 **Local run:** `python3 scripts/refresh.py` exited 0 (16:43:37Z–16:59:35Z). FragranceShop priced the deal pass (0/108 failures), then returned 403 during the catalog. The circuit opened after the 4s and 8s retries: `host circuit open www.fragranceshop.com: 3 consecutive 403`. 46 FragranceShop rows stayed at their 2026-12-13T02:52:23Z check. 24 FragranceShop rows fetched before the circuit opened are stamped 2026-12-14T16:43:37Z. No prices were invented. `SITE_URL=https://scentdealsdaily.com python3 scripts/build.py` exited 0. No request was made to a CJ, Awin, Rakuten, or /go URL.
 
-**Deploy:** this push to main triggers deploy. daily-refresh is started with workflow_dispatch after the push.
+**Deploy:** push 60e06578 started deploy [49343255483](https://github.com/Aministan/scentdealsdaily/actions/runs/49343255483), which succeeded, and https://scentdealsdaily.com/ returned 200. workflow_dispatch of daily-refresh was refused (HTTP 403; this token cannot start Actions). The next scheduled run uses the circuit.
 
 ## 2026-12-13 (Sun) optimizer
 
