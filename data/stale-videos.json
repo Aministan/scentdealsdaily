@@ -1,7 +1,7 @@
 {
-  "updated": "2026-12-13T19:12:02Z",
-  "feed_updated": "2026-12-13T02:52:23Z",
+  "updated": "2026-12-15T08:50:25Z",
+  "feed_updated": "2026-12-15T08:38:30Z",
   "max_age_hours": 48,
-  "rerender": "not requested",
+  "rerender": "ran",
   "stale": []
 }
