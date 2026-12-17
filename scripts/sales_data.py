@@ -519,8 +519,7 @@ def _pin_record(title, page, image, kind):
     except Exception:
         retailer = ""
     line = social_links._coupon_line(retailer)
-    if line:
-        row["caption"] = line
+    row["caption"] = social_links._with_disclosure(title + (("\n" + line) if line else ""))
     return row
 
 

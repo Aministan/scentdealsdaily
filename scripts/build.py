@@ -11,6 +11,7 @@ block. A parent crumb is emitted only when that hub page was built (for example
 import json, os, html, re, datetime, urllib.parse, shutil, tempfile
 import links
 import merchants
+import stock_state
 try:
     import pins as giftpins
 except ImportError as _pin_err:
@@ -360,7 +361,7 @@ def clip(t,n=160):
     t=t[:n-1].rsplit(" ",1)[0].rstrip(",;:(–-. ")
     return t+"."
 upd=datetime.datetime.strptime(D["updated"],"%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
-upd_h=upd.astimezone(datetime.timezone(datetime.timedelta(hours=-4))).strftime("%b %-d, %Y %-I:%M %p ET")
+upd_h=upd.astimezone(ET).strftime("%b %-d, %Y %-I:%M %p ET")
 # The price-check time in data/deals.json. Article pins use it as published and modified.
 _ARTICLE_STAMP=D["updated"] if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", str(D.get("updated") or "")) else ""
 def checked_h(raw):
@@ -368,7 +369,7 @@ def checked_h(raw):
     m=re.match(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z", str(raw or ""))
     if not m: return str(raw) if raw and "T" not in str(raw) else upd_h
     dt=datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
-    return dt.astimezone(datetime.timezone(datetime.timedelta(hours=-4))).strftime("%b %-d, %Y %-I:%M %p ET")
+    return dt.astimezone(ET).strftime("%b %-d, %Y %-I:%M %p ET")
 _FRESH_NOW=datetime.datetime.now(datetime.timezone.utc)
 FRESH_NOTE_H=48
 FRESH_HIDE_H=72
@@ -384,21 +385,35 @@ def row_age_hours(raw):
     if dt is None: dt=upd
     return (_FRESH_NOW-dt).total_seconds()/3600.0
 def row_freshness(raw):
-    """fresh, note (older than 48h), or hide (older than 72h)."""
+    """fresh, note (not checked this cycle, or older than 48h), or hide (older than 72h)."""
     age=row_age_hours(raw)
     if age>FRESH_HIDE_H: return "hide"
     if age>FRESH_NOTE_H: return "note"
+    dt=checked_dt(raw)
+    if dt is None or (upd-dt).total_seconds()/3600.0>stock_state.FEED_WINDOW_H: return "note"
     return "fresh"
+def row_is_fresh(row):
+    """Verified in stock in the latest check. Blocked/stale rows are unknown, never current."""
+    return stock_state.is_fresh(row, upd, _FRESH_NOW)
+def confirmed_rows(rows):
+    """Fresh rows when any exist; otherwise the visible last-price rows."""
+    rows=list(rows or [])
+    return [d for d in rows if row_is_fresh(d)] or rows
+def lowest_confirmed(rows):
+    return min(confirmed_rows(rows), key=lambda d:(d["price"], -(d.get("pct_off") or 0), d.get("id") or ""))
+def unknown_note_html(row):
+    if not isinstance(row, dict) or stock_state.state(row, upd, _FRESH_NOW)!=stock_state.UNKNOWN: return ""
+    return f"<p class='meta fresh-note'>last checked {e(checked_date(row.get('checked')))}. Stock was not confirmed in the latest check.</p>"
 def price_is_current(raw):
     return row_freshness(raw)!="hide"
 def checked_date(raw):
     dt=checked_dt(raw) or upd
-    et=dt.astimezone(datetime.timezone(datetime.timedelta(hours=-4)))
+    et=dt.astimezone(ET)
     return f"{et:%b %-d, %Y}"
 def is_nov15_stamp(raw):
     dt=checked_dt(raw)
     if dt is None: return False
-    et=dt.astimezone(datetime.timezone(datetime.timedelta(hours=-4)))
+    et=dt.astimezone(ET)
     return et.date()==datetime.date(2026,11,15)
 def record_row(kind, key, raw):
     state=row_freshness(raw)
@@ -1110,7 +1125,7 @@ def share_kwargs(d):
     out={"image_alt":product_alt(d)}
     img=existing_product_jpg(slug_s)
     if img: out["image"]=img
-    if price_is_current(d.get("checked")):
+    if row_is_fresh(d):
         amount=_price_of(d)
         if amount is not None:
             out["price"]=amount
@@ -1132,7 +1147,7 @@ def card(d,eager=False):
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
 <div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else ('a crossed-out price is the compare-at already stored for this bottle, not a HottPerfume price' if d.get('retailer')=='HottPerfume' else '"was" = retailer\'s listed compare-at price')}</div>
-{freshness_note_html(d.get('checked'))}
+{unknown_note_html(d) or freshness_note_html(d.get('checked'))}
 {also_line(d)}
 {ext_a(d['url'], f"Buy at {e(d.get('retailer') or '')}", cls="btn", placement="grid", product=frag_slug(d))}</article>"""
 def conc_name(t):
@@ -1179,15 +1194,16 @@ def offer_rows(d):
         price=c.get("price")
         if isinstance(price, bool) or not isinstance(price, (int, float)) or not c.get("url") or not c.get("retailer"):
             continue
-        if not price_is_current(c.get("checked") or d.get("checked")): continue
-        rows.append(c)
+        offer=dict(c); offer.setdefault("checked", d.get("checked"))
+        if not row_is_fresh(offer): continue
+        rows.append(offer)
     if rows: return rows
-    if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool) and d.get("url") and d.get("retailer") and price_is_current(d.get("checked")):
-        return [{"retailer":d["retailer"],"price":d["price"],"url":d["url"],"checked":d.get("checked")}]
+    if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool) and d.get("url") and d.get("retailer") and (row_is_fresh(d) or d.get("in_stock") is False):
+        return [{"retailer":d["retailer"],"price":d["price"],"url":d["url"],"checked":d.get("checked"),"in_stock":d.get("in_stock")}]
     return []
 def offer_node(c, d):
     """One store's checked price. Shipping and returns stay off: we are not the seller and do not have that data."""
-    avail="https://schema.org/InStock" if d.get("in_stock") is not False else "https://schema.org/OutOfStock"
+    avail="https://schema.org/OutOfStock" if c.get("in_stock") is False else "https://schema.org/InStock"
     return {"@type":"Offer","price":f"{c['price']:.2f}","priceCurrency":"USD","availability":avail,
             "url":links.retailer_url(c["url"]) or c["url"],"seller":{"@type":"Organization","name":c["retailer"]},
             "priceValidUntil":PRICE_UNTIL,"validFrom":check_day(c.get("checked") or d.get("checked"))}
@@ -1216,8 +1232,12 @@ def itemlist(ds,name):
         label=fullname(d) if d.get("contents") else f"{fullname(d)} {d['size']}".strip()
         item=prod_ld(d, name=label, brand=canon(d["brand"]))
         item.pop("@context",None)
+        if not item.get("offers"): continue
         items.append({"@type":"ListItem","position":len(items)+1,"item":item})
     return {"@context":"https://schema.org","@type":"ItemList","name":name,"itemListElement":items}
+def schema_count(ds):
+    """Rows with a verified Offer. Blocked/stale rows stay visible, without schema."""
+    return sum(1 for d in ds if price_is_current(d.get("checked")) and offer_rows(d))
 deals=D["deals"]
 for _d in deals:
     record_row("deal", _d.get("id") or fullname(_d), _d.get("checked"))
@@ -1646,7 +1666,10 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False):
         forced=prefer
     if not rows and not forced: return ""
     live=[row for row in (rows or []) if row.get("in_stock") is not False and price_is_current(row.get("checked"))]
-    pool=live
+    fresh_rows=[row for row in live if row_is_fresh(row)]
+    pool=fresh_rows or live
+    if forced and fresh_rows and not row_is_fresh(forced):
+        forced=None
     if forced:
         d=forced
     else:
@@ -1656,13 +1679,13 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False):
     size_bit=f" · {e(size)}" if size else ""
     label="Buy at "+e(d["retailer"])+" →"
     ship="<p class='meta'>Free U.S. shipping on orders over $50</p>" if d.get("retailer")=="FragranceShop" else ""
-    stamp=f"Best price on this page · Price checked {e(upd_h)}"
+    stamp=f"Lowest confirmed price on this page · Price checked {e(checked_h(d.get('checked')))}" if row_is_fresh(d) else f"Price checked {e(checked_h(d.get('checked')))} · stock not confirmed in the latest check"
     if week_row and week_row.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(checked_h(week_row.get('checked')))}"
     elif forced and d.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(checked_h(d.get('checked')))}"
     elif forced:
-        stamp=f"Price checked {e(upd_h)}"
+        stamp=f"Price checked {e(checked_h(d.get('checked')))}" if row_is_fresh(d) else f"Price checked {e(checked_h(d.get('checked')))} · stock not confirmed in the latest check"
     cm=""
     if d.get("id") in _SOLD_DEAL_IDS and cm_hook_on():
         cm=" <span class='meta'>Cyber Monday is November 30</span>"
@@ -1745,6 +1768,7 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
     """
     skipped=set(skip_ids or ())
     pool=[d for d in rows if fs_fold_ok(d) and d.get("id") not in skipped]
+    pool=confirmed_rows(pool)
     pool.sort(key=lambda d:(-(d.get("pct_off") or 0), d["price"], d.get("id") or ""))
     pinned=_fold_pins(pool, pins)
     hero=None
@@ -1871,6 +1895,8 @@ def proven_bottle(rows, gender=None):
         if _deal_orders(d)<=0: continue
         pool.append(d)
     if not pool: return None
+    fresh_pool=[d for d in pool if row_is_fresh(d)]
+    pool=fresh_pool or pool
     pool.sort(key=lambda d:(-_deal_orders(d), d["price"], d.get("id") or ""))
     return pool[0]
 def shopper_picks():
@@ -2410,7 +2436,7 @@ def shopper_lead():
     """One Buy button for the proven bottle with the most orders. A missing bottle leaves the row empty."""
     rows=shopper_picks()
     if not rows: return ""
-    d=max(rows, key=lambda row:(_deal_orders(row), -(row.get("price") or 0), row.get("id") or ""))
+    d=max(confirmed_rows(rows), key=lambda row:(_deal_orders(row), -(row.get("price") or 0), row.get("id") or ""))
     size=sz(d.get("size") or "")
     size_bit=f" · {e(size)}" if size else ""
     label="Buy at "+e(d["retailer"])+" →"
@@ -2418,7 +2444,7 @@ def shopper_lead():
     if d.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(checked_h(d.get('checked')))}"
     else:
-        stamp=f"Proven pick · Price checked {e(upd_h)}"
+        stamp=f"Proven pick · Price checked {e(checked_h(d.get('checked')))}" if row_is_fresh(d) else f"Proven pick · Price checked {e(checked_h(d.get('checked')))} · stock not confirmed in the latest check"
     cm=" <span class='meta'>Cyber Monday is November 30</span>" if d.get("id") in _SOLD_DEAL_IDS and cm_hook_on() else ""
     thumb=bottle_thumb(d, True)
     deliver=christmas_delivery_line(d.get("retailer"))
@@ -2604,6 +2630,7 @@ def fs_sale_banner():
 def fs_bf_picks(limit=12):
     """Proven FragranceShop sellers, then designer bottles by bestseller rank and percent off."""
     pool=[d for d in deals if d.get("retailer")=="FragranceShop" and fs_fold_ok(d) and isinstance(d.get("was"), (int, float)) and not isinstance(d.get("was"), bool) and d["was"]>d["price"]]
+    pool=confirmed_rows(pool)  # unknown/out-of-stock rows never lead the picks while fresh rows exist
     pinned=_fold_pins(pool, _PROVEN_GRID)
     seen={d.get("id") for d in pinned}
     ranks={}
@@ -2643,7 +2670,7 @@ def fs_bf_section():
             +"<div class='fs-picks'>"+"".join(bits)+"</div></section>")
 use_sid("home")
 _home_pool=[d for d in deals if price_is_current(d.get("checked"))] or deals
-_home_lo=min(d["price"] for d in _home_pool)
+_home_lo=lowest_confirmed(_home_pool)["price"]
 _home_mx=max(d["pct_off"] for d in _home_pool)
 _home_when=f"{upd:%b %-d, %Y}"
 _home_desc_cands=[]
@@ -2772,7 +2799,7 @@ def designer_price_text(d):
     return raw
 rows="".join(f"""<tr><td><b>{e(d['original'])}</b>{('<div class=meta>'+e(d['original_price'])+'</div>') if d.get('original_price') else ''}</td>
 <td><b><a href='{PREFIX}/dupe/{slug(d["original"]+" dupe "+d["dupe"])}/'>{e(d['dupe'])}</a></b><div class=meta>{e(d['notes'])}</div></td>
-<td><b>${d['price']:.2f}</b> ({e(d['size'])}) {ext_a(d['url'], e(d.get('retailer') or 'Retailer'), placement='table')}<div class=meta>checked {upd_h}</div></td>
+<td><b>${d['price']:.2f}</b> ({e(d['size'])}) {ext_a(d['url'], e(d.get('retailer') or 'Retailer'), placement='table')}<div class=meta>checked {checked_h(d.get('checked'))}</div></td>
 <td class=meta>{' '.join(source_link(s, i) for i,s in enumerate(d['sources']))}</td></tr>""" for d in D["dupes"] if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool))
 faq={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":f"What is the best dupe for {d['original']}?","acceptedAnswer":{"@type":"Answer","text":f"{d['dupe']} is a widely cited alternative to {d['original']} ({d['notes']})."+(f" It was ${d['price']:.2f} for {d['size']} at {d.get('retailer') or 'the retailer'} as of {upd:%Y-%m-%d}." if d['price'] else "")}} for d in D["dupes"]]}
 _dupe_priced=[d for d in D["dupes"] if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool)]
@@ -2886,7 +2913,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     hub_lead=proven_bottle(ds, g) if g in ("men","women") else None
     gchip="".join(f"<a href='{PREFIX}/gifts/{gu['slug']}/'>{e(gu.get('chip') or gu['title'])}</a>" for gu in GIFT_GUIDES if any(d["gender"]==g for d in gu["picks"]) and not gift_noindex(gu["slug"]))
     mx=max(d['pct_off'] for d in ds)
-    lo=min(ds, key=lambda d:(d["price"], -(d.get("pct_off") or 0), d["id"]))
+    lo=lowest_confirmed(ds)
     lo_p=lo["price"]
     when=f"{upd:%b %-d, %Y}"
     mon=f"{upd:%b %Y}"
@@ -3178,14 +3205,14 @@ for b in brands:
                 f"{fullname(one)} {sz(one['size'])} for ${one['price']:.2f} at {one['retailer']}, {one['pct_off']}% off. Our only verified {b} deal today, checked {upd:%b %-d}.",
                 f"{fullname(one)} {sz(one['size'])}: ${one['price']:.2f} at {one['retailer']}, {one['pct_off']}% off. Checked {upd:%b %-d}."],160)
     else:
-        lo_p=min(d['price'] for d in ds); hi_p=max(d['price'] for d in ds)
+        lo_p=lowest_confirmed(ds)['price']; hi_p=max(d['price'] for d in ds)
         bm=fit([
             f"{len(ds)} verified {b} {kind.lower()} deals from ${lo_p:.2f} to ${hi_p:.2f} ({nm}), up to {mx}% off. Checked {upd:%b %-d, %Y}.",
             f"{len(ds)} verified {b} deals from ${lo_p:.2f} ({nm}), up to {mx}% off. Checked {upd:%b %-d, %Y}.",
             f"{len(ds)} verified {b} fragrance deals from ${lo_p:.2f} ({nm}). Authentic, price-checked {upd:%b %-d, %Y}.",
         ],160)
     faq_html, faq_ld=_faq_parts(guide["faqs"])
-    lo_price=min(d["price"] for d in ds)
+    lo_price=lowest_confirmed(ds)["price"]
     show=ds
     title_cands=[f"{b} {kind} Deals: From ${lo_price:.2f} ({mx}% Off) | {NAME}",f"{b} {kind} Deals: From ${lo_price:.2f} ({mx}% Off)",f"{b} {kind} Deals: From ${lo_price:.2f}",f"{b} {kind} Deals: Up to {mx}% Off Today | {NAME}",f"{b} {kind} Deals: Up to {mx}% Off Today",f"{b} {kind} Deals: Up to {mx}% Off",f"{b} Fragrance Deals: Up to {mx}% Off"]
     # The bottles shoppers click through: lead price and Buy before the house essay.
@@ -3231,7 +3258,7 @@ for b in brands:
             raise SystemExit(f"{b}: title is {len(title)} chars or misses Buy / from-price ({title})")
     page(f"brands/{bslug(b)}/index.html", title, bm, body, [itemlist(show, b+" deals"), faq_ld])
 _brand_mx=max(d["pct_off"] for d in deals)
-_brand_lo=min(d["price"] for d in deals)
+_brand_lo=lowest_confirmed(deals)["price"]
 _hub_paras="".join(f"<p>{e(p)}</p>" for p in _hub_spec["paragraphs"])
 _hub_chips="".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href,label in _hub_links(_hub_spec))
 _hub_body=(f"<h1>Deals by brand</h1><section class='box'><h2 style='margin-top:0'>How to use this list</h2>{_hub_paras}"
@@ -4065,7 +4092,7 @@ def seller_title_meta(d):
     full=fullname(d)
     Z=sz(d.get("size") or "")
     P=f"${d['price']:.2f}"
-    when=f"{upd:%b %-d, %Y}"
+    when=checked_date(d.get("checked"))
     pct=d.get("pct_off") or 0
     proven=d.get("id") in PROVEN_IDS
     sized=_sized(label, Z)
@@ -4154,7 +4181,7 @@ def seller_lead(d):
     if d.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(when)}"
     else:
-        stamp=f"Best price · Price checked {e(when)}"
+        stamp=f"Best price · Price checked {e(when)}" if row_is_fresh(d) else f"Price checked {e(when)} · stock not confirmed in the latest check"
         if d.get("id") in PROVEN_IDS and bf_week_on():
             week=" <span class='meta'>Black Friday week price</span>"
     if d.get("id") in PROVEN_IDS and cm_hook_on():
@@ -4405,6 +4432,7 @@ def write_hottperfume_kept(spec, offer):
     use_sid("deal", spec["slug"])
     body=(f"<h1>{e(h1)}</h1>"
           f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
+          +unknown_note_html(row)
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
           +christmas_delivery_line("HottPerfume")
@@ -4422,6 +4450,8 @@ def write_hottperfume_kept(spec, offer):
                           "availability":"https://schema.org/InStock","url":row["url"],
                           "seller":{"@type":"Organization","name":"HottPerfume"},
                           "priceValidUntil":PRICE_UNTIL,"validFrom":check_day(row["checked"])}}
+    if not row_is_fresh(row):
+        product_ld.pop("offers", None)
     if not product_ld["brand"]["name"]:
         product_ld.pop("brand")
     rel=f"fragrance/{spec['slug']}/index.html"
@@ -4429,8 +4459,9 @@ def write_hottperfume_kept(spec, offer):
     photo=existing_product_jpg(spec["slug"])
     if photo:
         kwargs["image"]=photo
-    kwargs["price"]=row["price"]
-    kwargs["in_stock"]=row.get("in_stock") is not False
+    if row_is_fresh(row):
+        kwargs["price"]=row["price"]
+        kwargs["in_stock"]=True
     page(rel, title, desc, body, [itemlist([row], f"{full} {Z}".strip()), product_ld, faqld(faqs)], **kwargs)
     FRAGRANCE_PAGES.append((rel, row))
     print(f"hottperfume kept /fragrance/{spec['slug']}/ at {P}")
@@ -4546,17 +4577,17 @@ for d in deals:
     _hp_other=_other_live(d, {"retailer":d.get("retailer"),"price":d.get("price")}) if d.get("retailer")=="HottPerfume" else None
     if d.get("retailer")=="HottPerfume":
         if _hp_other:
-            _price_q=f"As of {upd_h}, HottPerfume is ${d['price']:.2f} for {d['size']}. {_hp_other['retailer']} is ${float(_hp_other['price']):.2f}."
+            _price_q=f"As of {checked_h(d.get('checked'))}, HottPerfume is ${d['price']:.2f} for {d['size']}. {_hp_other['retailer']} is ${float(_hp_other['price']):.2f}."
             _sale_a=f"HottPerfume has this size at ${d['price']:.2f}. {_hp_other['retailer']}'s checked price is ${float(_hp_other['price']):.2f}."
         else:
-            _price_q=f"As of {upd_h}, the checked price is ${d['price']:.2f} for {d['size']} at HottPerfume."
-            _sale_a=f"HottPerfume has this size at ${d['price']:.2f}. Checked {upd_h}."
+            _price_q=f"As of {checked_h(d.get('checked'))}, the checked price is ${d['price']:.2f} for {d['size']} at HottPerfume."
+            _sale_a=f"HottPerfume has this size at ${d['price']:.2f}. Checked {checked_h(d.get('checked'))}."
     elif _lower:
         _lo=min(_lower, key=lambda c: float(c["price"]))
-        _price_q=(f"As of {upd_h}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within 5%, so the higher-commission store is the buy button.")
+        _price_q=(f"As of {checked_h(d.get('checked'))}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within 5%, so the higher-commission store is the buy button.")
         _sale_a=f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."
     else:
-        _price_q=f"As of {upd_h}, the lowest price we verified is ${d['price']:.2f} for {d['size']} at {d['retailer']}, {d['pct_off']}% below {('the $%.2f at %s' % (d['was'],d['was_label'])) if d.get('was_label') else ('its listed $%.2f' % d['was'])}."
+        _price_q=f"As of {checked_h(d.get('checked'))}, the lowest price we verified is ${d['price']:.2f} for {d['size']} at {d['retailer']}, {d['pct_off']}% below {('the $%.2f at %s' % (d['was'],d['was_label'])) if d.get('was_label') else ('its listed $%.2f' % d['was'])}."
         _sale_a=f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."
     if d.get("retailer")=="HottPerfume":
         _auth="HottPerfume is the retailer on this price check for the sealed bottle. Marketplace sellers, open-box bottles, and tester listings are left out."
@@ -4621,9 +4652,9 @@ for d in deals:
       +help_html
       +FRAGRANCE_GIFT_MARK
       +faqhtml(qs)+"<h2>Similar deals today</h2><div class='grid'>"+"".join(card(x) for x in others)+"</div>")
-    if d.get("price_kept")=="transient" and row_freshness(d.get("checked"))!="fresh":
+    if stock_state.state(d, upd, _FRESH_NOW)==stock_state.UNKNOWN:
         kept_note=(f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}. "
-                   "Today's FragranceShop check did not finish, so this is the last verified price.</p>")
+                   "Stock was not confirmed in the latest check, so this is the last verified price.</p>")
         body=body.replace("</h1>", "</h1>"+kept_note, 1)
     short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full); P=f"${d['price']:.2f}"; Z=sz(d['size'])
     if d.get("retailer")=="HottPerfume":
@@ -4645,15 +4676,15 @@ for d in deals:
         if d.get("retailer")=="HottPerfume":
             frag_title=fit([f"Buy {short} {Z}: {P}", f"{short} {Z}: {P}", f"{short}: {P}", f"{full}: {P}"])
             frag_desc=fit([
-                f"{full} {Z} is {P} at HottPerfume. {was_bit}. Sealed bottle, checked {upd:%b %-d, %Y}.",
-                f"{full} {Z} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
-                f"{short} {Z} is {P} at HottPerfume. Checked {upd:%b %-d, %Y}.",
+                f"{full} {Z} is {P} at HottPerfume. {was_bit}. Sealed bottle, checked {checked_date(d.get('checked'))}.",
+                f"{full} {Z} is {P} at HottPerfume. Checked {checked_date(d.get('checked'))}.",
+                f"{short} {Z} is {P} at HottPerfume. Checked {checked_date(d.get('checked'))}.",
             ],160)
         else:
             frag_title=fit([f"{full} {Z} Sale: {P} ({d['pct_off']}% Off) – Cheapest Price {upd:%b %Y}",f"{full} {Z} Sale: {P} ({d['pct_off']}% Off)",f"{short} {Z} Sale: {P} ({d['pct_off']}% Off)",f"{short} {Z}: {P} ({d['pct_off']}% Off)",f"{short}: {P} ({d['pct_off']}% Off)",f"{short.replace(canon(d['brand'])+' ','',1).replace(d['brand']+' ','',1)} {Z}: {P} ({d['pct_off']}% Off)"])
-            frag_desc=fit([f"{full} {Z} is {P} at {d['retailer']}, {was_bit} (save ${save:.2f}). Sealed bottle, checked {upd:%b %-d, %Y}.",
-               f"{full} {Z} is {P} at {d['retailer']}, {was_bit}. Sealed, checked {upd:%b %-d, %Y}.",
-               f"{full} {Z} for {P} at {d['retailer']} ({was_bit}). Checked {upd:%b %-d, %Y}."],160)
+            frag_desc=fit([f"{full} {Z} is {P} at {d['retailer']}, {was_bit} (save ${save:.2f}). Sealed bottle, checked {checked_date(d.get('checked'))}.",
+               f"{full} {Z} is {P} at {d['retailer']}, {was_bit}. Sealed, checked {checked_date(d.get('checked'))}.",
+               f"{full} {Z} for {P} at {d['retailer']} ({was_bit}). Checked {checked_date(d.get('checked'))}."],160)
     page(frag_rel, frag_title, frag_desc, body,
       [itemlist([d], f"{full} {sz(d['size'])}"), prod_ld(d, name=f"{full} {d['size']}", brand=d['brand']), faqld(qs)],
       **share_kwargs(d))
@@ -4924,7 +4955,7 @@ for r in ROUNDUPS:
         print(f"SKIP /best/{r.get('slug')}/: fewer than 3 prices checked within 72 hours")
         continue
     n=len(ds); N=r['noun']
-    cheap=min(ds,key=lambda d:d['price']); val=ds[0]; big=max(ds,key=lambda d:d['pct_off'])
+    cheap=lowest_confirmed(ds); val=ds[0]; big=max(ds,key=lambda d:d['pct_off'])
     SC=r['scope']; KW+=[r['title'].lower().replace('best ','best cheap ').replace(' deals',''),r['title'].lower(),f"designer {N} {SC}"]
     others=[x for x in ROUNDUPS if x is not r]
     NT=r.get('notes') or {}
@@ -5001,7 +5032,8 @@ for r in ROUNDUPS:
       +BREVO_FORM
       +f"<h2>All {n} picks</h2><div class='grid'>{''.join(card(d) for d in ds)}</div>"+faqhtml(qs)
       +"<p class='chips'>"+"".join(f"<a href='{PREFIX}/best/{x['slug']}/'>{e(x['title'])}</a>" for x in others)+"".join(f"<a href='{PREFIX}/gifts/{g['slug']}/'>{e(g.get('chip') or g['title'])}</a>" for g in GIFT_GUIDES if any(d in g['picks'] for d in ds))+f"<a href='{PREFIX}/men/'>All men's deals</a><a href='{PREFIX}/women/'>All women's deals</a><a href='{PREFIX}/dupes/'>Designer dupes</a></p>")
-    il={"@context":"https://schema.org","@type":"ItemList","name":r['title'],"numberOfItems":n,"itemListElement":[{"@type":"ListItem","position":i+1,"item":offer_item(d, f"{fullname(d)} {d['size']}", d['brand'])} for i,d in enumerate(ds)]}
+    _il_items=[x for d in ds if (x:=offer_item(d, f"{fullname(d)} {d['size']}", d['brand'])).get("offers")]
+    il={"@context":"https://schema.org","@type":"ItemList","name":r['title'],"numberOfItems":len(_il_items),"itemListElement":[{"@type":"ListItem","position":i+1,"item":x} for i,x in enumerate(_il_items)]}
     CP=f"${cheap['price']:.2f}"
     lead=(r.get("meta_lead") or "").strip()
     meta_cands=[]
@@ -5502,7 +5534,7 @@ def gift_card(d, notes=None):
 <div class="meta">{e(gift_detail(d))}</div>{note}
 <div><span class="price">${d['price']:.2f}</span>{was}</div>
 {unit_price_html(d)}
-{label}<div class="meta">at {e(d['retailer'])} · checked {upd_h}</div>
+{label}<div class="meta">at {e(d['retailer'])} · checked {checked_h(d.get('checked'))}</div>{unknown_note_html(d)}
 {also_line(d)}
 {ext_a(d['url'], f"Buy at {e(d['retailer'])}", cls="btn", placement="grid", product=frag_slug(d) if d.get("brand") and d.get("name") else "")}</article>"""
 def gift_table(ds, notes=None, more=False):
@@ -5766,7 +5798,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
     image=write_gift_pin(sid_slug or "gifts", title)
     use_sid("gifts", sid_slug)
     if picks:
-        lo=min(picks, key=lambda d:d["price"])
+        lo=lowest_confirmed(picks)
         hi=max(d.get("pct_off") or 0 for d in picks)
         P=f"${lo['price']:.2f}"
         desc=f"{len(picks)} {title.lower()} from {P} ({fullname(lo)}), up to {hi}% off at authorized retailers. Checked {upd:%b %-d, %Y}."
@@ -5911,7 +5943,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
 def by_price(rows):
     return sorted(rows, key=lambda d:(d["price"], -(d.get("pct_off") or 0), d["id"]))
 def lowest_deal(rows):
-    return min(rows, key=lambda d:(d["price"], -(d.get("pct_off") or 0), d["id"]))
+    return lowest_confirmed(rows)
 def seo_title(h1, picks, title_tag=None):
     if not picks: return fit([f"{h1} | {NAME}", h1])
     price=f"${lowest_deal(picks)['price']:.2f}"
@@ -7380,7 +7412,7 @@ bf_cards=sum(len(rows) for _,_,_,rows,_ in bf_sections)
 bf_when=f"{upd:%b %-d, %Y}"
 bf_noun="checked pick" if len(bf_ids)==1 else "checked picks"
 bf_rows=[d for d in deals if d["id"] in set(bf_ids)]
-bf_lo=min(bf_rows, key=lambda d:d["price"])
+bf_lo=lowest_confirmed(bf_rows)
 bf_mx=max(d["pct_off"] for d in bf_rows)
 _bf_proven=proven_bottle(bf_singles)
 _bf_lead_bit=f" Lead ${_bf_proven['price']:.2f}." if _bf_proven else ""
@@ -7572,8 +7604,8 @@ def render_bf_landing(spec):
     lists_ld=[b for b in blocks if isinstance(b, dict) and b.get("@type")=="ItemList"]
     if len(faqs_ld)!=1 or len(lists_ld)!=1:
         raise SystemExit(f"{spec['path']}: expected one FAQPage and one ItemList")
-    if len(lists_ld[0].get("itemListElement") or [])!=len(rows):
-        raise SystemExit(f"{spec['path']}: ItemList length is not {len(rows)}")
+    if len(lists_ld[0].get("itemListElement") or [])!=schema_count(rows):
+        raise SystemExit(f"{spec['path']}: ItemList length is not the verified-offer count {schema_count(rows)}")
     shown=[(html.unescape(q), html.unescape(a)) for q,a in re.findall(r"<h3>(.*?)</h3><p>(.*?)</p>", text, re.S)]
     ld_pairs=[(q["name"], (q.get("acceptedAnswer") or {}).get("text")) for q in faqs_ld[0].get("mainEntity") or []]
     if shown!=ld_pairs:
@@ -7708,8 +7740,8 @@ def render_cyber_monday():
     lists_ld=[b for b in blocks if isinstance(b, dict) and b.get("@type")=="ItemList"]
     if len(faqs_ld)!=1 or len(lists_ld)!=1:
         raise SystemExit(f"{CM_PATH}: expected one FAQPage and one ItemList")
-    if len(lists_ld[0].get("itemListElement") or [])!=len(rows):
-        raise SystemExit(f"{CM_PATH}: ItemList length is not {len(rows)}")
+    if len(lists_ld[0].get("itemListElement") or [])!=schema_count(rows):
+        raise SystemExit(f"{CM_PATH}: ItemList length is not the verified-offer count {schema_count(rows)}")
     shown=[(html.unescape(q), html.unescape(a)) for q,a in re.findall(r"<h3>(.*?)</h3><p>(.*?)</p>", text, re.S)]
     ld_pairs=[(q["name"], (q.get("acceptedAnswer") or {}).get("text")) for q in faqs_ld[0].get("mainEntity") or []]
     if shown!=ld_pairs:
@@ -7871,8 +7903,8 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
     if not any(isinstance(b, dict) and b.get("@type")=="FAQPage" for b in blocks):
         raise SystemExit(f"{path}: missing FAQPage")
     lists_ld=[b for b in blocks if isinstance(b, dict) and b.get("@type")=="ItemList"]
-    if len(lists_ld)!=1 or len(lists_ld[0].get("itemListElement") or [])!=len(rows):
-        raise SystemExit(f"{path}: ItemList length is not {len(rows)}")
+    if len(lists_ld)!=1 or len(lists_ld[0].get("itemListElement") or [])!=schema_count(rows):
+        raise SystemExit(f"{path}: ItemList length is not the verified-offer count {schema_count(rows)}")
     offers=0
     for el in lists_ld[0].get("itemListElement") or []:
         item=(el.get("item") if isinstance(el, dict) else None) or {}
@@ -8677,8 +8709,8 @@ def render_black_friday_hub():
         blocks.append(json.loads(raw))
     lists_ld=[b for b in blocks if isinstance(b, dict) and b.get("@type")=="ItemList"]
     faqs_ld=[b for b in blocks if isinstance(b, dict) and b.get("@type")=="FAQPage"]
-    if len(lists_ld)!=1 or len(lists_ld[0].get("itemListElement") or [])!=len(shown):
-        raise SystemExit(f"{BF_HUB_PATH}: ItemList length is not {len(shown)}")
+    if len(lists_ld)!=1 or len(lists_ld[0].get("itemListElement") or [])!=schema_count(shown):
+        raise SystemExit(f"{BF_HUB_PATH}: ItemList length is not the verified-offer count {schema_count(shown)}")
     if len(faqs_ld)!=1:
         raise SystemExit(f"{BF_HUB_PATH}: expected one FAQPage")
     faq_blob=re.search(r"<h2 style='margin-top:0'>FAQ</h2>(.*?)</section>", text, re.S)
@@ -10391,7 +10423,7 @@ def audit_luxury_and_home_buy():
         if not rows:
             raise SystemExit(f"{rel}: no deals to buy")
         lo=lowest_deal(rows)
-        expect=lo
+        expect=lowest_deal([d for d in rows if row_is_fresh(d)] or rows)
         if rel=="index.html":
             proven=proven_bottle(rows)
             if proven: expect=proven
@@ -12830,10 +12862,13 @@ def audit_published_fragrance_pages():
         if "did not list a price" in text or "more than 72 hours old, so it is not listed" in text:
             raise SystemExit(f"{cologne}: a current price is still described as missing")
         amount=re.search(r'property="product:price:amount" content="([0-9.]+)"', text)
-        if not amount or abs(float(amount.group(1))-_price_of(live))>0.001:
-            raise SystemExit(f"{cologne}: product price meta is not {price}")
-        if not re.search(r'"@type":\s*"Offer"', text):
-            raise SystemExit(f"{cologne}: a current price did not publish an Offer")
+        if row_is_fresh(live):
+            if not amount or abs(float(amount.group(1))-_price_of(live))>0.001:
+                raise SystemExit(f"{cologne}: product price meta is not {price}")
+            if not re.search(r'"@type":\s*"Offer"', text):
+                raise SystemExit(f"{cologne}: a current price did not publish an Offer")
+        elif amount or "Stock was not confirmed in the latest check" not in text:
+            raise SystemExit(f"{cologne}: an unconfirmed price published current-price meta or lost its stock note")
     else:
         if "did not list a price" not in text and "more than 72 hours old" not in text:
             raise SystemExit(f"{cologne}: missing the no-price line")
@@ -13230,6 +13265,8 @@ def audit_title_prices():
         raise SystemExit(f"{len(bad)} title, meta, or h1 prices do not match the buy button")
     print(f"title prices: {seen} fragrance title, meta, and h1 prices match the buy button")
 audit_title_prices()
+import redirects as _redirects
+_redirects.write_redirects(OUT, BASE, PREFIX)
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:

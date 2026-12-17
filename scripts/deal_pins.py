@@ -13,6 +13,7 @@ import re
 import sys
 
 import merchants
+import stock_state
 import price_history
 import pins as giftpins
 from PIL import Image, ImageChops, ImageDraw
@@ -157,7 +158,7 @@ def _eligible(d, updated, now):
         return False
     if _price(d) is None:
         return False
-    return price_is_current(d.get("checked"), updated, now)
+    return stock_state.is_fresh(d, updated, now, max_age_h=48)
 
 
 def select_bottles(deals, winners, config, updated, now, photo_dir):

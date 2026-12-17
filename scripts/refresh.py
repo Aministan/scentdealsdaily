@@ -165,6 +165,8 @@ def keep_blocked_merchant_rows(deals, gifts, dupes, dropped, previous, live_ids)
         if not old.get("price") or not old.get("url"):
             continue
         row=copy.deepcopy(old)
+        row["stock_state"]="unknown"
+        row["price_kept"]="blocked"
         if rid in by_id:
             deals[by_id[rid]]=row
         else:
@@ -186,6 +188,8 @@ def keep_blocked_merchant_rows(deals, gifts, dupes, dropped, previous, live_ids)
         if not old.get("price") or not old.get("url"):
             continue
         row=copy.deepcopy(old)
+        row["stock_state"]="unknown"
+        row["price_kept"]="blocked"
         if rid in g_by:
             gifts[g_by[rid]]=row
         else:
@@ -207,7 +211,10 @@ def keep_blocked_merchant_rows(deals, gifts, dupes, dropped, previous, live_ids)
         if not old.get("price") or not old.get("url"):
             continue
         if key in d_by:
-            dupes[d_by[key]]=copy.deepcopy(old)
+            row=copy.deepcopy(old)
+            row["stock_state"]="unknown"
+            row["price_kept"]="blocked"
+            dupes[d_by[key]]=row
             restored.add(key)
             kept+=1
     if restored and isinstance(dropped, list):
@@ -601,7 +608,7 @@ def main():
         "Perfumania": pm_live,
         "FragranceShop": _fs.LIVE,
     })
-    deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")=="transient"]
+    deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")]
     deals.sort(key=lambda d:-d["pct_off"])
     # Same brand, name, size, and concentration across the three feeds.
     # A miss leaves the single row. A dropped feed row just is not added.
@@ -611,7 +618,7 @@ def main():
         multi_retailer.attach(deals, now)
     except Exception as exc:
         print(f"multi-retailer skipped: {exc}", file=sys.stderr)
-    deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")=="transient"]
+    deals=[d for d in deals if (d.get("pct_off") or 0)>=15 or d.get("price_kept")]
     deals.sort(key=lambda d:-d["pct_off"])
     try:
         import ecosmetics
@@ -683,7 +690,7 @@ def _self_check():
         assert n==2, n
         assert new[0]["checked"]=="2026-12-13T02:52:23Z"
         assert new[0]["price"]==19.95 and new[0]["retailer"]=="FragranceShop"
-        assert "price_kept" not in new[0]
+        assert new[0]["price_kept"]=="blocked" and new[0]["stock_state"]=="unknown"
         assert gifts[0]["checked"]=="2026-12-13T02:52:23Z"
         assert dropped==[]
         assert all(row["id"]!="pm-b" or row["retailer"]=="Perfumania" for row in new)

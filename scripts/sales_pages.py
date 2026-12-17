@@ -198,8 +198,18 @@ def _img(ns, row):
     return f'<img loading="lazy" decoding="async" src="{ns["e"](src)}" alt="{ns["e"](alt)}" width="400" height="400">'
 
 
+def _stock_bit(ns, row):
+    """Real checked time, plus the unconfirmed label for a blocked/stale row."""
+    bit = f"<p class='meta'>checked {ns['e'](ns['checked_h'](row.get('checked')))}"
+    if row.get("in_stock") is not False and not ns["row_is_fresh"](row):
+        bit += " · stock not confirmed in the latest check"
+    return bit + "</p>"
+
+
 def _offer_ld(row, ns=None):
     if ns is not None and ns["row_freshness"](row.get("checked")) == "hide":
+        return None
+    if ns is not None and row.get("in_stock") is not False and not ns["row_is_fresh"](row):
         return None
     price = _money(row.get("price"))
     if price is None or not row.get("url") or not row.get("store"):
@@ -382,7 +392,7 @@ def _row_html(ns, row, href):
         + f"<div class='price'>{price_html}</div>{save_bit}"
         + unit
         + f"<div class='meta'>at {ns['e'](row.get('store') or '')} · checked {ns['e'](ns['checked_h'](row.get('checked')))}</div>"
-        + ns["freshness_note_html"](row.get("checked"))
+        + (ns["unknown_note_html"](row) or ns["freshness_note_html"](row.get("checked")))
         + _buy(ns, row)
         + "</article>"
     )
@@ -402,7 +412,7 @@ def _new_deal_page(ns, row, href, taken):
     photo = ns["existing_product_jpg"](slug)
     if photo:
         share["image"] = photo
-    if price is not None and ns["price_is_current"](row.get("checked")):
+    if price is not None and ns["row_is_fresh"](row):
         share["price"] = price
     if price is not None and not ns["price_is_current"](row.get("checked")):
         day = ns["checked_date"](row.get("checked"))
@@ -465,7 +475,8 @@ def _new_deal_page(ns, row, href, taken):
     body = (
         f"<h1>{ns['e'](label)} {ns['e'](size)}</h1>"
         f"<p class='sub'>Price read from {ns['e'](store)} · checked {ns['e'](when)}.</p>"
-        f"<p><b class='price'>${price:.2f}</b>"
+        + ns["unknown_note_html"](row)
+        + f"<p><b class='price'>${price:.2f}</b>"
         + (f" <span class='was'>${was:.2f}</span>" if was is not None and was > price else "")
         + f" at {ns['e'](store)}</p>"
         + (ns["price_unit_note"](row) if callable(ns.get("price_unit_note")) else "")
@@ -712,8 +723,8 @@ def _write_family(ns, family, sets):
     def _rank(deal):
         count = orders(deal) if callable(orders) else 0
         return (count, -deal["price"])
-    lead = max(family, key=_rank)
-    lo = min(family, key=lambda d: (d["price"], d.get("id") or ""))
+    lead = max([d for d in family if ns["row_is_fresh"](d)] or family, key=_rank)
+    lo = min(ns["confirmed_rows"](family), key=lambda d: (d["price"], d.get("id") or ""))
     floor = f"${lo['price']:.2f}"
     holiday = bool(ns.get("holiday_gift_on") and ns["holiday_gift_on"]())
     title_cands = []
@@ -754,7 +765,7 @@ def _write_family(ns, family, sets):
             f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](spec['label'])}</a></td>"
             f"<td>{ns['e'](spec['concentration'])}</td>"
             f"<td>{ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
-            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span></td>"
+            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span>{_stock_bit(ns, deal)}</td>"
             f"<td>{ns['e'](spec['notes'])} {cite}</td>"
             "</tr>"
         )
@@ -784,6 +795,7 @@ def _write_family(ns, family, sets):
         f"{ns['_price_card_open']('lead-offer', thumb)}"
         f"<p class='lead-name'><b>{ns['e'](ns['fullname'](lead))}</b> · {ns['e'](ns['sz'](lead.get('size') or ''))}</p>"
         f"<p class='lead-price'><span class='price'>{lead_price}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span></p>"
+        + _stock_bit(ns, lead)
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
@@ -816,14 +828,13 @@ def _write_family(ns, family, sets):
         ),
         (
             "What is the lowest Le Male price in this check?",
-            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {when}.",
+            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {ns['checked_h'](lo.get('checked'))}.",
         ),
     ]
     ns["use_sid"]("deal", "le-male")
     shown = [dict(d, store=d.get("retailer"), brand=d.get("brand"), name=d.get("name")) for d in family]
     for row in shown:
         row["_until"] = ns["PRICE_UNTIL"]
-    prices = [d["price"] for d in family]
     offers = []
     for deal in family:
         if ns["row_freshness"](deal.get("checked")) == "hide":
@@ -833,6 +844,7 @@ def _write_family(ns, family, sets):
             continue
         node["priceValidUntil"] = ns["PRICE_UNTIL"]
         offers.append(node)
+    prices = [float(o["price"]) for o in offers]
     line_ld = {
         "@context": "https://schema.org",
         "@type": "Product",
@@ -846,7 +858,7 @@ def _write_family(ns, family, sets):
             "priceCurrency": "USD",
             "offers": offers,
         },
-    }
+    } if offers else None
     ld = _list_ld("Jean Paul Gaultier Le Male deals", shown, ns)
     blocks = [b for b in (line_ld, ld, ns["faqld"](faqs)) if b]
     extra = ns["share_kwargs"](lead)
@@ -1363,8 +1375,8 @@ def _write_winner_hub(ns, hub, sets):
     def _rank(deal):
         count = orders(deal) if callable(orders) else 0
         return (count, -deal["price"])
-    lead = max(family, key=_rank)
-    lo = min(family, key=lambda d: (d["price"], d.get("id") or ""))
+    lead = max([d for d in family if ns["row_is_fresh"](d)] or family, key=_rank)
+    lo = min(ns["confirmed_rows"](family), key=lambda d: (d["price"], d.get("id") or ""))
     floor = f"${lo['price']:.2f}"
     title = ns["fit"]([
         hub["title_holiday"].format(floor=floor) if holiday else "",
@@ -1428,7 +1440,7 @@ def _write_winner_hub(ns, hub, sets):
             f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a></td>"
             f"<td>{ns['e'](conc)}</td>"
             f"<td>{ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
-            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span></td>"
+            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span>{_stock_bit(ns, deal)}</td>"
             f"<td>{ns['e'](po_cell)}</td>"
             f"<td>{note}</td>"
             "</tr>"
@@ -1464,6 +1476,7 @@ def _write_winner_hub(ns, hub, sets):
         f"<p class='lead-price'><span class='price'>${lead['price']:.2f}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span>"
         + (ns["unit_bits"](lead) if callable(ns.get("unit_bits")) else "")
         + "</p>"
+        + _stock_bit(ns, lead)
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
@@ -1497,7 +1510,7 @@ def _write_winner_hub(ns, hub, sets):
         ),
         (
             f"What is the lowest {hub['short']} price in this check?",
-            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {when}.",
+            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {ns['checked_h'](lo.get('checked'))}.",
         ),
     ]
     ns["use_sid"]("deal", hub["sid"])
@@ -1516,7 +1529,7 @@ def _write_winner_hub(ns, hub, sets):
         offers.append(node)
     blocks = []
     if offers:
-        prices = [d["price"] for d in family if ns["row_freshness"](d.get("checked")) != "hide"]
+        prices = [float(o["price"]) for o in offers]
         blocks.append({
             "@context": "https://schema.org",
             "@type": "Product",

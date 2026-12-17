@@ -6,6 +6,7 @@ stores come only from that file. Deal links point at scentdealsdaily.com pages.
 """
 import argparse, html, json, os, re, sys, urllib.error, urllib.request
 import links
+import stock_state
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -56,7 +57,7 @@ def pick_deals(data, limit=8):
         price = d.get("price")
         if isinstance(price, bool) or not isinstance(price, (int, float)):
             continue
-        if d.get("in_stock") is False:
+        if not stock_state.is_fresh(d, data.get("updated"), max_age_h=48):
             continue
         chosen.append(d)
     def rank(d):

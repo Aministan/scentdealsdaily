@@ -44,6 +44,8 @@ from zoneinfo import ZoneInfo
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
+import stock_state
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FONT_DIR = os.path.join(ROOT, "scripts", "fonts")
 OUT_DIR = os.path.join(ROOT, "site", "media", "videos")
@@ -278,6 +280,118 @@ SPECS = [
         "size_spoken": "six point seven ounce",
         "knockout": False,
     },
+    # Dec 17: ten more distinct sold bottles (winners.json, exact SKU in deals.json).
+    # No MP4 yet; the daily refresh renders missing specs in CI and commits them.
+    {
+        "file": "carolina-herrera-good-girl-blush-perfume-newformat.mp4",
+        "sku": "FS1191386",
+        "deal_id": "fs-ch-good-girl-blush-edp-2-7",
+        "image": "site/media/products/carolina-herrera-good-girl-blush-perfume.jpg",
+        "title": "Good Girl Blush",
+        "spoken": "Carolina Herrera Good Girl Blush",
+        "line": "Eau de Parfum · 2.7 oz",
+        "size_spoken": "two point seven ounce",
+        "knockout": True,
+    },
+    {
+        "file": "carolina-herrera-good-girl-perfume-5-1-oz-newformat.mp4",
+        "sku": "FS89509",
+        "deal_id": "fs-ch-good-girl-edp-5-1",
+        "image": "site/media/products/carolina-herrera-good-girl-perfume-5-1-oz.jpg",
+        "title": "Good Girl",
+        "spoken": "Carolina Herrera Good Girl",
+        "line": "Eau de Parfum · 5.1 oz",
+        "size_spoken": "five point one ounce",
+        "knockout": True,
+    },
+    {
+        "file": "maison-margiela-replica-afternoon-delight-newformat.mp4",
+        "sku": "FS1609727",
+        "deal_id": "fs-mm-afternoon-delight-edt-3-4",
+        "image": "site/media/products/maison-margiela-replica-afternoon-delight.jpg",
+        "title": "Replica Afternoon Delight",
+        "spoken": "Maison Margiela Replica Afternoon Delight",
+        "line": "Eau de Toilette · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "giorgio-armani-code-cologne-newformat.mp4",
+        "sku": "FS16013",
+        "deal_id": "fs-armani-code-edt-4-2",
+        "image": "site/media/products/giorgio-armani-code-cologne.jpg",
+        "title": "Armani Code",
+        "spoken": "Giorgio Armani Code",
+        "line": "Eau de Toilette · 4.2 oz",
+        "size_spoken": "four point two ounce",
+        "knockout": True,
+    },
+    {
+        "file": "paco-rabanne-invictus-cologne-newformat.mp4",
+        "sku": "FS36327",
+        "deal_id": "fs-paco-invictus-edt-3-4",
+        "image": "site/media/products/paco-rabanne-invictus-cologne.jpg",
+        "title": "Invictus",
+        "spoken": "Paco Rabanne Invictus",
+        "line": "Eau de Toilette · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "billie-eilish-eilish-no-2-perfume-newformat.mp4",
+        "sku": "FS190082",
+        "deal_id": "billie-eilish-no-2-eau-de-parfum-perfume-for-women",
+        "image": "site/media/products/billie-eilish-eilish-no-2-perfume.jpg",
+        "title": "Eilish No. 2",
+        "spoken": "Billie Eilish Eilish Number Two",
+        "line": "Eau de Parfum · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "calvin-klein-free-cologne-newformat.mp4",
+        "sku": "FS21361",
+        "deal_id": "calvin-klein-free-mens-eau-de-toilette-spray",
+        "image": "site/media/products/calvin-klein-free-cologne.jpg",
+        "title": "CK Free",
+        "spoken": "Calvin Klein Free",
+        "line": "Eau de Toilette · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "juicy-couture-peace-love-juicy-couture-perfume-newformat.mp4",
+        "sku": "FS192762",
+        "deal_id": "peace-love-juicy-couture-by-juicy-couture-for-women-edp-spray",
+        "image": "site/media/products/juicy-couture-peace-love-juicy-couture-perfume.jpg",
+        "title": "Peace Love & Juicy Couture",
+        "spoken": "Juicy Couture Peace Love and Juicy Couture",
+        "line": "Eau de Parfum · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
+    {
+        "file": "abercrombie-fitch-fierce-cologne-6-7-oz-newformat.mp4",
+        "sku": "FS190011",
+        "deal_id": "fs-abercrombie-fierce-cologne-6-7",
+        "image": "site/media/products/abercrombie-fitch-fierce-cologne-6-7-oz.jpg",
+        "title": "Fierce",
+        "spoken": "Abercrombie and Fitch Fierce",
+        "line": "Cologne · 6.7 oz",
+        "size_spoken": "six point seven ounce",
+        "knockout": True,
+    },
+    {
+        "file": "calvin-klein-beauty-perfume-newformat.mp4",
+        "sku": "FS22172",
+        "deal_id": "calvin-klein-beauty-perfume-eau-de-parfum-for-women",
+        "image": "site/media/products/calvin-klein-beauty-perfume.jpg",
+        "title": "CK Beauty",
+        "spoken": "Calvin Klein Beauty",
+        "line": "Eau de Parfum · 3.4 oz",
+        "size_spoken": "three point four ounce",
+        "knockout": True,
+    },
 ]
 
 
@@ -324,14 +438,9 @@ def _checked_dt(deal):
     )
 
 
-def fresh(deal, now=None):
-    now = now or datetime.datetime.now(datetime.timezone.utc)
-    try:
-        checked = _checked_dt(deal)
-    except (TypeError, ValueError):
-        return False
-    age = now - checked
-    return datetime.timedelta(0) <= age <= MAX_AGE
+def fresh(deal, now=None, feed_updated=None):
+    # Blocked/stale-unknown and verified out-of-stock rows are never rendered.
+    return stock_state.is_fresh(deal, feed_updated, now, max_age_h=48)
 
 
 def allowed_store(name):
@@ -366,6 +475,9 @@ def offers_for(deal):
         "url": deal.get("url") or "",
         "checked": deal.get("checked"),
         "brand": deal.get("brand") or "",
+        "in_stock": deal.get("in_stock"),
+        "stock_state": deal.get("stock_state"),
+        "price_kept": deal.get("price_kept"),
     }]
     for comp in deal.get("comps") or []:
         if isinstance(comp, dict):
@@ -375,6 +487,9 @@ def offers_for(deal):
                 "url": comp.get("url") or "",
                 "checked": comp.get("checked") or deal.get("checked"),
                 "brand": deal.get("brand") or "",
+                "in_stock": comp.get("in_stock"),
+                "stock_state": comp.get("stock_state"),
+                "price_kept": comp.get("price_kept"),
             })
     also = deal.get("also")
     if isinstance(also, dict):
@@ -384,6 +499,9 @@ def offers_for(deal):
             "url": also.get("url") or "",
             "checked": also.get("checked") or deal.get("checked"),
             "brand": deal.get("brand") or "",
+            "in_stock": also.get("in_stock"),
+            "stock_state": also.get("stock_state"),
+            "price_kept": also.get("price_kept"),
         })
     return [row for row in rows if row.get("price") not in (None, "")]
 
@@ -445,12 +563,12 @@ def resolve(spec, feed, now=None):
         return None, "no current feed price within 48h"
     offer = None
     preferred = button_offer(deal)
-    if preferred and preferred.get("retailer") == "HottPerfume" and fresh(preferred, now):
+    if preferred and preferred.get("retailer") == "HottPerfume" and fresh(preferred, now, feed.get("updated")):
         offer = preferred
     named = spec.get("legacy_store")
     if offer is None and named:
         current = pick_offer(deal, named)
-        if current and allowed_store(current["retailer"]) and fresh(current, now):
+        if current and allowed_store(current["retailer"]) and fresh(current, now, feed.get("updated")):
             offer = current
     if offer is None:
         offer = preferred
@@ -461,8 +579,8 @@ def resolve(spec, feed, now=None):
         return None, f"store not allowed: {retailer}"
     if not allowed_brand(offer.get("brand") or "") or not allowed_brand(spec.get("spoken") or ""):
         return None, "brand not allowed"
-    if not fresh(offer, now):
-        return None, "feed price older than 48h"
+    if not fresh(offer, now, feed.get("updated")):
+        return None, "price not confirmed in the latest check"
     shown, spoken_day = checked_label(offer)
     price = round(float(offer["price"]), 2)
     store_spoken = STORE_SPOKEN.get(retailer, retailer)
@@ -735,7 +853,7 @@ def card_product(product):
         center(draw, "before code · extra 10% off $50+", price_y + 186, sans(26), CREAM)
         center(draw, "code SCENTDEALS", price_y + 228, sans(28), GOLD)
     center(draw, checked_line(product), 1728, sans(28), MUTED)
-    center(draw, "ScentDealsDaily  ·  Ad", 1790, sans(26), GOLD)
+    center(draw, "#ad · Affiliate links may earn us a commission", 1790, sans(26), GOLD)
     return image
 
 
@@ -755,6 +873,7 @@ def card_end(product):
         center(draw, "code SCENTDEALS", y + 310, sans(32), GOLD)
     center(draw, "scentdealsdaily.com", 1500, display(52), CREAM)
     center(draw, checked_line(product), 1620, sans(30), MUTED)
+    center(draw, "#ad · Affiliate links may earn us a commission", 1690, sans(26), GOLD)
     return image
 
 

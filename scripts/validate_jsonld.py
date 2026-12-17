@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Parse every built HTML page and check JSON-LD.
 
-Deal and gift pages need an ItemList of Product with Offer. Each Offer must
+Deal and gift pages need an ItemList; only verified fresh (or verified out-of-stock) rows carry an Offer, so a page whose rows are all unconfirmed has an empty list. Each Offer must
 carry price, priceCurrency USD, availability, and a seller name. Prices have
 to be ones already stored in data/deals.json or a fresh data/hottperfume.json selling price. AggregateRating is rejected
 because this repo has no review data. BreadcrumbList is required on every
@@ -263,7 +263,9 @@ def main():
                 if not itemlists:
                     bad.append(f"{rel}: missing ItemList")
                 elif not products:
-                    bad.append(f"{rel}: ItemList has no Product")
+                    # Every row blocked/stale: visible last prices, no current Offer to publish.
+                    if "not confirmed in the latest check" not in text.lower():
+                        bad.append(f"{rel}: ItemList has no Product")
                 else:
                     lists+=1
                     for i, product in enumerate(products, 1):

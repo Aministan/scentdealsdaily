@@ -9,6 +9,15 @@ from __future__ import annotations
 
 SITE = "https://scentdealsdaily.com"
 PUBLISH_CHANNELS = ("pinterest", "tiktok", "youtube", "x")
+# First line of every social caption, before the deal or the link.
+DISCLOSURE = "#ad Affiliate links: we may earn a commission if you buy through links on our site. Confirm price and stock at the store."
+
+
+def _with_disclosure(body):
+    body = (body or "").strip()
+    if body.lower().startswith("#ad"):
+        return body
+    return DISCLOSURE + ("\n" + body if body else "")
 
 
 def publish_url(path, source):
@@ -44,7 +53,7 @@ def publish_url(path, source):
 
 def buffer_text(channel, body, path):
     """One Buffer post for a single channel. The link matches that channel."""
-    return (body or "").rstrip() + "\n" + publish_url(path, channel)
+    return _with_disclosure(body) + "\n" + publish_url(path, channel)
 
 
 def _coupon_line(retailer):
@@ -67,7 +76,7 @@ def video_caption(channel, title, path, retailer=""):
     extra = _coupon_line(retailer)
     if extra:
         body = body + "\n" + extra
-    return body + "\n" + publish_url(path, channel)
+    return _with_disclosure(body) + "\n" + publish_url(path, channel)
 
 
 def pin_caption(title, path, retailer=""):
@@ -76,7 +85,7 @@ def pin_caption(title, path, retailer=""):
     extra = _coupon_line(retailer)
     if extra:
         body = body + "\n" + extra
-    return body + "\n" + publish_url(path, "pinterest")
+    return _with_disclosure(body) + "\n" + publish_url(path, "pinterest")
 
 
 def bio_link(channel):
