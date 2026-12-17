@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-15T08:50:25Z",
+  "updated": "2026-12-17T17:25:19Z",
   "videos": [
     {
       "file": "1-million-lucky-newformat.mp4",
@@ -11,6 +11,17 @@
       "checked": "2026-11-27T00:00:00Z",
       "rendered": null,
       "source": "legacy-on-screen"
+    },
+    {
+      "file": "abercrombie-fitch-fierce-cologne-6-7-oz-newformat.mp4",
+      "path": "site/media/videos/abercrombie-fitch-fierce-cologne-6-7-oz-newformat.mp4",
+      "sku": "FS190011",
+      "deal_id": "fs-abercrombie-fierce-cologne-6-7",
+      "store": "FragranceShop",
+      "price": 57.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
     },
     {
       "file": "azzaro-the-most-wanted-intense-cologne-newformat.mp4",
@@ -32,6 +43,61 @@
       "price": 68.95,
       "checked": "2026-12-15T08:38:30Z",
       "rendered": "2026-12-15T08:50:25Z",
+      "source": "render"
+    },
+    {
+      "file": "billie-eilish-eilish-no-2-perfume-newformat.mp4",
+      "path": "site/media/videos/billie-eilish-eilish-no-2-perfume-newformat.mp4",
+      "sku": "FS190082",
+      "deal_id": "billie-eilish-no-2-eau-de-parfum-perfume-for-women",
+      "store": "FragranceShop",
+      "price": 43.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
+    },
+    {
+      "file": "calvin-klein-beauty-perfume-newformat.mp4",
+      "path": "site/media/videos/calvin-klein-beauty-perfume-newformat.mp4",
+      "sku": "FS22172",
+      "deal_id": "calvin-klein-beauty-perfume-eau-de-parfum-for-women",
+      "store": "FragranceShop",
+      "price": 23.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
+    },
+    {
+      "file": "calvin-klein-free-cologne-newformat.mp4",
+      "path": "site/media/videos/calvin-klein-free-cologne-newformat.mp4",
+      "sku": "FS21361",
+      "deal_id": "calvin-klein-free-mens-eau-de-toilette-spray",
+      "store": "FragranceShop",
+      "price": 20.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
+    },
+    {
+      "file": "carolina-herrera-good-girl-blush-perfume-newformat.mp4",
+      "path": "site/media/videos/carolina-herrera-good-girl-blush-perfume-newformat.mp4",
+      "sku": "FS1191386",
+      "deal_id": "fs-ch-good-girl-blush-edp-2-7",
+      "store": "HottPerfume",
+      "price": 99.99,
+      "checked": "2026-12-17T17:24:53Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
+    },
+    {
+      "file": "carolina-herrera-good-girl-perfume-5-1-oz-newformat.mp4",
+      "path": "site/media/videos/carolina-herrera-good-girl-perfume-5-1-oz-newformat.mp4",
+      "sku": "FS89509",
+      "deal_id": "fs-ch-good-girl-edp-5-1",
+      "store": "FragranceShop",
+      "price": 118.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
       "source": "render"
     },
     {
@@ -79,6 +145,17 @@
       "source": "render"
     },
     {
+      "file": "giorgio-armani-code-cologne-newformat.mp4",
+      "path": "site/media/videos/giorgio-armani-code-cologne-newformat.mp4",
+      "sku": "FS16013",
+      "deal_id": "fs-armani-code-edt-4-2",
+      "store": "HottPerfume",
+      "price": 59.99,
+      "checked": "2026-12-17T17:24:53Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
+    },
+    {
       "file": "jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
       "path": "site/media/videos/jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
       "sku": "FS191152",
@@ -98,6 +175,17 @@
       "price": 75.95,
       "checked": "2026-12-10T16:57:06Z",
       "rendered": "2026-12-10T19:03:16Z",
+      "source": "render"
+    },
+    {
+      "file": "juicy-couture-peace-love-juicy-couture-perfume-newformat.mp4",
+      "path": "site/media/videos/juicy-couture-peace-love-juicy-couture-perfume-newformat.mp4",
+      "sku": "FS192762",
+      "deal_id": "peace-love-juicy-couture-by-juicy-couture-for-women-edp-spray",
+      "store": "FragranceShop",
+      "price": 20.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
       "source": "render"
     },
     {
@@ -123,6 +211,17 @@
       "source": "legacy-on-screen"
     },
     {
+      "file": "maison-margiela-replica-afternoon-delight-newformat.mp4",
+      "path": "site/media/videos/maison-margiela-replica-afternoon-delight-newformat.mp4",
+      "sku": "FS1609727",
+      "deal_id": "fs-mm-afternoon-delight-edt-3-4",
+      "store": "FragranceShop",
+      "price": 78.95,
+      "checked": "2026-12-17T17:12:41Z",
+      "rendered": "2026-12-17T17:25:19Z",
+      "source": "render"
+    },
+    {
       "file": "montblanc-legend-cologne-newformat.mp4",
       "path": "site/media/videos/montblanc-legend-cologne-newformat.mp4",
       "sku": "FS90750",
@@ -131,6 +230,17 @@
       "price": 52.95,
       "checked": "2026-12-12T04:10:44Z",
       "rendered": "2026-12-12T04:22:28Z",
+      "source": "render"
+    },
+    {
+      "file": "paco-rabanne-invictus-cologne-newformat.mp4",
+      "path": "site/media/videos/paco-rabanne-invictus-cologne-newformat.mp4",
+      "sku": "FS36327",
+      "deal_id": "fs-paco-invictus-edt-3-4",
+      "store": "HottPerfume",
+      "price": 54.99,
+      "checked": "2026-12-17T17:24:53Z",
+      "rendered": "2026-12-17T17:25:19Z",
       "source": "render"
     },
     {
