@@ -56,6 +56,28 @@ GIFT_NOINDEX=_load_gift_noindex()
 _THIN_GIFT_NOINDEX=set()
 def gift_noindex(slug):
     return bool(slug) and (slug in GIFT_NOINDEX or slug in _THIN_GIFT_NOINDEX)
+def _thin_gift_fallback(slug, text):
+    """True for a published guide under its bottle minimum this build.
+
+    Such a guide stays on disk as noindex,follow (see _THIN_GIFT_NOINDEX),
+    so audits written for indexable guides must not also demand the bottle
+    minimum, sitemap/llms/feed listing, or hub links from it. The fallback
+    itself is still checked: noindex,follow on the page, and the URL out of
+    sitemap.xml, llms.txt, and feed.xml. Statically noindexed guides and
+    indexable guides return False and keep every existing check.
+    """
+    if slug not in _THIN_GIFT_NOINDEX:
+        return False
+    rel=f"gifts/{slug}/index.html"
+    if 'content="noindex,follow"' not in text.split("</head>", 1)[0]:
+        raise SystemExit(f"{rel}: a guide under its minimum is still indexed")
+    loc=f"{BASE}{PREFIX}/gifts/{slug}/"
+    for listing in ("sitemap.xml", "llms.txt", "feed.xml"):
+        path=f"{OUT}/{listing}"
+        if os.path.isfile(path) and loc in open(path, encoding="utf-8").read():
+            raise SystemExit(f"{rel}: a noindex guide is in {listing}")
+    print(f"{rel}: under the minimum, noindex, still on disk")
+    return True
 # Related-link rail on each /gifts/ page. Indexed, proven, or Search Console pages only.
 GIFT_RELATED_RAIL=(
     "christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him","best-fragrance-gifts-under-100",
@@ -10349,6 +10371,8 @@ def audit_holiday_additions():
                 raise SystemExit(f"{gpath} was skipped but is still published")
             print(f"SKIP confirmed: {gpath} is not in the sitemap")
             continue
+        if gexists and _thin_gift_fallback(slug_s, open(f"{OUT}/{grel}", encoding="utf-8").read()):
+            continue
         if not gexists or not glisted or gloc not in llms:
             raise SystemExit(f"{gpath} missing from the built site, sitemap, or llms.txt")
         text=open(f"{OUT}/{grel}", encoding="utf-8").read()
@@ -10658,6 +10682,8 @@ def audit_nov9_buys():
             print(f"{rel}: not built today, skip the page audit")
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if _thin_gift_fallback(slug, text):
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60 or not title.startswith("Buy ") or "From $" not in title:
@@ -10698,6 +10724,8 @@ def audit_nov9_buys():
                 bool(spec.get("exclude_mini")), bool(spec.get("exclude_set")), bool(spec.get("sets_only")))
     by_picks={slug: tuple(f"{d['id']}|{sz(d.get('size') or '')}|{d['price']:.2f}" for d in picks) for slug, _h1, picks in GIFT_PAGE_PICKS}
     for slug in added:
+        if slug in _THIN_GIFT_NOINDEX:
+            continue
         key=by_picks.get(slug)
         if not key:
             print(f"gifts/{slug}/index.html: not built today, skip the page audit")
@@ -10848,6 +10876,8 @@ def audit_nov10_pages():
         rel=f"gifts/{slug}/index.html"
         text=_read_built(rel)
         if text is None:
+            continue
+        if _thin_gift_fallback(slug, text):
             continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
@@ -11244,6 +11274,8 @@ def audit_nov12_pages():
             print(f"{rel}: not built today, skip the page audit")
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if _thin_gift_fallback(slug, text):
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60 or not title.startswith("Buy ") or "From $" not in title:
@@ -11393,6 +11425,8 @@ def audit_nov13_pages():
             print(f"{rel}: not built today, skip the page audit")
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if _thin_gift_fallback(slug, text):
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60 or not title.startswith("Buy ") or "From $" not in title:
@@ -11911,6 +11945,8 @@ def audit_nov20_pages():
         text=_read_built(rel)
         if text is None:
             continue
+        if _thin_gift_fallback(slug, text):
+            continue
         built+=1
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
@@ -12022,6 +12058,8 @@ def audit_nov21_pages():
             print(f"{rel}: not built today, a listed bottle left the price check")
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if rel.startswith("gifts/") and _thin_gift_fallback(rel.split("/")[1], text):
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if len(title)>60 or "$" not in title:
@@ -12250,6 +12288,8 @@ def audit_nov23_pages():
             print(f"{rel}: not built today, a listed bottle left the price check")
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if _thin_gift_fallback(slug, text):
+            continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if title in seen or len(title)>60 or not title.startswith("Buy ") or "$" not in title:
@@ -12349,6 +12389,8 @@ def audit_nov26_pages():
             print(f"{rel}: not built today, missing {', '.join(missing)}")
             continue
         slug=rel.split("/")[1]
+        if slug in _THIN_GIFT_NOINDEX and os.path.isfile(f"{OUT}/{rel}") and _thin_gift_fallback(slug, open(f"{OUT}/{rel}", encoding="utf-8").read()):
+            continue
         key=by_picks.get(slug)
         if not key or len(key)<4:
             raise SystemExit(f"{slug}: expected the curated bottles, got {0 if not key else len(key)}")
