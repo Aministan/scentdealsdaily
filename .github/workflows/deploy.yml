@@ -2,6 +2,12 @@ name: deploy
 on:
   push: {branches: [main]}
   workflow_dispatch: {}
+  # The daily refresh pushes with GITHUB_TOKEN, and GitHub does not start a
+  # push-triggered workflow from that token. Chain off the refresh instead.
+  workflow_run:
+    workflows: [daily-refresh]
+    types: [completed]
+    branches: [main]
 # A site fix deploys from the prices already on file. It does not crawl stores.
 # Newest push wins so an older checkout cannot deploy over a later one.
 concurrency:
@@ -10,9 +16,13 @@ concurrency:
 permissions: {contents: read, pages: write, id-token: write}
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
+      # ref main, not the triggering SHA: a workflow_run head SHA is the commit
+      # that started the refresh, before the bot pushed fresh prices.
       - uses: actions/checkout@v4
+        with: {ref: main}
       - uses: actions/setup-python@v5
         with: {python-version: "3.12"}
       - run: python3 -m pip install --disable-pip-version-check 'Pillow>=10.4,<12'
@@ -20,6 +30,7 @@ jobs:
         env:
           SITE_URL: https://scentdealsdaily.com
           PATH_PREFIX: ""
+      - run: python3 scripts/check_links.py
       - run: python3 scripts/indexnow.py || true
         env:
           PATH_PREFIX: ""
