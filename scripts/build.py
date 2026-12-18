@@ -1538,6 +1538,32 @@ for _g in GIFT_GUIDES:
             continue
     _kept_guides.append(_g)
 GIFT_GUIDES=_kept_guides
+# Duplicate-set guard for the guides audit_nov20_pages covers, plus the
+# December best-selling guide that collapsed into the wife guide on the
+# Dec 18 refresh. Within this watched set, a guide whose priced set ends
+# up identical to an earlier guide is a duplicate, not a deploy failure:
+# the first guide in config order stays indexed, and a later duplicate
+# that is already published takes the same noindex path as a thin guide
+# (out of sitemap.xml, llms.txt, and feed.xml). Guides outside the watched
+# set are untouched; seasonal pairs no audit compares keep their state.
+_DUP_WATCH={"perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","best-selling-perfume-gifts-under-100-december-2026"}
+_seen_pick_sets={}
+_dedup_guides=[]
+for _g in GIFT_GUIDES:
+    _picks=_g.get("picks") or []
+    _key=tuple(f"{d['id']}|{sz(d.get('size') or '')}|{d['price']:.2f}" for d in _picks) if _picks else None
+    if _g["slug"] in _DUP_WATCH and _key is not None and _key in _seen_pick_sets:
+        _first=_seen_pick_sets[_key]
+        if _g["slug"] in _PUBLISHED_GIFTS:
+            print(f"gift page /gifts/{_g['slug']}/: same products as {_first}. Page stays up, noindex.")
+            _THIN_GIFT_NOINDEX.add(_g["slug"])
+        else:
+            print(f"SKIP gift page /gifts/{_g['slug']}/: same products as {_first}. Page was not generated.")
+            continue
+    elif _key is not None:
+        _seen_pick_sets.setdefault(_key, _g["slug"])
+    _dedup_guides.append(_g)
+GIFT_GUIDES=_dedup_guides
 # Relative paths of gift URLs that stay up but canonicalize to another guide.
 # They are not in the sitemap, and they do not own that canonical path.
 ALIAS_RELS=set()
@@ -11957,7 +11983,7 @@ def audit_nov20_pages():
         key=by_picks.get(slug)
         if not key or len(key)<4:
             raise SystemExit(f"{slug}: expected at least 4 priced bottles")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX]
         if twins:
             raise SystemExit(f"{slug}: same products as {', '.join(twins)}")
         loc=f"{BASE}{PREFIX}/gifts/{slug}/"
