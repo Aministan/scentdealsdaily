@@ -2575,6 +2575,19 @@ def holiday_gift_on(now=None):
     start=datetime.datetime(2026, 12, 2, 0, 0, 0, tzinfo=ET)
     end=datetime.datetime(2027, 1, 6, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
+def le_male_christmas_titles_on(now=None):
+    """Christmas wording on the evergreen Le Male titles only.
+
+    PREP Dec 18, 2026 (DealsDaily bot direction, for the Dec 21 build): the
+    Le Male product pages and the Le Male deals page are evergreen, so their
+    Christmas titles end after the Dec 19-20 shipping cutoffs instead of
+    running to the Jan 6 gift window. From Dec 21, 2026 those pages fall
+    back to their evergreen deal titles. Dedicated /gifts/ pages, the
+    homepage, and the rest of the site keep the holiday_gift_on() window.
+    URLs and canonicals do not change. Prices stay the checked prices.
+    """
+    now=now or _promo_now()
+    return holiday_gift_on(now) and now<datetime.datetime(2026, 12, 21, 0, 0, 0, tzinfo=ET)
 ARCHIVE_TARGETS={
     "black-friday-fragrance-deals/index.html": "/",
     "cyber-monday-fragrance-deals/index.html": "/",
@@ -4126,7 +4139,7 @@ def seller_h1(d):
         cands=[f"{phrase} Deal: {P}", f"Buy {phrase} Deal: {P}"]+cands
     if d.get("id") in PROVEN_IDS:
         cands=[f"{sized} Deal: {P}", f"{label} Deal: {P}"]+cands
-    if holiday_gift_on() and seller_line(d)=="le-male":
+    if le_male_christmas_titles_on() and seller_line(d)=="le-male":
         short_h1=label.replace(" Cologne","").replace(" Perfume","")
         cands=[f"{short_h1} Christmas Gift: {P}", f"{short_h1} December 2026: {P}"]+cands
     search=_SEARCH_H1.get(d.get("id"))
@@ -4157,7 +4170,7 @@ def seller_title_meta(d):
             f"Buy {label} Black Friday Deal: {P}",
             f"Buy {label} {Z} Black Friday Deal: {P}",
         )
-    elif proven and holiday_gift_on() and seller_line(d)=="le-male":
+    elif proven and le_male_christmas_titles_on() and seller_line(d)=="le-male":
         title_cands += (
             f"Buy {label} Christmas 2026 Deal: {P}",
             f"Buy {label} December 2026 Deal: {P}",
@@ -4196,7 +4209,7 @@ def seller_title_meta(d):
             f"Buy the {label} {Z} deal for Black Friday week at {P}. Prices checked {when}.",
             f"Buy {label} for Black Friday week at {P}. Prices checked {when}.",
         )
-    elif proven and holiday_gift_on() and seller_line(d)=="le-male":
+    elif proven and le_male_christmas_titles_on() and seller_line(d)=="le-male":
         meta_cands += (
             f"Buy {label} for Christmas and December 2026 at {P}, {pct}% off at {d['retailer']}. Prices checked {when}.",
             f"Buy the {label} {Z} Christmas gift at {P}. Prices checked {when}.",
@@ -4984,10 +4997,16 @@ for d in D["dupes"]:
     aventus_title=(f"Best Aventus Dupe: {d['dupe']}{PR}" if o=="Creed Aventus" and d.get("price") else "")
     page(f"dupe/{s}/index.html",fit([f"Best {o} Dupe {upd.year}: {d['dupe']}{PR}",f"Best {o} Dupe: {d['dupe']}{PR}",aventus_title,f"{o} Dupe: {d['dupe']}{PR}",f"{bare} Dupe: {nohouse(d['dupe'])}{PR}" if d['price'] else "",f"{nohouse(o)} Dupe: {nohouse(d['dupe'])}{PR}" if d['price'] else "",f"{nohouse(d['dupe'])}{PR}" if d['price'] else "",f"From{PR}: {nohouse(d['dupe'])}" if d['price'] else "",f"{o} Dupe: {d['dupe']}",f"{bare} Dupe: {re.sub(r' [(].*?[)]','',d['dupe'])}",f"{o} Dupe: {nohouse(d['dupe'])}",f"{nohouse(o)} Dupe: {nohouse(d['dupe'])}"]),
       dmeta,body,lds)
-def picks(cheap,val,big):
-    """Quick-pick bullets; merges labels when one bottle wins several, so the list never repeats itself."""
+def picks(cheap,val,big,lead=None):
+    """Quick-pick bullets; merges labels when one bottle wins several, so the list never repeats itself.
+
+    A lead-anchored page (config lead_anchor) puts its named bottle first as
+    the top pick, so the cheapest alternative no longer leads the list."""
     out=[]
-    for lab,d,extra in [("Lowest price",cheap,f"{cheap['size']} at ${cheap['price']:.2f}"),("best value per ounce",val,(f"${per_oz(val):.2f}/oz" if per_oz(val) else None)),("biggest discount",big,f"-{big['pct_off']}%")]:
+    entries=[("Lowest price",cheap,f"{cheap['size']} at ${cheap['price']:.2f}"),("best value per ounce",val,(f"${per_oz(val):.2f}/oz" if per_oz(val) else None)),("biggest discount",big,f"-{big['pct_off']}%")]
+    if lead is not None:
+        entries.insert(0,("Top pick",lead,f"{lead['size']} at ${lead['price']:.2f} at {lead['retailer']}"))
+    for lab,d,extra in entries:
         if not extra: continue
         hit=next((o for o in out if o[1] is d),None)
         if hit: hit[0].append(lab); hit[2].append(extra)
@@ -5069,12 +5088,14 @@ for r in ROUNDUPS:
         also=("<p class='also'>also popular: "+" · ".join(
             f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a> · ${d['price']:.2f}" for d in also_rows)+"</p>") if also_rows else ""
         lead_html=lead_offer([lead_row], week_row=lead_row if lead_row.get("id") in _SOLD_DEAL_IDS else None)+also
-    body=(f"<h1>{e(r['title'])} ({upd:%b %-d, %Y})</h1><p class='sub'>{n} authentic {r['who']} fragrances {SC}, each at least 15% below its listed price · checked {upd_h}</p>"
+    lead_anchor=bool(r.get("lead_anchor") and lead_row)
+    h1_price=f": ${lead_row['price']:.2f}" if lead_anchor else ""
+    body=(f"<h1>{e(r['title'])}{h1_price} ({upd:%b %-d, %Y})</h1><p class='sub'>{n} authentic {r['who']} fragrances {SC}, each at least 15% below its listed price · checked {upd_h}</p>"
       +lead_html
       +(f"<p>{e(r['lead'])}</p>" if r.get('lead') else "")
       +link_html
       +gift_split
-      +"<div class='box'><h2 style='margin-top:0'>Quick picks</h2><ul>"+picks(cheap,val,big)+"</ul>"
+      +"<div class='box'><h2 style='margin-top:0'>Quick picks</h2><ul>"+picks(cheap,val,big,lead=lead_row if lead_anchor else None)+"</ul>"
       +"<p class='meta'>How we pick: "+e(r['rule'])+", at least 15% below the retailer's listed compare-at price (or another authorized retailer's price, where shown), in stock, and sold by an authorized retailer. Sorted by price per ounce so bigger bottles get credit for real value, not just a low sticker.</p></div>"
       +f"<table><thead><tr><th>Fragrance</th><th>Size</th><th>Price</th><th>Per oz</th><th>Off</th><th></th></tr></thead><tbody>{rows}</tbody></table>"
       +BREVO_FORM
@@ -5085,6 +5106,10 @@ for r in ROUNDUPS:
     CP=f"${cheap['price']:.2f}"
     lead=(r.get("meta_lead") or "").strip()
     meta_cands=[]
+    if lead_anchor:
+        # Lead-anchored page: the meta leads with the named bottle's own
+        # price, not the cheapest alternative's.
+        meta_cands.append(f"{fullname(lead_row)} {lead_row['size']} is ${lead_row['price']:.2f} at {lead_row['retailer']}. {n} picks, all 15%+ off, checked {upd:%b %-d, %Y}.")
     if lead:
         meta_cands.append(f"{lead} {n} picks from {CP} ({fullname(cheap)}), all 15%+ off. Checked {upd:%b %-d, %Y}.")
     meta_cands+=[f"{n} authentic {r['who']} {N}s {SC}, all 15%+ off, from ${cheap['price']:.2f} ({fullname(cheap)}). Ranked by price per ounce, checked {upd:%b %-d, %Y}.",
@@ -5096,6 +5121,11 @@ for r in ROUNDUPS:
     if str(r.get("title_tag") or "").strip():
         title_cands += [f"{tag}: {n} Picks From {CP}", f"{tag} From {CP}", f"From {CP}: {tag}"]
     title_cands += [f"{head} Today ({upd:%b %-d}): {n} Authentic Picks | {NAME}", f"{head} Today: {n} Picks From {CP}", f"{head}: {n} Picks From {CP}", f"{n} Picks From {CP}: {head}", f"From {CP}: {head}", f"{head} ({upd:%b %Y})"]
+    if lead_anchor:
+        # Lead-anchored page: the title leads with the named bottle's own
+        # price, not the cheapest alternative's from-price.
+        LP=f"${lead_row['price']:.2f}"
+        title_cands=[f"{tag}: {LP}", f"{tag} From {LP}", f"{tag}: {fullname(lead_row)} {LP}"]+title_cands
     page(f"best/{r['slug']}/index.html",fit(title_cands),
       fit(meta_cands,160),body,[il,faqld(qs)], **share_kwargs(lead_row or cheap))
 def srclinks(srcs): return " ".join(source_link(u, i) for i,u in enumerate(srcs))
@@ -7084,6 +7114,30 @@ def audit_fragrance_gift_links():
                 raise SystemExit(f"{rel}: {href} has no built page")
         counts.append(len(specific))
     print(f"fragrance gift guides: {len(frag)} sitemap pages, min {min(counts)} max {max(counts)} specific guide links")
+def audit_no_empty_sections():
+    """A headed section with nothing under it is worse than no section.
+
+    Populate-or-hide is enforced at build time: the two named sections the
+    Dec 18 intent audit found empty ('Featured in these gift guides' and
+    'Gift sets in stock'), plus any heading directly followed by an empty
+    card grid, fail the build instead of shipping."""
+    pats=(
+        ("Gift sets in stock", re.compile(r"Gift sets in stock</h2><div class='grid'>\s*</div>")),
+        (FRAGRANCE_GIFT_HEADING, re.compile(r"Featured in these gift guides</h2><div class='chips'>\s*</div>")),
+        ("empty grid", re.compile(r"</h2><div class='grid'>\s*</div>")),
+    )
+    bad=[]
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            rel=os.path.relpath(os.path.join(dirpath, fn), OUT)
+            text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
+            for label, pat in pats:
+                if pat.search(text):
+                    bad.append(f"{rel}: empty {label} section")
+    if bad:
+        raise SystemExit("empty sections: "+", ".join(bad))
+    print("empty sections: none")
 VS_GIFT_HEADING="Gift guides featuring these fragrances"
 VS_GIFT_LINKS=[]
 def guides_featuring_either(ds):
@@ -13333,6 +13387,7 @@ def audit_title_prices():
         raise SystemExit(f"{len(bad)} title, meta, or h1 prices do not match the buy button")
     print(f"title prices: {seen} fragrance title, meta, and h1 prices match the buy button")
 audit_title_prices()
+audit_no_empty_sections()
 import redirects as _redirects
 _redirects.write_redirects(OUT, BASE, PREFIX)
 import subprocess, sys

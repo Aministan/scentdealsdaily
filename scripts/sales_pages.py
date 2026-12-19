@@ -726,7 +726,11 @@ def _write_family(ns, family, sets):
     lead = max([d for d in family if ns["row_is_fresh"](d)] or family, key=_rank)
     lo = min(ns["confirmed_rows"](family), key=lambda d: (d["price"], d.get("id") or ""))
     floor = f"${lo['price']:.2f}"
-    holiday = bool(ns.get("holiday_gift_on") and ns["holiday_gift_on"]())
+    # Evergreen page: its Christmas titles follow the shorter Le Male
+    # window (ends Dec 21, 2026) when the build provides it, not the
+    # site-wide gift window. See le_male_christmas_titles_on in build.py.
+    _lm_gate = ns.get("le_male_christmas_titles_on") or ns.get("holiday_gift_on")
+    holiday = bool(_lm_gate and _lm_gate())
     title_cands = []
     if ns["cm_title_on"]():
         title_cands.append(f"Buy Le Male Deals Cyber Monday: From {floor}")
@@ -809,11 +813,12 @@ def _write_family(ns, family, sets):
     if compare:
         bits.append("<p class='chips'>" + "".join(compare) + "</p>")
     gaultier_sets = [r for r in sets if "gaultier" in _label(r).lower() or "gaultier" in (r.get("url") or "")]
-    if gaultier_sets:
-        bits.append("<h2>Gift sets in stock</h2><div class='grid'>")
-        for row in gaultier_sets:
-            bits.append(_row_html(ns, row, ""))
-        bits.append("</div>")
+    # _row_html returns "" for a row the freshness rules hide, so build the
+    # cards first: the section heading is emitted only when at least one
+    # card actually renders, never above an empty grid.
+    set_cards = [card for card in (_row_html(ns, row, "") for row in gaultier_sets) if card]
+    if set_cards:
+        bits.append("<h2>Gift sets in stock</h2><div class='grid'>" + "".join(set_cards) + "</div>")
     priced_bits = ", ".join(
         f"{_FAMILY_SPEC[d.get('id')]['label']} ${d['price']:.2f}" for d in family if d.get("id") in _FAMILY_SPEC
     )
