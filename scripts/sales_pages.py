@@ -195,6 +195,16 @@ def _img(ns, row):
     if not src:
         src = ns["PLACEHOLDER_SRC"]
     alt = _label(row)
+    # Same enrichment as build.py product_alt: size, type, and the word
+    # bottle, from fields the row already stores. Nothing invented.
+    size = (row.get("size") or "").strip() if isinstance(row, dict) else ""
+    if size and size.lower() not in alt.lower():
+        alt = f"{alt} {size}"
+    typ = (row.get("type") or "").strip() if isinstance(row, dict) else ""
+    if typ and typ.lower() not in alt.lower():
+        alt = f"{alt} {typ}"
+    if "bottle" not in alt.lower():
+        alt = f"{alt} bottle"
     return f'<img loading="lazy" decoding="async" src="{ns["e"](src)}" alt="{ns["e"](alt)}" width="400" height="400">'
 
 

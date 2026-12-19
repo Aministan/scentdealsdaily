@@ -1172,7 +1172,7 @@ def card(d,eager=False):
     off=d.get("pct_off")
     pills=mix_pills(d)
     off_html="" if "badge" in pills else (f"<span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else "")
-    return f"""<article class="card">{sort_key(d)}{pills}{card_img(d, eager, alt=fullname(d))}
+    return f"""<article class="card">{sort_key(d)}{pills}{card_img(d, eager, alt=product_alt(d))}
 <div>{off_html}{sold}{low}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
