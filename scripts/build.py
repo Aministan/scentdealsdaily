@@ -1075,11 +1075,19 @@ def retailer_image(d):
     if not host or "macys" in host: return ""
     return url
 def product_alt(d):
-    """'<Brand> <Name> <size>' from the fields we already store."""
+    """'<Brand> <Name> <size> <type> bottle' from the fields we already store.
+
+    Name and size alone left hundreds of product images with short,
+    context-free alt text. The type and the word bottle give the image
+    its deal context without inventing anything the data does not hold.
+    """
     if d.get("brand") and d.get("name"): name=fullname(d)
     else: name=(d.get("dupe") or d.get("name") or "Fragrance").strip()
     size=sz(d.get("size") or "")
-    if size and size.lower() not in name.lower(): return f"{name} {size}"
+    if size and size.lower() not in name.lower(): name=f"{name} {size}"
+    typ=(d.get("type") or "").strip()
+    if typ and typ.lower() not in name.lower(): name=f"{name} {typ}"
+    if "bottle" not in name.lower(): name=f"{name} bottle"
     return name
 def hosted_photo_slug(slug, remote=""):
     """Site path for a product photo. Existing files win. A plain merchant image URL is cached later under the same name."""
@@ -13387,6 +13395,35 @@ def audit_title_prices():
         raise SystemExit(f"{len(bad)} title, meta, or h1 prices do not match the buy button")
     print(f"title prices: {seen} fragrance title, meta, and h1 prices match the buy button")
 audit_title_prices()
+def audit_noindex_listings_guard():
+    """Every noindex page stays out of sitemap.xml, llms.txt, and feed.xml.
+
+    The gift audits check their own slugs; this is the standing guard for
+    the whole built site, so a future noindex page of any kind cannot
+    slip into a listing file unnoticed.
+    """
+    listings={}
+    for name in ("sitemap.xml", "llms.txt", "feed.xml"):
+        path=f"{OUT}/{name}"
+        listings[name]=open(path, encoding="utf-8").read() if os.path.isfile(path) else ""
+    bad=[]; checked=0
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith(".html"): continue
+            path=os.path.join(dirpath, fn)
+            text=open(path, encoding="utf-8").read()
+            head=text.split("</head>", 1)[0]
+            if 'content="noindex' not in head and "content='noindex" not in head: continue
+            checked+=1
+            rel=os.path.relpath(path, OUT).replace(os.sep, "/")
+            url=f"{BASE}{PREFIX}/" if rel=="index.html" else f"{BASE}{PREFIX}/{rel[:-len('index.html')]}" if rel.endswith("/index.html") else f"{BASE}{PREFIX}/{rel}"
+            for name, blob in listings.items():
+                if url in blob: bad.append(f"{rel}: noindex page is in {name}")
+    if bad:
+        for line in bad[:25]: print("NOINDEX GUARD", line)
+        raise SystemExit(f"{len(bad)} noindex pages are in a listing file")
+    print(f"noindex guard: {checked} noindex pages, none in sitemap.xml, llms.txt, or feed.xml")
+audit_noindex_listings_guard()
 audit_no_empty_sections()
 import redirects as _redirects
 _redirects.write_redirects(OUT, BASE, PREFIX)
