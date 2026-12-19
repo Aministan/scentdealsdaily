@@ -1854,6 +1854,58 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
         hub=f"<p class='chips'><a href='{PREFIX}/azzaro-the-most-wanted-deals/'>Azzaro The Most Wanted deals</a></p>"
     return ("<div class='fold-deals' id='fs-deals'><p class='meta'>Top FragranceShop deals · Price checked "
             f"{e(upd_h)}</p>"+"".join(bits)+"</div>"+hub)
+_SHARPEST_SPECS=(
+    {"name":"ultra male","size":"4.2"},
+    {"name":"le male le parfum","size":"4.2"},
+    {"brand":"azzaro","name":"most wanted parfum","size":"3.4"},
+)
+def sharpest_deals_html():
+    """The three sharpest live deals, pinned under the homepage lead.
+
+    Ultra Male, Le Male Le Parfum, and Azzaro The Most Wanted Parfum, in
+    that order, matched from the current price check. A bottle that left
+    the check or went out of stock drops out; nothing is invented to
+    fill its slot. Prices and stores are the checked rows, as everywhere.
+    """
+    pool=[d for d in deals if fs_fold_ok(d) and price_is_current(d.get("checked"))]
+    picks=[]
+    for spec in _SHARPEST_SPECS:
+        hit=next((d for d in pool if _fold_match(d, spec) and d not in picks), None)
+        if hit: picks.append(hit)
+    if len(picks)<2: return ""
+    bits=[]
+    for d in picks:
+        size=sz(d.get("size") or "")
+        size_bit=f" · {e(size)}" if size else ""
+        bits.append(
+            f"<div class='mix-deal'>{bottle_thumb(d, False)}"
+            f"<p class='lead-name'><a href='{PREFIX}/fragrance/{frag_slug(d)}/'><b>{e(fullname(d))}</b></a>{size_bit}</p>"
+            f"<p class='lead-price'><span class='price'>${float(d['price']):.2f}</span> "
+            f"<span class='meta'>at {e(d['retailer'])}</span></p>"
+            f"{ext_a(d['url'], 'Buy at '+e(d['retailer'])+' \u2192', cls='btn', placement='cta', product=frag_slug(d))}"
+            "</div>")
+    print(f"sharpest deals: {len(picks)} pinned on the homepage")
+    return ("<div class='mix-deals' id='sharpest-deals'><p class='meta'>Sharpest deals right now"
+            f" · Prices checked {e(upd_h)}</p>"+"".join(bits)+"</div><!--sharpest-end-->")
+def post_cutoff_note_html():
+    """Post-cutoff wording for the homepage, Dec 19 to Dec 25 only.
+
+    Standard shipping at the stores here runs 5 to 10 business days, so
+    past Dec 19 a bottle ordered now is not expected by December 25. The
+    note pivots the framing to self-buy, gift cards, and after-Christmas
+    prices, and points at each store's own published order-by dates.
+    Outside that window it renders nothing.
+    """
+    if not holiday_gift_on(): return ""
+    try:
+        today=_promo_now().date()
+    except Exception:
+        return ""
+    if not (datetime.date(2026, 12, 19) <= today <= datetime.date(2026, 12, 25)): return ""
+    return ("<div class='box' id='post-cutoff-note'><p style='margin:0'><b>Past the Christmas shipping cutoff for standard shipping.</b> "
+            "Most stores here ship in 5 to 10 business days, so a bottle ordered now is not expected by December 25. "
+            "These prices are live for buying for yourself, for gift-card shoppers, and for after-Christmas deals. "
+            f"Each store's own order-by dates are on the <a href='{PREFIX}/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a> page.</p></div>")
 def commission_fold_html(rows, skip_ids=()):
     """Compact row for bottles HottPerfume or eCosmetics already prices lowest.
 
@@ -2815,7 +2867,9 @@ page("index.html",_home_title,
  _home_desc,
  f"<h1>{e(_home_h1)}</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
+ +post_cutoff_note_html()
  +lead_offer(deals, prefer=proven_bottle(deals))
+ +sharpest_deals_html()
  +commission_fold_html(deals, (_home_proven.get("id"),) if isinstance(_home_proven, dict) else ())
  +todays_drops_html()
  +occasion_chips()
