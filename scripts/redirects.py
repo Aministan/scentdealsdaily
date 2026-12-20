@@ -28,6 +28,11 @@ REDIRECTS = {
     "/brands/ralph-lauren/": "/fragrance/ralph-lauren-romance-perfume/",
     "/gifts/good-girl-perfume-gift-deals/": "/best/good-girl-deal/",
     "/gifts/replica-christmas-gifts/": "/gifts/replica-gifts-december-2026/",
+    "/best/bad-boy-deal/": "/fragrance/carolina-herrera-bad-boy-cologne/",
+    "/best/most-wanted-3-4-deal/": "/fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/",
+    "/best/most-wanted-parfum-deal/": "/azzaro-the-most-wanted-deals/",
+    "/best/stronger-with-you-intensely-deal/": "/fragrance/giorgio-armani-stronger-with-you-intensely-cologne/",
+    "/best/warm-spicy-cologne-deals/": "/best/woody-amber-cologne-deals/",
 }
 
 
@@ -50,6 +55,8 @@ def write_redirects(out, base, prefix=""):
         esc = html.escape(url, quote=True)
         page = (
             "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            "<meta name=\"google-site-verification\" content=\"GASeKy1uEWpsrSn1II701znBYlw6mBhAwvimW0Yi8Io\" />\n"
+            "<meta name=\"google-site-verification\" content=\"AnNdRzKxRNra8nkj3gri7zC9kJYJ-aZehksWkrfImx4\" />\n"
             "<title>This page has moved | ScentDealsDaily</title>\n"
             "<meta name=\"robots\" content=\"noindex\">\n"
             f"<meta http-equiv=\"refresh\" content=\"0; url={esc}\">\n"

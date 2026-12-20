@@ -1,5 +1,31 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-20 (Sun) optimizer — RM-14 YouTube Shorts + Demand Hubs
+
+**Refresh status:** origin/main at the start of this pass was 36817ec7 "daily refresh". data/deals.json is stamped 2026-12-20T16:08:29Z. This pass did not edit prices in that file. A local build still rewrites the buy button when a second store is cheaper, then writes that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.
+
+**Muse result:** No deal merge. muse_deals.json still has the old Oct 15 eBay rows only. demand.json was not merged. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**RM-14.** data/youtube-shorts.json lists 10 verified Buffer Shorts. A product page whose path matches a row, and whose SKU is still priced and in stock, gets a "Short video price check" section below the price table. The section is a click-to-play facade: lazy thumbnail, play control, and a YouTube link. The youtube-nocookie iframe loads only after a click. A noscript link opens the Short. Each matched page also emits VideoObject JSON-LD with name, description, thumbnailUrl, uploadDate, duration, contentUrl, and embedUrl. scripts/validate_jsonld.py checks those fields. A missing page or a dropped SKU skips the embed and does not stop the build.
+
+**Demand hubs.** Three indexable pages, each with a lead price and Buy button, Product/Offer or AggregateOffer, FAQPage, and BreadcrumbList:
+- /montblanc-legend-deals/ lists the priced Legend, Legend Blue, and Legend Spirit bottles. Title "Buy Montblanc Legend Sale: From $20.95".
+- /paco-rabanne-invictus-deals/ lists the priced Invictus bottle. Title "Buy Paco Rabanne Invictus Sale: From $54.99".
+- /best/after-christmas-cologne-deals/ lists the proven bottles still priced: La Vie Est Belle, The Most Wanted Parfum 3.4 oz, Ultra Male, Good Girl, Le Male Le Parfum, and Le Male Elixir. Title "Buy After-Christmas Fragrance: From $61.95".
+A bottle that leaves the check is dropped from the table. If a hub has no priced bottle, the URL stays up as noindex and leaves the sitemap.
+
+**Titles.** Montblanc Legend, Legend Blue, Legend Spirit, and Invictus product pages use Sale wording from the Dec 20 rising queries. Brand pages use "Buy Montblanc Cologne Sale" and "Buy Paco Rabanne Cologne Sale" so those titles stay unique. /gifts/holiday-gift-sets/ is "Buy Holiday Gift Sets Dec 2026: From $31.95". /gifts/christmas-cologne-gift-sets/ stays noindex,follow, with a December 2026 title and no December 20 cutoff line. Both gift-set pages keep the lead price and Buy button above the fold.
+
+**Winners.** data/winners.json now ends 2026-12-17. FS191156 Ultra Male adds the Dec 17 sale of $75.95 and commission $3.797. Orders are 74 and commission is $357.962.
+
+**Dropped roundups.** Five /best/ URLs whose lead bottle left the check stay on disk as noindex redirects to the matching bottle or hub. Redirect pages now carry both Google site-verification tags.
+
+**Checks:** SITE_URL=https://scentdealsdaily.com python3 scripts/build.py exited 0. scripts/validate_jsonld.py, scripts/check_links.py, scripts/test_channel.py, and scripts/test_stock_state.py exited 0. Sitemap and llms.txt include the three new URLs. CNAME is scentdealsdaily.com. Both Google site-verification meta tags are on every HTML page. Canonicals use https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**IndexNow:** this pass pings the new and updated URLs after the push. The deploy workflow also runs scripts/indexnow.py against the sitemap.
+
+**Deploy:** this push goes straight to main and triggers deploy.
+
 ## 2026-12-14 (Mon) — refresh host circuit
 
 **Hang:** Scheduled daily-refresh [49198621817](https://github.com/Aministan/scentdealsdaily/actions/runs/49198621817) started 2026-12-14T02:28:10Z on 61f897c1 and was cancelled at 08:28Z. `python3 scripts/refresh.py` ran until the 6-hour job limit. FragranceShop's store API returned 403 to the runner on every SKU (`! fs reader 401`, then `~ fs 403 retry in 4s/8s/16s/32s/60s`). data/deals.json stayed at 2026-12-13T02:52:23Z. Nothing deployed.

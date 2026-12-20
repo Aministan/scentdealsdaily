@@ -1041,6 +1041,31 @@ def _good_girl_metas(family, floor, when):
     ]
 
 
+def _legend_metas(family, floor, when):
+    names = " ".join(_deal_name(d) for d in family)
+    bits = []
+    if "legend blue" in names:
+        bits.append("Legend Blue sale")
+    if "legend spirit" in names:
+        bits.append("Legend Spirit sale")
+    extra = (" " + " and ".join(bits) + (" are" if len(bits) > 1 else " is") + " in this check.") if bits else ""
+    return [
+        f"Montblanc Legend sale from {floor}.{extra} Priced Legend bottles in this check. Checked {when}.",
+        f"Buy Montblanc Legend deals from {floor}. Checked {when}.",
+        f"Montblanc Legend sale from {floor} for the bottles in this price check. Checked {when}.",
+    ]
+
+
+def _invictus_metas(family, floor, when):
+    names = " ".join(_deal_name(d) for d in family)
+    extra = " Invictus Victory is in this check." if "victory" in names else ""
+    return [
+        f"Paco Rabanne Invictus sale from {floor}.{extra} Shop deals on Invictus cologne. Checked {when}.",
+        f"Buy Paco Rabanne Invictus deals from {floor}. Checked {when}.",
+        f"Paco Rabanne Invictus sale from {floor} for the bottles in this price check. Checked {when}.",
+    ]
+
+
 def _lveb_metas(family, floor, when):
     """Rising query is the La Vie Est Belle sale. 3.4 oz is named only when that size is priced."""
     sized = " The 3.4 oz bottle is in this check." if any("3.4" in (d.get("size") or "") for d in family) else ""
@@ -1075,6 +1100,34 @@ _LUCKY_LINES = (
     {
         "label": "1 Million Lucky",
         "test": lambda n: "million lucky" in n,
+    },
+)
+_LEGEND_LINES = (
+    {
+        "label": "Montblanc Legend",
+        "test": lambda n: "legend" in n and "blue" not in n and "spirit" not in n,
+    },
+    {
+        "label": "Montblanc Legend Blue",
+        "test": lambda n: "legend blue" in n,
+    },
+    {
+        "label": "Montblanc Legend Spirit",
+        "test": lambda n: "legend spirit" in n,
+    },
+)
+_INVICTUS_LINES = (
+    {
+        "label": "Invictus",
+        "test": lambda n: "invictus" in n and "victory" not in n and "platinum" not in n and "aqua" not in n,
+    },
+    {
+        "label": "Invictus Victory Elixir",
+        "test": lambda n: "invictus" in n and "victory" in n and "elixir" in n,
+    },
+    {
+        "label": "Invictus Victory",
+        "test": lambda n: "invictus" in n and "victory" in n and "elixir" not in n,
     },
 )
 _DYLAN_FEMME_LINES = (
@@ -1291,6 +1344,67 @@ _WINNER_HUBS = (
         "alt": (
             ("/women/", "Women's perfume deals"),
             ("/brands/versace/", "Versace deals"),
+        ),
+    },
+    {
+        "slug": "montblanc-legend-deals",
+        "sid": "montblanc-legend",
+        "product": "Montblanc Legend",
+        "brand": "Montblanc",
+        "short": "Montblanc Legend",
+        "h1": "Montblanc Legend deals",
+        "h1_holiday": "Montblanc Legend sale",
+        "empty": "Montblanc Legend, Legend Blue, and Legend Spirit",
+        "brand_href": "/brands/montblanc/",
+        "brand_label": "Montblanc deals",
+        "lines": _LEGEND_LINES,
+        "match": lambda n: (("montblanc" in n) or ("mont blanc" in n)) and "legend" in n,
+        "title_holiday": "Buy Montblanc Legend Sale: From {floor}",
+        "title_month": "Montblanc Legend Sale December 2026: From {floor}",
+        "title_plain": "Buy Montblanc Legend Deals: From {floor}",
+        "table_h2": lambda family: "Montblanc Legend sale",
+        "metas": lambda family, floor, when, holiday: _legend_metas(family, floor, when),
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-colognes-2026", "christmas-cologne-gifts-for-him"),
+        "alt": (
+            ("/best/montblanc-legend-deal/", "Montblanc Legend deal"),
+            ("/fragrance/montblanc-legend-cologne/", "Montblanc Legend 6.7 oz"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/montblanc/", "Montblanc deals"),
+            ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
+        ),
+    },
+    {
+        "slug": "paco-rabanne-invictus-deals",
+        "sid": "invictus",
+        "product": "Paco Rabanne Invictus",
+        "brand": "Paco Rabanne",
+        "short": "Invictus",
+        "h1": "Paco Rabanne Invictus deals",
+        "h1_holiday": "Paco Rabanne Invictus sale",
+        "empty": "Paco Rabanne Invictus",
+        "brand_href": "/brands/paco-rabanne/",
+        "brand_label": "Paco Rabanne deals",
+        "lines": _INVICTUS_LINES,
+        "match": lambda n: "invictus" in n,
+        "title_holiday": "Buy Paco Rabanne Invictus Sale: From {floor}",
+        "title_month": "Invictus Sale December 2026: From {floor}",
+        "title_plain": "Buy Invictus Deals: From {floor}",
+        "table_h2": lambda family: "Paco Rabanne Invictus sale",
+        "metas": lambda family, floor, when, holiday: _invictus_metas(family, floor, when),
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-colognes-2026", "paco-rabanne-christmas-gifts"),
+        "alt": (
+            ("/best/invictus-deal/", "Invictus deal"),
+            ("/fragrance/paco-rabanne-invictus-cologne/", "Invictus price"),
+            ("/paco-rabanne-1-million-lucky-deals/", "1 Million Lucky deals"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/paco-rabanne/", "Paco Rabanne deals"),
+            ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
         ),
     },
 )

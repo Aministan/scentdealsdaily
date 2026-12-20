@@ -230,6 +230,28 @@ def main():
                 if "AggregateRating" in types_of(node) or "Review" in types_of(node) or "aggregateRating" in node:
                     ratings+=1
                     bad.append(f"{rel}: AggregateRating or review markup without review data")
+                if "VideoObject" in types_of(node):
+                    for key in ("name", "description", "thumbnailUrl", "uploadDate", "duration", "contentUrl", "embedUrl"):
+                        value=node.get(key)
+                        if not isinstance(value, str) or not value.strip():
+                            bad.append(f"{rel}: VideoObject missing {key}")
+                    duration=node.get("duration") or ""
+                    if duration and not re.fullmatch(r"PT\d+S", duration):
+                        bad.append(f"{rel}: VideoObject duration is not ISO 8601 ({duration})")
+                    uploaded=node.get("uploadDate") or ""
+                    if uploaded and not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z", uploaded):
+                        bad.append(f"{rel}: VideoObject uploadDate is not ISO 8601 ({uploaded})")
+                    thumb=node.get("thumbnailUrl") or ""
+                    content=node.get("contentUrl") or ""
+                    embed=node.get("embedUrl") or ""
+                    if thumb and not thumb.startswith("https://i.ytimg.com/vi/"):
+                        bad.append(f"{rel}: VideoObject thumbnailUrl is not a YouTube image")
+                    if content and not content.startswith("https://www.youtube.com/shorts/"):
+                        bad.append(f"{rel}: VideoObject contentUrl is not a YouTube Shorts URL")
+                    if embed and not embed.startswith("https://www.youtube-nocookie.com/embed/"):
+                        bad.append(f"{rel}: VideoObject embedUrl is not a youtube-nocookie embed")
+                    if node.get("@context") not in (None, "https://schema.org"):
+                        bad.append(f"{rel}: VideoObject missing @context")
             noindex='content="noindex' in text
             canon_m=re.search(r'<link rel="canonical" href="([^"]*)"', text)
             canon_path=urllib.parse.urlparse(html.unescape(canon_m.group(1))).path if canon_m else ""
