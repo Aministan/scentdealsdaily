@@ -427,13 +427,25 @@
   },
   {
    "handle": "versace-eros-flame-eau-de-parfum-for-men",
-   "size": "1.7",
+   "size": "3.4",
+   "comps": [
+    {
+     "retailer": "Buckle",
+     "price": 149.0,
+     "url": "https://www.buckle.com/versace-eros-flame-eau-de-parfum/prd-61170VEF100/sku-9716580000",
+     "checked": "2026-12-21 (Muse.ai find, verified via retailer listing Dec 21, 2026)"
+    }
+   ]
+  },
+  {
+   "handle": "stronger-with-you-absolutely-eau-de-parfum",
+   "size": "3.4",
    "comps": [
     {
      "retailer": "Ulta",
-     "price": 119.0,
-     "url": "https://www.ulta.com/p/eros-flame-eau-de-parfum-pimprod2004721?sku=2543417",
-     "checked": "2026-10-15 14:48 ET (via Muse.ai)"
+     "price": 135.0,
+     "url": "https://www.ulta.com/p/emporio-armani-stronger-with-you-absolutely-pimprod2049948?sku=2636385",
+     "checked": "2026-12-21 (Muse.ai find, verified via retailer listing Dec 21, 2026)"
     }
    ]
   },
