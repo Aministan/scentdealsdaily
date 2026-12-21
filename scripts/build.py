@@ -9283,12 +9283,12 @@ def apply_money_chips():
         ("/gifts/best-fragrance-gifts-under-100/","Under $100"),
         ("/gifts/christmas-cologne-gifts-for-him-under-100/","Cologne under $100"),
         ("/gifts/christmas-perfume-gifts-for-her-under-100/","Perfume under $100"),
-        ("/gifts/best-selling-fragrance-gifts-december-2026/","December best sellers"),
         ("/gifts/","Gift guides"),
+        ("/gifts/holiday-gift-sets/","Holiday gift sets"),
+        ("/gifts/christmas-cologne-gift-sets/","Cologne gift sets"),
         (BF_COLOGNE_PATH,"Black Friday cologne"),
         (BF_PERFUME_PATH,"Black Friday perfume"),
         (BF_U30_PATH,"Under $30"),
-        (CM_PATH,"Cyber Monday"),
         ("/gifts/black-friday-gift-sets/","Gift sets"),
     )
     if cm_title_on():
