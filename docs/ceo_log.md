@@ -17,6 +17,8 @@ Each hub leads with the lowest checked price, $/oz and $/ml, the checked stamp, 
 
 **Checks:** SITE_URL=https://scentdealsdaily.com python3 scripts/build.py exited 0. scripts/validate_jsonld.py, scripts/check_links.py, scripts/test_channel.py, scripts/test_stock_state.py, and scripts/price_history.py exited 0. Sitemap and llms.txt include the four /notes/ URLs. CNAME is scentdealsdaily.com. Both Google site-verification meta tags are on the new pages. Canonicals use https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
 
+**Commit:** a21fcce3. A follow-up commit records this SHA.
+
 **Deploy:** this push goes straight to main and triggers deploy.
 
 ## 2026-12-20 (Sun) optimizer — RM-14 YouTube Shorts + Demand Hubs
