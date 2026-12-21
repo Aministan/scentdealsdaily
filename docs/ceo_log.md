@@ -1,5 +1,24 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-21 (Mon) optimizer — RM-17 Notes Hubs + Demand Polish
+
+**Refresh status:** origin/main at the start of this pass was af746f3a "Add four vs comparison pages". data/deals.json is stamped 2026-12-20T16:08:29Z. No daily-refresh commit landed on origin/main during this pass. This pass did not edit prices in that file. A local build rewrote the buy button when a second store is cheaper, then wrote that file back. That rewrite was discarded.
+
+**Muse result:** No deal merge. The uploaded muse_deals.json is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same file as earlier this month. Every date_checked is 2026-10-15. Retailers are Ulta 32, eBay 13, Nordstrom Rack 9, Sephora 1, and Walmart 1. No row is an approved buy merchant. demand.json was not merged. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**RM-17.** Four indexable notes hubs. A bottle is listed only when it is priced and in stock and a brand or retailer page names that note. A missing SKU is skipped. If a hub has no priced bottle, the URL stays up as noindex,follow and leaves the sitemap.
+- /notes/vanilla/: 19 bottles, from $45.95. Cited sources: Jean Paul Gaultier, Carolina Herrera, Lancôme, Maison Margiela, Azzaro, FragranceShop, Versace, YSL Beauty, Valentino, Billie Eilish, and Rabanne.
+- /notes/lavender/: 4 bottles, from $75.95. Le Male Le Parfum, Le Male Elixir, Ultra Male, and Uomo Born In Roma Intense. Sources: Jean Paul Gaultier and Valentino.
+- /notes/cardamom/: 4 bottles, from $24.95. Le Male Le Parfum, The Most Wanted Intense, and both CK One sizes. Sources: Jean Paul Gaultier, Azzaro, and Calvin Klein.
+- /notes/mint/: 1 bottle, Versace Eros 1.7 oz at $52.95. Source: Versace. The original Le Male eau de toilette is not in this price check, so it is not listed.
+Each hub leads with the lowest checked price, $/oz and $/ml, the checked stamp, and a Buy button. The table links each bottle's deal page and quotes the official note line. Homepage, /men/, /women/, /best-sellers/, and matching bottle pages link the priced hubs.
+
+**Titles.** 1 Million Lucky 3.4 oz is "Buy 1 Million Lucky Sale: $75.95". The 6.7 oz page is "Buy 1 Million Lucky 6.7 oz Sale: $122.95". Ultra Male is "Buy Ultra Male Sale: $75.95". /gifts/holiday-gift-sets/ is "Buy Holiday Gift Sets Late Dec 2026: From $31.95". /gifts/christmas-cologne-gift-sets/ is "Buy Cologne Gift Sets Late Dec 2026: From $31.95" and is indexed. Both gift-set pages keep the lead price and Buy button above the fold. Neither page quotes a December 20 shipping cutoff.
+
+**Checks:** SITE_URL=https://scentdealsdaily.com python3 scripts/build.py exited 0. scripts/validate_jsonld.py, scripts/check_links.py, scripts/test_channel.py, scripts/test_stock_state.py, and scripts/price_history.py exited 0. Sitemap and llms.txt include the four /notes/ URLs. CNAME is scentdealsdaily.com. Both Google site-verification meta tags are on the new pages. Canonicals use https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**Deploy:** this push goes straight to main and triggers deploy.
+
 ## 2026-12-20 (Sun) optimizer — RM-14 YouTube Shorts + Demand Hubs
 
 **Refresh status:** origin/main at the start of this pass was 36817ec7 "daily refresh". data/deals.json is stamped 2026-12-20T16:08:29Z. This pass did not edit prices in that file. A local build still rewrites the buy button when a second store is cheaper, then writes that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.

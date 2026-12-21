@@ -1137,7 +1137,7 @@ def feed_kind(path):
     if path.startswith("fragrance/"): return "deal"
     if path.startswith("christmas-shipping-deadlines-2026") or path.startswith("coupons/"): return "compare"
     if path.startswith(_COMPARE_HUBS): return "compare"
-    if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
+    if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("notes/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
     if path.startswith("dupes/") and path!="dupes/index.html": return "hub"
     if path.startswith("dupe/"): return "dupe"
     return None
@@ -4304,7 +4304,9 @@ _SEARCH_TITLE={
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense Deals: {P}",
     "fs-ch-good-girl-blush-edp-2-7": "Buy Good Girl Blush Sale: {P}",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz Deals: {P}",
-    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male Deals: {P}",
+    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male Sale: {P}",
+    "fs-paco-1-million-lucky-edt-3-4": "Buy 1 Million Lucky Sale: {P}",
+    "fs-paco-1-million-lucky-edt-6-7": "Buy 1 Million Lucky 6.7 oz Sale: {P}",
     "fs-montblanc-legend-edt-6-7": "Buy Montblanc Legend Sale: {P}",
     "fs-montblanc-legend-blue-edp-1": "Buy Legend Blue Sale: {P}",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Buy Legend Spirit Sale: {P}",
@@ -4316,7 +4318,9 @@ _SEARCH_H1={
     "fs-azzaro-most-wanted-intense-edp-3-4": "Most Wanted Intense Deals: {P}",
     "fs-ch-good-girl-blush-edp-2-7": "Good Girl Blush Sale: {P}",
     "fs-ysl-black-opium-edp-3-0": "Black Opium 3.0 oz Deals: {P}",
-    "fs-jpg-ultra-male-edt-4-2": "Ultra Male Deals: {P}",
+    "fs-jpg-ultra-male-edt-4-2": "Ultra Male Sale: {P}",
+    "fs-paco-1-million-lucky-edt-3-4": "1 Million Lucky Sale: {P}",
+    "fs-paco-1-million-lucky-edt-6-7": "1 Million Lucky 6.7 oz Sale: {P}",
     "fs-montblanc-legend-edt-6-7": "Montblanc Legend Sale: {P}",
     "fs-montblanc-legend-blue-edp-1": "Legend Blue Sale: {P}",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Legend Spirit Sale: {P}",
@@ -4328,7 +4332,9 @@ _SEARCH_META={
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
     "fs-ch-good-girl-blush-edp-2-7": "Buy the Good Girl Blush sale for {P} at {retailer}. Good Girl deals, prices checked {when}.",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
-    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male deals for Christmas 2026 at {P}, {pct}% off at {retailer}. Prices checked {when}.",
+    "fs-jpg-ultra-male-edt-4-2": "Buy the Jean Paul Gaultier Ultra Male sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "fs-paco-1-million-lucky-edt-3-4": "Buy the Paco Rabanne 1 Million Lucky sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "fs-paco-1-million-lucky-edt-6-7": "Buy the Paco Rabanne 1 Million Lucky 6.7 oz sale for {P} at {retailer}. Prices checked {when}.",
     "fs-montblanc-legend-edt-6-7": "Buy the Montblanc Legend sale for {P} at {retailer}, {pct}% off. Montblanc Legend deals, checked {when}.",
     "fs-montblanc-legend-blue-edp-1": "Buy the Montblanc Legend Blue sale for {P} at {retailer}. Legend deals, prices checked {when}.",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Buy the Montblanc Legend Spirit sale for {P} at {retailer}. Legend deals, checked {when}.",
@@ -6426,7 +6432,7 @@ render_seo_gift("stocking-stuffer-minis","Fragrance minis and travel sizes",
   extra="<p>Boxed coffrets under $75 are on <a href='/gifts/holiday-gift-sets/'>holiday gift sets</a>. Sets at $75 and up are grouped by brand on <a href='/gifts/gift-sets/'>gift sets</a>.</p>",
   title_full=mini_title, desc_override=mini_desc)
 render_seo_gift("holiday-gift-sets","Holiday fragrance gift sets",
-  "Boxed sets we checked under $75 for December 2026: miniature coffrets and other multi-piece sets. Lowest price first. A single bottle is not listed as a set.",
+  "Boxed sets we checked under $75 for late December 2026, through December 25: miniature coffrets and other multi-piece sets. Lowest price first. A single bottle is not listed as a set.",
   holiday_picks,([
     ("Which holiday gift set is the lowest price?",
      f"The lowest set on this page is ${holiday_lo['price']:.2f} for {fullname(holiday_lo)} at {holiday_lo['retailer']}. {len(holiday_picks)} sets here are under $75, up to ${max(d['price'] for d in holiday_picks):.2f}."),
@@ -6447,7 +6453,7 @@ render_seo_gift("holiday-gift-sets","Holiday fragrance gift sets",
   "boxed fragrance sets under $75",
   extra=(("<p>Sets under $50 are on <a href='/gifts/christmas-gift-sets-under-50/'>Christmas gift sets under $50</a>. " if len([d for d in boxed if d["price"]<50])>=3 else "<p>")+"Sets at $75 and up, grouped by brand, are on <a href='/gifts/gift-sets/'>gift sets</a>. Travel sprays are on <a href='/gifts/stocking-stuffer-minis/'>stocking stuffer minis</a>."+_gender_set_sentence()+_bf_set_sentence()+"</p>"),
   tail="Boxed sets only.",
-  title_tag="Buy Holiday Gift Sets Dec 2026")
+  title_tag="Buy Holiday Gift Sets Late Dec 2026")
 set_under_50=by_price([d for d in boxed if d["price"]<50])
 if len(set_under_50)>=3:
     FILLED_GIFT_SLUGS.add("christmas-gift-sets-under-50")
@@ -9907,7 +9913,7 @@ nfeed=write_feed()
 KEY=hashlib.md5(b"scentdealsdaily-indexnow").hexdigest(); open(f"{OUT}/{KEY}.txt","w").write(KEY)
 open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
-with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
+with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/notes/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Christmas shipping and coupons\n"+"\n".join(u for u in PAGES if "/christmas-shipping-deadlines-2026/" in u or "/coupons/" in u)+"\n")
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
@@ -10587,7 +10593,7 @@ def audit_gift_pins():
             if rel.startswith(("black-friday-","black-friday/","cyber-monday-")) and rel.endswith("/index.html"):
                 if not og.endswith("/media/pins/holiday-fragrance-gifts.png"):
                     bad.append(f"{rel}: image changed ({og})")
-            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html"):
+            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html","notes/vanilla/index.html","notes/lavender/index.html","notes/cardamom/index.html","notes/mint/index.html"):
                 path=urllib.parse.urlparse(og).path
                 product_jpg=path.startswith("/media/products/") and path.endswith(".jpg")
                 if not product_jpg and not og.endswith(DEFAULT_SHARE):

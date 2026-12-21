@@ -2154,3 +2154,445 @@ def _link_winner_hubs(ns):
                 continue
             seen.add(rel)
             _splice(ns, rel, href, label)
+    _write_notes_hubs(ns)
+    _link_notes_hubs(ns)
+
+
+# RM-17 notes hubs. A bottle is listed only when its official note line names
+# that note and the line has an https brand or retailer source. A missing SKU
+# is skipped. Prices come from data/deals.json. Nothing here invents a note.
+_NOTE_BOTTLES = (
+    {
+        "label": "Le Male",
+        "test": lambda n: "le male" in n and "le parfum" not in n and "elixir" not in n and "ultra" not in n and "le beau" not in n,
+        "notes": "Mint, lavender, and vanilla.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/le-male-eau-de-toilette-000000000065241565",
+        "cite": "Jean Paul Gaultier",
+        "keys": ("mint", "lavender", "vanilla"),
+    },
+    {
+        "label": "Le Male Le Parfum",
+        "test": lambda n: "le male le parfum" in n,
+        "notes": "Cardamom, lavender and iris, and vanilla.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/le-male-le-parfum-eau-de-parfum-intense-000000000065156533",
+        "cite": "Jean Paul Gaultier",
+        "keys": ("cardamom", "lavender", "vanilla"),
+    },
+    {
+        "label": "Le Male Elixir",
+        "test": lambda n: "le male" in n and "elixir" in n,
+        "notes": "Lavender, tonka bean, and benzoin.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male-elixir/le-male-elixir-parfum-000000000065241566",
+        "cite": "Jean Paul Gaultier",
+        "keys": ("lavender",),
+    },
+    {
+        "label": "Ultra Male",
+        "test": lambda n: "ultra male" in n,
+        "notes": "Black lavender, pear, and woody vanilla.",
+        "source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/ultra-male-eau-de-toilette-intense-000000000065119981",
+        "cite": "Jean Paul Gaultier",
+        "keys": ("lavender", "vanilla"),
+    },
+    {
+        "label": "Good Girl Blush",
+        "test": lambda n: "good girl blush" in n,
+        "notes": "Bergamot, bitter almond, ylang-ylang, peony, vanilla, and tonka bean.",
+        "source": "https://www.carolinaherrera.com/us/en/p-fragrance/good-girl-blush",
+        "cite": "Carolina Herrera",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Very Good Girl",
+        "test": lambda n: "very good girl" in n,
+        "notes": "Red currant, lychee, rose, lily, vanilla bourbon, and vetiver.",
+        "source": "https://www.carolinaherrera.com/us/en/p-fragrance/very-good-girl",
+        "cite": "Carolina Herrera",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "La Vie Est Belle",
+        "test": lambda n: "vie est belle" in n and not any(x in n for x in ("elixir", "l'eau", "leau", "intens", "soleil", "iris absolu", "en rose")),
+        "notes": "Iris, patchouli, vanilla, and spun sugar.",
+        "source": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/la-vie-est-belle/la-vie-est-belle-eau-de-parfum/100606.html",
+        "cite": "Lancôme",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Replica Jazz Club",
+        "test": lambda n: "jazz club" in n,
+        "notes": "Top notes: pink pepper essence, primofiore lemon oil, neroli oil. Middle notes: rum absolute, clary sage oil, java vetiver oil. Base notes: styrax resin, tobacco leaf absolute, vanilla bean CO2.",
+        "source": "https://www.maisonmargiela.com/en-us/replica-jazz-club-eau-de-toilette-%7C-maison-margiela-S33YX0016S10930001.html",
+        "cite": "Maison Margiela",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Replica Afternoon Delight",
+        "test": lambda n: "afternoon delight" in n,
+        "notes": "The uplifting aroma of warm madeleines fills the air. This blends with the creamy and woody notes of Sandalwood, while the deliciousness of Madagascan Vanilla Pod lingers in the fragrance.",
+        "source": "https://www.maisonmargiela.com/en-us/replica-afternoon-delight-eau-de-toilette-S33YX0190M10105961.html",
+        "cite": "Maison Margiela",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "The Most Wanted Intense",
+        "test": lambda n: "most wanted" in n and "intense" in n,
+        "notes": "Cardamom, distilled from dried bark and seeds. Caramel, evoking burnt sugar, vanilla, or milky notes. A bourbon vanilla and vetiver accord.",
+        "source": "https://www.azzaro.com/en/fragrances/azzaro-the-most-wanted",
+        "cite": "Azzaro",
+        "keys": ("cardamom", "vanilla"),
+    },
+    {
+        "label": "The Most Wanted Parfum",
+        "test": lambda n: "most wanted" in n and "parfum" in n and "intense" not in n,
+        "notes": "Red ginger, a warm woods accord, and bourbon vanilla.",
+        "source": "https://www.fragranceshop.com/product/azzaro-the-most-wanted-cologne-for-men/",
+        "cite": "FragranceShop",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Versace Eros",
+        "test": lambda n: "eros" in n and "flame" not in n,
+        "notes": "Top: Italian lemon and mandarin, mint oil, candied apple. Heart: geranium flower, clary sage essence, AmberMax. Base: cedarwood, vetiver, patchouli, sandalwood, vanilla.",
+        "source": "https://www.versace.com/us/en/men/accessories/fragrances-body-care/eros/eros-edt-50-ml-blue/R740008-R050MLS_RNUL.html",
+        "cite": "Versace",
+        "keys": ("mint", "vanilla"),
+    },
+    {
+        "label": "Versace Eros Flame",
+        "test": lambda n: "eros flame" in n,
+        "notes": "Lemon, tangerine, and bitter orange, warmed by black pepper and rosemary, with a base of woods, tonka bean, and vanilla.",
+        "source": "https://www.versace.com/us/en/men/accessories/fragrances-body-care/eros-flame/SET_Fragrances_ErosFlame.html",
+        "cite": "Versace",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Black Opium",
+        "test": lambda n: "black opium" in n,
+        "notes": "Coffee, white flowers, and vanilla.",
+        "source": "https://www.yslbeautyus.com/fragrance/womens-fragrances/black-opium/black-opium-eau-de-parfum/252YSL.html",
+        "cite": "YSL Beauty",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Uomo Born In Roma Intense",
+        "test": lambda n: "uomo" in n and "born in roma" in n and "intense" in n,
+        "notes": "Vanilla bourbon, lavender, and smoked vetiver.",
+        "source": "https://www.valentino.com/en-us/product-born-in-roma-intense-eau-de-parfum-spray-100ml-8LD890000_000",
+        "cite": "Valentino",
+        "keys": ("vanilla", "lavender"),
+    },
+    {
+        "label": "Donna Born In Roma",
+        "test": lambda n: "donna" in n and "born in roma" in n,
+        "notes": "Italian bergamot, a trilogy of jasmine, vanilla bourbon, and modern woods.",
+        "source": "https://www.valentino.com/en-us/product-born-in-roma-for-her-eau-de-parfum-spray-50-ml-8LB040200_000",
+        "cite": "Valentino",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Eilish",
+        "test": lambda n: "eilish" in n and "no.2" not in n and "no. 2" not in n and "your turn" not in n,
+        "notes": "Top: red berries, mandarin, sugared petals. Middle: vanilla bourbon, soft spices, cocoa. Base: warm musk, creamy woods, tonka.",
+        "source": "https://store.billieeilish.com/products/eilish-eau-de-parfum",
+        "cite": "Billie Eilish",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Olympéa",
+        "test": lambda n: "olympea" in n or "olympéa" in n,
+        "notes": "Jasmine, ginger flower, and vanilla. The page calls the dry-down a salty vanilla.",
+        "source": "https://www.rabanne.com/us/en_US/fragrance/p/olympea--000000000065187140",
+        "cite": "Rabanne",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "Poême",
+        "test": lambda n: "poeme" in n or "poême" in n,
+        "notes": "Top: blue Himalayan poppy, lychee blossom. Heart: orange blossom, mimosa, jasmine. Base: vanilla, desert datura flower.",
+        "source": "https://www.lancome-usa.com/fragrance/poeme-eau-de-parfum-spray/092025.html",
+        "cite": "Lancôme",
+        "keys": ("vanilla",),
+    },
+    {
+        "label": "CK One",
+        "test": lambda n: "ck one" in n and "everyone" not in n,
+        "notes": "Top notes: bergamot, cardamom, pineapple, papaya. Mid notes: jasmine, violet, rose, nutmeg. End notes: musk, amber.",
+        "source": "https://www.calvinklein.us/en/ck-one/10740.html",
+        "cite": "Calvin Klein",
+        "keys": ("cardamom",),
+    },
+)
+_NOTES_HUBS = (
+    {
+        "slug": "vanilla",
+        "key": "vanilla",
+        "short": "Vanilla",
+        "h1": "Vanilla fragrance deals",
+        "lead": "Vanilla is the warm, sweet note shoppers look for on winter nights and date nights. This page lists only bottles that are priced and in stock today, and only when the brand or retailer page names vanilla.",
+        "title": "Buy Vanilla Fragrance Deals: From {floor}",
+        "meta": "Buy vanilla perfume and cologne from {floor}. Only in-stock bottles whose official notes name vanilla. Checked {when}.",
+    },
+    {
+        "slug": "lavender",
+        "key": "lavender",
+        "short": "Lavender",
+        "h1": "Lavender fragrance deals",
+        "lead": "Lavender reads aromatic and clean, and on these bottles it sits with vanilla or woods for cooler weather. This page lists only bottles that are priced and in stock today, and only when the brand page names lavender.",
+        "title": "Buy Lavender Fragrance Deals: From {floor}",
+        "meta": "Buy lavender cologne and perfume from {floor}. Only in-stock bottles whose official notes name lavender. Checked {when}.",
+    },
+    {
+        "slug": "cardamom",
+        "key": "cardamom",
+        "short": "Cardamom",
+        "h1": "Cardamom fragrance deals",
+        "lead": "Cardamom is the fresh-spicy note on these bottles, often next to vanilla or citrus. This page lists only bottles that are priced and in stock today, and only when the brand or retailer page names cardamom.",
+        "title": "Buy Cardamom Fragrance Deals: From {floor}",
+        "meta": "Buy cardamom cologne from {floor}. Only in-stock bottles whose official notes name cardamom. Checked {when}.",
+    },
+    {
+        "slug": "mint",
+        "key": "mint",
+        "short": "Mint",
+        "h1": "Mint fragrance deals",
+        "lead": "Mint is the cool opening on these bottles, often over vanilla or apple. This page lists only bottles that are priced and in stock today, and only when the brand page names mint.",
+        "title": "Buy Mint Fragrance Deals: From {floor}",
+        "meta": "Buy mint cologne from {floor}. Only in-stock bottles whose official notes name mint. Checked {when}.",
+    },
+)
+_PRICED_NOTES = set()
+
+
+def _note_spec(deal):
+    name = _deal_name(deal)
+    for spec in _NOTE_BOTTLES:
+        if spec["test"](name) and spec.get("notes") and spec.get("source") and spec.get("cite"):
+            return spec
+    return None
+
+
+def _notes_deals(ns, hub):
+    orders = ns.get("_deal_orders")
+    rows = []
+    for deal in ns["deals"]:
+        if not _bottle_ok(deal) or _banned(deal):
+            continue
+        if not ns["price_is_current"](deal.get("checked")):
+            continue
+        spec = _note_spec(deal)
+        if not spec or hub["key"] not in spec["keys"]:
+            continue
+        rows.append(deal)
+    def rank(deal):
+        count = orders(deal) if callable(orders) else 0
+        return (-count, deal["price"], deal.get("id") or "")
+    rows.sort(key=rank)
+    return rows
+
+
+def _write_notes_hub(ns, hub):
+    slug = hub["slug"]
+    rel = f"notes/{slug}/index.html"
+    ns["use_sid"]("best", f"notes-{slug}")
+    when = ns["upd_h"]
+    family = _notes_deals(ns, hub)
+    if not family:
+        _PRICED_NOTES.discard(slug)
+        title = ns["fit"]([f"{hub['short']} Fragrance Deals", hub["h1"]])
+        desc = _fit_meta(ns, [
+            f"No in-stock bottle with a cited {hub['key']} note is in today's price check, so this page does not list a price. Checked {when}.",
+            f"{hub['short']} deals are not priced in this check. The row comes back when a cited bottle is priced again.",
+        ])
+        body = (
+            f"<h1>{hub['h1']}</h1>"
+            f"<p class='sub'>Prices checked {ns['e'](when)}.</p>"
+            f"<p>No bottle with a cited {ns['e'](hub['key'])} note has a checked price today. "
+            "This page does not keep an old price. The row comes back on the next refresh that prices the bottle.</p>"
+            f"<p><a href='{ns['PREFIX']}/men/'>Men's cologne deals</a> · "
+            f"<a href='{ns['PREFIX']}/women/'>Women's perfume deals</a></p>"
+        )
+        ns["page"](rel, title, desc, body, index=False, feed=False, robots="noindex,follow", image=ns["DEFAULT_SHARE"])
+        print(f"notes/{slug}: no priced cited bottle, page is noindex")
+        return
+    _PRICED_NOTES.add(slug)
+    lo = min(ns["confirmed_rows"](family) or family, key=lambda d: (d["price"], d.get("id") or ""))
+    lead = lo
+    floor = f"${lo['price']:.2f}"
+    title = ns["fit"]([
+        hub["title"].format(floor=floor),
+        f"{hub['short']} Deals: From {floor}",
+        f"{hub['short']} Deals",
+    ])
+    desc = _fit_meta(ns, [
+        hub["meta"].format(floor=floor, when=when),
+        f"Buy {hub['key']} fragrance deals from {floor}. Checked {when}.",
+    ])
+    if len(title) > 60:
+        raise SystemExit(f"notes/{slug}: title is {len(title)} chars ({title})")
+    thumb = ns["bottle_thumb"](lead, True)
+    rows_html = []
+    priced_bits = []
+    for deal in family:
+        spec = _note_spec(deal)
+        href = f"/fragrance/{_deal_slug(ns, deal)}/"
+        conc = (deal.get("type") or "").strip() or "—"
+        po = ns["per_oz"](deal) if callable(ns.get("per_oz")) else None
+        pm = ns["per_ml"](deal) if callable(ns.get("per_ml")) else None
+        unit = []
+        if po is not None:
+            unit.append(f"{ns['unit_money'](po)}/oz")
+        if pm is not None:
+            unit.append(f"{ns['unit_money'](pm)}/ml")
+        po_cell = " · ".join(unit) if unit else "—"
+        cite = f"<a href='{ns['e'](spec['source'])}' rel='noopener'>{ns['e'](spec['cite'])}</a>"
+        buy = ns["ext_a"](deal["url"], f"Buy at {ns['e'](deal['retailer'])}", cls="btn", placement="table", product=_deal_slug(ns, deal))
+        rows_html.append(
+            "<tr>"
+            f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](spec['label'])}</a> · {ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
+            f"<td>{ns['e'](conc)}</td>"
+            f"<td><b class='price'>${deal['price']:.2f}</b> <span class='meta'>at {ns['e'](deal['retailer'])}</span>{_stock_bit(ns, deal)}</td>"
+            f"<td>{ns['e'](po_cell)}</td>"
+            f"<td>{ns['e'](spec['notes'])} {cite}</td>"
+            f"<td>{buy}</td>"
+            "</tr>"
+        )
+        priced_bits.append(f"{spec['label']} {ns['sz'](deal.get('size') or '')} ${deal['price']:.2f}".strip())
+    others = []
+    for other in _NOTES_HUBS:
+        if other["slug"] == slug:
+            continue
+        if other["slug"] in _PRICED_NOTES or True:
+            others.append(f"<a href='{ns['PREFIX']}/notes/{other['slug']}/'>{ns['e'](other['short'])} notes</a>")
+    faqs = [
+        (
+            f"Which {hub['key']} bottles are priced here?",
+            f"This check prices {', '.join(priced_bits)}. A bottle that leaves the price check is dropped from the table. This page does not keep that old price.",
+        ),
+        (
+            "Where do the notes come from?",
+            f"Each row links the brand or retailer page for that bottle. A bottle is listed only when that page names {hub['key']}. This site does not add a note the source did not list, and it does not add a rating.",
+        ),
+        (
+            f"What is the lowest {hub['key']} price in this check?",
+            f"The lowest price in the table is {floor} for {ns['fullname'](lo)} ({ns['sz'](lo.get('size') or '')}) at {lo['retailer']}. Checked {ns['checked_h'](lo.get('checked'))}.",
+        ),
+    ]
+    shown = []
+    offers = []
+    for deal in family:
+        if ns["row_freshness"](deal.get("checked")) == "hide":
+            continue
+        item = dict(deal, store=deal.get("retailer"))
+        item["_until"] = ns["PRICE_UNTIL"]
+        shown.append(item)
+        node = _offer_ld(item, ns)
+        if not node:
+            continue
+        node["priceValidUntil"] = ns["PRICE_UNTIL"]
+        offers.append(node)
+    blocks = []
+    if offers:
+        prices = [float(o["price"]) for o in offers]
+        blocks.append({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            "name": f"{hub['short']} fragrance deals",
+            "offers": {
+                "@type": "AggregateOffer",
+                "lowPrice": f"{min(prices):.2f}",
+                "highPrice": f"{max(prices):.2f}",
+                "offerCount": len(offers),
+                "priceCurrency": "USD",
+                "offers": offers,
+            },
+        })
+    ld = _list_ld(f"{hub['short']} fragrance deals", shown, ns)
+    if ld:
+        blocks.append(ld)
+    blocks.append(ns["faqld"](faqs))
+    bits = [
+        f"<h1>{hub['h1']}</h1>",
+        f"<p class='sub'>Only in-stock bottles with a cited {ns['e'](hub['key'])} note. Prices checked {ns['e'](when)}.</p>",
+        f"{ns['_price_card_open']('lead-offer', thumb)}"
+        f"<p class='lead-name'><b>{ns['e'](ns['fullname'](lead))}</b> · {ns['e'](ns['sz'](lead.get('size') or ''))}</p>"
+        f"<p class='lead-price'><span class='price'>${lead['price']:.2f}</span> <span class='meta'>at {ns['e'](lead['retailer'])}</span>"
+        + (ns["unit_bits"](lead) if callable(ns.get("unit_bits")) else "")
+        + "</p>"
+        + _stock_bit(ns, lead)
+        + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
+        + "</div>",
+        f"<p>{ns['e'](hub['lead'])} The list is built from today's price check. A bottle with no cited source is left off.</p>",
+        "<h2>Compare cited bottles</h2>"
+        "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Our price</th><th>$/oz · $/ml</th><th>Official notes</th><th>Buy</th></tr></thead><tbody>"
+        + "".join(rows_html)
+        + "</tbody></table>",
+        "<p>The price and size are this price check. Each note line is quoted from the linked page. Per ounce and per millilitre divide that checked price by the parsed size. The retailer's checkout price governs.</p>",
+        "<p class='chips'>" + "".join(others) + f"<a href='{ns['PREFIX']}/best-sellers/'>Best sellers</a></p>",
+    ]
+    body = "".join(bits) + ns["faqhtml"](faqs)
+    if "aggregateRating" in body or "reviewCount" in body or "aggregateRating" in json.dumps(blocks):
+        raise SystemExit(f"notes/{slug}: a rating was added")
+    extra = ns["share_kwargs"](lead)
+    ns["page"](rel, title, desc, body, blocks, feed=True,
+               image=extra.get("image"), image_alt=extra.get("image_alt"), price=extra.get("price"))
+    print(f"notes/{slug}: {len(family)} bottles, title {len(title)} chars, meta {len(desc)} chars")
+
+
+def _write_notes_hubs(ns):
+    _PRICED_NOTES.clear()
+    for hub in _NOTES_HUBS:
+        try:
+            _write_notes_hub(ns, hub)
+        except SystemExit:
+            raise
+        except Exception as exc:
+            slug = hub["slug"]
+            _PRICED_NOTES.discard(slug)
+            print(f"notes/{slug}: skipped after an error ({exc})")
+            ns["page"](
+                f"notes/{slug}/index.html",
+                f"{hub['short']} Fragrance Deals",
+                _fit_meta(ns, [f"{hub['short']} deals could not be priced from this check. This page does not keep an old price."]),
+                f"<h1>{hub['h1']}</h1><p>This page could not read a current price, so it does not list one.</p>",
+                index=False, feed=False, robots="noindex,follow", image=ns["DEFAULT_SHARE"],
+            )
+
+
+def _notes_rail(ns, rel, hubs):
+    path = os.path.join(ns["OUT"], rel)
+    if not os.path.isfile(path) or not hubs:
+        return
+    text = open(path, encoding="utf-8").read()
+    if "/notes/" in text:
+        return
+    anchors = "".join(
+        f"<a href='{ns['PREFIX']}/notes/{hub['slug']}/'>{ns['e'](hub['short'])} notes</a>"
+        for hub in hubs
+    )
+    block = f"<p class='chips'>{anchors}</p>"
+    match = re.search(r"<p class='sub'>.*?</p>", text, re.S)
+    if match:
+        text = text[:match.end()] + block + text[match.end():]
+    else:
+        h1 = re.search(r"</h1>", text)
+        if not h1:
+            return
+        text = text[:h1.end()] + block + text[h1.end():]
+    open(path, "w", encoding="utf-8").write(text)
+
+
+def _link_notes_hubs(ns):
+    priced = [hub for hub in _NOTES_HUBS if hub["slug"] in _PRICED_NOTES]
+    if not priced:
+        return
+    for rel in ("index.html", "men/index.html", "women/index.html", "best-sellers/index.html"):
+        _notes_rail(ns, rel, priced)
+    for deal in ns["deals"]:
+        spec = _note_spec(deal)
+        if not spec:
+            continue
+        hubs = [hub for hub in priced if hub["key"] in spec["keys"]]
+        if not hubs:
+            continue
+        _notes_rail(ns, f"fragrance/{_deal_slug(ns, deal)}/index.html", hubs)
