@@ -1130,6 +1130,16 @@ _INVICTUS_LINES = (
         "test": lambda n: "invictus" in n and "victory" in n and "elixir" not in n,
     },
 )
+_BLACK_OPIUM_LINES = (
+    {
+        "label": "Black Opium Intense",
+        "test": lambda n: "black opium" in n and "intense" in n,
+    },
+    {
+        "label": "Black Opium",
+        "test": lambda n: "black opium" in n and "intense" not in n,
+    },
+)
 _BORN_IN_ROMA_LINES = (
     {
         "label": "Uomo Born In Roma Intense",
@@ -1451,6 +1461,37 @@ _WINNER_HUBS = (
             ("/women/", "Women's perfume deals"),
             ("/men/", "Men's cologne deals"),
             ("/brands/valentino/", "Valentino deals"),
+            ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
+        ),
+    },
+    {
+        "slug": "yves-saint-laurent-black-opium-deals",
+        "sid": "black-opium",
+        "product": "Yves Saint Laurent Black Opium",
+        "brand": "Yves Saint Laurent",
+        "short": "Black Opium",
+        "h1": "Yves Saint Laurent Black Opium deals",
+        "h1_holiday": "Black Opium sale",
+        "empty": "Black Opium and Black Opium Intense",
+        "brand_href": "/brands/yves-saint-laurent/",
+        "brand_label": "Yves Saint Laurent deals",
+        "lines": _BLACK_OPIUM_LINES,
+        "match": lambda n: "black opium" in n,
+        "title_holiday": "Buy Black Opium Sale: From {floor}",
+        "title_month": "Black Opium Sale December 2026: From {floor}",
+        "title_plain": "Buy Black Opium Deals: From {floor}",
+        "table_h2": lambda family: "Black Opium sale",
+        "empty_href": "/women/",
+        "empty_label": "Women's perfume deals",
+        "extra_rels": ("women/index.html",),
+        "gift_slugs": ("best-selling-perfume-gifts-under-100-december-2026", "christmas-fragrance-gifts-for-her", "best-selling-womens-perfume-gifts-under-100"),
+        "alt": (
+            ("/best/black-opium-deal/", "Black Opium deal"),
+            ("/best/black-opium-3-oz-deal/", "Black Opium 3 oz deal"),
+            ("/vs/black-opium-vs-libre/", "Black Opium vs Libre"),
+            ("/women/", "Women's perfume deals"),
+            ("/brands/yves-saint-laurent/", "Yves Saint Laurent deals"),
+            ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
             ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
         ),
     },
