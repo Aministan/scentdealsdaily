@@ -1130,6 +1130,20 @@ _INVICTUS_LINES = (
         "test": lambda n: "invictus" in n and "victory" in n and "elixir" not in n,
     },
 )
+_BORN_IN_ROMA_LINES = (
+    {
+        "label": "Uomo Born In Roma Intense",
+        "test": lambda n: "uomo" in n and "born in roma" in n and "intense" in n,
+    },
+    {
+        "label": "Uomo Born In Roma",
+        "test": lambda n: "uomo" in n and "born in roma" in n and "intense" not in n,
+    },
+    {
+        "label": "Donna Born In Roma",
+        "test": lambda n: "donna" in n and "born in roma" in n,
+    },
+)
 _DYLAN_FEMME_LINES = (
     {
         "label": "Dylan Blue Pour Femme",
@@ -1405,6 +1419,39 @@ _WINNER_HUBS = (
             ("/men/", "Men's cologne deals"),
             ("/brands/paco-rabanne/", "Paco Rabanne deals"),
             ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
+        ),
+    },
+    {
+        "slug": "valentino-born-in-roma-deals",
+        "sid": "born-in-roma",
+        "product": "Valentino Born In Roma",
+        "brand": "Valentino",
+        "short": "Born In Roma",
+        "h1": "Valentino Born In Roma deals",
+        "h1_holiday": "Born In Roma sale",
+        "empty": "Donna Born In Roma, Uomo Born In Roma, and Uomo Born In Roma Intense",
+        "brand_href": "/brands/valentino/",
+        "brand_label": "Valentino deals",
+        "lines": _BORN_IN_ROMA_LINES,
+        "match": lambda n: "born in roma" in n,
+        "title_holiday": "Buy Born In Roma Sale: From {floor}",
+        "title_month": "Born In Roma Sale December 2026: From {floor}",
+        "title_plain": "Buy Born In Roma Deals: From {floor}",
+        "table_h2": lambda family: "Born In Roma sale",
+        "empty_href": "/women/",
+        "empty_label": "Women's perfume deals",
+        "extra_rels": ("women/index.html", "men/index.html"),
+        "gift_slugs": ("best-selling-perfume-gifts-under-100-december-2026", "his-and-hers-fragrance-gifts", "best-selling-womens-perfume-gifts-under-100"),
+        "alt": (
+            ("/best/donna-born-in-roma-deal/", "Donna Born In Roma deal"),
+            ("/best/uomo-born-in-roma-deal/", "Uomo Born In Roma deal"),
+            ("/vs/la-vie-est-belle-vs-donna-born-in-roma/", "La Vie Est Belle vs Donna Born In Roma"),
+            ("/vs/valentino-uomo-born-in-roma-vs-intense/", "Uomo Born In Roma vs Intense"),
+            ("/vs/stronger-with-you-intensely-vs-born-in-roma-intense/", "Stronger With You Intensely vs Born In Roma Intense"),
+            ("/women/", "Women's perfume deals"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/valentino/", "Valentino deals"),
+            ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
         ),
     },
 )
