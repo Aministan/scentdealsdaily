@@ -1140,6 +1140,38 @@ _BLACK_OPIUM_LINES = (
         "test": lambda n: "black opium" in n and "intense" not in n,
     },
 )
+_ACQUA_DI_GIO_LINES = (
+    {
+        "label": "Acqua di Gio Profondo",
+        "test": lambda n: "acqua di gio" in n and "profondo" in n,
+    },
+    {
+        "label": "Acqua di Gio Absolu",
+        "test": lambda n: "acqua di gio" in n and "absolu" in n,
+    },
+    {
+        "label": "Acqua di Gioia",
+        "test": lambda n: "acqua di gioia" in n,
+    },
+    {
+        "label": "Acqua di Gio",
+        "test": lambda n: "acqua di gio" in n and "gioia" not in n and "profondo" not in n and "absolu" not in n,
+    },
+)
+_EROS_LINES = (
+    {
+        "label": "Eros Flame",
+        "test": lambda n: "eros" in n and "flame" in n,
+    },
+    {
+        "label": "Eros Pour Femme",
+        "test": lambda n: "eros" in n and "femme" in n,
+    },
+    {
+        "label": "Eros",
+        "test": lambda n: "eros" in n and "flame" not in n and "femme" not in n,
+    },
+)
 _BORN_IN_ROMA_LINES = (
     {
         "label": "Uomo Born In Roma Intense",
@@ -1493,6 +1525,66 @@ _WINNER_HUBS = (
             ("/brands/yves-saint-laurent/", "Yves Saint Laurent deals"),
             ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
             ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
+        ),
+    },
+    {
+        "slug": "giorgio-armani-acqua-di-gio-deals",
+        "sid": "acqua-di-gio",
+        "product": "Giorgio Armani Acqua di Gio",
+        "brand": "Giorgio Armani",
+        "short": "Acqua di Gio",
+        "h1": "Giorgio Armani Acqua di Gio deals",
+        "h1_holiday": "Acqua di Gio sale",
+        "empty": "Acqua di Gio, Acqua di Gio Profondo, and Acqua di Gio Absolu",
+        "brand_href": "/brands/giorgio-armani/",
+        "brand_label": "Giorgio Armani deals",
+        "lines": _ACQUA_DI_GIO_LINES,
+        "match": lambda n: "acqua di gio" in n,
+        "title_holiday": "Buy Acqua di Gio Christmas Deals: From {floor}",
+        "title_month": "Acqua di Gio Sale December 2026: From {floor}",
+        "title_plain": "Buy Acqua di Gio Deals: From {floor}",
+        "table_h2": lambda family: "Acqua di Gio sale",
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-cologne-gifts-under-100-december-2026", "christmas-cologne-gifts-for-him-under-100", "best-selling-fragrance-gifts-december-2026"),
+        "alt": (
+            ("/vs/acqua-di-gio-vs-versace-pour-homme/", "Acqua di Gio vs Versace Pour Homme"),
+            ("/vs/eros-vs-acqua-di-gio/", "Eros vs Acqua di Gio"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/giorgio-armani/", "Giorgio Armani deals"),
+            ("/versace-eros-deals/", "Versace Eros deals"),
+            ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
+        ),
+    },
+    {
+        "slug": "versace-eros-deals",
+        "sid": "eros",
+        "product": "Versace Eros",
+        "brand": "Versace",
+        "short": "Eros",
+        "h1": "Versace Eros deals",
+        "h1_holiday": "Versace Eros sale",
+        "empty": "Versace Eros, Eros Flame, and Eros Pour Femme",
+        "brand_href": "/brands/versace/",
+        "brand_label": "Versace deals",
+        "lines": _EROS_LINES,
+        "match": lambda n: "eros" in n,
+        "title_holiday": "Buy Versace Eros Christmas Deals: From {floor}",
+        "title_month": "Versace Eros Sale December 2026: From {floor}",
+        "title_plain": "Buy Versace Eros Deals: From {floor}",
+        "table_h2": lambda family: "Versace Eros sale",
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-cologne-gifts-under-100-december-2026", "christmas-cologne-gifts-for-him-under-100", "best-selling-fragrance-gifts-december-2026"),
+        "alt": (
+            ("/vs/versace-eros-vs-eros-flame/", "Eros vs Eros Flame"),
+            ("/vs/eros-vs-acqua-di-gio/", "Eros vs Acqua di Gio"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/versace/", "Versace deals"),
+            ("/giorgio-armani-acqua-di-gio-deals/", "Acqua di Gio deals"),
+            ("/versace-dylan-blue-pour-femme-deals/", "Dylan Blue Pour Femme deals"),
         ),
     },
 )
