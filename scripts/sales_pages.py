@@ -1172,6 +1172,56 @@ _EROS_LINES = (
         "test": lambda n: "eros" in n and "flame" not in n and "femme" not in n,
     },
 )
+_STRONGER_WITH_YOU_LINES = (
+    {
+        "label": "Stronger With You Intensely",
+        "test": lambda n: "stronger with you" in n and "intensely" in n,
+    },
+    {
+        "label": "Stronger With You Absolutely",
+        "test": lambda n: "stronger with you" in n and "absolutely" in n,
+    },
+    {
+        "label": "Stronger With You",
+        "test": lambda n: "stronger with you" in n and "intensely" not in n and "absolutely" not in n,
+    },
+)
+_SAUVAGE_LINES = (
+    {
+        "label": "Sauvage Elixir",
+        "test": lambda n: "sauvage" in n and "elixir" in n,
+    },
+    {
+        "label": "Sauvage Eau de Parfum",
+        "test": lambda n: "sauvage" in n and "eau de parfum" in n,
+    },
+    {
+        "label": "Sauvage Parfum",
+        "test": lambda n: "sauvage" in n and "parfum" in n,
+    },
+    {
+        "label": "Sauvage Eau de Toilette",
+        "test": lambda n: "sauvage" in n and "eau de toilette" in n and "eau sauvage" not in n,
+    },
+)
+_BOSS_BOTTLED_LINES = (
+    {
+        "label": "Boss Bottled Elixir",
+        "test": lambda n: "bottled" in n and "elixir" in n,
+    },
+    {
+        "label": "Boss Bottled Unlimited",
+        "test": lambda n: "bottled" in n and "unlimited" in n,
+    },
+    {
+        "label": "Boss Bottled Tonic",
+        "test": lambda n: "bottled" in n and "tonic" in n,
+    },
+    {
+        "label": "Boss Bottled",
+        "test": lambda n: "bottled" in n,
+    },
+)
 _BORN_IN_ROMA_LINES = (
     {
         "label": "Uomo Born In Roma Intense",
@@ -1555,6 +1605,35 @@ _WINNER_HUBS = (
             ("/brands/giorgio-armani/", "Giorgio Armani deals"),
             ("/versace-eros-deals/", "Versace Eros deals"),
             ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
+        ),
+    },
+    {
+        "slug": "hugo-boss-bottled-deals",
+        "sid": "boss-bottled",
+        "product": "Hugo Boss Boss Bottled",
+        "brand": "Hugo Boss",
+        "short": "Boss Bottled",
+        "h1": "Hugo Boss Bottled deals",
+        "h1_holiday": "Boss Bottled sale",
+        "empty": "Boss Bottled, Boss Bottled Unlimited, and Boss Bottled Elixir",
+        "brand_href": "/brands/hugo-boss/",
+        "brand_label": "Hugo Boss deals",
+        "lines": _BOSS_BOTTLED_LINES,
+        "match": lambda n: "bottled" in n,
+        "title_holiday": "Buy Boss Bottled Christmas Deals: From {floor}",
+        "title_month": "Boss Bottled Sale December 2026: From {floor}",
+        "title_plain": "Buy Boss Bottled Deals: From {floor}",
+        "table_h2": lambda family: "Boss Bottled sale",
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-cologne-gifts-under-100-december-2026", "christmas-cologne-gifts-for-him-under-100", "best-selling-fragrance-gifts-december-2026"),
+        "alt": (
+            ("/men/", "Men's cologne deals"),
+            ("/brands/hugo-boss/", "Hugo Boss deals"),
+            ("/giorgio-armani-acqua-di-gio-deals/", "Acqua di Gio deals"),
+            ("/versace-eros-deals/", "Versace Eros deals"),
+            ("/montblanc-legend-deals/", "Montblanc Legend deals"),
         ),
     },
     {
