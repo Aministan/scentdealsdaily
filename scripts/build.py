@@ -55,7 +55,16 @@ GIFT_NOINDEX=_load_gift_noindex()
 # Guides that fall under their minimum stay on disk as noindex,follow.
 _THIN_GIFT_NOINDEX=set()
 def gift_noindex(slug):
-    return bool(slug) and (slug in GIFT_NOINDEX or slug in _THIN_GIFT_NOINDEX)
+    return bool(slug) and (slug in GIFT_NOINDEX or slug in _THIN_GIFT_NOINDEX or slug in GIFT_CANONICAL_OVERRIDES)
+# One page per intent (Dec 21, 2026 lab): these gift guides stay live at 200
+# so existing links keep working, but they canonicalize to the page that owns
+# the intent, carry noindex,follow, and stay out of the sitemap. /vs/ owns
+# branded comparisons; /fragrance-gift-sets/ is the header-linked gift-set hub.
+GIFT_CANONICAL_OVERRIDES={
+    "good-girl-vs-la-vie-est-belle": "/vs/la-vie-est-belle-vs-good-girl/",
+    "gift-sets": "/fragrance-gift-sets/",
+}
+GIFT_CANONICAL_OVERRIDE_RELS={f"gifts/{_s}/index.html" for _s in GIFT_CANONICAL_OVERRIDES}
 def _thin_gift_fallback(slug, text):
     """True for a published guide under its bottle minimum this build.
 
@@ -1137,7 +1146,7 @@ def feed_kind(path):
     if path.startswith("fragrance/"): return "deal"
     if path.startswith("christmas-shipping-deadlines-2026") or path.startswith("coupons/"): return "compare"
     if path.startswith(_COMPARE_HUBS): return "compare"
-    if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("notes/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
+    if path.startswith("vs/") or path.startswith("best/") or path.startswith("gifts/") or path.startswith("black-friday") or path.startswith("cyber-monday"): return "compare"
     if path.startswith("dupes/") and path!="dupes/index.html": return "hub"
     if path.startswith("dupe/"): return "dupe"
     return None
@@ -3927,7 +3936,7 @@ PROVEN_COPY={
             ("/vs/eilish-vs-la-vie-est-belle/", "Eilish vs La Vie Est Belle"),
             ("/best/la-vie-est-belle-deal/", "La Vie Est Belle deal"),
             ("/gifts/la-vie-est-belle-black-friday-deal/", "La Vie Est Belle Black Friday deal"),
-            ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
+            ("/vs/la-vie-est-belle-vs-good-girl/", "Good Girl vs La Vie Est Belle"),
             ("/gifts/cyber-monday-womens-perfume-under-100/", "Cyber Monday women's perfume under $100"),
             ("/best/good-girl-deal/", "Good Girl deal"),
             ("/best/black-opium-deal/", "Black Opium deal"),
@@ -3949,7 +3958,7 @@ PROVEN_COPY={
             ("/carolina-herrera-good-girl-deals/", "All Good Girl deals"),
             ("/best/good-girl-deal/", "Good Girl deal"),
             ("/best/good-girl-blush-deal/", "Good Girl Blush deal"),
-            ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
+            ("/vs/la-vie-est-belle-vs-good-girl/", "Good Girl vs La Vie Est Belle"),
             ("/gifts/cyber-monday-womens-perfume-under-100/", "Cyber Monday women's perfume under $100"),
             ("/best/good-girl-alternatives/", "Good Girl alternatives"),
             ("/best/womens-perfumes-under-100/", "Women's perfumes under $100"),
@@ -4304,9 +4313,7 @@ _SEARCH_TITLE={
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense Deals: {P}",
     "fs-ch-good-girl-blush-edp-2-7": "Buy Good Girl Blush Sale: {P}",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz Deals: {P}",
-    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male Sale: {P}",
-    "fs-paco-1-million-lucky-edt-3-4": "Buy 1 Million Lucky Sale: {P}",
-    "fs-paco-1-million-lucky-edt-6-7": "Buy 1 Million Lucky 6.7 oz Sale: {P}",
+    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male Deals: {P}",
     "fs-montblanc-legend-edt-6-7": "Buy Montblanc Legend Sale: {P}",
     "fs-montblanc-legend-blue-edp-1": "Buy Legend Blue Sale: {P}",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Buy Legend Spirit Sale: {P}",
@@ -4318,9 +4325,7 @@ _SEARCH_H1={
     "fs-azzaro-most-wanted-intense-edp-3-4": "Most Wanted Intense Deals: {P}",
     "fs-ch-good-girl-blush-edp-2-7": "Good Girl Blush Sale: {P}",
     "fs-ysl-black-opium-edp-3-0": "Black Opium 3.0 oz Deals: {P}",
-    "fs-jpg-ultra-male-edt-4-2": "Ultra Male Sale: {P}",
-    "fs-paco-1-million-lucky-edt-3-4": "1 Million Lucky Sale: {P}",
-    "fs-paco-1-million-lucky-edt-6-7": "1 Million Lucky 6.7 oz Sale: {P}",
+    "fs-jpg-ultra-male-edt-4-2": "Ultra Male Deals: {P}",
     "fs-montblanc-legend-edt-6-7": "Montblanc Legend Sale: {P}",
     "fs-montblanc-legend-blue-edp-1": "Legend Blue Sale: {P}",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Legend Spirit Sale: {P}",
@@ -4332,9 +4337,7 @@ _SEARCH_META={
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
     "fs-ch-good-girl-blush-edp-2-7": "Buy the Good Girl Blush sale for {P} at {retailer}. Good Girl deals, prices checked {when}.",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
-    "fs-jpg-ultra-male-edt-4-2": "Buy the Jean Paul Gaultier Ultra Male sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
-    "fs-paco-1-million-lucky-edt-3-4": "Buy the Paco Rabanne 1 Million Lucky sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
-    "fs-paco-1-million-lucky-edt-6-7": "Buy the Paco Rabanne 1 Million Lucky 6.7 oz sale for {P} at {retailer}. Prices checked {when}.",
+    "fs-jpg-ultra-male-edt-4-2": "Buy Ultra Male deals for Christmas 2026 at {P}, {pct}% off at {retailer}. Prices checked {when}.",
     "fs-montblanc-legend-edt-6-7": "Buy the Montblanc Legend sale for {P} at {retailer}, {pct}% off. Montblanc Legend deals, checked {when}.",
     "fs-montblanc-legend-blue-edp-1": "Buy the Montblanc Legend Blue sale for {P} at {retailer}. Legend deals, prices checked {when}.",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Buy the Montblanc Legend Spirit sale for {P} at {retailer}. Legend deals, checked {when}.",
@@ -6337,9 +6340,12 @@ def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, fill
     top, rest_html=fold_offer((lead_offer(picks, prefer=prefer, gift=True) if picks else "")+also+row+banner, intro, listing)
     sub_extra=(f" {season_links_text()}." if slug_s in ("stocking-stuffer-minis","perfume-gifts-for-mother-in-law","veterans-day-cologne-gifts") else "")
     _index=not gift_noindex(slug_s)
+    _canon=GIFT_CANONICAL_OVERRIDES.get(slug_s)
+    if _canon: _index=False
     page(f"gifts/{slug_s}/index.html", title, desc,
       f"<h1>{e(h1)}</h1><p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.{sub_extra}</p>{top}{gift_nav()}{rest_html}{GIFT_DISC}{extra}{extra_html}{faqhtml(faqs)}{BREVO_FORM}{GIFT_MORE_MARK}<p class='meta'>Prices are the ones we checked. A name links to a price comparison only when that same size already has a deal page. We do not invent a price, and we do not list testers, decants, or Amazon.</p>",
-      ld, image=image, feed=bool(picks), index=_index, robots=None if _index else "noindex,follow")
+      ld, image=image, feed=bool(picks) and _index, index=_index, robots=None if _index else "noindex,follow",
+      canonical=f"{BASE}{PREFIX}{_canon}" if _canon else None)
     KW.append(h1.lower())
 her_under_50=by_price([d for d in eligible if d["gender"]=="women" and d["price"]<50])
 men_under_40=by_price([d for d in eligible if d["gender"]=="men" and d["price"]<40])
@@ -6432,7 +6438,7 @@ render_seo_gift("stocking-stuffer-minis","Fragrance minis and travel sizes",
   extra="<p>Boxed coffrets under $75 are on <a href='/gifts/holiday-gift-sets/'>holiday gift sets</a>. Sets at $75 and up are grouped by brand on <a href='/gifts/gift-sets/'>gift sets</a>.</p>",
   title_full=mini_title, desc_override=mini_desc)
 render_seo_gift("holiday-gift-sets","Holiday fragrance gift sets",
-  "Boxed sets we checked under $75 for late December 2026, through December 25: miniature coffrets and other multi-piece sets. Lowest price first. A single bottle is not listed as a set.",
+  "Boxed sets we checked under $75 for December 2026: miniature coffrets and other multi-piece sets. Lowest price first. A single bottle is not listed as a set.",
   holiday_picks,([
     ("Which holiday gift set is the lowest price?",
      f"The lowest set on this page is ${holiday_lo['price']:.2f} for {fullname(holiday_lo)} at {holiday_lo['retailer']}. {len(holiday_picks)} sets here are under $75, up to ${max(d['price'] for d in holiday_picks):.2f}."),
@@ -6453,7 +6459,7 @@ render_seo_gift("holiday-gift-sets","Holiday fragrance gift sets",
   "boxed fragrance sets under $75",
   extra=(("<p>Sets under $50 are on <a href='/gifts/christmas-gift-sets-under-50/'>Christmas gift sets under $50</a>. " if len([d for d in boxed if d["price"]<50])>=3 else "<p>")+"Sets at $75 and up, grouped by brand, are on <a href='/gifts/gift-sets/'>gift sets</a>. Travel sprays are on <a href='/gifts/stocking-stuffer-minis/'>stocking stuffer minis</a>."+_gender_set_sentence()+_bf_set_sentence()+"</p>"),
   tail="Boxed sets only.",
-  title_tag="Buy Holiday Gift Sets Late Dec 2026")
+  title_tag="Buy Holiday Gift Sets Dec 2026")
 set_under_50=by_price([d for d in boxed if d["price"]<50])
 if len(set_under_50)>=3:
     FILLED_GIFT_SLUGS.add("christmas-gift-sets-under-50")
@@ -6665,7 +6671,7 @@ if any(g["slug"]=="christmas-cologne-gifts-for-dad-under-100" and g.get("picks")
 if any(g["slug"]=="la-vie-est-belle-black-friday-deal" and g.get("picks") for g in GIFT_GUIDES):
     for _slug in ("la-vie-est-belle-christmas-gifts","perfume-gifts-for-wife-under-100","best-selling-womens-perfume-gifts-under-100","black-friday-best-selling-perfume-gifts","famous-fragrance-gifts-under-100"):
         _prepend_gift_link(_slug, "/gifts/la-vie-est-belle-black-friday-deal/", "La Vie Est Belle Black Friday deal")
-if any(g["slug"]=="good-girl-vs-la-vie-est-belle" and g.get("picks") for g in GIFT_GUIDES):
+if not gift_noindex("good-girl-vs-la-vie-est-belle") and any(g["slug"]=="good-girl-vs-la-vie-est-belle" and g.get("picks") for g in GIFT_GUIDES):
     for _slug in ("good-girl-black-friday-deal","good-girl-perfume-gift-deals","la-vie-est-belle-christmas-gifts","perfume-gifts-for-wife-under-100","black-friday-best-selling-perfume-gifts"):
         _prepend_gift_link(_slug, "/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle")
 if any(g["slug"]=="cyber-monday-womens-perfume-under-100" and g.get("picks") for g in GIFT_GUIDES):
@@ -7608,7 +7614,7 @@ def apply_gift_guide_links():
         slug=u[len(root):].strip("/")
         if slug: sitemap_slugs.append(slug)
     registered=[slug for slug,_ in GIFT_SUBPAGES]
-    indexed=[(slug, title) for slug, title in GIFT_SUBPAGES if not gift_noindex(slug)]
+    indexed=[(slug, title) for slug, title in GIFT_SUBPAGES if not gift_noindex(slug) and slug not in GIFT_CANONICAL_OVERRIDES]
     indexed_slugs=[slug for slug,_ in indexed]
     if indexed_slugs!=sitemap_slugs:
         raise SystemExit("gift guide links drifted from the sitemap: indexed "+repr(indexed_slugs)+" sitemap "+repr(sitemap_slugs))
@@ -7626,7 +7632,7 @@ def apply_gift_guide_links():
         by_slug=dict(GIFT_SUBPAGES)
         picks_by={slug: picks for slug, _title, picks in GIFT_PAGE_PICKS}
         def add(slug):
-            if gift_noindex(slug): return
+            if gift_noindex(slug) or slug in GIFT_CANONICAL_OVERRIDES: return
             if slug in seen or slug not in by_slug or not picks_by.get(slug): return
             seen.add(slug)
             pairs.append((slug, by_slug[slug]))
@@ -7652,7 +7658,7 @@ def apply_gift_guide_links():
         """8 to 12 indexed gift links. Proven and Search Console pages come first."""
         pairs=[]
         for s in GIFT_RELATED_RAIL:
-            if s==slug or gift_noindex(s) or s not in by_slug: continue
+            if s==slug or gift_noindex(s) or s in GIFT_CANONICAL_OVERRIDES or s not in by_slug: continue
             pairs.append((s, by_slug[s]))
             if len(pairs)>=10: break
         if len(pairs)<8:
@@ -8641,7 +8647,7 @@ def bf_brand_page_links(brand, rows):
         ),
         "Lancôme": (
             ("/gifts/la-vie-est-belle-black-friday-deal/", "La Vie Est Belle Black Friday deal"),
-            ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
+            ("/vs/la-vie-est-belle-vs-good-girl/", "Good Girl vs La Vie Est Belle"),
             ("/gifts/cyber-monday-womens-perfume-under-100/", "Cyber Monday women's perfume under $100"),
             ("/best/la-vie-est-belle-deal/", "La Vie Est Belle deal"),
             ("/gifts/la-vie-est-belle-christmas-gifts/", "La Vie Est Belle Christmas gifts"),
@@ -8652,7 +8658,7 @@ def bf_brand_page_links(brand, rows):
             ("/gifts/black-friday-best-selling-perfume-gifts/", "Black Friday perfume gifts shoppers bought"),
         ),
         "Carolina Herrera": (
-            ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
+            ("/vs/la-vie-est-belle-vs-good-girl/", "Good Girl vs La Vie Est Belle"),
             ("/gifts/cyber-monday-womens-perfume-under-100/", "Cyber Monday women's perfume under $100"),
             ("/gifts/afternoon-delight-good-girl-gift/", "Afternoon Delight, Good Girl, and La Vie Est Belle"),
             ("/best/good-girl-deal/", "Good Girl deal"),
@@ -9580,7 +9586,7 @@ def write_404():
            (f"{PREFIX}/men/","Men's deals"),(f"{PREFIX}/women/","Women's deals")]
     start=("<section class='box'><h2 style='margin-top:0'>Start here</h2><div class='chips'>"
            +"".join(f"<a href='{href}'>{e(label)}</a>" for href,label in entry)+"</div></section>")
-    guides=gift_guide_section("Gift guides", [(slug, title) for slug, title in GIFT_SUBPAGES if not gift_noindex(slug)])
+    guides=gift_guide_section("Gift guides", [(slug, title) for slug, title in GIFT_SUBPAGES if not gift_noindex(slug) and slug not in GIFT_CANONICAL_OVERRIDES])
     top=[d for d in deals if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool)
          and isinstance(d.get("was"),(int,float)) and not isinstance(d.get("was"),bool)
          and d.get("url") and d.get("retailer")][:4]
@@ -9913,7 +9919,7 @@ nfeed=write_feed()
 KEY=hashlib.md5(b"scentdealsdaily-indexnow").hexdigest(); open(f"{OUT}/{KEY}.txt","w").write(KEY)
 open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
-with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/notes/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
+with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Christmas shipping and coupons\n"+"\n".join(u for u in PAGES if "/christmas-shipping-deadlines-2026/" in u or "/coupons/" in u)+"\n")
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
@@ -10018,6 +10024,7 @@ def _load_pages():
         pages[rel]=info
         # An alias canonicalizes to a page that owns the path. It is not a second copy of that URL.
         if rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS: continue
+        if rel in GIFT_CANONICAL_OVERRIDE_RELS: continue
         if holiday_gift_on() and rel in ARCHIVE_TARGETS: continue
         if path in by_path:
             raise SystemExit(f"duplicate canonical path {path}: {by_path[path]} and {rel}")
@@ -10057,7 +10064,7 @@ def apply_breadcrumbs():
     n=0
     hub_n=0
     for rel,info in pages.items():
-        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS: continue
+        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in GIFT_CANONICAL_OVERRIDE_RELS: continue
         before=_ld_scripts(info["text"])
         crumbs=_crumbs_for(info, pages, by_path)
         if len(crumbs)<2: raise SystemExit(f"{rel}: breadcrumb is missing the current page")
@@ -10104,7 +10111,7 @@ def audit_breadcrumbs():
         found=[]
         for block in blocks: _walk_type(block, "BreadcrumbList", found)
         navs=re.findall(r'<nav class="crumbs" aria-label="Breadcrumb">(.*?)</nav>', text, re.S)
-        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS:
+        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in GIFT_CANONICAL_OVERRIDE_RELS:
             if found: bad.append(f"{rel}: unexpected BreadcrumbList")
             if navs: bad.append(f"{rel}: unexpected breadcrumb trail")
             continue
@@ -10593,7 +10600,7 @@ def audit_gift_pins():
             if rel.startswith(("black-friday-","black-friday/","cyber-monday-")) and rel.endswith("/index.html"):
                 if not og.endswith("/media/pins/holiday-fragrance-gifts.png"):
                     bad.append(f"{rel}: image changed ({og})")
-            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html","notes/vanilla/index.html","notes/lavender/index.html","notes/cardamom/index.html","notes/mint/index.html"):
+            elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html"):
                 path=urllib.parse.urlparse(og).path
                 product_jpg=path.startswith("/media/products/") and path.endswith(".jpg")
                 if not product_jpg and not og.endswith(DEFAULT_SHARE):
@@ -12801,6 +12808,8 @@ def audit_nov23_pages():
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         if _thin_gift_fallback(slug, text):
+            continue
+        if slug in GIFT_CANONICAL_OVERRIDES:
             continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
