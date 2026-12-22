@@ -29,16 +29,15 @@ lands in its intended channel, none in "Unassigned":
 | `email` | Email | Source or medium is email / e-mail / e_mail |
 | `referral` | Referral | Medium is referral / app / link |
 
-Honest status: **GA4 is not installed on scentdealsdaily.com.** Page
-analytics are Cloudflare Web Analytics (pageviews only, no outbound-click
-events, no channel grouping), so today the only consumer of these UTMs is
-`scripts/channel.js`, which reads `utm_source` only. One mapping matters
-there: Brevo sends use `utm_source=brevo`, and channel.js maps `brevo` (and
-the old name `sendinblue`) to the `newsletter` channel, so email clicks
-stamp `newsletter` into CJ sid / Awin clickref instead of `other`. If GA4
-is installed later (a new property, which needs Mohammad's approval), its
-Enhanced Measurement collects outbound clicks automatically (event `click`
-with link_url, link_domain, outbound=true) with no code changes.
+Honest status: **GA4 is installed on scentdealsdaily.com** with measurement
+ID `G-XKR2Q2MGNY`. Page analytics also include Cloudflare Web Analytics.
+GA4 records page views; Enhanced Measurement collects outbound retailer
+clicks automatically (event `click` with link_url, link_domain,
+outbound=true) with no extra code. `scripts/channel.js` still reads
+`utm_source` only. One mapping matters there: Brevo sends use
+`utm_source=brevo`, and channel.js maps `brevo` (and the old name
+`sendinblue`) to the `newsletter` channel, so email clicks stamp
+`newsletter` into CJ sid / Awin clickref instead of `other`.
 
 ## Full channel set (Dec 22, 2026 expansion)
 

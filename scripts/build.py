@@ -1159,6 +1159,14 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <meta name="google-site-verification" content="AnNdRzKxRNra8nkj3gri7zC9kJYJ-aZehksWkrfImx4" />
 <meta name='impact-site-verification' value='6f939439-73de-427f-89fc-c18dc2f9f64d'>
 <meta name="p:domain_verify" content="7833fa67293af531c9de288142c68c3c"/>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XKR2Q2MGNY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){{dataLayer.push(arguments);}}
+  gtag('js', new Date());
+  gtag('config', 'G-XKR2Q2MGNY');
+</script>
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
 {refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
@@ -3697,13 +3705,13 @@ page("about/index.html", fit(["About ScentDealsDaily: How Prices Are Checked", "
 <p><a href='{PREFIX}/how-we-check-prices/'>How we check prices</a> names the stores, the daily schedule, the sellers left out, and what the compare-at price means. <a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>FragranceShop, FragranceNet, and Perfumania</a> compares the shipping, returns, and authenticity pages those three stores publish.</p></div>""")
 page("privacy/index.html", fit(["Privacy Policy | ScentDealsDaily", "Privacy at ScentDealsDaily"]),
  fit([
-    "Email signup goes to Brevo. Page analytics use Cloudflare. Affiliate links may set a cookie at the retailer. We do not sell personal information.",
-    "How ScentDealsDaily handles email, analytics, and affiliate cookies. Signup uses Brevo. Analytics use Cloudflare.",
+    "Email signup goes to Brevo. Analytics use Cloudflare and Google Analytics 4. Affiliate links may set a cookie at the retailer.",
+    "How ScentDealsDaily handles email, analytics, and affiliate cookies. Signup uses Brevo. Analytics use Cloudflare and Google Analytics 4.",
  ], 160),
  """<h1>Privacy</h1>
 <div class='box'><p>The Friday email signup form is provided by Brevo. The address you submit is sent to Brevo so they can send the confirmation and the weekly note. We do not run that mailing list on this server.</p>
 <p>A bottle page can also take a free price-drop alert. That form sends the email, the bottle, and the target price to Brevo. Brevo sends the confirmation, then a note when that bottle is at or below the target. We do not run that list on this server.</p>
-<p>Page analytics are provided by Cloudflare Web Analytics. Cloudflare receives the usual request data for that beacon. We use it to see which pages are opened.</p>
+<p>Page analytics are provided by Cloudflare Web Analytics and Google Analytics 4. Cloudflare receives the usual request data for that beacon. Google Analytics 4 measures page views and outbound retailer clicks, and may set analytics cookies.</p>
 <p>A buy button leaves this site for a retailer. That retailer, and the affiliate network in front of it, may set a cookie so a purchase can be credited. Those cookies are theirs. We do not sell personal information.</p>
 <p>Questions: <a href="mailto:hello@scentdealsdaily.com">hello@scentdealsdaily.com</a>.</p></div>""")
 open(f"{OUT}/style.css","w").write(CSS)
