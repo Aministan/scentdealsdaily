@@ -1796,8 +1796,8 @@
   },
   {
    "id": "fs-lancome-idole-edp-3-4",
-   "brand": "Lanc\u00f4me",
-   "name": "Id\u00f4le Perfume",
+   "brand": "Lancôme",
+   "name": "Idôle Perfume",
    "size": "3.4 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
@@ -3412,7 +3412,7 @@
   },
   {
    "id": "lancome-la-vie-est-belle-perfume-eau-de-parfum-for-women",
-   "brand": "Lanc\u00f4me",
+   "brand": "Lancôme",
    "name": "La Vie Est Belle Perfume",
    "size": "1.0 oz.",
    "type": "Eau de Parfum",
@@ -3468,7 +3468,7 @@
   },
   {
    "id": "fs-lancome-la-vie-est-belle-edp-3-4",
-   "brand": "Lanc\u00f4me",
+   "brand": "Lancôme",
    "name": "La Vie Est Belle Perfume",
    "size": "3.4 oz.",
    "type": "Eau de Parfum",
@@ -4413,7 +4413,7 @@
    "checked": null
   },
   {
-   "original": "Creed Mill\u00e9sime Imp\u00e9rial",
+   "original": "Creed Millésime Impérial",
    "original_price": "$490 (per scentfile clone list)",
    "dupe": "Armaf Club de Nuit Milestone",
    "handle": "club-de-nuit-milestone-by-armaf-for-unisex-edp-spray",
@@ -4544,10 +4544,10 @@
    "checked": null
   },
   {
-   "original": "YSL La Nuit de L'Homme Bleu \u00c9lectrique",
+   "original": "YSL La Nuit de L'Homme Bleu Électrique",
    "dupe": "Lattafa Al Nashama Caprice",
    "handle": null,
-   "notes": "Listed $20\u2013$30 range by scentfile",
+   "notes": "Listed $20–$30 range by scentfile",
    "sources": [
     "https://scentfile.com/clone-list.csv",
     "https://altscent.app/clone-list/"
@@ -4555,6 +4555,335 @@
    "price": null,
    "url": null,
    "checked": null
+  },
+  {
+   "original": "MFK Baccarat Rouge 540",
+   "original_price": "$360 (per scentfile clone list)",
+   "dupe": "Barakkat Rouge 540",
+   "notes": "Saffron, ambergris, cedar; community view of a closer Rouge 540 read",
+   "sources": [
+    "https://dupejoy.com/data/most-duped-fragrances.csv",
+    "https://dupejoy.com/dupes/baccarat-rouge-540/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "Dupejoy lists Barakkat Rouge 540 as a Baccarat Rouge 540 match. The FragranceShop product page checked Dec 22, 2026 does not say inspired by Baccarat Rouge 540.",
+   "compare": "Barakkat Rouge 540 is the bottle already in today's FragranceShop check. Baccarat Rouge 540 itself is not a priced deal on this site, so the designer figure stays the cited scentfile list price. Compare the clone by the checked bottle price and the price per 100 ml.",
+   "clone_deal_id": "fs-barakkat-rouge-540-edp-3-4",
+   "rm19": true,
+   "seed_size": "3.4 oz.",
+   "price": 14.95,
+   "was": 33.0,
+   "pct_off": 55,
+   "size": "3.4 oz.",
+   "retailer": "FragranceShop",
+   "url": "https://www.fragranceshop.com/product/barakkat-rouge-540-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+   "checked": "2026-12-21T20:13:48Z",
+   "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/fs90358.jpg",
+   "sku": "FS90358",
+   "comps": [
+    {
+     "retailer": "FragranceShop",
+     "price": 14.95,
+     "url": "https://www.fragranceshop.com/product/barakkat-rouge-540-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+     "checked": "2026-12-21T20:13:48Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Jean Paul Gaultier Le Male Elixir",
+   "dupe": "Lattafa The Kingdom Cologne",
+   "handle": "the-kingdom-cologne",
+   "notes": "Lavender, mint, sage; vanilla, tobacco, orange blossom",
+   "sources": [
+    "https://scentfile.com/clone-list.csv",
+    "https://scentfile.com/fragrance/jean-paul-gaultier-le-male-elixir",
+    "https://altscent.app/clone-list/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "Scentfile and AltScent list Lattafa The Kingdom as a Le Male Elixir alternative. The Perfumania product copy checked Dec 22, 2026 does not say inspired by Le Male Elixir.",
+   "compare": "Le Male Elixir is in today's price check, so this page compares that live designer price with the Kingdom cologne price and the price per 100 ml. The Kingdom Perfume for women is a different bottle and is not this pair.",
+   "original_id": "fs-jpg-le-male-elixir-parfum-4-2",
+   "rm19": true,
+   "price": 27.99,
+   "was": 45.0,
+   "pct_off": 38,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/the-kingdom-cologne?variant=41543603224709",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000015110",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 27.99,
+     "url": "https://www.perfumania.com/products/the-kingdom-cologne?variant=41543603224709",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Azzaro The Most Wanted Parfum",
+   "dupe": "Lattafa Asad Bourbon",
+   "handle": "lattafa-asad-bourbon-cologne-eau-de-parfum-for-men",
+   "notes": "Bourbon-leaning spice and woods; community view, not a seller claim",
+   "sources": [
+    "https://altscent.app/clone-list/",
+    "https://dupejoy.com/dupes/azzaro-the-most-wanted/",
+    "https://scentfile.com/fragrance/azzaro-the-most-wanted"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "AltScent lists Asad Bourbon for The Most Wanted Parfum. Dupejoy and Scentfile list it for The Most Wanted. Perfumania's Dec 22, 2026 copy says the scent is inspired by bourbon tones, not by Azzaro.",
+   "compare": "The Most Wanted Parfum 3.4 oz is in today's price check. This page puts that live designer price next to Asad Bourbon and shows both prices per 100 ml.",
+   "original_id": "fs-azzaro-most-wanted-parfum-3-4",
+   "rm19": true,
+   "price": 39.99,
+   "was": 50.0,
+   "pct_off": 20,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/lattafa-asad-bourbon-cologne-eau-de-parfum-for-men?variant=41288292237445",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000014822",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 39.99,
+     "url": "https://www.perfumania.com/products/lattafa-asad-bourbon-cologne-eau-de-parfum-for-men?variant=41288292237445",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Paco Rabanne 1 Million",
+   "dupe": "Lattafa Fakhar Extrait",
+   "handle": "fakhar-extrait-perfume",
+   "notes": "Grapefruit, cardamom, pink pepper; community view of a 1 Million alternative",
+   "sources": [
+    "https://altscent.app/clone-list/",
+    "https://dupejoy.com/dupes/paco-rabanne-1-million/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "AltScent lists Fakhar Extrait for 1 Million Parfum. Dupejoy lists Fakhar Extrait for 1 Million. The Perfumania copy checked Dec 22, 2026 does not name Paco Rabanne.",
+   "compare": "Today's priced 1 Million bottle is the 6.7 oz eau de toilette. Fakhar Extrait is 3.4 oz. The useful comparison is the price per 100 ml, not the sticker alone.",
+   "original_id": "fs-paco-one-million-edt-6-7",
+   "rm19": true,
+   "price": 26.99,
+   "was": 45.0,
+   "pct_off": 40,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/fakhar-extrait-perfume?variant=41543405502597",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000015107",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 26.99,
+     "url": "https://www.perfumania.com/products/fakhar-extrait-perfume?variant=41543405502597",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Carolina Herrera Very Good Girl",
+   "dupe": "Lattafa Hayaati Florence",
+   "handle": "hayaati-florence-eau-de-parfum",
+   "notes": "Lychee, grapefruit, rose; community view, close with tells on Scentfile",
+   "sources": [
+    "https://scentfile.com/clone-list.csv",
+    "https://scentfile.com/fragrance/carolina-herrera-very-good-girl"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "Scentfile lists Hayaati Florence as a Very Good Girl alternative and scores the match close, with tells. The Perfumania copy checked Dec 22, 2026 does not name Carolina Herrera.",
+   "compare": "Very Good Girl on this site is the 1.7 oz bottle. Hayaati Florence is 3.4 oz. Read the price per 100 ml before treating the two stickers as the same buy.",
+   "original_id": "fs-ch-very-good-girl-edp-1-7",
+   "rm19": true,
+   "price": 20.99,
+   "was": 30.0,
+   "pct_off": 30,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/hayaati-florence-eau-de-parfum?variant=41173436629125",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000014566",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 20.99,
+     "url": "https://www.perfumania.com/products/hayaati-florence-eau-de-parfum?variant=41173436629125",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Creed Absolu Aventus",
+   "dupe": "Afnan Supremacy Collector's Edition",
+   "handle": "supremacy-collectors-edition-perfume",
+   "notes": "Pineapple, apple, fruity chypre; community view",
+   "sources": [
+    "https://altscent.app/clone-list/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "AltScent lists Afnan Supremacy Collector's Edition for Creed Absolu Aventus. The Perfumania copy checked Dec 22, 2026 does not name Creed.",
+   "compare": "Creed Absolu Aventus is not in today's deal check, so this page does not invent a designer price. The clone price and the price per 100 ml are the checked figures.",
+   "rm19": true,
+   "price": 49.99,
+   "was": 60.0,
+   "pct_off": 17,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/supremacy-collectors-edition-perfume?variant=42886746603653",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000015560",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 49.99,
+     "url": "https://www.perfumania.com/products/supremacy-collectors-edition-perfume?variant=42886746603653",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Parfums de Marly Delina",
+   "dupe": "Maison Alhambra Delilah",
+   "handle": "delilah-eau-de-parfum",
+   "notes": "Rhubarb, lychee, Turkish rose; community view",
+   "sources": [
+    "https://altscent.app/clone-list/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "AltScent lists Maison Alhambra Delilah for Parfums de Marly Delina. The Perfumania copy checked Dec 22, 2026 does not name Delina.",
+   "compare": "Delina is not in today's deal check. This page shows the checked Delilah price and the price per 100 ml, and it labels the Delina link as a community view.",
+   "rm19": true,
+   "price": 25.99,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/delilah-eau-de-parfum?variant=41052878012549",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000014439",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 25.99,
+     "url": "https://www.perfumania.com/products/delilah-eau-de-parfum?variant=41052878012549",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
+  },
+  {
+   "original": "Xerjoff Erba Pura",
+   "dupe": "Al Haramain Amber Oud Gold Edition",
+   "handle": "amber-oud-gold-edition-unisex-fragrance",
+   "notes": "Bergamot, melon, vanilla, musk; community view",
+   "sources": [
+    "https://altscent.app/clone-list/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "AltScent lists Amber Oud Gold Edition for Xerjoff Erba Pura. The Perfumania copy checked Dec 22, 2026 does not name Erba Pura.",
+   "compare": "The checked bottle is the 2.0 oz size at $39.95. A 4.0 oz size was also in stock at $75.95. Erba Pura is not in today's deal check, so no designer price is shown.",
+   "rm19": true,
+   "price": 39.95,
+   "was": 51.0,
+   "pct_off": 22,
+   "size": "2.0 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/amber-oud-gold-edition-unisex-fragrance?variant=41093600641157",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000014473",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 39.95,
+     "url": "https://www.perfumania.com/products/amber-oud-gold-edition-unisex-fragrance?variant=41093600641157",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "2.0 oz."
+    },
+    {
+     "retailer": "Perfumania",
+     "price": 75.95,
+     "url": "https://www.perfumania.com/products/amber-oud-gold-edition-unisex-fragrance?variant=39455100993669",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "4.0 oz."
+    }
+   ]
+  },
+  {
+   "original": "Initio Oud for Greatness",
+   "dupe": "Lattafa Badee Al Oud Oud for Glory",
+   "handle": "badee-al-oud-oud-for-glory-eau-de-parfum",
+   "notes": "Saffron, nutmeg, lavender, oud; community view",
+   "sources": [
+    "https://altscent.app/clone-list/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "AltScent lists Bade'e Al Oud Oud for Glory for Initio Oud for Greatness. The Perfumania copy checked Dec 22, 2026 does not name Initio.",
+   "compare": "The 3.4 oz bottle is $39.99. A 1.7 oz bottle was also in stock at $19.99. Oud for Greatness is not in today's deal check.",
+   "rm19": true,
+   "price": 39.99,
+   "was": 50.0,
+   "pct_off": 20,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/badee-al-oud-oud-for-glory-eau-de-parfum?variant=41051950121093",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000014432",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 39.99,
+     "url": "https://www.perfumania.com/products/badee-al-oud-oud-for-glory-eau-de-parfum?variant=41051950121093",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    },
+    {
+     "retailer": "Perfumania",
+     "price": 19.99,
+     "url": "https://www.perfumania.com/products/badee-al-oud-oud-for-glory-eau-de-parfum?variant=41630713806981",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "1.7 oz."
+    }
+   ]
+  },
+  {
+   "original": "Givenchy L'Interdit",
+   "dupe": "Lattafa Fakhar Rose",
+   "handle": "fakhar-eau-de-parfum",
+   "notes": "Tuberose, jasmine, rose; community view",
+   "sources": [
+    "https://scentfile.com/clone-list.csv",
+    "https://scentfile.com/fragrance/givenchy-linterdit",
+    "https://altscent.app/clone-list/",
+    "https://dupejoy.com/dupes/givenchy-linterdit/"
+   ],
+   "inspiration": "community view",
+   "inspiration_cite": "Scentfile, AltScent, and Dupejoy list Fakhar Rose as an L'Interdit alternative. The Perfumania copy checked Dec 22, 2026 does not name Givenchy.",
+   "compare": "L'Interdit is not in today's deal check. Fakhar Rose is 3.4 oz at the checked Perfumania price. Fakhar Black is a different bottle and a different pair.",
+   "rm19": true,
+   "price": 39.99,
+   "was": 49.99,
+   "pct_off": 20,
+   "size": "3.4 oz.",
+   "retailer": "Perfumania",
+   "url": "https://www.perfumania.com/products/fakhar-eau-de-parfum?variant=41052511928453",
+   "checked": "2026-12-22T16:30:06Z",
+   "sku": "1000014435",
+   "comps": [
+    {
+     "retailer": "Perfumania",
+     "price": 39.99,
+     "url": "https://www.perfumania.com/products/fakhar-eau-de-parfum?variant=41052511928453",
+     "checked": "2026-12-22T16:30:06Z",
+     "size": "3.4 oz."
+    }
+   ]
   }
  ],
  "dropped": [
@@ -4654,7 +4983,7 @@
   },
   {
    "id": "estee-lauder-pleasures-womens-eau-de-parfum-spray",
-   "brand": "Est\u00e9e Lauder",
+   "brand": "Estée Lauder",
    "name": "Pleasures Perfume",
    "size": "1.0 oz.",
    "type": "Eau de Parfum",
@@ -4757,7 +5086,7 @@
   {
    "id": "360-miniature-set-for-men-by-perry-ellis",
    "brand": "Perry Ellis",
-   "name": "360\u00b0 Miniature Set Cologne",
+   "name": "360° Miniature Set Cologne",
    "size": "1.0 oz. Each",
    "type": "Gift Set",
    "gender": "men",

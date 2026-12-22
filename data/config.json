@@ -194,6 +194,153 @@
     "https://scentfile.com/clone-list.csv",
     "https://altscent.app/clone-list/"
    ]
+  },
+  {
+  "original": "MFK Baccarat Rouge 540",
+  "original_price": "$360 (per scentfile clone list)",
+  "dupe": "Barakkat Rouge 540",
+  "handle": null,
+  "notes": "Saffron, ambergris, cedar; community view of a closer Rouge 540 read",
+  "sources": [
+   "https://dupejoy.com/data/most-duped-fragrances.csv",
+   "https://dupejoy.com/dupes/baccarat-rouge-540/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "Dupejoy lists Barakkat Rouge 540 as a Baccarat Rouge 540 match. The FragranceShop product page checked Dec 22, 2026 does not say inspired by Baccarat Rouge 540.",
+  "compare": "Barakkat Rouge 540 is the bottle already in today's FragranceShop check. Baccarat Rouge 540 itself is not a priced deal on this site, so the designer figure stays the cited scentfile list price. Compare the clone by the checked bottle price and the price per 100 ml.",
+  "clone_deal_id": "fs-barakkat-rouge-540-edp-3-4",
+  "rm19": true,
+  "seed_size": "3.4 oz."
+  },
+  {
+  "original": "Jean Paul Gaultier Le Male Elixir",
+  "dupe": "Lattafa The Kingdom Cologne",
+  "handle": "the-kingdom-cologne",
+  "notes": "Lavender, mint, sage; vanilla, tobacco, orange blossom",
+  "sources": [
+   "https://scentfile.com/clone-list.csv",
+   "https://scentfile.com/fragrance/jean-paul-gaultier-le-male-elixir",
+   "https://altscent.app/clone-list/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "Scentfile and AltScent list Lattafa The Kingdom as a Le Male Elixir alternative. The Perfumania product copy checked Dec 22, 2026 does not say inspired by Le Male Elixir.",
+  "compare": "Le Male Elixir is in today's price check, so this page compares that live designer price with the Kingdom cologne price and the price per 100 ml. The Kingdom Perfume for women is a different bottle and is not this pair.",
+  "original_id": "fs-jpg-le-male-elixir-parfum-4-2",
+  "rm19": true
+  },
+  {
+  "original": "Azzaro The Most Wanted Parfum",
+  "dupe": "Lattafa Asad Bourbon",
+  "handle": "lattafa-asad-bourbon-cologne-eau-de-parfum-for-men",
+  "notes": "Bourbon-leaning spice and woods; community view, not a seller claim",
+  "sources": [
+   "https://altscent.app/clone-list/",
+   "https://dupejoy.com/dupes/azzaro-the-most-wanted/",
+   "https://scentfile.com/fragrance/azzaro-the-most-wanted"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "AltScent lists Asad Bourbon for The Most Wanted Parfum. Dupejoy and Scentfile list it for The Most Wanted. Perfumania's Dec 22, 2026 copy says the scent is inspired by bourbon tones, not by Azzaro.",
+  "compare": "The Most Wanted Parfum 3.4 oz is in today's price check. This page puts that live designer price next to Asad Bourbon and shows both prices per 100 ml.",
+  "original_id": "fs-azzaro-most-wanted-parfum-3-4",
+  "rm19": true
+  },
+  {
+  "original": "Paco Rabanne 1 Million",
+  "dupe": "Lattafa Fakhar Extrait",
+  "handle": "fakhar-extrait-perfume",
+  "notes": "Grapefruit, cardamom, pink pepper; community view of a 1 Million alternative",
+  "sources": [
+   "https://altscent.app/clone-list/",
+   "https://dupejoy.com/dupes/paco-rabanne-1-million/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "AltScent lists Fakhar Extrait for 1 Million Parfum. Dupejoy lists Fakhar Extrait for 1 Million. The Perfumania copy checked Dec 22, 2026 does not name Paco Rabanne.",
+  "compare": "Today's priced 1 Million bottle is the 6.7 oz eau de toilette. Fakhar Extrait is 3.4 oz. The useful comparison is the price per 100 ml, not the sticker alone.",
+  "original_id": "fs-paco-one-million-edt-6-7",
+  "rm19": true
+  },
+  {
+  "original": "Carolina Herrera Very Good Girl",
+  "dupe": "Lattafa Hayaati Florence",
+  "handle": "hayaati-florence-eau-de-parfum",
+  "notes": "Lychee, grapefruit, rose; community view, close with tells on Scentfile",
+  "sources": [
+   "https://scentfile.com/clone-list.csv",
+   "https://scentfile.com/fragrance/carolina-herrera-very-good-girl"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "Scentfile lists Hayaati Florence as a Very Good Girl alternative and scores the match close, with tells. The Perfumania copy checked Dec 22, 2026 does not name Carolina Herrera.",
+  "compare": "Very Good Girl on this site is the 1.7 oz bottle. Hayaati Florence is 3.4 oz. Read the price per 100 ml before treating the two stickers as the same buy.",
+  "original_id": "fs-ch-very-good-girl-edp-1-7",
+  "rm19": true
+  },
+  {
+  "original": "Creed Absolu Aventus",
+  "dupe": "Afnan Supremacy Collector's Edition",
+  "handle": "supremacy-collectors-edition-perfume",
+  "notes": "Pineapple, apple, fruity chypre; community view",
+  "sources": [
+   "https://altscent.app/clone-list/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "AltScent lists Afnan Supremacy Collector's Edition for Creed Absolu Aventus. The Perfumania copy checked Dec 22, 2026 does not name Creed.",
+  "compare": "Creed Absolu Aventus is not in today's deal check, so this page does not invent a designer price. The clone price and the price per 100 ml are the checked figures.",
+  "rm19": true
+  },
+  {
+  "original": "Parfums de Marly Delina",
+  "dupe": "Maison Alhambra Delilah",
+  "handle": "delilah-eau-de-parfum",
+  "notes": "Rhubarb, lychee, Turkish rose; community view",
+  "sources": [
+   "https://altscent.app/clone-list/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "AltScent lists Maison Alhambra Delilah for Parfums de Marly Delina. The Perfumania copy checked Dec 22, 2026 does not name Delina.",
+  "compare": "Delina is not in today's deal check. This page shows the checked Delilah price and the price per 100 ml, and it labels the Delina link as a community view.",
+  "rm19": true
+  },
+  {
+  "original": "Xerjoff Erba Pura",
+  "dupe": "Al Haramain Amber Oud Gold Edition",
+  "handle": "amber-oud-gold-edition-unisex-fragrance",
+  "notes": "Bergamot, melon, vanilla, musk; community view",
+  "sources": [
+   "https://altscent.app/clone-list/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "AltScent lists Amber Oud Gold Edition for Xerjoff Erba Pura. The Perfumania copy checked Dec 22, 2026 does not name Erba Pura.",
+  "compare": "The checked bottle is the 2.0 oz size at $39.95. A 4.0 oz size was also in stock at $75.95. Erba Pura is not in today's deal check, so no designer price is shown.",
+  "rm19": true
+  },
+  {
+  "original": "Initio Oud for Greatness",
+  "dupe": "Lattafa Badee Al Oud Oud for Glory",
+  "handle": "badee-al-oud-oud-for-glory-eau-de-parfum",
+  "notes": "Saffron, nutmeg, lavender, oud; community view",
+  "sources": [
+   "https://altscent.app/clone-list/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "AltScent lists Bade'e Al Oud Oud for Glory for Initio Oud for Greatness. The Perfumania copy checked Dec 22, 2026 does not name Initio.",
+  "compare": "The 3.4 oz bottle is $39.99. A 1.7 oz bottle was also in stock at $19.99. Oud for Greatness is not in today's deal check.",
+  "rm19": true
+  },
+  {
+  "original": "Givenchy L'Interdit",
+  "dupe": "Lattafa Fakhar Rose",
+  "handle": "fakhar-eau-de-parfum",
+  "notes": "Tuberose, jasmine, rose; community view",
+  "sources": [
+   "https://scentfile.com/clone-list.csv",
+   "https://scentfile.com/fragrance/givenchy-linterdit",
+   "https://altscent.app/clone-list/",
+   "https://dupejoy.com/dupes/givenchy-linterdit/"
+  ],
+  "inspiration": "community view",
+  "inspiration_cite": "Scentfile, AltScent, and Dupejoy list Fakhar Rose as an L'Interdit alternative. The Perfumania copy checked Dec 22, 2026 does not name Givenchy.",
+  "compare": "L'Interdit is not in today's deal check. Fakhar Rose is 3.4 oz at the checked Perfumania price. Fakhar Black is a different bottle and a different pair.",
+  "rm19": true
   }
  ],
  "compare_deals": [
@@ -10013,7 +10160,7 @@
  {
   "slug": "christmas-cologne-gift-sets",
   "title": "Christmas cologne gift sets for men",
-  "title_tag": "Buy Cologne Gift Sets Late Dec 2026",
+  "title_tag": "Buy Cologne Gift Sets Christmas 2026 Sale",
   "chip": "Christmas cologne gift sets for men",
   "sets_only": true,
   "gender": "men",

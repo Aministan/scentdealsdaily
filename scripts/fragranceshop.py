@@ -672,7 +672,9 @@ def attach(deals, dupes=None):
         _apply(d, offer)
     dupe_matched = 0
     for d in dupes or []:
-        if not d.get("price") or not d.get("size"):
+        if not d.get("size") and d.get("seed_size"):
+            d["size"]=d.get("seed_size")
+        if not d.get("size"):
             continue
         offer = lookup(client, dupe_as_deal(d))
         if not offer:

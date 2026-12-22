@@ -502,6 +502,8 @@ def main():
         if d.get("comps") and d["price"]: d["comps"]=[{"retailer":"Perfumania","price":d["price"],"url":d["url"],"checked":now}]+d["comps"]
         if d.get("retailer")=="Perfumania" and d.get("checked")==now and d.get("price") and d.get("dupe"):
             pm_live.add(d["dupe"])
+        if not d.get("size") and d.get("seed_size"):
+            d["size"]=d["seed_size"]
         dupes.append(d)
     attach_fragranceshop([], dupes)
     out=f"{ROOT}/data/deals.json"

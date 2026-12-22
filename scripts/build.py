@@ -2950,6 +2950,8 @@ if cm_title_on():
 if bf_week_on():
     _home_titles.append(f"Buy Fragrance Deals Black Friday 2026: From ${_home_lo:.2f}")
 elif holiday_gift_on():
+    _home_titles.append(f"Buy Christmas Fragrance Sale December 2026: From ${_home_lo:.2f}")
+    _home_titles.append(f"Buy Late December Fragrance Sale: From ${_home_lo:.2f}")
     _home_titles.append(f"Buy Christmas Fragrance Deals December 2026: From ${_home_lo:.2f}")
     _home_titles.append(f"Buy December 2026 Fragrance Gifts: From ${_home_lo:.2f}")
 _home_titles+=[
@@ -2977,7 +2979,7 @@ if holiday_gift_on():
         f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
     ) if b]
     _home_sale=" · ".join(_home_bits)
-    _home_h1="Christmas fragrance gifts for December 2026"
+    _home_h1="Late December Christmas fragrance sale 2026"
 elif cm_title_on():
     _home_sale=(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
                 f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
@@ -3034,6 +3036,59 @@ page("subscribed/index.html",f"You're subscribed | {NAME}",
 <p><a class="btn" href="{PREFIX}/" style="max-width:280px">Today's deals</a></p>
 <h2>A few of today's deals</h2><div class="grid">{''.join(card(d) for d in top)}</div>""",
  index=False)
+def dupe_priced(d):
+    """A clone with a checked price, store, and URL. A dropped SKU is not priced."""
+    if not isinstance(d, dict): return False
+    if d.get("in_stock") is False: return False
+    price=d.get("price")
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0: return False
+    return bool(d.get("url") and d.get("retailer") and d.get("size"))
+def _dupe_words_early(s):
+    return re.sub(r"[^a-z0-9]+"," ", str(s or "").lower())
+def dupe_original_deal(d):
+    """Live original bottle from today's deals, or None. A missing SKU is skipped."""
+    if not isinstance(d, dict): return None
+    oid=d.get("original_id")
+    if oid and oid in BYID and _vs_live(BYID.get(oid)):
+        return BYID[oid]
+    want=_dupe_words_early(d.get("original") or "")
+    if len(want)<8: return None
+    hits=[]
+    for row in deals:
+        blob=_dupe_words_early(f"{row.get('brand') or ''} {row.get('name') or ''}")
+        if want in blob or blob in want:
+            live=_vs_live(row)
+            if live: hits.append(live)
+    if not hits: return None
+    hits.sort(key=lambda row:(row["price"], row["id"]))
+    return hits[0]
+def dupe_clone_count(d):
+    orig=(d or {}).get("original")
+    return sum(1 for x in D.get("dupes") or [] if x.get("original")==orig and dupe_priced(x))
+def dupe_indexable(d):
+    """Index a priced pair with 2+ clones, or a live original-vs-clone comparison."""
+    if not dupe_priced(d):
+        return not d.get("rm19")
+    if not d.get("rm19"):
+        return True
+    if dupe_clone_count(d)>=2: return True
+    if dupe_original_deal(d): return True
+    return False
+def per_100ml(d):
+    pm=per_ml(d) if isinstance(d, dict) else None
+    if pm is None: return None
+    return pm*100.0
+def inspiration_label(d):
+    kind=(d.get("inspiration") or "community view").strip().lower()
+    if kind=="seller-stated" and d.get("inspiration_cite"):
+        return "seller-stated"
+    return "community view"
+def inspiration_html(d):
+    label=inspiration_label(d)
+    cite=d.get("inspiration_cite") or "Cited clone lists compare this bottle with the designer original. The seller page checked for this pair does not state that inspiration."
+    return (f"<p class='meta'><b>{e(label)}</b>: {e(cite)}</p>")
+def dupe_href(x):
+    return f"{PREFIX}/dupe/{slug(x['original']+' dupe '+x['dupe'])}/"
 # dupes
 use_sid("dupes")
 def source_link(u, i):
@@ -3050,8 +3105,8 @@ def designer_price_text(d):
         return "Not checked on the designer site"
     return raw
 rows="".join(f"""<tr><td><b>{e(d['original'])}</b>{('<div class=meta>'+e(d['original_price'])+'</div>') if d.get('original_price') else ''}</td>
-<td><b><a href='{PREFIX}/dupe/{slug(d["original"]+" dupe "+d["dupe"])}/'>{e(d['dupe'])}</a></b><div class=meta>{e(d['notes'])}</div></td>
-<td><b>${d['price']:.2f}</b> ({e(d['size'])}) {ext_a(d['url'], e(d.get('retailer') or 'Retailer'), placement='table')}<div class=meta>checked {checked_h(d.get('checked'))}</div></td>
+<td><b><a href='{PREFIX}/dupe/{slug(d["original"]+" dupe "+d["dupe"])}/'>{e(d['dupe'])}</a></b><div class=meta>{e(d['notes'])}</div><div class=meta>{e(inspiration_label(d))}</div></td>
+<td><b>${d['price']:.2f}</b> ({e(d['size'])}) {(' · $%.2f/100ml' % per_100ml(d)) if per_100ml(d) else ''} {ext_a(d['url'], e(d.get('retailer') or 'Retailer'), placement='table')}<div class=meta>checked {checked_h(d.get('checked'))}</div></td>
 <td class=meta>{' '.join(source_link(s, i) for i,s in enumerate(d['sources']))}</td></tr>""" for d in D["dupes"] if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool))
 faq={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":f"What is the best dupe for {d['original']}?","acceptedAnswer":{"@type":"Answer","text":f"{d['dupe']} is a widely cited alternative to {d['original']} ({d['notes']})."+(f" It was ${d['price']:.2f} for {d['size']} at {d.get('retailer') or 'the retailer'} as of {upd:%Y-%m-%d}." if d['price'] else "")}} for d in D["dupes"]]}
 _dupe_priced=[d for d in D["dupes"] if isinstance(d.get("price"),(int,float)) and not isinstance(d.get("price"),bool)]
@@ -4309,8 +4364,15 @@ _SALE_H2={
 }
 # Rising search wording from Dec 10, 2026 demand: "deals" and "sale". The price stays the checked price.
 _SEARCH_TITLE={
-    "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 3.4 oz Deals: {P}",
-    "fs-jpg-le-male-elixir-parfum-4-2": "Buy Le Male Elixir Deals: {P}",
+    "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 100ml Sale: {P}",
+    "fs-jpg-le-male-elixir-parfum-4-2": "Buy Le Male Elixir 125ml Sale: {P}",
+    "fs-jpg-le-male-le-parfum-4-2": "Buy Le Male Le Parfum 125ml Sale: {P}",
+    "fs-lancome-la-vie-est-belle-edp-3-4": "Buy La Vie Est Belle 100ml Sale: {P}",
+    "fs-ch-good-girl-edp-2-7": "Buy Good Girl 80ml Sale: {P}",
+    "fs-lattafa-yara-edp-3-4": "Buy Lattafa Yara Sale: {P}",
+    "versace-eros-cologne-eau-de-toilette-for-men": "Buy Versace Eros Sale: {P}",
+    "fs-lancome-idole-edp-3-4": "Buy Lancome Idole 100ml Sale: {P}",
+    "fs-prada-paradoxe-edp-3": "Buy Prada Paradoxe 90ml Sale: {P}",
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense Deals: {P}",
     "fs-ch-good-girl-blush-edp-2-7": "Buy Good Girl Blush Sale: {P}",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz Deals: {P}",
@@ -4337,8 +4399,15 @@ _SEARCH_H1={
     "fs-paco-invictus-edt-3-4": "Invictus Cologne Sale: {P}",
 }
 _SEARCH_META={
-    "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 3.4 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
-    "fs-jpg-le-male-elixir-parfum-4-2": "Buy Le Male Elixir deals for Christmas 2026 at {P}, {pct}% off at {retailer}. Prices checked {when}.",
+    "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 100ml sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
+    "fs-jpg-le-male-elixir-parfum-4-2": "Buy Le Male Elixir 125ml sale for {P} at {retailer}, {pct}% off. Christmas 2026. Prices checked {when}.",
+    "fs-jpg-le-male-le-parfum-4-2": "Buy Le Male Le Parfum 125ml sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
+    "fs-lancome-la-vie-est-belle-edp-3-4": "Buy La Vie Est Belle 100ml sale for {P} at {retailer}. Christmas 2026 deals. Prices checked {when}.",
+    "fs-ch-good-girl-edp-2-7": "Buy Good Girl 80ml sale for {P} at {retailer}. Late December 2026. Prices checked {when}.",
+    "fs-lattafa-yara-edp-3-4": "Buy the Lattafa Yara sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "versace-eros-cologne-eau-de-toilette-for-men": "Buy the Versace Eros sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
+    "fs-lancome-idole-edp-3-4": "Buy Lancome Idole 100ml sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "fs-prada-paradoxe-edp-3": "Buy Prada Paradoxe 90ml sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
     "fs-ch-good-girl-blush-edp-2-7": "Buy the Good Girl Blush sale for {P} at {retailer}. Good Girl deals, prices checked {when}.",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
@@ -4945,6 +5014,7 @@ for d in deals:
         if d.get("retailer")=="HottPerfume"
         else f"<p>{e(full)} is one of today's best {gl} deals: {d['pct_off']}% {('below the '+e(d['was_label'])+' price') if d.get('was_label') else 'off the listed price'}, a {d['type'].lower() or 'fragrance'} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>")
       +"".join(f"<p><b>Compare</b> <a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}</a></p>" for v in vs_of(d))
+      +"".join(f"<p><b>Dupe comparison</b> <a href='{dupe_href(x)}'>{e(x['original'])} vs {e(x['dupe'])}</a> · {e(inspiration_label(x))}</p>" for x in D.get("dupes") or [] if dupe_priced(x) and (x.get("original_id")==d.get("id") or x.get("clone_deal_id")==d.get("id") or dupe_original_deal(x) is d))
       +(f"<h2>{e(_SALE_H2[d.get('id')])}</h2><p>The price on this page is ${d['price']:.2f} at {e(d['retailer'])}, checked {e(checked_h(d.get('checked')))}.</p>" if d.get("id") in _SALE_H2 else "")
       +help_html
       +youtube_short_html(d)
@@ -5017,11 +5087,18 @@ def original_house(name):
     if n.startswith("mfk"): return "mfk"
     if n.startswith("jean paul"): return "jean paul gaultier"
     return (n.split() or [""])[0]
-def dupe_href(x):
-    return f"{PREFIX}/dupe/{slug(x['original']+' dupe '+x['dupe'])}/"
+def dupe_original_price_html(d):
+    live=dupe_original_deal(d)
+    if live:
+        unit=per_100ml(live)
+        unit_bit=f" · ${unit:.2f}/100ml" if unit else ""
+        href=f"{PREFIX}/fragrance/{frag_slug(live)}/"
+        return (f"<a href='{href}'>{e(fullname(live))}</a> ${live['price']:.2f} "
+                f"({e(live.get('size') or '')}) at {e(live.get('retailer') or '')}{unit_bit}")
+    return e(designer_price_text(d))
 def related_dupe_picks(d, limit=6):
     """Same original, then the same hub or designer house, then the dupe's own house, then the rest."""
-    others=[x for x in D["dupes"] if x is not d]
+    others=[x for x in D["dupes"] if x is not d and dupe_indexable(x)]
     hb=hub_of(d)
     in_hub={id(x) for x in (hb["items"] if hb else [])}
     oh=original_house(d.get("original") or "")
@@ -5223,29 +5300,62 @@ DUPE_PAGES=[]
 for d in D["dupes"]:
     s=slug(f"{d['original']} dupe {d['dupe']}"); use_sid("dupe", s); o=d['original']
     KW+=[f"{o.lower()} dupe",f"best cheap {o.lower()} dupe {upd.year}",f"{d['dupe'].lower()} vs {o.lower()}"]
-    pr=f"${d['price']:.2f} for {d['size']} at {d['retailer']}" if d['price'] else "not yet price-verified by us"
-    qs=[(f"What is the best cheap {o} dupe in {upd.year}?",f"{d['dupe']} is one of the most-cited affordable alternatives to {o}: {d['notes']}. Today: {pr}."),
-        (f"Does {d['dupe']} smell like {o}?",f"Community rankings rate it as close ({d['notes']}). It is an original 'inspired by' fragrance, not a counterfeit; expect differences in the dry-down."),
-        (f"Where can I buy {d['dupe']} cheapest?",f"The lowest price we verified is {pr}" + (f" (checked {upd_h})." if d['price'] else ". Check back; we add prices only after verifying them."))]
-    body=(f"<h1>Best {e(o)} dupe: {e(d['dupe'])}</h1><p class='sub'>{e(d['notes'])} · {('<b class=price>$%.2f</b> today at %s' % (d['price'],e(d['retailer']))) if d['price'] else 'price not verified yet'}</p>"
-      +((buy(d['url'],d['retailer'])+also_line(d)) if d['price'] else "")
-      +f"<div class='box'><h2 style='margin-top:0'>{e(o)} vs {e(d['dupe'])}</h2><table><thead><tr><th></th><th>{e(o)}</th><th>{e(d['dupe'])}</th></tr></thead><tbody><tr><td>Designer price</td><td>{e(designer_price_text(d))}</td><td>{('$%.2f (%s)' % (d['price'],e(d['size']))) if d['price'] else 'Not in this check'}</td></tr><tr><td>Profile</td><td colspan=2>{e(d['notes'])}</td></tr><tr><td>Sources</td><td colspan=2>{' '.join(source_link(x, i) for i,x in enumerate(d.get('sources') or [])) or 'None stored'}</td></tr></tbody></table></div>"
+    priced=dupe_priced(d)
+    indexed=dupe_indexable(d)
+    pr=f"${d['price']:.2f} for {d['size']} at {d['retailer']}" if priced else "not yet price-verified by us"
+    unit=per_100ml(d) if priced else None
+    unit_bit=(f" ${unit:.2f}/100ml." if unit else "")
+    label=inspiration_label(d)
+    live=dupe_original_deal(d)
+    clone_cell=(f"${d['price']:.2f} ({e(d['size'])})"+(f" · ${unit:.2f}/100ml" if unit else "") if priced else "Not in this check")
+    qs=[(f"What is the best cheap {o} dupe in {upd.year}?",f"{d['dupe']} is a {label} alternative to {o}: {d['notes']}. Today: {pr}."),
+        (f"Does {d['dupe']} smell like {o}?",f"This is a {label} comparison ({d['notes']}). It is an original fragrance sold under its own name, not a counterfeit; expect differences in the dry-down."),
+        (f"Where can I buy {d['dupe']} cheapest?",f"The lowest price we verified is {pr}" + (f" (checked {checked_h(d.get('checked'))})." if priced else ". Check back; we add prices only after verifying them.")),
+        (f"What does {d['dupe']} cost per 100 ml?", (f"${unit:.2f} per 100 ml at ${d['price']:.2f} for {d['size']}." if unit else "The checked size does not parse to a per-100 ml price."))]
+    lead=""
+    if priced:
+        stamp=checked_h(d.get("checked"))
+        lead=(f"<div class='lead-offer'><p class='meta'>Best clone price · Price checked {e(stamp)}</p>"
+              f"<p class='lead-name'><b>{e(d['dupe'])}</b> · {e(d.get('size') or '')}</p>"
+              f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span> <span class='meta'>at {e(d.get('retailer') or '')}</span>"
+              +(f" <span class='unit'>${unit:.2f}/100ml</span>" if unit else "")
+              +"</p>"
+              +buy(d['url'], d['retailer'])
+              +also_line(d)
+              +"</div>")
+    compare_copy=d.get("compare") or f"{d['dupe']} is listed here as a {label} alternative to {o}. Prices are only the ones already checked."
+    orig_link=""
+    if live:
+        orig_link=f"<p>Designer bottle in today's check: <a href='{PREFIX}/fragrance/{frag_slug(live)}/'>{e(fullname(live))}</a> · ${live['price']:.2f}.</p>"
+    clone_deal=BYID.get(d.get("clone_deal_id") or "")
+    clone_link=""
+    if clone_deal and _vs_live(clone_deal):
+        clone_link=f"<p>Clone bottle in today's deals: <a href='{PREFIX}/fragrance/{frag_slug(clone_deal)}/'>{e(fullname(clone_deal))}</a> · ${clone_deal['price']:.2f}.</p>"
+    body=(f"<h1>Best {e(o)} dupe: {e(d['dupe'])}</h1><p class='sub'>{e(d['notes'])} · {('<b class=price>$%.2f</b> today at %s' % (d['price'],e(d['retailer']))) if priced else 'price not verified yet'}{(' · checked '+e(checked_h(d.get('checked')))) if priced else ''}</p>"
+      +lead
+      +inspiration_html(d)
+      +f"<p>{e(compare_copy)}</p>"
+      +orig_link+clone_link
+      +f"<div class='box'><h2 style='margin-top:0'>{e(o)} vs {e(d['dupe'])}</h2><table><thead><tr><th></th><th>{e(o)}</th><th>{e(d['dupe'])}</th></tr></thead><tbody><tr><td>Designer price</td><td>{dupe_original_price_html(d)}</td><td>{clone_cell}</td></tr><tr><td>Inspiration</td><td colspan=2>{e(label)}</td></tr><tr><td>Profile</td><td colspan=2>{e(d['notes'])}</td></tr><tr><td>Sources</td><td colspan=2>{' '.join(source_link(x, i) for i,x in enumerate(d.get('sources') or [])) or 'None stored'}</td></tr></tbody></table></div>"
       +((f"<div class='box'><h2 style='margin-top:0'>Where to buy {e(d['dupe'])} cheapest</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table></div>") if d.get('comps') else "")+dupe_deals_html(d)+faqhtml(qs)+related_dupes_section(d))
     DUPE_PAGES.append((f"dupe/{s}/index.html", d))
-    lds=[faqld(qs)]+([prod_ld(d, name=d['dupe'], brand=d['dupe'].split()[0])] if d['price'] else [])
-    PR=(f" ${d['price']:.2f}" if d['price'] else "")
+    lds=[faqld(qs)]+([prod_ld(d, name=d['dupe'], brand=d['dupe'].split()[0])] if priced else [])
+    PR=(f" ${d['price']:.2f}" if priced else "")
     bare=re.sub(r' [(].*?[)]','',o)
     note=d['notes'].rstrip('.')
-    if d['price']:
-        dmeta=f"{d['dupe']} vs {o}: {note.split(';')[0].rstrip('.')}. ${d['price']:.2f} for {d['size']} at {d['retailer']} today. Cited sources, authentic bottles only."
+    if priced:
+        dmeta=f"{d['dupe']} vs {o}: {note.split(';')[0].rstrip('.')}. ${d['price']:.2f} for {d['size']} at {d['retailer']} today.{unit_bit} {label.capitalize()} comparison. Cited sources."
+        dmeta=clip(dmeta, 160)
     else:
         dmeta=fit([f"{d['dupe']} vs {o}: {note}. No live retailer price verified yet. Cited sources, authentic bottles only.",
                    f"{d['dupe']} vs {o}: {note.split(';')[0].rstrip('.')}. No live price verified yet. Cited sources only."],160)
     # Creed Aventus's full "Best … Dupe" line is over 60 characters, so the old
     # fallback dropped Best. Keep Best, the dupe name, and the checked price.
-    aventus_title=(f"Best Aventus Dupe: {d['dupe']}{PR}" if o=="Creed Aventus" and d.get("price") else "")
-    page(f"dupe/{s}/index.html",fit([f"Best {o} Dupe {upd.year}: {d['dupe']}{PR}",f"Best {o} Dupe: {d['dupe']}{PR}",aventus_title,f"{o} Dupe: {d['dupe']}{PR}",f"{bare} Dupe: {nohouse(d['dupe'])}{PR}" if d['price'] else "",f"{nohouse(o)} Dupe: {nohouse(d['dupe'])}{PR}" if d['price'] else "",f"{nohouse(d['dupe'])}{PR}" if d['price'] else "",f"From{PR}: {nohouse(d['dupe'])}" if d['price'] else "",f"{o} Dupe: {d['dupe']}",f"{bare} Dupe: {re.sub(r' [(].*?[)]','',d['dupe'])}",f"{o} Dupe: {nohouse(d['dupe'])}",f"{nohouse(o)} Dupe: {nohouse(d['dupe'])}"]),
-      dmeta,body,lds)
+    aventus_title=(f"Best Aventus Dupe: {d['dupe']}{PR}" if o=="Creed Aventus" and priced else "")
+    page(f"dupe/{s}/index.html",fit([f"Best {o} Dupe {upd.year}: {d['dupe']}{PR}",f"Best {o} Dupe: {d['dupe']}{PR}",aventus_title,f"{o} Dupe: {d['dupe']}{PR}",f"{bare} Dupe: {nohouse(d['dupe'])}{PR}" if priced else "",f"{nohouse(o)} Dupe: {nohouse(d['dupe'])}{PR}" if priced else "",f"{nohouse(d['dupe'])}{PR}" if priced else "",f"From{PR}: {nohouse(d['dupe'])}" if priced else "",f"{o} Dupe: {d['dupe']}",f"{bare} Dupe: {re.sub(r' [(].*?[)]','',d['dupe'])}",f"{o} Dupe: {nohouse(d['dupe'])}",f"{nohouse(o)} Dupe: {nohouse(d['dupe'])}"]),
+      dmeta,body,lds,index=indexed,feed=indexed,robots=None if indexed else "noindex,follow")
+    if not indexed:
+        print(f"dupe page /dupe/{s}/: noindex,follow ({'no priced clone' if not priced else 'thin pair'})")
 def picks(cheap,val,big,lead=None):
     """Quick-pick bullets; merges labels when one bottle wins several, so the list never repeats itself.
 
@@ -6466,7 +6576,7 @@ render_seo_gift("holiday-gift-sets","Holiday fragrance gift sets",
   "boxed fragrance sets under $75",
   extra=(("<p>Sets under $50 are on <a href='/gifts/christmas-gift-sets-under-50/'>Christmas gift sets under $50</a>. " if len([d for d in boxed if d["price"]<50])>=3 else "<p>")+"Sets at $75 and up, grouped by brand, are on <a href='/gifts/gift-sets/'>gift sets</a>. Travel sprays are on <a href='/gifts/stocking-stuffer-minis/'>stocking stuffer minis</a>."+_gender_set_sentence()+_bf_set_sentence()+"</p>"),
   tail="Boxed sets only.",
-  title_tag="Buy Holiday Gift Sets Late Dec 2026")
+  title_tag="Buy Holiday Gift Sets Christmas 2026 Sale")
 set_under_50=by_price([d for d in boxed if d["price"]<50])
 if len(set_under_50)>=3:
     FILLED_GIFT_SLUGS.add("christmas-gift-sets-under-50")
@@ -7531,10 +7641,15 @@ def audit_dupe_related():
         gifts=_section_anchors(rel, "Gift guides")
         if text.count(">Related dupes</h2>")!=1 or text.count(">Gift guides</h2>")!=1:
             raise SystemExit(f"{rel}: expected one Related dupes and one Gift guides section")
+        indexed_page=dupe_indexable(d)
         for href, _label in related+gifts:
             path=_href_path(href)
-            if path not in paths:
+            if indexed_page and path not in paths:
                 raise SystemExit(f"{rel}: {href} is not in the sitemap")
+            if not indexed_page:
+                local=path[len(PREFIX):] if PREFIX and path.startswith(PREFIX) else path
+                if not os.path.isfile(f"{OUT}{local.rstrip('/')}/index.html") and not os.path.isfile(f"{OUT}{local}index.html"):
+                    raise SystemExit(f"{rel}: {href} has no built page")
             local=path[len(PREFIX):] if PREFIX and path.startswith(PREFIX) else path
             if not os.path.isfile(f"{OUT}{local.rstrip('/')}/index.html") and local.rstrip("/") not in ("",):
                 # /dupes/ is dupes/index.html; a trailing-slash path maps to that directory.
@@ -7559,6 +7674,7 @@ def audit_dupe_related():
             raise SystemExit(f"{rel}: sibling order drifted from same-original / same-house ranking")
         for sib in D["dupes"]:
             if sib is d or sib.get("original")!=d.get("original"): continue
+            if not dupe_indexable(sib): continue
             if _href_path(dupe_href(sib)) not in expect_sibs:
                 raise SystemExit(f"{rel}: missing the other {sib['original']} dupe")
         if not 2<=len(gifts)<=4:
