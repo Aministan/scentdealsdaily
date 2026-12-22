@@ -636,6 +636,13 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;
 .brand-tile .price{font-size:20px}
 footer{max-width:1100px;margin:20px auto;padding:16px;font-size:13px;color:#6f6976}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
+.price-alert{max-width:540px}
+.price-alert h2{font-size:20px;margin:0 0 8px}
+.price-alert .sub{margin:0 0 10px}
+.price-alert label{display:block;font-weight:600;font-size:14px;color:#5f5a66;margin:10px 0 4px}
+.price-alert input[type=email],.price-alert input[type=number]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d9d3cc;border-radius:10px;font:16px/1.4 inherit;color:#1d1b20;background:#fff}
+.price-alert button{display:inline-block;margin-top:12px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-width:140px}
+.price-alert-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}
 .nav-scroll{min-width:0;max-width:100%}
 .more-btn{display:inline-block;margin:8px 0 16px;background:#fff;color:#6b2d5c;border:1px solid #e3ddd6;border-radius:10px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
@@ -646,7 +653,7 @@ footer{max-width:1100px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative}.nav-scroll::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,rgba(29,27,32,0),#1d1b20)}nav{flex-wrap:nowrap;overflow-x:auto;margin-top:1px;gap:10px;font-size:13px;line-height:1.2;scrollbar-width:thin}nav::-webkit-scrollbar{height:4px}nav::-webkit-scrollbar-thumb{background:#e7b75f;border-radius:4px}nav a{flex:0 0 auto}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative}.nav-scroll::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,rgba(29,27,32,0),#1d1b20)}nav{flex-wrap:nowrap;overflow-x:auto;margin-top:1px;gap:10px;font-size:13px;line-height:1.2;scrollbar-width:thin}nav::-webkit-scrollbar{height:4px}nav::-webkit-scrollbar-thumb{background:#e7b75f;border-radius:4px}nav a{flex:0 0 auto}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
@@ -694,6 +701,51 @@ BREVO_JS="""<script>
 </script>
 <script defer src="https://sibforms.com/forms/end-form/build/main.js"></script>"""
 NL_FOOT=f'<p class="nl-foot"><a href="{BREVO_URL}">Weekly fragrance deals</a>, every Friday.</p>'
+# Per-bottle Brevo form. Unique ids so this can sit beside the weekly newsletter form.
+ALERT_BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFADZ_owcLByLRrCwrq3s1s2X1Vt_KNFxhXOu4dkYbwmRFEmUgKRoNK1kv62RKQJGIXSaLpnfmF_GNkkPDZFchY9uxF97DrtEUThAIfq3YLUNAdJ5L62OyvwgkXUEnU-PvKbl_G6FmHMloG_c6ZcSi7brZMu8aMrN3B1cbHA2QGlaarTP6FTBgC7WyifOFFO68BxuP1dF0lutW5g=="
+ALERT_FORM_ID="6b2ae3b0fb097108bdee9359"
+def alert_bottle_key(row):
+    """Stable bottle key for ALERT_BOTTLE. Live deals use the deals.json id."""
+    if not isinstance(row, dict): return ""
+    bottle=(row.get("id") or "").strip()
+    if bottle: return bottle
+    slug=(row.get("slug") or "").strip()
+    if slug: return slug
+    if row.get("brand") and row.get("name"):
+        return frag_slug(row)
+    return ""
+def alert_target_default(price):
+    """About 10% below the checked price, rounded down to a whole dollar, minimum 1."""
+    if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0:
+        return None
+    return max(1, int(float(price)*0.9))
+def price_alert_form(row, priced=True):
+    """Self-contained price-drop alert card. Standard POST; no Brevo embed ids."""
+    bottle=alert_bottle_key(row)
+    if not bottle: return ""
+    price=_price_of(row) if priced else None
+    target=alert_target_default(price)
+    target_val=f' value="{target}"' if target is not None else ""
+    hint=("The default is about 10% below the checked price, rounded down to the nearest dollar. You can type a different target."
+          if target is not None else
+          "Enter the price you want. We will email you when this bottle is at or below that amount.")
+    return (
+        f'<section class="box price-alert" id="price-alert" aria-label="Price-drop alert for this bottle">'
+        f'<h2>Get a price-drop alert for this bottle</h2>'
+        f'<p class="sub">Free double opt-in alert. Confirm from the email we send, then we write when this bottle drops to or below your target price. {hint}</p>'
+        f'<form id="price-alert-form" method="POST" action="{ALERT_BREVO_URL}">'
+        f'<input type="hidden" name="ALERT_BOTTLE" id="price-alert-bottle" value="{e(bottle)}">'
+        f'<label for="price-alert-email">Email</label>'
+        f'<input type="email" name="EMAIL" id="price-alert-email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com" required>'
+        f'<label for="price-alert-target">Alert me at or below ($)</label>'
+        f'<input type="number" name="ALERT_TARGET" id="price-alert-target" min="1" step="1" inputmode="numeric" required{target_val}>'
+        f'<input type="text" name="email_address_check" value="" class="price-alert-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        f'<input type="hidden" name="locale" value="en">'
+        f'<button type="submit">Get the alert</button>'
+        f'</form>'
+        f'<p class="meta">This alert is only for this bottle. The Friday newsletter is a separate signup. Unsubscribe anytime.</p>'
+        f'</section>'
+    )
 SORT_JS="""<script defer>
 (function(){
   var sel=document.getElementById("deal-sort");
@@ -3658,6 +3710,7 @@ page("privacy/index.html", fit(["Privacy Policy | ScentDealsDaily", "Privacy at 
  ], 160),
  """<h1>Privacy</h1>
 <div class='box'><p>The Friday email signup form is provided by Brevo. The address you submit is sent to Brevo so they can send the confirmation and the weekly note. We do not run that mailing list on this server.</p>
+<p>A bottle page can also take a free price-drop alert. That form sends the email, the bottle, and the target price to Brevo. Brevo sends the confirmation, then a note when that bottle is at or below the target. We do not run that list on this server.</p>
 <p>Page analytics are provided by Cloudflare Web Analytics and Google Analytics 4. Cloudflare receives the usual request data for that beacon. Google Analytics 4 measures page views and outbound retailer clicks, and may set analytics cookies.</p>
 <p>A buy button leaves this site for a retailer. That retailer, and the affiliate network in front of it, may set a cookie so a purchase can be credited. Those cookies are theirs. We do not sell personal information.</p>
 <p>Questions: <a href="mailto:hello@scentdealsdaily.com">hello@scentdealsdaily.com</a>.</p></div>""")
@@ -4843,6 +4896,7 @@ def write_hottperfume_kept(spec, offer):
           +photo_html
           +f"<p>{e(full)} is {P} at HottPerfume. This page does not show a suggested retail price.</p>"
           +price_tracking_html(row)
+          +price_alert_form(row, priced=True)
           +FRAGRANCE_GIFT_MARK
           +faqhtml(faqs))
     product_ld={"@context":"https://schema.org","@type":"Product","name":f"{full} {Z}".strip(),
@@ -4896,6 +4950,7 @@ def write_kept_fragrance_pages():
         body=(f"<h1>{e(h1)}</h1>{note}{lead}"
               +missing_price_links(row)
               +also_popular(row)
+              +price_alert_form(row, priced=False)
               +FRAGRANCE_GIFT_MARK
               +faqhtml(faqs))
         kwargs=share_kwargs(row)
@@ -4947,6 +5002,7 @@ for d in deals:
             f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
             "<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
             +missing_price_links(d)
+            +price_alert_form(d, priced=False)
             +FRAGRANCE_GIFT_MARK
             +faqhtml(stale_faqs))
         page(frag_rel, stale_title, stale_desc, stale_body, [faqld(stale_faqs)], feed=False, **share_kwargs(d))
@@ -5048,6 +5104,7 @@ for d in deals:
     body=(head
       +price_tracking_html(d)
       +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'><img src='{e(hosted_photo(d) or PLACEHOLDER_SRC)}' alt='{e(full)}' width=220 height=220 fetchpriority=high decoding=async style='object-fit:contain'><div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
+      +price_alert_form(d, priced=True)
       +BREVO_FORM
       +(f"<p>{e(full)} is ${d['price']:.2f} at HottPerfume"
         +(f". {e(_hp_other['retailer'])} is ${float(_hp_other['price']):.2f} for this size" if _hp_other else "")
@@ -13651,6 +13708,56 @@ def audit_published_fragrance_pages():
         fh.write("\n")
     print(f"published fragrances: {len(pages)} URLs on file, none dropped")
 audit_published_fragrance_pages()
+def audit_price_alert_forms():
+    """Each product /fragrance/ page carries one self-contained alert form.
+
+    Alias redirects stay a short moved-page notice. The weekly newsletter keeps
+    its own ids, so a bottle page that also has that signup must not repeat them.
+    """
+    seen=0
+    id_re=re.compile(r'\sid="([^"]+)"')
+    for rel, d in FRAGRANCE_PAGES:
+        if rel in FRAG_ALIAS_RELS:
+            continue
+        path=f"{OUT}/{rel}"
+        if not os.path.isfile(path):
+            raise SystemExit(f"{rel}: fragrance page is missing")
+        text=open(path, encoding="utf-8").read()
+        ids=id_re.findall(text)
+        dup=sorted({i for i in ids if ids.count(i)>1})
+        if dup:
+            raise SystemExit(f"{rel}: duplicate ids {', '.join(dup[:8])}")
+        if text.count('id="price-alert-form"')!=1:
+            raise SystemExit(f"{rel}: expected one price-drop alert form")
+        if ALERT_BREVO_URL not in text:
+            raise SystemExit(f"{rel}: alert form is not posting to the price-drop Brevo form")
+        bottle=alert_bottle_key(d)
+        if f'name="ALERT_BOTTLE" id="price-alert-bottle" value="{e(bottle)}"' not in text:
+            raise SystemExit(f"{rel}: ALERT_BOTTLE is not {bottle}")
+        if 'name="EMAIL"' not in text or 'id="price-alert-email"' not in text:
+            raise SystemExit(f"{rel}: alert email field is missing")
+        if 'name="ALERT_TARGET"' not in text or 'id="price-alert-target"' not in text:
+            raise SystemExit(f"{rel}: alert target field is missing")
+        if 'name="email_address_check"' not in text or 'name="locale" value="en"' not in text:
+            raise SystemExit(f"{rel}: alert honeypot or locale is missing")
+        priced=("more than 72 hours old, so it is not listed" not in text
+                and "did not list a price" not in text
+                and _price_of(d) is not None)
+        target=alert_target_default(_price_of(d)) if priced else None
+        if target is not None:
+            if f'id="price-alert-target" min="1" step="1" inputmode="numeric" required value="{target}"' not in text:
+                raise SystemExit(f"{rel}: default alert target is not ${target}")
+        if 'id="sib-form"' in text:
+            if text.count('id="sib-form"')!=1 or text.count('id="EMAIL"')!=1:
+                raise SystemExit(f"{rel}: weekly newsletter ids collided with the alert form")
+            if BREVO_URL not in text:
+                raise SystemExit(f"{rel}: weekly newsletter form lost its Brevo action")
+        seen+=1
+    home=open(f"{OUT}/index.html", encoding="utf-8").read()
+    if "price-alert-form" in home or ALERT_BREVO_URL in home:
+        raise SystemExit("homepage picked up the per-bottle alert form")
+    print(f"price-drop alerts: {seen} fragrance pages, unique ids, weekly newsletter unchanged")
+audit_price_alert_forms()
 def audit_rm20():
     """Price-history badges. A missing badge is allowed. A forbidden claim is not."""
     import price_history
