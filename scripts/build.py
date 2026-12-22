@@ -2996,10 +2996,11 @@ if holiday_gift_on() and ("Christmas" not in _home_title or "December" not in _h
     raise SystemExit(f"homepage title missed Christmas or December ({_home_title})")
 page("index.html",_home_title,
  _home_desc,
- f"<h1>{e(_home_h1)}</h1><p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
+ f"<h1>{e(_home_h1)}</h1>"
+ +lead_offer(deals, prefer=proven_bottle(deals))
+ +f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
  +promo_callout()
  +post_cutoff_note_html()
- +lead_offer(deals, prefer=proven_bottle(deals))
  +sharpest_deals_html()
  +commission_fold_html(deals, (_home_proven.get("id"),) if isinstance(_home_proven, dict) else ())
  +todays_drops_html()
