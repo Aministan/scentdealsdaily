@@ -21,6 +21,11 @@ AWIN = (
     "https://www.awin1.com/cread.php?awinmid=87957&awinaffid=3128392"
     "&ued=https%3A%2F%2Fhottperfume.com%2Feternity-for-women"
 )
+AWIN_NOJS = (
+    "https://www.awin1.com/cread.php?awinmid=87957&awinaffid=3128392"
+    "&clickref=nojs-eternity-for-women"
+    "&ued=https%3A%2F%2Fhottperfume.com%2Feternity-for-women"
+)
 RAKUTEN = (
     "https://click.linksynergy.com/deeplink?id=cED93qTW*cI&mid=216"
     "&murl=https%3A%2F%2Fwww.fragrancenet.com%2Fperfume%2Fcalvin-klein%2Feternity%2Feau-de-parfum"
@@ -33,6 +38,7 @@ const CJ = process.argv[2];
 const AWIN = process.argv[3];
 const RAKUTEN = process.argv[4];
 const LONG = process.argv[5];
+const AWIN_NOJS = process.argv[6];
 const pin = api.rewriteHref(CJ, "pinterest");
 const again = api.rewriteHref(pin, "pinterest");
 const swapped = api.rewriteHref(pin, "x");
@@ -42,6 +48,19 @@ const long = api.rewriteHref(
   "pinterest"
 );
 const awin = api.rewriteHref(AWIN, "tiktok");
+const awinNojs = api.rewriteHref(AWIN_NOJS, "pinterest");
+function clickrefOf(href) {
+  const q = href.split("?")[1] || "";
+  const part = q.split("&").find((p) => p.startsWith("clickref="));
+  return part ? decodeURIComponent(part.slice(9)) : "";
+}
+const landing = {
+  staleOther: api.resolveLandingChannel("", "other", "https://duckduckgo.com/?q=perfume").channel,
+  staleDirect: api.resolveLandingChannel("", "direct", "https://chatgpt.com/").channel,
+  storedKept: api.resolveLandingChannel("", "pinterest", "https://www.google.com/").channel,
+  utmWins: api.resolveLandingChannel("brevo", "other", "https://duckduckgo.com/").channel,
+  freshRef: api.resolveLandingChannel("", "", "https://search.brave.com/").channel,
+};
 const rakuten = api.rewriteHref(RAKUTEN, "google");
 const plain = api.rewriteHref("https://www.fragranceshop.com/product/beauty-for-women/", "google");
 function sidOf(href) {
@@ -50,7 +69,8 @@ function sidOf(href) {
   return part ? decodeURIComponent(part.slice(4)) : "";
 }
 const out = {
-  pin, again, swapped, direct, long, awin, rakuten, plain,
+  pin, again, swapped, direct, long, awin, awinNojs, rakuten, plain, landing,
+  awinNojsRef: clickrefOf(awinNojs),
   pinSid: sidOf(pin),
   longSid: sidOf(long),
   directSid: sidOf(direct),
@@ -59,11 +79,25 @@ const out = {
     bing: api.channelFromReferrer("https://www.bing.com/search?q=perfume"),
     x: api.channelFromReferrer("https://t.co/abc"),
     pinterest: api.channelFromReferrer("https://www.pinterest.com/pin/1"),
+    pinterestCa: api.channelFromReferrer("https://www.pinterest.ca/pin/1"),
     tiktok: api.channelFromReferrer("https://www.tiktok.com/@x"),
     youtube: api.channelFromReferrer("https://youtu.be/abc"),
     facebook: api.channelFromReferrer("https://l.facebook.com/l.php"),
     instagram: api.channelFromReferrer("https://www.instagram.com/"),
     reddit: api.channelFromReferrer("https://old.reddit.com/r/fragrance"),
+    ddg: api.channelFromReferrer("https://duckduckgo.com/?q=perfume"),
+    yahoo: api.channelFromReferrer("https://search.yahoo.com/search?p=perfume"),
+    brave: api.channelFromReferrer("https://search.brave.com/search?q=perfume"),
+    ecosia: api.channelFromReferrer("https://www.ecosia.org/search?q=perfume"),
+    aiChatgpt: api.channelFromReferrer("https://chatgpt.com/"),
+    aiPerplexity: api.channelFromReferrer("https://www.perplexity.ai/search/x"),
+    webmail: api.channelFromReferrer("https://mail.google.com/mail/u/0/"),
+    appGoogle: api.channelFromReferrer("android-app://com.google.android.googlequicksearchbox/"),
+    appPinterest: api.channelFromReferrer("android-app://com.pinterest/"),
+    appX: api.channelFromReferrer("android-app://com.twitter.android/"),
+    appTiktok: api.channelFromReferrer("android-app://com.zhiliaoapp.musically/"),
+    appYoutube: api.channelFromReferrer("android-app://com.google.android.youtube/"),
+    appReddit: api.channelFromReferrer("android-app://com.reddit.frontpage/"),
     direct: api.channelFromReferrer(""),
     self: api.channelFromReferrer("https://scentdealsdaily.com/men/"),
     other: api.channelFromReferrer("https://example.com/"),
@@ -74,6 +108,8 @@ const out = {
     junk: api.normalizeChannel("email-blast!!"),
     brevo: api.normalizeChannel("brevo"),
     sendinblue: api.normalizeChannel("Sendinblue"),
+    ddg: api.normalizeChannel("duckduckgo"),
+    ai: api.normalizeChannel("chatgpt"),
   }
 };
 process.stdout.write(JSON.stringify(out));
@@ -87,7 +123,7 @@ def fail(msg):
 
 def main():
     proc = subprocess.run(
-        ["node", "-e", NODE, JS, CJ, AWIN, RAKUTEN, LONG],
+        ["node", "-e", NODE, JS, CJ, AWIN, RAKUTEN, LONG, AWIN_NOJS],
         cwd=ROOT,
         capture_output=True,
         text=True,
@@ -122,14 +158,33 @@ def main():
         fail("plain retailer link was rewritten")
     expect_ref = {
         "google": "google", "bing": "bing", "x": "x", "pinterest": "pinterest",
+        "pinterestCa": "pinterest",
         "tiktok": "tiktok", "youtube": "youtube", "facebook": "facebook",
         "instagram": "instagram", "reddit": "reddit", "direct": "direct",
         "self": "direct", "other": "other",
+        "ddg": "ddg", "yahoo": "yahoo", "brave": "brave", "ecosia": "ecosia",
+        "aiChatgpt": "ai", "aiPerplexity": "ai", "webmail": "newsletter",
+        "appGoogle": "google", "appPinterest": "pinterest", "appX": "x",
+        "appTiktok": "tiktok", "appYoutube": "youtube", "appReddit": "reddit",
     }
     if got["referrers"] != expect_ref:
         fail(f"referrers: {got['referrers']}")
-    if got["utm"] != {"x": "x", "pin": "pinterest", "junk": "other", "brevo": "newsletter", "sendinblue": "newsletter"}:
+    if got["utm"] != {"x": "x", "pin": "pinterest", "junk": "other", "brevo": "newsletter", "sendinblue": "newsletter", "ddg": "ddg", "ai": "ai"}:
         fail(f"utm: {got['utm']}")
+    if got["awinNojsRef"] != "pinterest-eternity-for-women" or len(got["awinNojsRef"]) > 50:
+        fail(f"awin nojs rewrite: {got['awinNojsRef']}")
+    if "clickref=nojs-" in got["awinNojs"] or "ued=https%3A%2F%2Fhottperfume.com%2Feternity-for-women" not in got["awinNojs"]:
+        fail(f"awin nojs href: {got['awinNojs']}")
+    expect_landing = {
+        "staleOther": "ddg", "staleDirect": "ai", "storedKept": "pinterest",
+        "utmWins": "newsletter", "freshRef": "brave",
+    }
+    if got["landing"] != expect_landing:
+        fail(f"landing: {got['landing']}")
+    if winners_log.channel_from_sid("ai-women-calvin-klein-beauty-perfume-grid") != "ai":
+        fail("parser missed ai")
+    if winners_log.channel_from_sid("ddg-men-foo-cta") != "ddg":
+        fail("parser missed ddg")
     if winners_log.channel_from_sid(got["pinSid"]) != "pinterest":
         fail("parser missed pinterest")
     if winners_log.page_sid(got["pinSid"]) != "women-calvin-klein-beauty-perfume-grid":

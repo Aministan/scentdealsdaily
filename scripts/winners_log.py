@@ -29,6 +29,11 @@ CHANNELS = (
     "newsletter",
     "direct",
     "other",
+    "ddg",
+    "yahoo",
+    "brave",
+    "ecosia",
+    "ai",
 )
 _CHANNEL_SET = frozenset(CHANNELS)
 SID_MAX = 64

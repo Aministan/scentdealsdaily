@@ -80,6 +80,13 @@ def _opener():
     return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 
 
+def _nojs_clickref(product_url):
+    slug = (product_url or "").rstrip("/").rsplit("/", 1)[-1].lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")
+    ref = "nojs-" + slug if slug else "nojs-site"
+    return ref[:50].rstrip("-")
+
+
 def deeplink(url):
     if not _allowed(url):
         return ""
@@ -88,6 +95,8 @@ def deeplink(url):
         + AWIN_MID
         + "&awinaffid="
         + AWIN_AFFID
+        + "&clickref="
+        + _nojs_clickref(url)
         + "&ued="
         + urllib.parse.quote(url, safe="")
     )

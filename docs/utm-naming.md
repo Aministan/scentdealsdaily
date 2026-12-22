@@ -40,6 +40,22 @@ is installed later (a new property, which needs Mohammad's approval), its
 Enhanced Measurement collects outbound clicks automatically (event `click`
 with link_url, link_domain, outbound=true) with no code changes.
 
+## Full channel set (Dec 22, 2026 expansion)
+
+Driven by live network data: every CJ sale since Dec 12 stamped `other-`,
+and most Awin sales arrived with a blank clickref. channel.js now resolves
+these referrers instead of `other`: Android app referrers
+(`android-app://` package IDs for Google Search, Pinterest, X, Reddit,
+Facebook, Instagram, TikTok, YouTube, Gmail), all international
+`pinterest.*` domains, `ddg` (DuckDuckGo), `yahoo`, `brave`, `ecosia`,
+`ai` (ChatGPT, Perplexity, Claude, Grok, Gemini, Copilot), and webmail
+(Gmail, Outlook, Yahoo Mail, Brevo) as `newsletter`. A stale stored `other`
+or `direct` no longer overrides a fresh known referrer on a later visit.
+Awin links are baked at build time with a static `clickref=nojs-<product>`
+fallback; at click time channel.js rewrites it to `<channel>-<product>`
+(capped at 50 characters), so a blank clickref from now on can only come
+from an off-site link.
+
 ## Hard rules
 
 - **Never append UTMs to affiliate tracking URLs.** No Awin, CJ, or any other

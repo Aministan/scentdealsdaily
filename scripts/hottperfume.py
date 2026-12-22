@@ -123,6 +123,25 @@ def plain_link(product):
     return url
 
 
+def nojs_clickref(product_url):
+    """Static fallback clickref baked in at build time, so an Awin sale with
+    no JavaScript stamp still reports the bottle instead of a blank clickref.
+    channel.js replaces the nojs- prefix with the visitor channel at click."""
+    slug = (product_url or "").rstrip("/").rsplit("/", 1)[-1].lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", slug).strip("-")
+    ref = "nojs-" + slug if slug else "nojs-site"
+    return ref[:50].rstrip("-")
+
+
+def _with_nojs_clickref(link, product_url):
+    if not link or "clickref=" in link:
+        return link
+    ref = nojs_clickref(product_url)
+    if "&ued=" in link:
+        return link.replace("&ued=", "&clickref=" + ref + "&ued=", 1)
+    return link + "&clickref=" + ref
+
+
 def deeplink_for(url):
     """Awin deeplink built as text. Not requested."""
     if not isinstance(url, str) or not url or links.is_tracking_url(url):
@@ -135,6 +154,8 @@ def deeplink_for(url):
         + AWIN_MID
         + "&awinaffid="
         + AWIN_AFFID
+        + "&clickref="
+        + nojs_clickref(url)
         + "&ued="
         + urllib.parse.quote(url, safe="")
     )
@@ -144,7 +165,7 @@ def click_url(product):
     """Stored Awin deeplink, or one built from the plain URL. Not requested."""
     raw = product.get("awin_deeplink") if isinstance(product, dict) else ""
     if isinstance(raw, str) and links.affiliate_link_ok(raw) and links.is_tracking_url(raw):
-        return raw
+        return _with_nojs_clickref(raw, plain_link(product) if isinstance(product, dict) else "")
     return deeplink_for(plain_link(product) if isinstance(product, dict) else "")
 
 
