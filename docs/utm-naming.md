@@ -16,13 +16,40 @@ the only allowed spellings.
 Always send `utm_source`, `utm_medium`, and `utm_campaign` together; add
 `utm_content` whenever more than one creative points at the same page.
 
+## GA4 Default Channel Grouping check (verified Dec 22, 2026)
+
+Checked against Google's official "Default channel group" rules
+(https://support.google.com/analytics/answer/9756891). Every medium above
+lands in its intended channel, none in "Unassigned":
+
+| Our medium | GA4 channel | Rule |
+| --- | --- | --- |
+| `social` | Organic Social | Known social source, or medium in the social / social-network / social-media set |
+| `video` | Organic Video | Known video source, or medium contains "video" |
+| `email` | Email | Source or medium is email / e-mail / e_mail |
+| `referral` | Referral | Medium is referral / app / link |
+
+Honest status: **GA4 is not installed on scentdealsdaily.com.** Page
+analytics are Cloudflare Web Analytics (pageviews only, no outbound-click
+events, no channel grouping), so today the only consumer of these UTMs is
+`scripts/channel.js`, which reads `utm_source` only. One mapping matters
+there: Brevo sends use `utm_source=brevo`, and channel.js maps `brevo` (and
+the old name `sendinblue`) to the `newsletter` channel, so email clicks
+stamp `newsletter` into CJ sid / Awin clickref instead of `other`. If GA4
+is installed later (a new property, which needs Mohammad's approval), its
+Enhanced Measurement collects outbound clicks automatically (event `click`
+with link_url, link_domain, outbound=true) with no code changes.
+
 ## Hard rules
 
 - **Never append UTMs to affiliate tracking URLs.** No Awin, CJ, or any other
   network tracking link ever gets a `utm_*` parameter added, edited, or
   stripped by us. UTMs live only on links to our own pages.
-- **The Dec 16, 2026 hold on `/go/` channel tagging stays in place.** Do not
-  add channel tags to `/go/` redirect links until Mohammad lifts the hold.
+- **Channel tagging is live, not held.** The Dec 16, 2026 hold on channel
+  tagging was lifted on Dec 21, 2026. `scripts/channel.js` already stamps the
+  landing channel into CJ `sid` and Awin `clickref` on our own pages at click
+  time, by string edit only; it never fetches a tracking URL. There are no
+  `/go/` redirect pages in the current build; buy buttons link straight out.
 - Links in posts point at our own site pages, never at raw affiliate URLs.
 
 ## Worked examples

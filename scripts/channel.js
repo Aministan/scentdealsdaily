@@ -60,6 +60,7 @@
     if (text.indexOf("instagram") === 0) return "instagram";
     if (text.indexOf("reddit") === 0) return "reddit";
     if (text.indexOf("newsletter") === 0) return "newsletter";
+    if (text === "brevo" || text === "sendinblue") return "newsletter";
     if (text === "direct" || text === "other") return text;
     if (channelSet[text]) return text;
     return "other";

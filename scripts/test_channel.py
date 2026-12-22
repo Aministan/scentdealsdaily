@@ -72,6 +72,8 @@ const out = {
     x: api.normalizeChannel("twitter"),
     pin: api.normalizeChannel("Pinterest"),
     junk: api.normalizeChannel("email-blast!!"),
+    brevo: api.normalizeChannel("brevo"),
+    sendinblue: api.normalizeChannel("Sendinblue"),
   }
 };
 process.stdout.write(JSON.stringify(out));
@@ -126,7 +128,7 @@ def main():
     }
     if got["referrers"] != expect_ref:
         fail(f"referrers: {got['referrers']}")
-    if got["utm"] != {"x": "x", "pin": "pinterest", "junk": "other"}:
+    if got["utm"] != {"x": "x", "pin": "pinterest", "junk": "other", "brevo": "newsletter", "sendinblue": "newsletter"}:
         fail(f"utm: {got['utm']}")
     if winners_log.channel_from_sid(got["pinSid"]) != "pinterest":
         fail("parser missed pinterest")
