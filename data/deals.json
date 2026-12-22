@@ -4359,10 +4359,33 @@
    "clone_deal_id": "fs-barakkat-rouge-540-edp-3-4",
    "rm19": true,
    "seed_size": "3.4 oz.",
-   "price": null,
-   "url": null,
-   "checked": null,
-   "size": "3.4 oz."
+   "price": 14.95,
+   "url": "https://www.fragranceshop.com/product/barakkat-rouge-540-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+   "checked": "2026-12-22T17:58:00Z",
+   "size": "3.4 oz.",
+   "was": 33.0,
+   "pct_off": 55,
+   "retailer": "FragranceShop",
+   "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/fs90358.jpg",
+   "sku": "FS90358",
+   "comps": [
+    {
+     "retailer": "FragranceShop",
+     "price": 14.95,
+     "url": "https://www.fragranceshop.com/product/barakkat-rouge-540-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+     "checked": "2026-12-22T17:58:00Z"
+    }
+   ],
+   "fs": {
+    "price": 14.95,
+    "was": 33.0,
+    "url": "https://www.fragranceshop.com/product/barakkat-rouge-540-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+    "name": "Barakkat Rouge 540 Perfume for Unisex",
+    "variation": "size: Eau de Parfum Spray 3.4 oz"
+   },
+   "in_stock": true,
+   "type": "Eau de Parfum",
+   "gender": "unisex"
   },
   {
    "original": "Jean Paul Gaultier Le Male Elixir",

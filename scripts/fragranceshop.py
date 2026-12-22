@@ -636,6 +636,16 @@ def lookup(client, deal):
     return offer
 
 
+def _clone_catalog_spec(clone_deal_id):
+    """Catalog row for a dupe that points at a FragranceShop deal id."""
+    if not clone_deal_id:
+        return None
+    for item in _catalog_items():
+        if isinstance(item, dict) and item.get("id") == clone_deal_id:
+            return item
+    return None
+
+
 def dupe_as_deal(d):
     name = d.get("dupe") or ""
     brand = name.split()[0]
@@ -643,15 +653,21 @@ def dupe_as_deal(d):
         if name.lower().startswith(prefix.lower()):
             brand = prefix
             break
+    spec = _clone_catalog_spec(d.get("clone_deal_id"))
+    size = d.get("size") or (spec.get("size") if spec else None)
+    typ = d.get("type") or (spec.get("type") if spec else "") or ""
+    gender = d.get("gender") if d.get("gender") is not None else (spec.get("gender") if spec else None)
+    if spec and spec.get("brand"):
+        brand = spec.get("brand")
     return {
         "brand": brand,
         "name": name,
         "dupe": name,
         "handle": d.get("handle") or "",
         "id": d.get("handle") or "",
-        "size": d.get("size"),
-        "type": d.get("type") or "",
-        "gender": None,
+        "size": size,
+        "type": typ,
+        "gender": gender,
     }
 
 

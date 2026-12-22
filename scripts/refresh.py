@@ -138,6 +138,41 @@ def blocked_merchants():
             if links.host_is(host, domain) and name not in found:
                 found.append(name)
     return found
+def apply_clone_deal_prices(dupes, deals):
+    """Keep a clone_deal_id dupe priced from that live bottle.
+
+    Daily refresh rebuilds dupes from config and clears price/URL. A pair with
+    no Perfumania handle then depends on a FragranceShop name lookup, which
+    skips when the dupe record has no concentration. The catalog deal named by
+    clone_deal_id is already checked, so copy that offer when the clone is
+    priced and in stock.
+    """
+    by_id={row.get("id"): row for row in deals if isinstance(row, dict) and row.get("id")}
+    copied=0
+    for d in dupes:
+        if not isinstance(d, dict):
+            continue
+        src=by_id.get(d.get("clone_deal_id") or "")
+        if not src:
+            continue
+        for key in ("type", "gender", "size"):
+            if src.get(key) and not d.get(key):
+                d[key]=src[key]
+        if d.get("price") and d.get("url") and d.get("retailer") and d.get("size"):
+            continue
+        if src.get("in_stock") is False:
+            continue
+        price=src.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0:
+            continue
+        if not src.get("url") or not src.get("retailer") or not src.get("size"):
+            continue
+        for key in ("price", "was", "pct_off", "size", "retailer", "url", "checked",
+                    "image", "sku", "comps", "fs", "in_stock", "also", "type", "gender"):
+            if src.get(key) is not None:
+                d[key]=copy.deepcopy(src[key])
+        copied+=1
+    return copied
 def keep_blocked_merchant_rows(deals, gifts, dupes, dropped, previous, live_ids):
     """Copy last-known rows for a merchant this run could not fetch.
 
@@ -637,6 +672,9 @@ def main():
         hottperfume.attach(deals)
     except Exception as exc:
         print(f"hottperfume skipped: {exc}", file=sys.stderr)
+    cloned=apply_clone_deal_prices(dupes, deals)
+    if cloned:
+        print(f"clone deal prices: {cloned} dupes filled from clone_deal_id", file=sys.stderr)
     sku_n=links.attach_image_skus(deals)+links.attach_image_skus(gifts)+links.attach_image_skus(dupes)
     if sku_n:
         print(f"image sku: {sku_n} rows tagged from an fs###### photo", file=sys.stderr)
@@ -702,6 +740,26 @@ def _self_check():
         assert n2==1, n2
         assert fresh[0]["price"]==18.0 and fresh[0]["checked"]=="2026-12-14T16:00:00Z"
         assert g2[0]["id"]=="fs-set" and g2[0]["checked"]=="2026-12-13T02:52:23Z"
+        clone={"id":"fs-barakkat-rouge-540-edp-3-4","brand":"Barakkat","name":"Rouge 540 Perfume",
+               "size":"3.4 oz.","type":"Eau de Parfum","gender":"unisex","price":14.95,"was":33.0,
+               "pct_off":55,"retailer":"FragranceShop",
+               "url":"https://www.fragranceshop.com/product/barakkat-rouge-540-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+               "checked":"2026-12-22T17:58:00Z","in_stock":True,
+               "image":"https://www.fragranceshop.com/wp-content/uploads/2024/06/fs90358.jpg","sku":"FS90358"}
+        bare={"dupe":"Barakkat Rouge 540","clone_deal_id":"fs-barakkat-rouge-540-edp-3-4",
+              "handle":None,"price":None,"url":None,"checked":None,"size":"3.4 oz."}
+        nclone=apply_clone_deal_prices([bare], [clone])
+        assert nclone==1, nclone
+        assert bare["price"]==14.95 and bare["retailer"]=="FragranceShop"
+        assert bare["url"]==clone["url"] and bare["gender"]=="unisex" and bare["type"]=="Eau de Parfum"
+        kept={"dupe":"Barakkat Rouge 540","clone_deal_id":"fs-barakkat-rouge-540-edp-3-4",
+              "price":12.0,"url":"https://www.perfumania.com/products/barakkat","retailer":"Perfumania","size":"3.4 oz."}
+        assert apply_clone_deal_prices([kept], [clone])==0
+        assert kept["price"]==12.0 and kept["retailer"]=="Perfumania"
+        oos=dict(clone); oos["in_stock"]=False
+        missed={"dupe":"Barakkat Rouge 540","clone_deal_id":"fs-barakkat-rouge-540-edp-3-4","price":None,"url":None}
+        assert apply_clone_deal_prices([missed], [oos])==0
+        assert missed["price"] is None
     finally:
         HOSTS=saved
     print("host circuit self-check ok")

@@ -1437,6 +1437,34 @@ if _merchant_moves:
 else:
     print("merchant order: no buy button moved (no two affiliate prices within 5%)")
 BYID={d['id']:d for d in deals}
+def _hydrate_clone_dupes():
+    """Fill a clone_deal_id dupe from that live bottle when refresh left it unpriced."""
+    filled=0
+    for d in D.get("dupes") or []:
+        if not isinstance(d, dict):
+            continue
+        src=BYID.get(d.get("clone_deal_id") or "")
+        if not src:
+            continue
+        for key in ("type", "gender", "size"):
+            if src.get(key) and not d.get(key):
+                d[key]=src[key]
+        if dupe_priced(d):
+            continue
+        if src.get("in_stock") is False:
+            continue
+        price=src.get("price")
+        if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0:
+            continue
+        if not src.get("url") or not src.get("retailer") or not src.get("size"):
+            continue
+        for key in ("price", "was", "pct_off", "size", "retailer", "url", "checked",
+                    "image", "sku", "comps", "fs", "in_stock", "also", "type", "gender"):
+            if src.get(key) is not None:
+                d[key]=src[key]
+        filled+=1
+    if filled:
+        print(f"clone deal prices: {filled} dupes filled from clone_deal_id")
 # ---- roundups (/best/...) and dupe hubs (/dupes/<hub>/): data-driven so they survive the daily rebuild ----
 U50="the price must be under $50 right now"
 def _config_roundup(raw):
@@ -3044,6 +3072,7 @@ def dupe_priced(d):
     price=d.get("price")
     if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0: return False
     return bool(d.get("url") and d.get("retailer") and d.get("size"))
+_hydrate_clone_dupes()
 def _dupe_words_early(s):
     return re.sub(r"[^a-z0-9]+"," ", str(s or "").lower())
 def dupe_original_deal(d):
@@ -3826,6 +3855,9 @@ def also_popular(d):
         "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men": ("/best/acqua-di-gio-deal/", "Acqua di Gio deal"),
         "fs-armani-acqua-di-gio-profondo-edp-6-7": ("/best/acqua-di-gio-deal/", "Acqua di Gio deal"),
     }.get(d.get("id"))
+    built_best={r["slug"] for r in ROUNDUPS}
+    if hub and hub[0].startswith("/best/") and hub[0].strip("/").split("/")[-1] not in built_best:
+        hub=None
     if hub and (hub[0].startswith("/best/") or hub[0]=="/jean-paul-gaultier-le-male-deals/" or _winner_line_priced(hub[0])):
         bits.append(f"<a href='{PREFIX}{hub[0]}'>{e(hub[1])}</a>")
     if not bits: return ""
@@ -5142,6 +5174,8 @@ def dupe_audience(d):
         return "unisex"
     if url_hit: return url_hit
     if handle_hit: return handle_hit
+    gender=str(d.get("gender") or "").strip().lower()
+    if gender in ("men","women","unisex"): return gender
     if named: return named
     if re.search(r"\bcologne\b", _dupe_words(" ".join(d.get("sources") or []))): return "men"
     return None
