@@ -10,7 +10,8 @@
   var PLACEMENTS = ["cta", "table", "grid", "also", "link", "src"];
   var CHANNELS = [
     "x", "pinterest", "tiktok", "youtube", "google", "bing",
-    "facebook", "instagram", "reddit", "newsletter", "direct", "other"
+    "facebook", "instagram", "reddit", "newsletter", "direct", "other",
+    "ddg", "yahoo", "brave", "ecosia", "ai"
   ];
   var CJ_HOSTS = [
     "anrdoezrs.net", "jdoqocy.com", "tkqlhce.com",
@@ -61,6 +62,14 @@
     if (text.indexOf("reddit") === 0) return "reddit";
     if (text.indexOf("newsletter") === 0) return "newsletter";
     if (text === "brevo" || text === "sendinblue") return "newsletter";
+    if (text === "ddg" || text.indexOf("duckduckgo") === 0) return "ddg";
+    if (text.indexOf("yahoo") === 0) return "yahoo";
+    if (text.indexOf("brave") === 0) return "brave";
+    if (text.indexOf("ecosia") === 0) return "ecosia";
+    if (text === "ai" || text === "openai" || text.indexOf("chatgpt") === 0 ||
+        text.indexOf("chatopenai") === 0 || text.indexOf("perplexity") === 0 ||
+        text.indexOf("claude") === 0 || text.indexOf("grok") === 0 ||
+        text.indexOf("gemini") === 0 || text.indexOf("copilot") === 0) return "ai";
     if (text === "direct" || text === "other") return text;
     if (channelSet[text]) return text;
     return "other";
@@ -68,17 +77,42 @@
 
   function channelFromReferrer(ref) {
     if (!ref) return "direct";
+    var low = String(ref).toLowerCase();
+    if (low.indexOf("android-app://") === 0) {
+      var pkg = low.slice("android-app://".length).split("/")[0];
+      if (pkg === "com.google.android.googlequicksearchbox") return "google";
+      if (pkg === "com.google.android.gm") return "newsletter";
+      if (pkg === "com.pinterest") return "pinterest";
+      if (pkg === "com.twitter.android") return "x";
+      if (pkg === "com.reddit.frontpage") return "reddit";
+      if (pkg === "com.facebook.katana" || pkg === "com.facebook.lite") return "facebook";
+      if (pkg === "com.instagram.android") return "instagram";
+      if (pkg === "com.zhiliaoapp.musically" || pkg === "com.ss.android.ugc.trill") return "tiktok";
+      if (pkg === "com.google.android.youtube") return "youtube";
+      return "other";
+    }
     var host = hostOf(ref);
     if (!host) return "other";
     if (hostIs(host, "scentdealsdaily.com") || hostIs(host, "github.io")) return "direct";
+    if (hostIs(host, "mail.google.com") || hostIs(host, "outlook.live.com") ||
+        hostIs(host, "outlook.com") || hostIs(host, "mail.yahoo.com") ||
+        hostIs(host, "brevo.com")) return "newsletter";
     if (hostIs(host, "t.co") || hostIs(host, "x.com") || hostIs(host, "twitter.com")) return "x";
-    if (hostIs(host, "pin.it") || hostIs(host, "pinterest.com") || hostIs(host, "pinterest.co.uk")) return "pinterest";
+    if (hostIs(host, "pin.it") || /(^|\.)pinterest\.[a-z.]+$/.test(host.replace(/^www\./, ""))) return "pinterest";
     if (hostIs(host, "tiktok.com")) return "tiktok";
     if (hostIs(host, "youtu.be") || hostIs(host, "youtube.com")) return "youtube";
     if (hostIs(host, "facebook.com") || hostIs(host, "fb.com")) return "facebook";
     if (hostIs(host, "instagram.com")) return "instagram";
     if (hostIs(host, "reddit.com")) return "reddit";
     if (hostIs(host, "bing.com")) return "bing";
+    if (hostIs(host, "duckduckgo.com")) return "ddg";
+    if (hostIs(host, "yahoo.com")) return "yahoo";
+    if (hostIs(host, "brave.com")) return "brave";
+    if (hostIs(host, "ecosia.org")) return "ecosia";
+    if (hostIs(host, "chatgpt.com") || hostIs(host, "chat.openai.com") ||
+        hostIs(host, "perplexity.ai") || hostIs(host, "claude.ai") ||
+        hostIs(host, "grok.com") || hostIs(host, "gemini.google.com") ||
+        hostIs(host, "copilot.microsoft.com")) return "ai";
     var bare = host.replace(/^www\./, "");
     if (bare === "google.com" || /^google\.[a-z.]+$/.test(bare) || /(^|\.)google\.[a-z.]+$/.test(bare)) return "google";
     return "other";
@@ -153,11 +187,30 @@
     return head ? channel + "-" + head + tail : (channel + tail).replace(/-+$/, "");
   }
 
+  var CLICKREF_MAX = 50;
+
+  function fitClickref(channel, existing) {
+    channel = normalizeChannel(channel) || "direct";
+    var rest = String(existing || "");
+    if (rest.indexOf("nojs-") === 0) rest = rest.slice(5);
+    else rest = stripChannel(rest);
+    var combined = rest ? channel + "-" + rest : channel;
+    if (combined.length <= CLICKREF_MAX) return combined;
+    var place = placementOf(rest);
+    if (!place) return combined.slice(0, CLICKREF_MAX).replace(/-+$/, "");
+    var tail = "-" + place;
+    var budget = CLICKREF_MAX - channel.length - 1 - tail.length;
+    var head = rest.slice(0, rest.length - tail.length);
+    if (budget < 1) return (channel + tail).slice(0, CLICKREF_MAX).replace(/-+$/, "");
+    head = head.slice(0, budget).replace(/-+$/, "");
+    return head ? channel + "-" + head + tail : (channel + tail).replace(/-+$/, "");
+  }
+
   function rewriteHref(href, channel) {
     if (!href || !/^https?:\/\//i.test(href)) return href;
     channel = normalizeChannel(channel) || "direct";
     if (isCj(href)) return setQueryParam(href, "sid", fitSid(channel, getParam(href, "sid")));
-    if (isAwin(href)) return setQueryParam(href, "clickref", channel);
+    if (isAwin(href)) return setQueryParam(href, "clickref", fitClickref(channel, getParam(href, "clickref")));
     return href;
   }
 
@@ -192,14 +245,27 @@
     return "";
   }
 
+  function resolveLandingChannel(utmRaw, storedRaw, refRaw) {
+    var fromUtm = normalizeChannel(utmRaw);
+    if (fromUtm) return { channel: fromUtm, store: true };
+    var stored = normalizeChannel(storedRaw);
+    var fromRef = channelFromReferrer(refRaw || "");
+    var refKnown = !!fromRef && fromRef !== "other" && fromRef !== "direct";
+    if (refKnown && (!stored || stored === "other" || stored === "direct")) {
+      return { channel: fromRef, store: true };
+    }
+    if (stored) return { channel: stored, store: false };
+    return { channel: fromRef, store: true };
+  }
+
   function landingChannel() {
-    var fromUtm = normalizeChannel(queryUtm());
-    if (fromUtm) { storageSet(fromUtm); return fromUtm; }
-    var stored = normalizeChannel(storageGet());
-    if (stored) return stored;
-    var fromRef = channelFromReferrer((typeof document !== "undefined" && document.referrer) || "");
-    storageSet(fromRef);
-    return fromRef;
+    var resolved = resolveLandingChannel(
+      queryUtm(),
+      storageGet(),
+      (typeof document !== "undefined" && document.referrer) || ""
+    );
+    if (resolved.store) storageSet(resolved.channel);
+    return resolved.channel;
   }
 
   function stampAnchor(anchor, channel) {
@@ -233,6 +299,8 @@
     normalizeChannel: normalizeChannel,
     channelFromReferrer: channelFromReferrer,
     fitSid: fitSid,
+    fitClickref: fitClickref,
+    resolveLandingChannel: resolveLandingChannel,
     rewriteHref: rewriteHref,
     install: install
   };
