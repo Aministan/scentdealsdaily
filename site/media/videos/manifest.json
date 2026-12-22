@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-18T16:58:17Z",
+  "updated": "2026-12-22T18:15:28Z",
   "videos": [
     {
       "file": "1-million-lucky-newformat.mp4",
@@ -29,9 +29,9 @@
       "sku": "FS190074",
       "deal_id": "fs-azzaro-most-wanted-intense-edp-3-4",
       "store": "FragranceShop",
-      "price": 66.95,
-      "checked": "2026-12-13T02:52:23Z",
-      "rendered": "2026-12-13T19:07:42Z",
+      "price": 68.95,
+      "checked": "2026-12-22T17:58:00Z",
+      "rendered": "2026-12-22T18:15:28Z",
       "source": "render"
     },
     {
@@ -106,10 +106,10 @@
       "sku": "FS191812",
       "deal_id": "fs-ch-very-good-girl-edp-1-7",
       "store": "FragranceShop",
-      "price": 80.95,
-      "checked": "2026-12-01T00:00:00Z",
-      "rendered": null,
-      "source": "legacy-on-screen"
+      "price": 81.95,
+      "checked": "2026-12-22T17:58:00Z",
+      "rendered": "2026-12-22T18:15:28Z",
+      "source": "render"
     },
     {
       "file": "dior-sauvage-elixir-cologne-newformat.mp4",
