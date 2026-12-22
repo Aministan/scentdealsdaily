@@ -1186,24 +1186,6 @@ _STRONGER_WITH_YOU_LINES = (
         "test": lambda n: "stronger with you" in n and "intensely" not in n and "absolutely" not in n,
     },
 )
-_SAUVAGE_LINES = (
-    {
-        "label": "Sauvage Elixir",
-        "test": lambda n: "sauvage" in n and "elixir" in n,
-    },
-    {
-        "label": "Sauvage Eau de Parfum",
-        "test": lambda n: "sauvage" in n and "eau de parfum" in n,
-    },
-    {
-        "label": "Sauvage Parfum",
-        "test": lambda n: "sauvage" in n and "parfum" in n,
-    },
-    {
-        "label": "Sauvage Eau de Toilette",
-        "test": lambda n: "sauvage" in n and "eau de toilette" in n and "eau sauvage" not in n,
-    },
-)
 _BOSS_BOTTLED_LINES = (
     {
         "label": "Boss Bottled Elixir",
@@ -1634,6 +1616,36 @@ _WINNER_HUBS = (
             ("/giorgio-armani-acqua-di-gio-deals/", "Acqua di Gio deals"),
             ("/versace-eros-deals/", "Versace Eros deals"),
             ("/montblanc-legend-deals/", "Montblanc Legend deals"),
+        ),
+    },
+    {
+        "slug": "giorgio-armani-stronger-with-you-deals",
+        "sid": "stronger-with-you",
+        "product": "Giorgio Armani Stronger With You",
+        "brand": "Giorgio Armani",
+        "short": "Stronger With You",
+        "h1": "Giorgio Armani Stronger With You deals",
+        "h1_holiday": "Stronger With You sale",
+        "empty": "Stronger With You, Stronger With You Intensely, and Stronger With You Absolutely",
+        "brand_href": "/brands/giorgio-armani/",
+        "brand_label": "Giorgio Armani deals",
+        "lines": _STRONGER_WITH_YOU_LINES,
+        "match": lambda n: "stronger with you" in n,
+        "title_holiday": "Buy Stronger With You Christmas Deals: From {floor}",
+        "title_month": "Stronger With You Sale December 2026: From {floor}",
+        "title_plain": "Buy Stronger With You Deals: From {floor}",
+        "table_h2": lambda family: "Stronger With You sale",
+        "empty_href": "/men/",
+        "empty_label": "Men's cologne deals",
+        "extra_rels": ("men/index.html",),
+        "gift_slugs": ("best-selling-cologne-gifts-under-100-december-2026", "christmas-cologne-gifts-for-him-under-100", "best-selling-fragrance-gifts-december-2026"),
+        "alt": (
+            ("/giorgio-armani-acqua-di-gio-deals/", "Acqua di Gio deals"),
+            ("/vs/most-wanted-vs-stronger-with-you/", "Most Wanted vs Stronger With You"),
+            ("/men/", "Men's cologne deals"),
+            ("/brands/giorgio-armani/", "Giorgio Armani deals"),
+            ("/versace-eros-deals/", "Versace Eros deals"),
+            ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
         ),
     },
     {
