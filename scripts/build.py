@@ -5681,7 +5681,7 @@ _VS_CONC=(
 )
 _NOTE_HOSTS=(
     "fragranceshop.com","perfumania.com","fragrancenet.com","ecosmetics.com","hottperfume.com",
-    "yslbeauty.com","yslbeautyus.com","ysl.com","dior.com","chanel.com","armanibeauty.com","giorgioarmani.com",
+    "yslbeauty.com","yslbeautyus.com","ysl.com","dior.com","chanel.com","armanibeauty.com","giorgioarmani.com","giorgioarmanibeauty-usa.com",
     "jeanpaulgaultier.com","carolinaherrera.com","lancome.com","lancomeusa.com","lancome-usa.com",
     "maisonmargiela.com","rabanne.com","pacorabanne.com","calvinklein.com",
     "versace.com","valentino.com","gucci.com","prada.com","montblanc.com",
@@ -5855,6 +5855,8 @@ def _vs_page(v):
         for text, url in notes:
             host=(urllib.parse.urlparse(url).hostname or "").lower()
             cells.append(f"{e(text)} <a href='{e(url)}' rel='noopener'>Source, {e(host)}</a>")
+        if swapped:
+            cells=cells[::-1]
         note_row=f"<tr><td>Official notes</td><td>{cells[0]}</td><td>{cells[1]}</td></tr>"
     def _money(d, rate):
         if not d: return "—"
