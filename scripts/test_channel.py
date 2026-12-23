@@ -115,6 +115,139 @@ const out = {
 process.stdout.write(JSON.stringify(out));
 """
 
+NODE_EVENTS = r"""
+const api = require(process.argv[1]);
+const CJ = process.argv[2];
+const AWIN = process.argv[3];
+const RAKUTEN = process.argv[4];
+
+function makeAnchor(href, text, attrs) {
+  const store = Object.assign({ href: href }, attrs || {});
+  const anchor = {
+    textContent: text || "",
+    getAttribute(name) { return store[name] == null ? null : String(store[name]); },
+    setAttribute(name, value) { store[name] = String(value); },
+    closest(sel) { return sel === "a" ? anchor : null; },
+  };
+  return anchor;
+}
+
+function makeForm(attrs, extras) {
+  const store = Object.assign({}, attrs || {});
+  const form = {
+    tagName: "FORM",
+    id: store.id || "",
+    className: store.class || "",
+    action: store.action || "",
+    getAttribute(name) {
+      if (name === "id") return store.id || null;
+      if (name === "class") return store.class || null;
+      if (name === "action") return store.action || null;
+      return store[name] == null ? null : String(store[name]);
+    },
+    closest(sel) {
+      const host = (extras && extras.host) || "";
+      if (!host) return null;
+      if (sel.split(",").map((s) => s.trim()).some((bit) => host.indexOf(bit.replace(/^[.#]/, "")) >= 0 || host === bit)) return form;
+      return extras && extras.closest ? extras.closest(sel) : null;
+    },
+    querySelector(sel) {
+      return extras && extras.fields && extras.fields[sel] ? extras.fields[sel] : null;
+    },
+  };
+  return form;
+}
+
+function mockDoc(anchors) {
+  const listeners = {};
+  return {
+    listeners,
+    querySelectorAll() { return anchors; },
+    addEventListener(type, fn) {
+      listeners[type] = listeners[type] || [];
+      listeners[type].push(fn);
+    },
+    dispatch(type, target) {
+      const ev = { type, target };
+      (listeners[type] || []).forEach((fn) => fn(ev));
+    },
+  };
+}
+
+const events = [];
+global.gtag = function () { events.push(Array.from(arguments)); };
+global.location = { search: "?utm_source=pinterest", pathname: "/fragrance/carolina-herrera-good-girl-perfume/" };
+global.sessionStorage = { getItem() { return ""; }, setItem() {} };
+global.localStorage = { getItem() { return ""; }, setItem() {} };
+global.document = { referrer: "" };
+
+const cj = makeAnchor(CJ, "Buy at FragranceShop →");
+const awin = makeAnchor(AWIN, "Buy at HottPerfume");
+const rakuten = makeAnchor(RAKUTEN, "FragranceNet");
+const plain = makeAnchor("https://www.fragranceshop.com/product/beauty-for-women/", "FragranceShop");
+const placed = makeAnchor(CJ, "Buy at FragranceShop", { "data-placement": "cta", "data-merchant": "FragranceShop" });
+const doc = mockDoc([cj, awin, rakuten, plain, placed]);
+api.install(doc);
+
+function lastEvent() { return events.length ? events[events.length - 1] : null; }
+function fire(type, anchor) {
+  const before = events.length;
+  doc.dispatch(type, anchor);
+  return { fired: events.length > before, event: lastEvent(), href: anchor.getAttribute("href") };
+}
+
+const cjClick = fire("click", cj);
+const awinClick = fire("click", awin);
+const rakutenClick = fire("auxclick", rakuten);
+const plainClick = fire("click", plain);
+const mouse = fire("mousedown", cj);
+const menu = fire("contextmenu", awin);
+const placedClick = fire("click", placed);
+
+const alertForm = makeForm(
+  { id: "price-alert-form", action: "https://dc62f1d4.sibforms.com/serve/ALERT" },
+  { fields: { "[name='ALERT_BOTTLE'], #price-alert-bottle, #price-alert-target": {} } }
+);
+const newsForm = makeForm(
+  { id: "sib-form", action: "https://dc62f1d4.sibforms.com/serve/NEWS" },
+  { host: "#newsletter" }
+);
+const otherForm = makeForm({ id: "search", action: "/search" });
+const beforeSubmit = events.length;
+doc.dispatch("submit", alertForm);
+const alertEvent = lastEvent();
+global.location.pathname = "/";
+doc.dispatch("submit", newsForm);
+const newsEvent = lastEvent();
+const beforeOther = events.length;
+doc.dispatch("submit", otherForm);
+const otherFired = events.length > beforeOther;
+
+const payloads = {
+  cj: api.affiliateClickPayload(makeAnchor(CJ, "Buy at FragranceShop →"), "pinterest"),
+  awin: api.affiliateClickPayload(makeAnchor(AWIN, "HottPerfume"), "tiktok"),
+  rakuten: api.affiliateClickPayload(makeAnchor(RAKUTEN, "Buy at FragranceNet"), "google"),
+  plain: api.affiliateClickPayload(makeAnchor("https://scentdealsdaily.com/men/", "Men"), "google"),
+  unknown: api.affiliateClickPayload(makeAnchor("https://www.jdoqocy.com/click-101905413-1?sid=deal-foo-cta", "Buy now"), "direct"),
+};
+
+process.stdout.write(JSON.stringify({
+  cjClick, awinClick, rakutenClick, plainClick, mouse, menu, placedClick,
+  alertEvent, newsEvent, otherFired, payloads,
+  alertKind: api.signupFormKind(alertForm, "/fragrance/x/"),
+  newsKind: api.signupFormKind(newsForm, "/"),
+  pathKind: api.signupFormKind(makeForm({ action: "https://sibforms.com/serve/x" }), "/fragrance/foo/"),
+  homeKind: api.signupFormKind(makeForm({ action: "https://sibforms.com/serve/x" }), "/"),
+  isAlert: api.isSignupForm(alertForm),
+  isNews: api.isSignupForm(newsForm),
+  isOther: api.isSignupForm(otherForm),
+  cjNetwork: api.affiliateNetwork(CJ),
+  awinNetwork: api.affiliateNetwork(AWIN),
+  rakutenNetwork: api.affiliateNetwork(RAKUTEN),
+  stampedCj: cj.getAttribute("href"),
+}));
+"""
+
 
 def fail(msg):
     print(msg, file=sys.stderr)
@@ -261,6 +394,80 @@ def main():
     x_plan = open(os.path.join(ROOT, "docs", "x-posting-plan.md"), encoding="utf-8").read()
     if "utm_source=x&utm_medium=social" not in x_plan or "[link]" in x_plan:
         fail("x posting plan is missing utm links")
+    events = subprocess.run(
+        ["node", "-e", NODE_EVENTS, JS, CJ, AWIN, RAKUTEN],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if events.returncode != 0:
+        fail(events.stderr or events.stdout or "node events failed")
+    ev = json.loads(events.stdout)
+    def payload_of(click, network, merchant, placement):
+        if not click.get("fired") or not click.get("event"):
+            fail(f"{network} click did not fire: {click}")
+        name, kind, data = click["event"][0], click["event"][1], click["event"][2]
+        if name != "event" or kind != "affiliate_click":
+            fail(f"{network} event name: {click['event']}")
+        if data.get("network") != network:
+            fail(f"{network} network: {data}")
+        if data.get("merchant") != merchant:
+            fail(f"{network} merchant: {data}")
+        if data.get("placement") != placement:
+            fail(f"{network} placement: {data}")
+        if data.get("channel") != "pinterest":
+            fail(f"{network} channel: {data}")
+        if data.get("transport_type") != "beacon":
+            fail(f"{network} transport: {data}")
+        if data.get("page_path") != "/fragrance/carolina-herrera-good-girl-perfume/":
+            fail(f"{network} path: {data}")
+        if not data.get("link_text"):
+            fail(f"{network} missing link_text: {data}")
+    payload_of(ev["cjClick"], "cj", "FragranceShop", "grid")
+    payload_of(ev["awinClick"], "awin", "HottPerfume", "link")
+    payload_of(ev["rakutenClick"], "rakuten", "FragranceNet", "link")
+    if ev["plainClick"].get("fired"):
+        fail(f"plain retailer click fired: {ev['plainClick']}")
+    if ev["mouse"].get("fired"):
+        fail(f"mousedown fired affiliate_click: {ev['mouse']}")
+    if ev["menu"].get("fired"):
+        fail(f"contextmenu fired affiliate_click: {ev['menu']}")
+    if "sid=pinterest-" not in (ev["cjClick"].get("href") or ""):
+        fail(f"cj click href was not stamped: {ev['cjClick'].get('href')}")
+    if "clickref=pinterest" not in (ev["awinClick"].get("href") or ""):
+        fail(f"awin click href was not stamped: {ev['awinClick'].get('href')}")
+    if ev["rakutenClick"].get("href") != RAKUTEN:
+        fail("rakuten click href was rewritten")
+    placed = ev["placedClick"]["event"][2]
+    if placed.get("placement") != "cta" or placed.get("merchant") != "FragranceShop":
+        fail(f"data attributes ignored: {placed}")
+    if ev["payloads"]["plain"] is not None:
+        fail("non-affiliate payload was built")
+    if ev["payloads"]["unknown"]["merchant"] != "unknown" or ev["payloads"]["unknown"]["placement"] != "cta":
+        fail(f"unknown merchant payload: {ev['payloads']['unknown']}")
+    if ev["cjNetwork"] != "cj" or ev["awinNetwork"] != "awin" or ev["rakutenNetwork"] != "rakuten":
+        fail("network helpers missed a tracker")
+    if not ev["isAlert"] or not ev["isNews"] or ev["isOther"]:
+        fail(f"signup form detection: alert={ev['isAlert']} news={ev['isNews']} other={ev['isOther']}")
+    if ev["alertKind"] != "price_alert" or ev["newsKind"] != "newsletter":
+        fail(f"form kind: {ev['alertKind']} {ev['newsKind']}")
+    if ev["pathKind"] != "price_alert" or ev["homeKind"] != "newsletter":
+        fail(f"path form kind: {ev['pathKind']} {ev['homeKind']}")
+    alert = ev["alertEvent"]
+    if not alert or alert[1] != "price_alert_signup" or alert[2].get("form_kind") != "price_alert":
+        fail(f"price alert submit: {alert}")
+    if alert[2].get("channel") != "pinterest" or alert[2].get("transport_type") != "beacon":
+        fail(f"price alert payload: {alert}")
+    if alert[2].get("page_path") != "/fragrance/carolina-herrera-good-girl-perfume/":
+        fail(f"price alert path: {alert}")
+    news = ev["newsEvent"]
+    if not news or news[1] != "price_alert_signup" or news[2].get("form_kind") != "newsletter":
+        fail(f"newsletter submit: {news}")
+    if news[2].get("page_path") != "/":
+        fail(f"newsletter path: {news}")
+    if ev["otherFired"]:
+        fail("unrelated form submit fired price_alert_signup")
     print("channel tests ok")
     print(got["pin"])
     print(got["awin"])

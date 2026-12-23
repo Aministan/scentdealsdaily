@@ -1,10 +1,11 @@
 /* Stamp the visitor's channel onto CJ and Awin hrefs. String edits only.
    This file never requests a click URL. The build copies it to /channel.js. */
 (function (root, factory) {
-  var api = factory();
+  var api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   if (typeof document !== "undefined") api.install(document);
-})(typeof self !== "undefined" ? self : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : this), function (root) {
+  root = root || (typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : this));
   var SID_MAX = 64;
   var KEY = "sdd_channel";
   var PLACEMENTS = ["cta", "table", "grid", "also", "link", "src"];
@@ -41,6 +42,176 @@
 
   function isAwin(href) {
     return hostIs(hostOf(href), "awin1.com") && /\/cread\.php(?:\?|#|$)/.test(href || "");
+  }
+
+  function isRakuten(href) {
+    return hostIs(hostOf(href), "linksynergy.com");
+  }
+
+  function affiliateNetwork(href) {
+    if (isCj(href)) return "cj";
+    if (isAwin(href)) return "awin";
+    if (isRakuten(href)) return "rakuten";
+    return "";
+  }
+
+  var MERCHANTS = [
+    ["fragranceshop.com", "FragranceShop"],
+    ["hottperfume.com", "HottPerfume"],
+    ["perfumania.com", "Perfumania"],
+    ["fragrancenet.com", "FragranceNet"],
+    ["ecosmetics.com", "eCosmetics"]
+  ];
+
+  function merchantFromHost(href) {
+    var host = hostOf(href);
+    if (!host) return "";
+    for (var i = 0; i < MERCHANTS.length; i++) {
+      if (hostIs(host, MERCHANTS[i][0])) return MERCHANTS[i][1];
+    }
+    return "";
+  }
+
+  function merchantFromText(text) {
+    var low = String(text || "").toLowerCase();
+    if (!low) return "";
+    if (low.indexOf("hottperfume") >= 0 || low.indexOf("hott perfume") >= 0) return "HottPerfume";
+    if (low.indexOf("fragranceshop") >= 0 || low.indexOf("fragrance shop") >= 0) return "FragranceShop";
+    if (low.indexOf("perfumania") >= 0) return "Perfumania";
+    if (low.indexOf("fragrancenet") >= 0 || low.indexOf("fragrance net") >= 0) return "FragranceNet";
+    if (low.indexOf("ecosmetics") >= 0) return "eCosmetics";
+    return "";
+  }
+
+  function destFromAffiliate(href) {
+    return getParam(href, "url") || getParam(href, "ued") || getParam(href, "murl") || "";
+  }
+
+  function merchantOf(anchor, href) {
+    var data = "";
+    if (anchor && anchor.getAttribute) data = String(anchor.getAttribute("data-merchant") || "").trim();
+    if (data) return data;
+    var text = "";
+    if (anchor) text = String(anchor.textContent || anchor.innerText || "");
+    var fromText = merchantFromText(text);
+    if (fromText) return fromText;
+    var dest = destFromAffiliate(href);
+    return merchantFromHost(dest) || merchantFromHost(href) || merchantFromText(dest) || "unknown";
+  }
+
+  function placementFromToken(raw) {
+    var sid = String(raw || "");
+    if (!sid) return "";
+    if (sid.indexOf("nojs-") === 0) sid = sid.slice(5);
+    var placed = placementOf(sid);
+    if (placed) return placed;
+    var rest = stripChannel(sid);
+    return rest ? placementOf(rest) : "";
+  }
+
+  function placementOfAnchor(anchor, href) {
+    var data = "";
+    if (anchor && anchor.getAttribute) data = String(anchor.getAttribute("data-placement") || "").trim();
+    if (data) return data;
+    var token = getParam(href, "sid") || getParam(href, "clickref") || "";
+    return placementFromToken(token) || "link";
+  }
+
+  function pagePath() {
+    try {
+      return (root.location && root.location.pathname) || "";
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function affiliateClickPayload(anchor, channel) {
+    if (!anchor || !anchor.getAttribute) return null;
+    var href = anchor.getAttribute("href") || "";
+    var network = affiliateNetwork(href);
+    if (!network) return null;
+    channel = normalizeChannel(channel) || "direct";
+    return {
+      channel: channel,
+      network: network,
+      merchant: merchantOf(anchor, href),
+      placement: placementOfAnchor(anchor, href),
+      page_path: pagePath(),
+      link_text: String(anchor.textContent || "").trim().slice(0, 80),
+      transport_type: "beacon"
+    };
+  }
+
+  function formAction(form) {
+    if (!form) return "";
+    if (form.getAttribute) return String(form.getAttribute("action") || form.action || "");
+    return String(form.action || "");
+  }
+
+  function formToken(form) {
+    if (!form) return "";
+    var id = "";
+    var cls = "";
+    if (form.getAttribute) {
+      id = String(form.getAttribute("id") || form.id || "");
+      cls = String(form.getAttribute("class") || form.className || "");
+    } else {
+      id = String(form.id || "");
+      cls = String(form.className || "");
+    }
+    return (id + " " + cls).toLowerCase();
+  }
+
+  function closestFormHost(form, selector) {
+    if (!form || !form.closest) return null;
+    try { return form.closest(selector); }
+    catch (e) { return null; }
+  }
+
+  function isSignupForm(form) {
+    if (!form) return false;
+    var tag = String(form.tagName || form.nodeName || "").toLowerCase();
+    if (tag && tag !== "form") return false;
+    var action = formAction(form).toLowerCase();
+    if (action.indexOf("sibforms.com") >= 0 || action.indexOf("brevo") >= 0) return true;
+    var token = formToken(form);
+    if (/(^|[\s_-])(price-alert|newsletter|sib-form|price-drop)([\s_-]|$)/.test(token)) return true;
+    if (closestFormHost(form, ".price-alert, #price-alert, #newsletter, .nl, #sib-form")) return true;
+    return false;
+  }
+
+  function signupFormKind(form, path) {
+    var token = formToken(form);
+    if (token.indexOf("price-alert") >= 0 || token.indexOf("price-drop") >= 0) return "price_alert";
+    if (closestFormHost(form, ".price-alert, #price-alert")) return "price_alert";
+    if (form && form.querySelector) {
+      try {
+        if (form.querySelector("[name='ALERT_BOTTLE'], #price-alert-bottle, #price-alert-target")) return "price_alert";
+      } catch (e) {}
+    }
+    if (token.indexOf("sib-form") >= 0 || token.indexOf("newsletter") >= 0) return "newsletter";
+    if (closestFormHost(form, "#newsletter, .nl")) return "newsletter";
+    path = String(path || pagePath() || "");
+    if (path.indexOf("/fragrance/") === 0) return "price_alert";
+    return "newsletter";
+  }
+
+  function signupPayload(form, channel, path) {
+    channel = normalizeChannel(channel) || "direct";
+    path = path || pagePath();
+    return {
+      channel: channel,
+      form_kind: signupFormKind(form, path),
+      page_path: path || "",
+      transport_type: "beacon"
+    };
+  }
+
+  function fireGtag(name, payload) {
+    if (!payload) return false;
+    if (typeof root.gtag !== "function") return false;
+    root.gtag("event", name, payload);
+    return true;
   }
 
   function normalizeChannel(raw) {
@@ -230,7 +401,10 @@
   }
 
   function queryUtm() {
-    var query = (location.search || "").replace(/^\?/, "");
+    var search = "";
+    try { search = ((root.location || (typeof location !== "undefined" ? location : null) || {}).search) || ""; }
+    catch (e) { search = ""; }
+    var query = String(search).replace(/^\?/, "");
     if (!query) return "";
     var bits = query.split("&");
     for (var i = 0; i < bits.length; i++) {
@@ -262,7 +436,7 @@
     var resolved = resolveLandingChannel(
       queryUtm(),
       storageGet(),
-      (typeof document !== "undefined" && document.referrer) || ""
+      (typeof document !== "undefined" && document.referrer) || (root.document && root.document.referrer) || ""
     );
     if (resolved.store) storageSet(resolved.channel);
     return resolved.channel;
@@ -284,13 +458,22 @@
       var target = ev.target;
       var anchor = target && target.closest ? target.closest("a") : null;
       if (!anchor || !anchor.getAttribute) return;
-      stampAnchor(anchor, landingChannel());
+      var channel = landingChannel();
+      stampAnchor(anchor, channel);
+      if (ev.type !== "click" && ev.type !== "auxclick") return;
+      fireGtag("affiliate_click", affiliateClickPayload(anchor, channel));
+    }
+    function onSubmit(ev) {
+      var form = ev.target;
+      if (!isSignupForm(form)) return;
+      fireGtag("price_alert_signup", signupPayload(form, landingChannel(), pagePath()));
     }
     stampAll();
     doc.addEventListener("mousedown", onPointer, true);
     doc.addEventListener("click", onPointer, true);
     doc.addEventListener("auxclick", onPointer, true);
     doc.addEventListener("contextmenu", onPointer, true);
+    doc.addEventListener("submit", onSubmit, true);
   }
 
   return {
@@ -302,6 +485,16 @@
     fitClickref: fitClickref,
     resolveLandingChannel: resolveLandingChannel,
     rewriteHref: rewriteHref,
-    install: install
+    install: install,
+    isCj: isCj,
+    isAwin: isAwin,
+    isRakuten: isRakuten,
+    affiliateNetwork: affiliateNetwork,
+    merchantOf: merchantOf,
+    placementOfAnchor: placementOfAnchor,
+    affiliateClickPayload: affiliateClickPayload,
+    isSignupForm: isSignupForm,
+    signupFormKind: signupFormKind,
+    signupPayload: signupPayload
   };
 });
