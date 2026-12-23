@@ -1,5 +1,27 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-23 (Wed) optimizer — After-Christmas perfume + demand comparisons
+
+**Refresh status:** origin/main at the start of this pass was b8b22c39 "Show the HottPerfume SCENTDEALS callout on table hubs (#61)". data/deals.json is stamped 2026-12-22T17:58:00Z. No Dec 23 daily-refresh commit was on origin/main. This pass did not edit live deal prices. A local build can rewrite buy-button merchant order and write that file back. The rewrite was discarded, and data/deals.json was restored to the committed file.
+
+**Muse result:** No deal merge. The uploaded muse_deals.json is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same Oct 15 file already in the repo. Retailers are Ulta 32, eBay 13, Nordstrom Rack 9, Sephora 1, and Walmart 1. No row is an approved buy merchant, and no row is a verified 15% discount at FragranceShop, Perfumania, FragranceNet, HottPerfume, or eCosmetics. demand.json was checked 2026-12-23T08:38:15 ET and was not merged. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**Five new pages.** Each indexed page shows the checked price, $/oz and $/ml, a Buy button above the fold, Product/Offer and FAQPage JSON-LD, and no aggregateRating. A missing SKU is skipped. A comparison with one missing bottle stays up as noindex,follow and leaves the sitemap.
+- /best/after-christmas-perfume-deals/ lists the priced women's bottles: La Vie Est Belle 3.4 oz and 1.0 oz, Good Girl 2.7 oz and 5.1 oz, Good Girl Blush, Very Good Girl, Black Opium 1.6 oz and 3.0 oz, Libre 3.0 oz, Prada Paradoxe 3.0 oz, and Donna Born In Roma 1.7 oz. Title "Buy After-Christmas Perfume: From $61.95". Linked from /, /women/, /best-sellers/, and /best/after-christmas-cologne-deals/.
+- /vs/prada-paradoxe-vs-ysl-libre/ compares Prada Paradoxe 3.0 oz at $107.95 and YSL Libre 3.0 oz at $94.99. Notes cite Prada and YSL Beauty.
+- /vs/prada-paradoxe-vs-la-vie-est-belle/ compares Prada Paradoxe 3.0 oz at $107.95 and La Vie Est Belle 3.4 oz at $93.95. Notes cite Prada and Lancôme.
+- /vs/le-beau-vs-le-male-elixir/ compares Le Beau 4.2 oz at $75.95 and Le Male Elixir 4.2 oz at $100.95. Notes cite Jean Paul Gaultier.
+- /vs/le-beau-vs-le-male-le-parfum/ compares Le Beau 4.2 oz at $75.95 and Le Male Le Parfum 4.2 oz at $91.95. Notes cite Jean Paul Gaultier.
+The comparison pages link from both product pages, the matching deal hubs, and /vs/.
+
+**Conversion.** Prada Paradoxe is "Buy Prada Paradoxe Sale 3.0 oz: $107.95" and the meta names the 3.0 oz / 90ml sale. Le Beau is "Buy Jean Paul Gaultier Le Beau Sale: $75.95" and the meta names the 4.2 oz sale. Both product pages keep the checked price, $/oz, and Buy button above the fold. /best/after-christmas-cologne-deals/ now lists Le Beau with Le Male Elixir, Le Male Le Parfum, and The Most Wanted Parfum, and it links the perfume list. Gift titles for late December: perfume under $30 and under $40, stocking stuffers, and cologne gift sets. Those gift pages already had the lead price and Buy button above the fold. Under-$30 and under-$40 stay noindex,follow. Gucci, Versace Bright Crystal, and the Sauvage hub were not changed.
+
+**SKU-drop test:** A rebuild with fs-prada-paradoxe-edp-3 removed exited 0. The two Prada comparison URLs stayed up as noindex,follow and left the sitemap. A rebuild with le-beau-eau-de-toilette-spray-for-men-by-jean-paul-gaultier removed exited 0. The two Le Beau comparison URLs stayed up as noindex,follow and left the sitemap. The husband-under-$100 audit now ignores a twin that is already noindex,follow, which is what cologne-gifts-for-him-under-100 is. data/deals.json was restored unchanged after each test.
+
+**Checks:** SITE_URL=https://scentdealsdaily.com python3 scripts/build.py exited 0. scripts/validate_jsonld.py, scripts/check_links.py, scripts/test_channel.py, scripts/test_stock_state.py, scripts/price_history.py, scripts/hott_coupon.py, and scripts/test_hott_coupon_hubs.py exited 0. Sitemap and llms.txt include the five new URLs. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. Canonicals use https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**Deploy:** this push goes straight to main and triggers deploy.
+
 ## 2026-12-22 (Tue) optimizer — RM-19 Dupe Expansion + Holiday Conversion
 
 **Refresh status:** origin/main at the start of this pass was 121d18af "Add Stronger With You deals hub (from $75.95); hold Sauvage hub per Dec 21 Option B ruling". data/deals.json is stamped 2026-12-21T20:13:48Z. This pass did not edit live deal prices in that file. A local build rewrote 21 buy buttons when a second store was cheaper, then wrote that file back. That rewrite was discarded. The deploy build applies the same merchant order when it renders.

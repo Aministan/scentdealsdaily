@@ -4504,7 +4504,8 @@ _SEARCH_TITLE={
     "fs-lattafa-yara-edp-3-4": "Buy Lattafa Yara Sale: {P}",
     "versace-eros-cologne-eau-de-toilette-for-men": "Buy Versace Eros Sale: {P}",
     "fs-lancome-idole-edp-3-4": "Buy Lancome Idole 100ml Sale: {P}",
-    "fs-prada-paradoxe-edp-3": "Buy Prada Paradoxe 90ml Sale: {P}",
+    "fs-prada-paradoxe-edp-3": "Buy Prada Paradoxe Sale 3.0 oz: {P}",
+    "le-beau-eau-de-toilette-spray-for-men-by-jean-paul-gaultier": "Buy Jean Paul Gaultier Le Beau Sale: {P}",
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense Deals: {P}",
     "fs-ch-good-girl-blush-edp-2-7": "Buy Good Girl Blush Sale: {P}",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz Deals: {P}",
@@ -4529,6 +4530,8 @@ _SEARCH_H1={
     "fs-montblanc-legend-blue-edp-1": "Legend Blue Sale: {P}",
     "legend-spirit-eau-de-toilette-spray-for-men-by-montblanc": "Legend Spirit Sale: {P}",
     "fs-paco-invictus-edt-3-4": "Invictus Cologne Sale: {P}",
+    "fs-prada-paradoxe-edp-3": "Prada Paradoxe Sale 3.0 oz: {P}",
+    "le-beau-eau-de-toilette-spray-for-men-by-jean-paul-gaultier": "JPG Le Beau Sale 4.2 oz: {P}",
 }
 _SEARCH_META={
     "fs-azzaro-most-wanted-parfum-3-4": "Buy Most Wanted Parfum 100ml sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
@@ -4539,7 +4542,8 @@ _SEARCH_META={
     "fs-lattafa-yara-edp-3-4": "Buy the Lattafa Yara sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
     "versace-eros-cologne-eau-de-toilette-for-men": "Buy the Versace Eros sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
     "fs-lancome-idole-edp-3-4": "Buy Lancome Idole 100ml sale for {P} at {retailer}, {pct}% off. Prices checked {when}.",
-    "fs-prada-paradoxe-edp-3": "Buy Prada Paradoxe 90ml sale for {P} at {retailer}, {pct}% off. Late December 2026. Prices checked {when}.",
+    "fs-prada-paradoxe-edp-3": "Buy Prada Paradoxe sale, 3.0 oz / 90ml, for {P} at {retailer}, {pct}% off. Prices checked {when}.",
+    "le-beau-eau-de-toilette-spray-for-men-by-jean-paul-gaultier": "Buy Jean Paul Gaultier Le Beau sale, 4.2 oz, for {P} at {retailer}, {pct}% off. Prices checked {when}.",
     "fs-azzaro-most-wanted-intense-edp-3-4": "Buy Most Wanted Intense deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
     "fs-ch-good-girl-blush-edp-2-7": "Buy the Good Girl Blush sale for {P} at {retailer}. Good Girl deals, prices checked {when}.",
     "fs-ysl-black-opium-edp-3-0": "Buy Black Opium 3.0 oz deals for {P} at {retailer}, {pct}% off. Prices checked {when}.",
@@ -5673,8 +5677,8 @@ _VS_CONC=(
 )
 _NOTE_HOSTS=(
     "fragranceshop.com","perfumania.com","fragrancenet.com","ecosmetics.com","hottperfume.com",
-    "yslbeauty.com","ysl.com","dior.com","chanel.com","armanibeauty.com","giorgioarmani.com",
-    "jeanpaulgaultier.com","carolinaherrera.com","lancome.com","lancomeusa.com",
+    "yslbeauty.com","yslbeautyus.com","ysl.com","dior.com","chanel.com","armanibeauty.com","giorgioarmani.com",
+    "jeanpaulgaultier.com","carolinaherrera.com","lancome.com","lancomeusa.com","lancome-usa.com",
     "maisonmargiela.com","rabanne.com","pacorabanne.com","calvinklein.com",
     "versace.com","valentino.com","gucci.com","prada.com","montblanc.com",
     "hugoboss.com","clinique.com","elizabetharden.com","dolcegabbana.com",
@@ -5928,7 +5932,9 @@ def _vs_page(v):
     for bit in chips:
         if bit in seen: continue
         seen.add(bit); chip_html.append(bit)
-    body=(f"<h1>{e(query)}</h1><p class='sub'>{sub}</p>{offers}"
+    lead=str(v.get("lead") or "").strip()
+    lead_html=f"<p>{e(lead)}</p>" if lead else ""
+    body=(f"<h1>{e(query)}</h1><p class='sub'>{sub}</p>{lead_html}{offers}"
         f"<div class='box'><h2 style='margin-top:0'>Side by side</h2><table><thead><tr><th></th><th>{_vs_head(left, left_label)}</th><th>{_vs_head(right, right_label)}</th></tr></thead><tbody>{rows}</tbody></table>"
         "<p class='meta'>Prices are the ones in today's price check. Official notes appear only with a brand or retailer source. How a scent wears is not measured here.</p></div>"
         +BREVO_FORM+choose+faqhtml(qs)+card_html
@@ -9357,7 +9363,21 @@ def _after_christmas_match(d):
     if "most wanted" in blob and "parfum" in blob and "intense" not in blob: return "most-wanted-parfum"
     if ("lancome" in blob or "lancôme" in blob) and "vie est belle" in blob: return "la-vie-est-belle"
     if "good girl" in blob and "blush" not in blob and "very good" not in blob: return "good-girl"
+    if "le beau" in blob and "paradise" not in blob and "narcisse" not in blob: return "le-beau"
     return ""
+_AFTER_CHRISTMAS_PERFUME_IDS=(
+    "fs-lancome-la-vie-est-belle-edp-3-4",
+    "lancome-la-vie-est-belle-perfume-eau-de-parfum-for-women",
+    "fs-ch-good-girl-edp-2-7",
+    "fs-ch-good-girl-edp-5-1",
+    "fs-ch-good-girl-blush-edp-2-7",
+    "fs-ch-very-good-girl-edp-1-7",
+    "fs-ysl-black-opium-edp-1-6",
+    "fs-ysl-black-opium-edp-3-0",
+    "fs-ysl-libre-edp-3",
+    "fs-prada-paradoxe-edp-3",
+    "valentino-donna-born-in-roma-perfume-eau-de-parfum-for-women",
+)
 def write_after_christmas_page():
     """Late-December list of bottles that already sold. A missing SKU is skipped."""
     slug_s="after-christmas-cologne-deals"
@@ -9422,6 +9442,7 @@ def write_after_christmas_page():
             f"<td>{e(d.get('type') or '—')}</td>"
             f"<td>{e(sz(d.get('size') or ''))}</td>"
             f"<td><b class='price'>${d['price']:.2f}</b> <span class='meta'>at {e(d.get('retailer') or '')}</span></td>"
+            f"<td>{e(unit_pair(d) or '—')}</td>"
             f"<td>{ext_a(d['url'], 'Buy at '+e(d.get('retailer') or ''), placement='table', product=frag_slug(d))}</td>"
             "</tr>"
         )
@@ -9435,6 +9456,7 @@ def write_after_christmas_page():
     ]
     chips=[]
     for href, label in (
+        ("/best/after-christmas-perfume-deals/", "After-Christmas perfume deals"),
         ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
         ("/azzaro-the-most-wanted-deals/", "Most Wanted deals"),
         ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
@@ -9451,9 +9473,9 @@ def write_after_christmas_page():
         "<h1>After-Christmas cologne and perfume deals</h1>"
         f"<p class='sub'>Late December 2026. Only bottles in this price check. Prices checked {e(when)}.</p>"
         +lead_offer(rows, prefer=lead)
-        +"<p>These are the bottles shoppers have already bought here: Le Male Elixir, Ultra Male, Le Male Le Parfum, The Most Wanted Parfum, La Vie Est Belle, and Good Girl, when each one still has a checked price. A missing bottle is left off. This page does not add a scent note.</p>"
+        +"<p>These are the bottles shoppers have already bought here, plus Le Beau while it still has a checked price: Le Male Elixir, Ultra Male, Le Male Le Parfum, The Most Wanted Parfum, Le Beau, La Vie Est Belle, and Good Girl. A missing bottle is left off. This page does not add a scent note. Women's bottles for gift-card and clearance shopping are also on the after-Christmas perfume list.</p>"
         +"<h2>Checked prices</h2>"
-        +"<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Buy</th></tr></thead><tbody>"
+        +"<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Per ounce</th><th>Buy</th></tr></thead><tbody>"
         +"".join(table)+"</tbody></table>"
         +(f"<p class='chips'>{''.join(chips)}</p>" if chips else "")
         +faqhtml(faqs)
@@ -9467,6 +9489,112 @@ def write_after_christmas_page():
     page(rel, title, desc, body, blocks, feed=True,
          image=extra.get("image"), image_alt=extra.get("image_alt"), price=extra.get("price"))
     print(f"{slug_s}: {len(rows)} bottles, title {len(title)} chars, meta {len(desc)} chars")
+def write_after_christmas_perfume_page():
+    """Women's after-Christmas list. A missing SKU is skipped. Fewer than 2 bottles stays noindex."""
+    slug_s="after-christmas-perfume-deals"
+    rel=f"best/{slug_s}/index.html"
+    want=set(_AFTER_CHRISTMAS_PERFUME_IDS)
+    rows=[]
+    seen=set()
+    for d in deals:
+        if d.get("id") not in want:
+            continue
+        if not _after_christmas_ok(d):
+            continue
+        if d.get("id") in seen:
+            continue
+        seen.add(d.get("id"))
+        rows.append(d)
+    rows.sort(key=lambda d: (d["price"], d.get("id") or ""))
+    when=upd_h
+    use_sid("best", slug_s)
+    if len(rows)<2:
+        title=fit(["After-Christmas Perfume Deals", "After-Christmas Perfume"])
+        desc=_clip_after(
+            "After-Christmas perfume deals are not in today's price check, so this page does not list a price. The row comes back on the next refresh that prices a bottle.",
+            "After-Christmas perfume deals are not priced in today's check. This page does not keep an old price.",
+        )
+        body=(
+            "<h1>After-Christmas perfume deals</h1>"
+            f"<p class='sub'>Prices checked {e(when)}.</p>"
+            "<p>None of the women's bottles on this list has a checked price today. "
+            "This page does not keep an old price.</p>"
+            f"<p><a href='{PREFIX}/'>Today's deals</a> · <a href='{PREFIX}/women/'>Women's perfume deals</a> · "
+            f"<a href='{PREFIX}/best/after-christmas-cologne-deals/'>After-Christmas cologne deals</a></p>"
+        )
+        page(rel, title, desc, body, index=False, feed=False, image=DEFAULT_SHARE)
+        print(f"{slug_s}: fewer than 2 priced bottles, page is noindex")
+        return
+    lead=min([d for d in rows if row_is_fresh(d)] or rows, key=lambda d: (d["price"], d.get("id") or ""))
+    floor=f"${lead['price']:.2f}"
+    title=fit([
+        f"Buy After-Christmas Perfume: From {floor}",
+        f"Buy After-Christmas Perfume Deals: From {floor}",
+        f"After-Christmas Perfume Deals: From {floor}",
+    ])
+    desc=next((c for c in [
+        f"Buy after-Christmas perfume deals from {floor}. Women's bottles still in this price check. Checked {when}.",
+        f"Buy after-Christmas perfume from {floor}. {len(rows)} checked bottles. Price checked {when}.",
+        f"Buy late-December perfume deals from {floor}. Price checked {when}.",
+    ] if 70<=len(c)<=160), None)
+    if not desc:
+        raise SystemExit(f"{slug_s}: meta does not fit")
+    if len(title)>60:
+        raise SystemExit(f"{slug_s}: title is {len(title)} chars ({title})")
+    labels=[]
+    table=[]
+    for d in rows:
+        href=f"/fragrance/{frag_slug(d)}/"
+        labels.append(f"{fullname(d)} {sz(d.get('size') or '')} ${d['price']:.2f}".strip())
+        table.append(
+            "<tr>"
+            f"<td><a href='{PREFIX}{href}'>{e(fullname(d))}</a></td>"
+            f"<td>{e(d.get('type') or '—')}</td>"
+            f"<td>{e(sz(d.get('size') or ''))}</td>"
+            f"<td><b class='price'>${d['price']:.2f}</b> <span class='meta'>at {e(d.get('retailer') or '')}</span></td>"
+            f"<td>{e(unit_pair(d) or '—')}</td>"
+            f"<td>{ext_a(d['url'], 'Buy at '+e(d.get('retailer') or ''), placement='table', product=frag_slug(d))}</td>"
+            "</tr>"
+        )
+    faqs=[
+        ("Which bottles are on this after-Christmas perfume list?",
+         f"This check prices {', '.join(labels)}. A bottle that leaves the price check is dropped. This page does not keep that old price."),
+        ("What is the lowest price on this page?",
+         f"The lowest price in the table is {floor} for {fullname(lead)} ({sz(lead.get('size') or '')}) at {lead['retailer']}. Checked {checked_h(lead.get('checked'))}."),
+        ("How is this different from the after-Christmas cologne list?",
+         "The cologne list keeps the men's proven bottles and still includes a few women's sellers. This page is the women's list: La Vie Est Belle, Good Girl, Good Girl Blush, Very Good Girl, Black Opium, Libre, Prada Paradoxe, and Donna Born In Roma, when each one still has a checked price."),
+        ("Are these Christmas gift sets?",
+         "No. This page is sealed bottles. Boxed sets stay on the gift-set guides."),
+    ]
+    chips=[]
+    for href, label in (
+        ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
+        ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
+        ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
+        ("/yves-saint-laurent-black-opium-deals/", "Black Opium deals"),
+        ("/women/", "Women's perfume deals"),
+        ("/best-sellers/", "Best sellers"),
+        ("/gifts/christmas-perfume-gifts-for-her/", "Christmas perfume gifts for her"),
+    ):
+        if href.startswith("/gifts/") or os.path.isfile(f"{OUT}{href}index.html") or href in ("/women/", "/best-sellers/"):
+            chips.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
+    body=(
+        "<h1>After-Christmas perfume deals</h1>"
+        f"<p class='sub'>Late December 2026 gift-card and clearance shopping. Only bottles in this price check. Prices checked {e(when)}.</p>"
+        +lead_offer(rows, prefer=lead)
+        +"<p>This list is for after-Christmas perfume shopping: proven women's sellers and rising-demand bottles that still have a checked price. La Vie Est Belle, Good Girl, Good Girl Blush, Very Good Girl, Black Opium, Libre, Prada Paradoxe, and Donna Born In Roma stay on the table only while that size is priced. A missing bottle is left off. This page does not add a scent note.</p>"
+        +"<h2>Checked prices</h2>"
+        +"<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Per ounce</th><th>Buy</th></tr></thead><tbody>"
+        +"".join(table)+"</tbody></table>"
+        +(f"<p class='chips'>{''.join(chips)}</p>" if chips else "")
+        +faqhtml(faqs)
+    )
+    shown=[dict(d) for d in rows]
+    blocks=[itemlist(shown, "After-Christmas perfume deals"), faqld(faqs)]
+    extra=share_kwargs(lead)
+    page(rel, title, desc, body, blocks, feed=True,
+         image=extra.get("image"), image_alt=extra.get("image_alt"), price=extra.get("price"))
+    print(f"{slug_s}: {len(rows)} bottles, title {len(title)} chars, meta {len(desc)} chars")
 def _clip_after(*cands):
     for cand in cands:
         if cand and 70<=len(cand)<=160:
@@ -9475,10 +9603,28 @@ def _clip_after(*cands):
     if len(text)<70:
         text=(text+" Prices are the ones in this check.").strip()
     return text[:160]
+def _splice_after_link(rel, href, label):
+    path=f"{OUT}/{rel}"
+    if not os.path.isfile(path):
+        return
+    target=f"{OUT}/{href.strip('/')}/index.html"
+    if not os.path.isfile(target) and href not in ("/men/", "/women/", "/best-sellers/"):
+        if href.startswith("/best/") or href.startswith("/vs/"):
+            return
+    text=open(path, encoding="utf-8").read()
+    needle=f"href='{PREFIX}{href}'"
+    if needle in text or f'href="{PREFIX}{href}"' in text:
+        return
+    anchor=f"<a href='{PREFIX}{href}'>{e(label)}</a>"
+    h1=re.search(r"</h1>", text)
+    if not h1:
+        return
+    text=text[:h1.end()]+f"<p class='chips'>{anchor}</p>"+text[h1.end():]
+    open(path, "w", encoding="utf-8").write(text)
 def link_after_christmas():
     href="/best/after-christmas-cologne-deals/"
     label="After-Christmas cologne deals"
-    rels=["index.html","men/index.html","women/index.html",
+    rels=["index.html","men/index.html","women/index.html","best-sellers/index.html",
           "brands/jean-paul-gaultier/index.html","brands/azzaro/index.html",
           "brands/carolina-herrera/index.html","brands/lancome/index.html",
           "brands/montblanc/index.html","brands/paco-rabanne/index.html",
@@ -9487,7 +9633,8 @@ def link_after_christmas():
           "carolina-herrera-good-girl-deals/index.html",
           "lancome-la-vie-est-belle-deals/index.html",
           "montblanc-legend-deals/index.html",
-          "paco-rabanne-invictus-deals/index.html"]
+          "paco-rabanne-invictus-deals/index.html",
+          "best/after-christmas-perfume-deals/index.html"]
     for d in deals:
         if _after_christmas_ok(d) and _after_christmas_match(d):
             rels.append(f"fragrance/{frag_slug(d)}/index.html")
@@ -9495,24 +9642,47 @@ def link_after_christmas():
     for rel in rels:
         if rel in seen: continue
         seen.add(rel)
-        path=f"{OUT}/{rel}"
-        if not os.path.isfile(path):
-            continue
-        text=open(path, encoding="utf-8").read()
-        needle=f"href='{PREFIX}{href}'"
-        if needle in text or f'href="{PREFIX}{href}"' in text:
-            continue
-        anchor=f"<a href='{PREFIX}{href}'>{e(label)}</a>"
-        h1=re.search(r"</h1>", text)
-        if not h1:
-            continue
-        text=text[:h1.end()]+f"<p class='chips'>{anchor}</p>"+text[h1.end():]
-        open(path, "w", encoding="utf-8").write(text)
+        _splice_after_link(rel, href, label)
+    perfume_href="/best/after-christmas-perfume-deals/"
+    perfume_label="After-Christmas perfume deals"
+    perfume_rels=["index.html","women/index.html","best-sellers/index.html",
+                  "best/after-christmas-cologne-deals/index.html",
+                  "lancome-la-vie-est-belle-deals/index.html",
+                  "carolina-herrera-good-girl-deals/index.html"]
+    for deal_id in _AFTER_CHRISTMAS_PERFUME_IDS:
+        d=BYID.get(deal_id)
+        if d and _after_christmas_ok(d):
+            perfume_rels.append(f"fragrance/{frag_slug(d)}/index.html")
+    seen=set()
+    for rel in perfume_rels:
+        if rel in seen: continue
+        seen.add(rel)
+        _splice_after_link(rel, perfume_href, perfume_label)
+    vs_links=(
+        ("fragrance/prada-paradoxe-perfume/index.html", "/vs/prada-paradoxe-vs-ysl-libre/", "Prada Paradoxe vs YSL Libre"),
+        ("fragrance/prada-paradoxe-perfume/index.html", "/vs/prada-paradoxe-vs-la-vie-est-belle/", "Prada Paradoxe vs La Vie Est Belle"),
+        ("fragrance/yves-saint-laurent-libre-perfume/index.html", "/vs/prada-paradoxe-vs-ysl-libre/", "Prada Paradoxe vs YSL Libre"),
+        ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", "/vs/prada-paradoxe-vs-la-vie-est-belle/", "Prada Paradoxe vs La Vie Est Belle"),
+        ("lancome-la-vie-est-belle-deals/index.html", "/vs/prada-paradoxe-vs-la-vie-est-belle/", "Prada Paradoxe vs La Vie Est Belle"),
+        ("fragrance/jean-paul-gaultier-le-beau-cologne/index.html", "/vs/le-beau-vs-le-male-elixir/", "Le Beau vs Le Male Elixir"),
+        ("fragrance/jean-paul-gaultier-le-beau-cologne/index.html", "/vs/le-beau-vs-le-male-le-parfum/", "Le Beau vs Le Male Le Parfum"),
+        ("fragrance/jean-paul-gaultier-le-male-elixir-cologne/index.html", "/vs/le-beau-vs-le-male-elixir/", "Le Beau vs Le Male Elixir"),
+        ("fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/index.html", "/vs/le-beau-vs-le-male-le-parfum/", "Le Beau vs Le Male Le Parfum"),
+        ("jean-paul-gaultier-le-male-deals/index.html", "/vs/le-beau-vs-le-male-elixir/", "Le Beau vs Le Male Elixir"),
+        ("jean-paul-gaultier-le-male-deals/index.html", "/vs/le-beau-vs-le-male-le-parfum/", "Le Beau vs Le Male Le Parfum"),
+        ("vs/index.html", "/vs/prada-paradoxe-vs-ysl-libre/", "Prada Paradoxe vs YSL Libre"),
+        ("vs/index.html", "/vs/prada-paradoxe-vs-la-vie-est-belle/", "Prada Paradoxe vs La Vie Est Belle"),
+        ("vs/index.html", "/vs/le-beau-vs-le-male-elixir/", "Le Beau vs Le Male Elixir"),
+        ("vs/index.html", "/vs/le-beau-vs-le-male-le-parfum/", "Le Beau vs Le Male Le Parfum"),
+    )
+    for rel, href, label in vs_links:
+        _splice_after_link(rel, href, label)
     page_path=f"{OUT}/best/after-christmas-cologne-deals/index.html"
     if os.path.isfile(page_path):
         text=open(page_path, encoding="utf-8").read()
         extra=[]
         for href, label in (
+            ("/best/after-christmas-perfume-deals/", "After-Christmas perfume deals"),
             ("/montblanc-legend-deals/", "Montblanc Legend deals"),
             ("/paco-rabanne-invictus-deals/", "Invictus deals"),
             ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
@@ -9528,6 +9698,7 @@ def link_after_christmas():
                     text=text[:h1.end()]+f"<p class='chips'>{''.join(extra)}</p>"+text[h1.end():]
             open(page_path, "w", encoding="utf-8").write(text)
 write_after_christmas_page()
+write_after_christmas_perfume_page()
 import sales_pages
 sales_pages.build_pages(globals())
 print(f"freshness guard: {len(FRESH_STATS['noted'])} rows flagged with a last-checked note, {len(FRESH_STATS['hidden'])} rows hidden after 72 hours")
@@ -9628,6 +9799,7 @@ def apply_money_chips():
     open(fp, "w", encoding="utf-8").write(home_text[:hero_m.start()]+hero+home_text[hero_m.end():])
     print("homepage hero: sale links include the checked from-price")
 apply_money_chips()
+link_after_christmas()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def _merchant_offers(d):
     """Approved prices for one bottle. A missing or stale price is skipped."""
@@ -11516,7 +11688,7 @@ def audit_nov9_buys():
         if not key:
             print(f"gifts/{slug}/index.html: not built today, skip the page audit")
             continue
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         same=[other for other in twins if _filter_key(other)==_filter_key(slug)]
         if same:
             raise SystemExit(f"{slug}: same bottles as {', '.join(same)}")
@@ -11674,7 +11846,7 @@ def audit_nov10_pages():
         key=by_picks.get(slug)
         if not key or len(key)<4:
             raise SystemExit(f"{slug}: expected at least 4 priced bottles, got {0 if not key else len(key)}")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same bottles as {', '.join(twins)}")
         loc=f"{BASE}{PREFIX}/gifts/{slug}/"
@@ -11765,7 +11937,7 @@ def audit_nov11_pages():
         key=by_picks.get(slug)
         if not key or len(key)<4:
             raise SystemExit(f"{slug}: expected at least 4 priced products, got {0 if not key else len(key)}")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same products as {', '.join(twins)}")
         loc=f"{BASE}{PREFIX}/gifts/{slug}/"
@@ -12071,7 +12243,7 @@ def audit_nov12_pages():
         key=by_picks.get(slug)
         if not key or len(key)<3:
             raise SystemExit(f"{slug}: expected at least 3 priced bottles, got {0 if not key else len(key)}")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same products as {', '.join(twins)}")
         loc=f"{BASE}{PREFIX}/gifts/{slug}/"
@@ -12223,7 +12395,7 @@ def audit_nov13_pages():
         need=4 if slug in ("best-selling-womens-perfume-gifts-under-100","famous-fragrance-gifts-under-100") else 3
         if not key or len(key)<need:
             raise SystemExit(f"{slug}: expected at least {need} priced bottles, got {0 if not key else len(key)}")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same products as {', '.join(twins)}")
         loc=f"{BASE}{PREFIX}/gifts/{slug}/"
@@ -12743,7 +12915,7 @@ def audit_nov20_pages():
         key=by_picks.get(slug)
         if not key or len(key)<4:
             raise SystemExit(f"{slug}: expected at least 4 priced bottles")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same products as {', '.join(twins)}")
         loc=f"{BASE}{PREFIX}/gifts/{slug}/"
@@ -13088,7 +13260,7 @@ def audit_nov23_pages():
         key=by_picks.get(slug)
         if not key or len(key)<2:
             raise SystemExit(f"{slug}: expected at least 2 priced bottles")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same bottles as {', '.join(twins)}")
         for bit in key:
@@ -13182,7 +13354,7 @@ def audit_nov26_pages():
         key=by_picks.get(slug)
         if not key or len(key)<4:
             raise SystemExit(f"{slug}: expected the curated bottles, got {0 if not key else len(key)}")
-        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key]
+        twins=[other for other, rows in by_picks.items() if other!=slug and rows==key and other not in _THIN_GIFT_NOINDEX and not gift_noindex(other)]
         if twins:
             raise SystemExit(f"{slug}: same products as {', '.join(twins)}")
         pages.append((rel, href, None, ids, False))
