@@ -1239,6 +1239,7 @@ _COMPARE_HUBS=(
     "versace-eros-deals",
     "hugo-boss-bottled-deals",
     "giorgio-armani-stronger-with-you-deals",
+    "after-christmas-fragrance-deals",
     "guides/fragranceshop-vs-fragrancenet-vs-perfumania",
 )
 def feed_kind(path):
@@ -2164,6 +2165,7 @@ def post_cutoff_note_html():
     return ("<div class='box' id='post-cutoff-note'><p style='margin:0'><b>Past the Christmas shipping cutoff for standard shipping.</b> "
             "Most stores here ship in 5 to 10 business days, so a bottle ordered now is not expected by December 25. "
             "These prices are live for buying for yourself, for gift-card shoppers, and for after-Christmas deals. "
+            f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a> lists Boxing Day cologne and perfume prices and gift-card budget picks. "
             f"Each store's own order-by dates are on the <a href='{PREFIX}/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a> page.</p></div>")
 def commission_fold_html(rows, skip_ids=()):
     """Compact row for bottles HottPerfume or eCosmetics already prices lowest.
@@ -3106,6 +3108,7 @@ if holiday_gift_on():
         f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>",
         f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>",
         f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>",
+        f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>",
         f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
     ) if b]
     _home_sale=" · ".join(_home_bits)
@@ -9346,6 +9349,190 @@ def render_black_friday_hub():
         if f"<a href='{PREFIX}{href}'>{e(label)}</a>" not in text:
             raise SystemExit(f"{BF_HUB_PATH}: missing link {label} {href}")
     print(f"black friday hub {BF_HUB_PATH}: {len(shown)} bottles, from {price}, {len(related)} seasonal links")
+_AFTER_CHRISTMAS_HUB="/after-christmas-fragrance-deals/"
+_GIFT_CARD_VS=(
+    ("/vs/prada-paradoxe-vs-good-girl/", "Prada Paradoxe vs Good Girl"),
+    ("/vs/jadore-vs-ysl-libre/", "Dior J'adore vs YSL Libre"),
+    ("/vs/ysl-y-intense-vs-sauvage-elixir/", "YSL Y Intense vs Dior Sauvage Elixir"),
+    ("/vs/prada-paradoxe-vs-black-opium/", "Prada Paradoxe vs YSL Black Opium"),
+    ("/vs/prada-paradoxe-vs-donna-born-in-roma/", "Prada Paradoxe vs Donna Born In Roma"),
+    ("/vs/ysl-y-intense-vs-acqua-di-gio-profondo/", "YSL Y Intense vs Acqua di Gio Profondo"),
+)
+_SHARP_STORES=("FragranceShop","HottPerfume","Perfumania","eCosmetics")
+def _hub_live_deal(d):
+    """A checked sealed bottle we can list. Testers, excluded merchants, and Bright Crystal stay out."""
+    if not isinstance(d, dict) or not early_gift_ok(d):
+        return False
+    if _excluded_bottle(d):
+        return False
+    blob=_deal_blob(d)
+    if any(x in blob for x in ("gift set", "mini set", "coffret")):
+        return False
+    if d.get("retailer") not in merchants.AFFILIATE_COMMISSION:
+        return False
+    return True
+def _hub_savings(d):
+    was=d.get("was")
+    price=d.get("price")
+    if isinstance(was, bool) or isinstance(price, bool):
+        return 0.0
+    if not isinstance(was, (int, float)) or not isinstance(price, (int, float)):
+        return 0.0
+    return max(0.0, float(was)-float(price))
+def _scentdeals_offer_on():
+    """HottPerfume reader code, only while config/hott_coupon say it is active and through Dec 24, 2026."""
+    coupon=_hott_coupon()
+    if not coupon:
+        return None
+    try:
+        today=_promo_now().date()
+    except Exception:
+        return coupon
+    if today>datetime.date(2026, 12, 24):
+        return None
+    return coupon
+def write_after_christmas_fragrance_hub():
+    """After-Christmas, Boxing Day, and gift-card hub. Prices come from the live deal check."""
+    rel="after-christmas-fragrance-deals/index.html"
+    live=[d for d in deals if _hub_live_deal(d)]
+    live.sort(key=lambda d: (-(d.get("pct_off") or 0), -_hub_savings(d), d["price"], d.get("id") or ""))
+    when=upd_h
+    use_sid("afterxmas", "hub")
+    if len(live)<2:
+        title=fit(["After-Christmas Fragrance Deals 2026", "After-Christmas Fragrance Deals"])
+        desc=_clip_after(
+            "After-Christmas fragrance deals are not in today's price check, so this page does not list a price. The row comes back on the next refresh that prices a bottle.",
+            "After-Christmas fragrance deals are not priced in today's check. This page does not keep an old price.",
+        )
+        body=(
+            "<h1>After-Christmas Fragrance Deals 2026</h1>"
+            f"<p class='sub'>Prices checked {e(when)}.</p>"
+            "<p>None of the bottles in this check has a current price today. This page does not keep an old price.</p>"
+            f"<p><a href='{PREFIX}/'>Today's deals</a> · <a href='{PREFIX}/men/'>Men's cologne deals</a> · "
+            f"<a href='{PREFIX}/women/'>Women's perfume deals</a></p>"
+        )
+        page(rel, title, desc, body, index=False, feed=False, image=DEFAULT_SHARE)
+        print("after-christmas-fragrance-deals: fewer than 2 priced bottles, page is noindex")
+        return
+    lead=min([d for d in live if row_is_fresh(d)] or live, key=lambda d: (d["price"], d.get("id") or ""))
+    floor=f"${lead['price']:.2f}"
+    title=fit([
+        f"After-Christmas Fragrance Deals 2026: From {floor}",
+        "After-Christmas Fragrance Deals 2026",
+        f"After-Christmas Fragrance Deals: From {floor}",
+    ])
+    desc=next((c for c in [
+        f"Buy After-Christmas Fragrance Deals 2026 from {floor}. Boxing Day cologne and perfume sales, plus gift-card bottles.",
+        f"Buy After-Christmas Fragrance Deals 2026 from {floor}. Spend a Christmas gift card on authentic bottles.",
+        f"Buy Boxing Day cologne and perfume from {floor}. After-Christmas Fragrance Deals 2026 gift-card picks.",
+    ] if 70<=len(c)<=160), None)
+    if not desc:
+        raise SystemExit(f"{rel}: meta does not fit")
+    if len(title)>60:
+        raise SystemExit(f"{rel}: title is {len(title)} chars ({title})")
+    coupon=_scentdeals_offer_on()
+    hott=[d for d in live if d.get("retailer")=="HottPerfume"][:8]
+    sharp=[d for d in live if d.get("retailer") in _SHARP_STORES][:8]
+    under=[d for d in live if d["price"]<50][:6]
+    mid=[d for d in live if 50<=d["price"]<=100][:6]
+    high=[d for d in live if d["price"]>100][:6]
+    shown=[]
+    seen=set()
+    for group in (hott, sharp, under, mid, high, [lead]):
+        for d in group:
+            key=d.get("id") or frag_slug(d)
+            if key in seen:
+                continue
+            seen.add(key)
+            shown.append(d)
+    hott_html=""
+    if hott:
+        if coupon:
+            hott_note=(
+                f"Best HottPerfume deals in this check. Extra 10% off $50+ with code {e(coupon['code'])} "
+                "only while that reader offer is active. The listed price is before the code. "
+                "The code is left off after December 24, 2026."
+            )
+        else:
+            hott_note="Best HottPerfume deals in this check. This page does not add a coupon code. The listed price is the checked selling price."
+        hott_html=f"<section class='box' id='hottperfume-deals'><h2 style='margin-top:0'>Best HottPerfume Deals</h2><p>{hott_note}</p>{gift_table(hott)}</section>"
+    sharp_html=""
+    if sharp:
+        sharp_html=(
+            "<section class='box' id='sharpest-drops'><h2 style='margin-top:0'>Sharpest Discounter Price Drops Right Now</h2>"
+            "<p>Live FragranceShop, HottPerfume, Perfumania, and eCosmetics bottles, largest stored discount first. "
+            "A missing store is left off. This page does not invent a price.</p>"
+            f"{gift_table(sharp)}</section>"
+        )
+    budget_bits=[]
+    if under:
+        budget_bits.append("<h3>Under $50</h3><p>Spend a $50 gift card on a sealed bottle still in this check.</p>"+gift_table(under))
+    if mid:
+        budget_bits.append("<h3>$50–$100</h3><p>The usual $75–$100 gift-card range, using the checked price only.</p>"+gift_table(mid))
+    if high:
+        budget_bits.append("<h3>$100+ Splurge / Niche picks</h3><p>Higher checked prices for a larger gift card or leftover holiday cash.</p>"+gift_table(high))
+    budget_html=""
+    if budget_bits:
+        budget_html="<section class='box' id='gift-card-picks'><h2 style='margin-top:0'>Gift-Card Budget Picks</h2>"+"".join(budget_bits)+"</section>"
+    vs_bits=[]
+    for href, label in _GIFT_CARD_VS:
+        if os.path.isfile(f"{OUT}{href}index.html"):
+            vs_bits.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
+    hub_bits=[]
+    for href, label in (
+        ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
+        ("/best/after-christmas-perfume-deals/", "After-Christmas perfume deals"),
+        ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
+        ("/carolina-herrera-good-girl-deals/", "Good Girl deals"),
+        ("/lancome-la-vie-est-belle-deals/", "La Vie Est Belle deals"),
+        ("/men/", "Men's cologne deals"),
+        ("/women/", "Women's perfume deals"),
+        ("/best-sellers/", "Best sellers"),
+    ):
+        if href in ("/men/", "/women/", "/best-sellers/") or os.path.isfile(f"{OUT}{href}index.html"):
+            hub_bits.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
+    showdown=""
+    if vs_bits or hub_bits:
+        showdown=(
+            "<section class='box' id='gift-card-showdowns'><h2 style='margin-top:0'>Popular Gift-Card Bottle Showdowns</h2>"
+            "<p>Compare two bottles before you spend a Christmas gift card or holiday cash. Brand and deal hubs sit under the matchups.</p>"
+            +(f"<p class='chips'>{''.join(vs_bits)}</p>" if vs_bits else "")
+            +(f"<p class='chips'>{''.join(hub_bits)}</p>" if hub_bits else "")
+            +"</section>"
+        )
+    faqs=[
+        ("What are After-Christmas Fragrance Deals 2026?",
+         f"This page lists sealed bottles still in the price check after Christmas, including Boxing Day cologne and perfume shopping. The lowest checked price here is {floor} for {fullname(lead)} ({sz(lead.get('size') or '')}) at {lead['retailer']}. Checked {checked_h(lead.get('checked'))}."),
+        ("Can I spend a Christmas gift card on these bottles?",
+         "Yes. The gift-card bands use the checked selling price: under $50, $50 to $100, and $100 and up. A bottle that leaves the check is dropped. This page does not keep that old price."),
+        ("Is the HottPerfume reader code applied to these prices?",
+         ("No. Extra 10% off $50+ with code SCENTDEALS is HottPerfume's reader offer while it is active, through December 24, 2026. The prices on this page are before that code."
+          if coupon else
+          "This page does not add a coupon code. Each price is the checked selling price.")),
+        ("Are these Boxing Day cologne and perfume sales a separate price?",
+         "No. Each price is one we already checked at FragranceShop, HottPerfume, Perfumania, eCosmetics, or FragranceNet. This page does not invent a Boxing Day markdown."),
+    ]
+    intro=(
+        "After-Christmas Fragrance Deals 2026 for Boxing Day cologne and perfume shopping, and for spending a Christmas gift card or holiday cash on authentic discounter bottles. "
+        f"The lowest checked price on this page is {floor}. Prices are the ones in this check. We do not invent a rating, a review, or an expired code."
+    )
+    body=(
+        "<h1>After-Christmas Fragrance Deals 2026</h1>"
+        f"<p class='sub'>Boxing Day cologne and perfume sales, plus gift-card bottles. Prices checked {e(when)}.</p>"
+        +lead_offer(live, prefer=lead)
+        +f"<p>{intro}</p>"
+        +hott_html+sharp_html+budget_html+showdown
+        +faqhtml(faqs)
+        +GIFT_DISC
+        +"<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>"
+    )
+    extra=share_kwargs(lead)
+    page(rel, title, desc, body, [itemlist(shown, "After-Christmas Fragrance Deals 2026"), faqld(faqs)], feed=True,
+         image="/media/pins/holiday-fragrance-gifts.png",
+         image_alt="After-Christmas Fragrance Deals 2026", price=extra.get("price"))
+    KW.append("after-christmas fragrance deals 2026")
+    KW.append("boxing day cologne perfume sales")
+    print(f"after-christmas-fragrance-deals: {len(shown)} bottles, title {len(title)} chars, meta {len(desc)} chars")
 def _after_christmas_ok(d):
     if d.get("in_stock") is False or not d.get("url"):
         return False
@@ -9646,6 +9833,12 @@ def link_after_christmas():
         if rel in seen: continue
         seen.add(rel)
         _splice_after_link(rel, href, label)
+    hub_href="/after-christmas-fragrance-deals/"
+    hub_label="After-Christmas fragrance deals"
+    for rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html",
+                "best/after-christmas-cologne-deals/index.html",
+                "best/after-christmas-perfume-deals/index.html"):
+        _splice_after_link(rel, hub_href, hub_label)
     perfume_href="/best/after-christmas-perfume-deals/"
     perfume_label="After-Christmas perfume deals"
     perfume_rels=["index.html","women/index.html","best-sellers/index.html",
@@ -9702,6 +9895,7 @@ def link_after_christmas():
             open(page_path, "w", encoding="utf-8").write(text)
 write_after_christmas_page()
 write_after_christmas_perfume_page()
+write_after_christmas_fragrance_hub()
 import sales_pages
 sales_pages.build_pages(globals())
 print(f"freshness guard: {len(FRESH_STATS['noted'])} rows flagged with a last-checked note, {len(FRESH_STATS['hidden'])} rows hidden after 72 hours")
@@ -11039,7 +11233,7 @@ def audit_gift_pins():
             if rel.startswith("gifts/"): continue
             og=og_of(rel)
             if not og: continue
-            if rel.startswith(("black-friday-","black-friday/","cyber-monday-")) and rel.endswith("/index.html"):
+            if (rel.startswith(("black-friday-","black-friday/","cyber-monday-")) or rel=="after-christmas-fragrance-deals/index.html") and rel.endswith("/index.html"):
                 if not og.endswith("/media/pins/holiday-fragrance-gifts.png"):
                     bad.append(f"{rel}: image changed ({og})")
             elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html","giorgio-armani-stronger-with-you-deals/index.html","notes/vanilla/index.html","notes/lavender/index.html","notes/cardamom/index.html","notes/mint/index.html"):
