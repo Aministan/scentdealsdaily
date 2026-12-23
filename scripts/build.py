@@ -1850,7 +1850,11 @@ for _raw in CFG.get("vs", []) or []:
         continue
     VS_ALL.append(dict(_raw, A=_vs_live(BYID.get(_raw.get("a"))), B=_vs_live(BYID.get(_raw.get("b")))))
 VS=[v for v in VS_ALL if v.get("A") and v.get("B")]
-def vs_of(d): return [v for v in VS if d is v["A"] or d is v["B"]]
+def vs_of(d):
+    did=(d or {}).get("id")
+    if did:
+        return [v for v in VS if (isinstance(v.get("A"), dict) and v["A"].get("id")==did) or (isinstance(v.get("B"), dict) and v["B"].get("id")==did)]
+    return [v for v in VS if d is v["A"] or d is v["B"]]
 def bestchips(): return ("<section class='box'><h2 style='margin-top:0'>Shop by budget, scent &amp; dupe guides</h2><div class='chips'>"
     +"".join(f"<a href='{PREFIX}/best/{r['slug']}/'>{e(r['title'])}</a>" for r in ROUNDUPS)
     +"".join(f"<a href='{PREFIX}/dupes/{h['slug']}/'>{e(h['title'])}</a>" for h in HUBS)
@@ -5914,9 +5918,6 @@ def _vs_page(v):
         for x in ROUNDUPS:
             if d in (x.get("items") or []):
                 chips.append(f"<a href='{PREFIX}/best/{x['slug']}/'>{e(x['title'])}</a>")
-    for x in VS:
-        if x is not v:
-            chips.append(f"<a href='{PREFIX}/vs/{x['slug']}/'>{e(x['title'])}</a>")
     who=next((d for d in priced if d.get("gender")), None)
     if who:
         chips.append(f"<a href='{PREFIX}/{who['gender']}/'>All {who['gender']}'s deals</a>")
@@ -11001,6 +11002,8 @@ def audit_brand_pages():
     print(f"brand pages: {len(counts)} guides, hub {hub_words} visible words")
     for b,n in counts:
         print(f"  {b}: {n} visible words")
+import hub_spoke
+hub_spoke.apply(globals())
 apply_breadcrumbs()
 audit_breadcrumbs()
 audit_affiliate_output()
