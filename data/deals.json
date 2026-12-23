@@ -29,13 +29,6 @@
      "url": "https://www.perfumania.com/products/eternity-air-by-calvin-klein-for-men-eau-de-toilette-edt-s?variant=31839510855813",
      "checked": "2026-12-22T17:58:00Z",
      "size": "3.4 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 72.0,
-     "url": "https://www.ecosmetics.com/product/eternity-air-for-men-eau-de-parfum-2/?attribute_pa_calvin-klein_size=calvin-klein_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -165,13 +158,6 @@
      "size": "3.3 oz"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 38.66,
-     "url": "https://www.ecosmetics.com/product/beauty-eau-de-parfum-for-women-4/?attribute_pa_calvin-klein_size=calvin-klein_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 57.99,
      "url": "https://hottperfume.com/calvin-klein-beauty-perfume-by-for-women-3-4-oz-edp-spray/",
@@ -220,13 +206,6 @@
      "price": 20.95,
      "url": "https://www.fragranceshop.com/product/montblanc-legend-blue-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-1-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 80.0,
-     "url": "https://www.ecosmetics.com/product/legend-blue-eau-de-parfum-4/?attribute_pa_mont-blanc_size=mont-blanc_1oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.0 oz."
     }
    ],
    "fs": {
@@ -399,13 +378,6 @@
      "size": "3.4 oz."
     },
     {
-     "retailer": "eCosmetics",
-     "price": 115.6,
-     "url": "https://www.ecosmetics.com/product/the-most-wanted-eau-de-parfum-3/?attribute_pa_azzaro_size=azzaro_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 99.99,
      "url": "https://hottperfume.com/azzaro-the-most-wanted-parfum",
@@ -450,13 +422,6 @@
      "price": 23.95,
      "url": "https://www.fragranceshop.com/product/chrome-legend-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 44.1,
-     "url": "https://www.ecosmetics.com/product/chrome-legend-eau-de-toilette-3/?attribute_pa_azzaro_size=azzaro_42oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "4.2 oz."
     },
     {
      "retailer": "HottPerfume",
@@ -566,13 +531,6 @@
      "size": "3.3 oz"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 123.0,
-     "url": "https://www.ecosmetics.com/product/eternity-eau-de-parfum-3-2/?attribute_pa_calvin-klein_size=calvin-klein_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 65.99,
      "url": "https://hottperfume.com/eternity-for-women",
@@ -624,13 +582,6 @@
      "size": "1.7 oz."
     },
     {
-     "retailer": "eCosmetics",
-     "price": 64.0,
-     "url": "https://www.ecosmetics.com/product/ck-one-ck-one-eau-de-toilette-2/?attribute_pa_calvin-klein_size=calvin-klein_17oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.7 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 39.99,
      "url": "https://hottperfume.com/ck-one",
@@ -649,10 +600,10 @@
    "price": 39.99,
    "was": 103.0,
    "pct_off": 61,
-   "retailer": "FragranceNet",
-   "url": "https://www.fragrancenet.com/cologne/davidoff/cool-water/edt",
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/cool-water-cologne",
    "image": "https://cdn.fragrancenet.com/images/photos/250x250/115948.png",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "fn": {
     "price": 39.99,
@@ -675,7 +626,12 @@
      "checked": "2026-12-22T18:15:04Z",
      "size": "4.2 oz"
     }
-   ]
+   ],
+   "also": {
+    "retailer": "FragranceNet",
+    "price": 39.99,
+    "url": "https://www.fragrancenet.com/cologne/davidoff/cool-water/edt"
+   }
   },
   {
    "id": "fs-clinique-my-happy-peony-picnic-edp-3-4",
@@ -767,13 +723,6 @@
      "price": 98.95,
      "url": "https://www.perfumania.com/products/mont-blanc-legend-mens-eau-de-toilette-spray?variant=31838854611077",
      "checked": "2026-12-22T17:58:00Z",
-     "size": "6.7 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 134.0,
-     "url": "https://www.ecosmetics.com/product/legend-eau-de-toilette-3/?attribute_pa_mont-blanc_size=mont-blanc_67oz",
-     "checked": "2026-12-10T14:32:00Z",
      "size": "6.7 oz."
     }
    ],
@@ -872,13 +821,6 @@
      "price": 22.95,
      "url": "https://www.fragranceshop.com/product/lattafa-yara-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 40.67,
-     "url": "https://www.ecosmetics.com/product/yara-eau-de-parfum-3/?attribute_pa_lattafa_size=lattafa_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -1078,13 +1020,6 @@
      "price": 78.95,
      "url": "https://www.fragranceshop.com/product/maison-margiela-replica-afternoon-delight-perfume-for-unisex/?attribute_pa_size=eau-de-toilette-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 124.67,
-     "url": "https://www.ecosmetics.com/product/replica-afternoon-delight-eau-de-toilette-3/?attribute_pa_maison-margiela_size=maison-margiela_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -1123,13 +1058,6 @@
      "price": 31.95,
      "url": "https://www.fragranceshop.com/product/boss-bottled-unlimited-for-men/?attribute_pa_size=eau-de-toilette-spray-3-3-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 115.0,
-     "url": "https://www.ecosmetics.com/product/bottled-unlimited-eau-de-toilette-for-men/",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.3 oz."
     }
    ],
    "also": {
@@ -1384,13 +1312,6 @@
      "price": 88.95,
      "url": "https://www.fragranceshop.com/product/maison-margiela-replica-jazz-club-perfume-for-unisex/?attribute_pa_size=eau-de-toilette-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 126.03,
-     "url": "https://www.ecosmetics.com/product/replica-jazz-club-eau-de-toilette-spray-3/?attribute_pa_maison-margiela_size=maison-margiela_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -1409,13 +1330,13 @@
    "size": "3.4 oz",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 57.99,
+   "price": 48.99,
    "was": 108.0,
-   "pct_off": 46,
-   "retailer": "FragranceNet",
-   "url": "https://www.fragrancenet.com/perfume/clinique/happy/eau-de-parfum",
+   "pct_off": 55,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/clinique-happy-perfume",
    "image": "https://cdn.fragrancenet.com/images/photos/250x250/120800.png",
-   "checked": "2026-12-21T20:13:48Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "fn": {
     "price": 57.99,
@@ -1439,7 +1360,12 @@
      "size": "3.4 oz"
     }
    ],
-   "url_size": true
+   "url_size": true,
+   "also": {
+    "retailer": "FragranceNet",
+    "price": 57.99,
+    "url": "https://www.fragrancenet.com/perfume/clinique/happy/eau-de-parfum"
+   }
   },
   {
    "id": "dylan-blue-eau-de-parfum-spray-for-women-by-versace",
@@ -1448,13 +1374,13 @@
    "size": "3.4 oz.",
    "type": "Eau De Parfum",
    "gender": "women",
-   "price": 65.95,
+   "price": 49.99,
    "was": 120.0,
-   "pct_off": 45,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/dylan-blue-versace-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+   "pct_off": 58,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/versace-dylan-blue-women",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Versace-Dylan-Blue-Women-Eau-de-Parfum-Spray-3.4-Best-Price-Fragrance-Parfume-FragranceOutlet.com-MAIN.jpg?v=1738954436",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -1476,13 +1402,6 @@
      "checked": "2026-10-15 14:48 ET (via Muse.ai)"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 91.53,
-     "url": "https://www.ecosmetics.com/product/dylan-blue-pour-femme-eau-de-parfum-3/?attribute_pa_versace_size=versace_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 49.99,
      "url": "https://hottperfume.com/versace-dylan-blue-women",
@@ -1491,9 +1410,9 @@
     }
    ],
    "also": {
-    "retailer": "Perfumania",
-    "price": 115.99,
-    "url": "https://www.perfumania.com/products/dylan-blue-eau-de-parfum-spray-for-women-by-versace?variant=31839414681733"
+    "retailer": "FragranceShop",
+    "price": 65.95,
+    "url": "https://www.fragranceshop.com/product/dylan-blue-versace-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz"
    },
    "fs": {
     "price": 65.95,
@@ -1511,13 +1430,13 @@
    "size": "2.7 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 100.95,
+   "price": 99.99,
    "was": 184.0,
-   "pct_off": 45,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/carolina-herrera-good-girl-blush-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-2-7-oz",
+   "pct_off": 46,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/carolina-herrera-good-girl-blush",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2026/04/fs1191386.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -1541,7 +1460,12 @@
     "name": "Carolina Herrera Good Girl Blush Perfume for Women",
     "variation": "size: Eau de Parfum Spray 2.7 oz"
    },
-   "sku": "FS1191386"
+   "sku": "FS1191386",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 100.95,
+    "url": "https://www.fragranceshop.com/product/carolina-herrera-good-girl-blush-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-2-7-oz"
+   }
   },
   {
    "id": "calvin-klein-ck-one-eau-de-toilette-6-7-oz",
@@ -1550,13 +1474,13 @@
    "size": "6.7 oz",
    "type": "Eau de Toilette",
    "gender": "unisex",
-   "price": 50.99,
+   "price": 49.99,
    "was": 89.0,
-   "pct_off": 43,
-   "retailer": "FragranceNet",
-   "url": "https://www.fragrancenet.com/fragrances/calvin-klein/ck-one/edt",
+   "pct_off": 44,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/ck-one",
    "image": "https://cdn.fragrancenet.com/images/photos/250x250/115760.png",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "fn": {
     "price": 50.99,
@@ -1573,13 +1497,6 @@
      "size": "6.7 oz"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 79.25,
-     "url": "https://www.ecosmetics.com/product/ck-one-ck-one-eau-de-toilette-2/?attribute_pa_calvin-klein_size=calvin-klein_67oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "6.7 oz"
-    },
-    {
      "retailer": "HottPerfume",
      "price": 49.99,
      "url": "https://hottperfume.com/ck-one",
@@ -1587,7 +1504,12 @@
      "size": "6.7 oz"
     }
    ],
-   "url_size": true
+   "url_size": true,
+   "also": {
+    "retailer": "FragranceNet",
+    "price": 50.99,
+    "url": "https://www.fragrancenet.com/fragrances/calvin-klein/ck-one/edt"
+   }
   },
   {
    "id": "fs-azzaro-most-wanted-intense-edp-3-4",
@@ -1661,13 +1583,6 @@
      "price": 138.0,
      "url": "https://www.ulta.com/p/le-beau-eau-de-toilette-pimprod2045710?sku=2628301",
      "checked": "2026-10-15 14:48 ET (via Muse.ai)"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 113.33,
-     "url": "https://www.ecosmetics.com/product/le-beau-eau-de-toilette-2-2/?attribute_pa_jean-paul-gaultier_size=jean-paul-gaultier_42oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "4.2 oz."
     }
    ],
    "also": {
@@ -1705,13 +1620,6 @@
      "price": 97.95,
      "url": "https://www.fragranceshop.com/product/lancome-idole-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 157.0,
-     "url": "https://www.ecosmetics.com/product/idole-eau-de-parfum-3-2/?attribute_pa_lancome_size=lancome_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -1743,13 +1651,6 @@
      "price": 57.95,
      "url": "https://www.fragranceshop.com/product/dolce-gabbana-the-one-for-women/?attribute_pa_size=eau-de-parfum-spray-2-5-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 165.0,
-     "url": "https://www.ecosmetics.com/product/the-one-eau-de-parfum-4/?attribute_pa_dolce-and-gabbana_size=dolce-and-gabbana_25oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "2.5 oz."
     },
     {
      "retailer": "HottPerfume",
@@ -1856,13 +1757,13 @@
    "size": "3.3 oz.",
    "type": "Eau de Toilette",
    "gender": "men",
-   "price": 89.95,
+   "price": 59.99,
    "was": 151.0,
-   "pct_off": 40,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/lhomme-ysl-for-men/?attribute_pa_size=eau-de-toilette-spray-3-3-oz",
+   "pct_off": 60,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/ysl-lhomme",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/FS9668.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -1886,7 +1787,12 @@
     "name": "L&#8217;Homme YSL Cologne for Men",
     "variation": "size: Eau de Toilette Spray 3.3 oz"
    },
-   "sku": "FS9668"
+   "sku": "FS9668",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 89.95,
+    "url": "https://www.fragranceshop.com/product/lhomme-ysl-for-men/?attribute_pa_size=eau-de-toilette-spray-3-3-oz"
+   }
   },
   {
    "id": "elizabeth-arden-green-tea-scent-women-eau-de-parfum-spray",
@@ -2029,13 +1935,13 @@
    "size": "3.3 oz",
    "type": "Eau de Toilette",
    "gender": "women",
-   "price": 91.99,
+   "price": 49.95,
    "was": 150.0,
-   "pct_off": 39,
-   "retailer": "FragranceNet",
-   "url": "https://www.fragrancenet.com/perfume/dolce-and-gabbana/d-and-g-light-blue/edt",
+   "pct_off": 67,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/dolce-gabbana-light-blue",
    "image": "https://cdn.fragrancenet.com/images/photos/250x250/120682.png",
-   "checked": "2026-12-21T20:13:48Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "fn": {
     "price": 91.99,
@@ -2052,20 +1958,18 @@
      "size": "3.3 oz"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 148.0,
-     "url": "https://www.ecosmetics.com/product/light-blue-eau-de-toilette-5/?attribute_pa_dolce-and-gabbana_size=dolce-amp-gabbana_33oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.3 oz"
-    },
-    {
      "retailer": "HottPerfume",
      "price": 49.95,
      "url": "https://hottperfume.com/dolce-gabbana-light-blue",
      "checked": "2026-12-22T18:15:04Z",
      "size": "3.3 oz"
     }
-   ]
+   ],
+   "also": {
+    "retailer": "FragranceNet",
+    "price": 91.99,
+    "url": "https://www.fragrancenet.com/perfume/dolce-and-gabbana/d-and-g-light-blue/edt"
+   }
   },
   {
    "id": "fs-jpg-ultra-male-edt-4-2",
@@ -2136,13 +2040,6 @@
      "checked": "2026-12-22T17:58:00Z"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 108.35,
-     "url": "https://www.ecosmetics.com/product/bloom-eau-de-parfum-4/?attribute_pa_gucci_size=gucci_33oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.3 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 79.99,
      "url": "https://hottperfume.com/gucci-bloom",
@@ -2166,13 +2063,13 @@
    "size": "3.3 oz",
    "type": "Eau de Toilette",
    "gender": "men",
-   "price": 64.99,
+   "price": 49.99,
    "was": 105.0,
-   "pct_off": 38,
-   "retailer": "FragranceNet",
-   "url": "https://www.fragrancenet.com/cologne/burberry/burberry-touch/edt",
+   "pct_off": 52,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/burberry-touch-for-men",
    "image": "https://cdn.fragrancenet.com/images/photos/250x250/340160.png",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "fn": {
     "price": 64.99,
@@ -2189,20 +2086,18 @@
      "size": "3.3 oz"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 112.0,
-     "url": "https://www.ecosmetics.com/product/touch-for-men-eau-de-toilette-3/?attribute_pa_burberry_size=burberry_33oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.3 oz"
-    },
-    {
      "retailer": "HottPerfume",
      "price": 49.99,
      "url": "https://hottperfume.com/burberry-touch-for-men",
      "checked": "2026-12-22T18:15:04Z",
      "size": "3.3 oz"
     }
-   ]
+   ],
+   "also": {
+    "retailer": "FragranceNet",
+    "price": 64.99,
+    "url": "https://www.fragrancenet.com/cologne/burberry/burberry-touch/edt"
+   }
   },
   {
    "id": "fs-jpg-le-male-elixir-parfum-4-2",
@@ -2333,13 +2228,6 @@
      "url": "https://www.fragrancenet.com/fragrances/calvin-klein/ck-everyone/edt",
      "checked": "2026-12-22T17:58:00Z",
      "size": "6.7 oz"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 98.0,
-     "url": "https://www.ecosmetics.com/product/ck-everyone-eau-de-toilette-2-2/?attribute_pa_calvin-klein_size=calvin-klein_67oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "6.7 oz"
     }
    ]
   },
@@ -2364,13 +2252,6 @@
      "price": 107.95,
      "url": "https://www.fragranceshop.com/product/prada-paradoxe-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 151.41,
-     "url": "https://www.ecosmetics.com/product/paradoxe-eau-de-parfum-3/?attribute_pa_prada_size=prada_3oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.0 oz."
     }
    ],
    "fs": {
@@ -2403,13 +2284,6 @@
      "price": 59.95,
      "url": "https://www.fragranceshop.com/product/armani-si-passione-for-women/?attribute_pa_size=eau-de-parfum-spray-1-0-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 87.72,
-     "url": "https://www.ecosmetics.com/product/si-passione-eau-de-parfum-2-2/?attribute_pa_giorgio-armani_size=giorgio-armani_10oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.0 oz."
     }
    ],
    "fs": {
@@ -2488,13 +2362,6 @@
      "url": "https://www.perfumania.com/products/very-good-girl-perfume-for-women?variant=40245283258501",
      "checked": "2026-12-22T17:58:00Z",
      "size": "1.7 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 153.0,
-     "url": "https://www.ecosmetics.com/product/very-good-girl-eau-de-parfum-4/?attribute_pa_carolina-herrera_size=carolina-herrera_17oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.7 oz."
     }
    ],
    "fs": {
@@ -2513,13 +2380,13 @@
    "size": "3.4 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 83.95,
+   "price": 69.99,
    "was": 126.0,
-   "pct_off": 33,
-   "retailer": "Perfumania",
-   "url": "https://www.perfumania.com/products/lancome-poeme-perfume-for-women-eau-de-parfum-spray?variant=31838974476421",
+   "pct_off": 44,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/lancome-poeme/",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/products/Lancome-Poeme-Womens-Eau-de-Parfume-Spray-3.4-Best-Price-Fragrance-Parfume-FragranceOutlet.com-Details.jpg?v=1626193664",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -2530,20 +2397,18 @@
      "size": "3.4 oz."
     },
     {
-     "retailer": "eCosmetics",
-     "price": 145.31,
-     "url": "https://www.ecosmetics.com/product/poeme-eau-de-parfum-2-2/?attribute_pa_lancome_size=lancome_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 69.99,
      "url": "https://hottperfume.com/lancome-poeme/",
      "checked": "2026-12-22T18:15:04Z",
      "size": "3.4 oz."
     }
-   ]
+   ],
+   "also": {
+    "retailer": "Perfumania",
+    "price": 83.95,
+    "url": "https://www.perfumania.com/products/lancome-poeme-perfume-for-women-eau-de-parfum-spray?variant=31838974476421"
+   }
   },
   {
    "id": "bottled-no-6-cologne-for-men",
@@ -2568,13 +2433,13 @@
    "size": "4.2 oz.",
    "type": "Eau de Toilette",
    "gender": "men",
-   "price": 70.95,
+   "price": 59.99,
    "was": 106.0,
-   "pct_off": 33,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/armani-code-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz",
+   "pct_off": 43,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/armani-code-cologne",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/FS16013.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -2605,7 +2470,12 @@
     "name": "Armani Code  for Men",
     "variation": "size: Eau de Toilette Spray 4.2 oz"
    },
-   "sku": "FS16013"
+   "sku": "FS16013",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 70.95,
+    "url": "https://www.fragranceshop.com/product/armani-code-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz"
+   }
   },
   {
    "id": "giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men",
@@ -2614,13 +2484,13 @@
    "size": "3.4 oz.",
    "type": "Eau de Toilette",
    "gender": "men",
-   "price": 66.95,
+   "price": 59.99,
    "was": 99.0,
-   "pct_off": 32,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/acqua-di-gio-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz",
+   "pct_off": 39,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/acqua-di-gio",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Armani_ADG_33_B.png?v=1781101615",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -2649,13 +2519,6 @@
      "size": "3.4 oz"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 96.11,
-     "url": "https://www.ecosmetics.com/product/acqua-di-gio-eau-de-toilette-4/?attribute_pa_giorgio-armani_size=giorgio-armani_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 59.99,
      "url": "https://hottperfume.com/acqua-di-gio",
@@ -2664,9 +2527,9 @@
     }
    ],
    "also": {
-    "retailer": "Perfumania",
-    "price": 108.95,
-    "url": "https://www.perfumania.com/products/giorgio-armani-acqua-di-gio-eau-de-toilette-cologne-for-men?variant=31838641258629"
+    "retailer": "FragranceShop",
+    "price": 66.95,
+    "url": "https://www.fragranceshop.com/product/acqua-di-gio-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz"
    },
    "fs": {
     "price": 66.95,
@@ -2705,14 +2568,6 @@
      "url": "https://www.perfumania.com/products/casamorati-mefisto-cologne?variant=41547243225221",
      "checked": "2026-12-22T17:58:00Z",
      "size": "3.4 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 206.27,
-     "url": "https://www.ecosmetics.com/product/mefisto-eau-de-parfum-2/?attribute_pa_xerjoff_size=xerjoff_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz.",
-     "was": 305.0
     }
    ]
   },
@@ -2754,13 +2609,13 @@
    "size": "3.4 oz.",
    "type": "Eau de Parfum",
    "gender": "men",
-   "price": 70.95,
+   "price": 44.99,
    "was": 102.0,
-   "pct_off": 30,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/versace-eros-flame-for-men/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+   "pct_off": 56,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/versace-eros-flame",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Versace_ErosFlame_EDP_34_M_B.png?v=1782231996",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -2790,9 +2645,9 @@
     }
    ],
    "also": {
-    "retailer": "Perfumania",
-    "price": 109.99,
-    "url": "https://www.perfumania.com/products/versace-eros-flame-eau-de-parfum-for-men?variant=31839913574533"
+    "retailer": "FragranceShop",
+    "price": 70.95,
+    "url": "https://www.fragranceshop.com/product/versace-eros-flame-for-men/?attribute_pa_size=eau-de-parfum-spray-3-4-oz"
    },
    "fs": {
     "price": 70.95,
@@ -2830,13 +2685,6 @@
      "price": 166.95,
      "url": "https://www.perfumania.com/products/acqua-di-gio-profondo-by-giorgio-armani-for-men-edp-spray?variant=40819615268997",
      "checked": "2026-12-22T17:58:00Z",
-     "size": "6.7 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 240.36,
-     "url": "https://www.ecosmetics.com/product/acqua-di-gio-profondo-eau-de-parfum-3/?attribute_pa_giorgio-armani_size=giorgio-armani_67oz",
-     "checked": "2026-12-10T14:32:00Z",
      "size": "6.7 oz."
     }
    ],
@@ -2905,13 +2753,6 @@
      "checked": "2026-12-22T17:58:00Z"
     },
     {
-     "retailer": "eCosmetics",
-     "price": 131.0,
-     "url": "https://www.ecosmetics.com/product/bad-boy-eau-de-toilette-2/?attribute_pa_carolina-herrera_size=carolina-herrera_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
-    },
-    {
      "retailer": "HottPerfume",
      "price": 84.99,
      "url": "https://hottperfume.com/bad-boy-cologne",
@@ -2955,13 +2796,6 @@
      "price": 65.95,
      "url": "https://www.fragranceshop.com/product/azzaro-wanted-night-for-men/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 83.41,
-     "url": "https://www.ecosmetics.com/product/azzaro-wanted-by-night-eau-de-parfum/",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "also": {
@@ -2999,13 +2833,6 @@
      "price": 59.95,
      "url": "https://www.perfumania.com/products/olympea-eau-de-parfum-spray-for-women-by-paco-rabanne?variant=31839144083589",
      "checked": "2026-12-22T17:58:00Z",
-     "size": "1.7 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 81.86,
-     "url": "https://www.ecosmetics.com/product/olympea-eau-de-parfum-3/?attribute_pa_paco-rabanne_size=paco-rabanne_17oz",
-     "checked": "2026-12-10T14:32:00Z",
      "size": "1.7 oz."
     }
    ]
@@ -3048,13 +2875,13 @@
    "size": "3.0 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 121.95,
+   "price": 94.99,
    "was": 166.0,
-   "pct_off": 27,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/yves-saint-laurent-libre-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz",
+   "pct_off": 43,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/ysl-libre",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/fs89989.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3062,13 +2889,6 @@
      "price": 121.95,
      "url": "https://www.fragranceshop.com/product/yves-saint-laurent-libre-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 185.0,
-     "url": "https://www.ecosmetics.com/product/libre-eau-de-parfum-4/?attribute_pa_yves-saint-laurent_size=yves-saint-laurent_3oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.0 oz."
     },
     {
      "retailer": "HottPerfume",
@@ -3085,7 +2905,12 @@
     "name": "Yves Saint Laurent Libre Perfume for Women",
     "variation": "size: Eau de Parfum Spray 3.0 oz"
    },
-   "sku": "FS89989"
+   "sku": "FS89989",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 121.95,
+    "url": "https://www.fragranceshop.com/product/yves-saint-laurent-libre-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz"
+   }
   },
   {
    "id": "uomo-intense-by-valentino-for-men-eau-de-parfum-spray",
@@ -3094,13 +2919,13 @@
    "size": "3.4 oz.",
    "type": "Eau De Parfum",
    "gender": "men",
-   "price": 118.95,
+   "price": 109.99,
    "was": 160.0,
-   "pct_off": 26,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/valentino-uomo-born-in-roma-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-3-4-oz",
+   "pct_off": 31,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/valentino-born-in-roma-uomo-intense",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Valentino_Uomo_Born_In_Roma_Intense_EDP_34.png?v=1780059028",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3130,9 +2955,9 @@
     }
    ],
    "also": {
-    "retailer": "Perfumania",
-    "price": 132.95,
-    "url": "https://www.perfumania.com/products/uomo-intense-by-valentino-for-men-eau-de-parfum-spray?variant=40659425230981"
+    "retailer": "FragranceShop",
+    "price": 118.95,
+    "url": "https://www.fragranceshop.com/product/valentino-uomo-born-in-roma-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-3-4-oz"
    },
    "fs": {
     "price": 118.95,
@@ -3248,13 +3073,6 @@
      "price": 95.0,
      "url": "https://www.ulta.com/p/la-vie-est-belle-eau-de-parfum-with-vanilla-bean-iris-xlsImpprod4570079?sku=2250011",
      "checked": "2026-10-15 14:48 ET (via Muse.ai)"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 95.0,
-     "url": "https://www.ecosmetics.com/product/la-vie-est-belle-eau-de-parfum-4-2/?attribute_pa_lancome_size=lancome_10oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.0 oz."
     }
    ],
    "also": {
@@ -3299,13 +3117,6 @@
      "url": "https://www.perfumania.com/products/lancome-la-vie-est-belle-perfume-eau-de-parfum-for-women?variant=31838977818757",
      "checked": "2026-12-22T17:58:00Z",
      "size": "3.4 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 164.0,
-     "url": "https://www.ecosmetics.com/product/la-vie-est-belle-eau-de-parfum-4-2/?attribute_pa_lancome_size=lancome_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -3325,13 +3136,13 @@
    "size": "1.6 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 84.95,
+   "price": 79.99,
    "was": 112.0,
-   "pct_off": 24,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/black-opium-for-women/?attribute_pa_size=eau-de-parfum-spray-1-6-oz",
+   "pct_off": 29,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/black-opium",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/FS42081.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3339,13 +3150,6 @@
      "price": 84.95,
      "url": "https://www.fragranceshop.com/product/black-opium-for-women/?attribute_pa_size=eau-de-parfum-spray-1-6-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 140.0,
-     "url": "https://www.ecosmetics.com/product/black-opium-eau-de-parfum-5/?attribute_pa_yves-saint-laurent_size=yves-saint-laurent_16oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.6 oz."
     },
     {
      "retailer": "HottPerfume",
@@ -3362,7 +3166,12 @@
     "name": "Black Opium Perfume for Women",
     "variation": "size: Eau de Parfum Spray 1.6 oz"
    },
-   "sku": "FS42081"
+   "sku": "FS42081",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 84.95,
+    "url": "https://www.fragranceshop.com/product/black-opium-for-women/?attribute_pa_size=eau-de-parfum-spray-1-6-oz"
+   }
   },
   {
    "id": "fs-dior-jadore-edp-3-4",
@@ -3371,13 +3180,13 @@
    "size": "3.4 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 128.95,
+   "price": 119.99,
    "was": 163.0,
-   "pct_off": 21,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/jadore-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz",
+   "pct_off": 26,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/jadore-dior",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/fs1948.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3401,7 +3210,12 @@
     "name": "Jadore Perfume for Women",
     "variation": "size: Eau de Parfum Spray 3.4 oz"
    },
-   "sku": "FS1948"
+   "sku": "FS1948",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 128.95,
+    "url": "https://www.fragranceshop.com/product/jadore-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz"
+   }
   },
   {
    "id": "fs-ch-good-girl-edp-2-7",
@@ -3410,13 +3224,13 @@
    "size": "2.7 oz.",
    "type": "Eau de Parfum",
    "gender": "women",
-   "price": 94.95,
+   "price": 89.99,
    "was": 120.0,
-   "pct_off": 21,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/carolina-herrera-good-girl-for-women/?attribute_pa_size=eau-de-parfum-spray-2-7-oz",
+   "pct_off": 25,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/carolina-herrera-good-girl",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/fs88558.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3430,13 +3244,6 @@
      "price": 136.95,
      "url": "https://www.perfumania.com/products/carolina-herrera-good-girl-perfume-for-women?variant=31839353503877",
      "checked": "2026-12-22T17:58:00Z",
-     "size": "2.7 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 164.0,
-     "url": "https://www.ecosmetics.com/product/good-girl-eau-de-parfum-4/?attribute_pa_carolina-herrera_size=carolina-herrera_27oz",
-     "checked": "2026-12-10T14:32:00Z",
      "size": "2.7 oz."
     },
     {
@@ -3454,7 +3261,12 @@
     "name": "Carolina Herrera Good Girl Perfume for Women",
     "variation": "size: Eau de Parfum Spray 2.7 oz"
    },
-   "sku": "FS88558"
+   "sku": "FS88558",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 94.95,
+    "url": "https://www.fragranceshop.com/product/carolina-herrera-good-girl-for-women/?attribute_pa_size=eau-de-parfum-spray-2-7-oz"
+   }
   },
   {
    "id": "fs-ysl-black-opium-edp-3-0",
@@ -3484,13 +3296,6 @@
      "url": "https://www.perfumania.com/products/yves-saint-laurent-black-opium-perfume-for-women?variant=31839105810565",
      "checked": "2026-12-22T17:58:00Z",
      "size": "3.0 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 174.0,
-     "url": "https://www.ecosmetics.com/product/black-opium-eau-de-parfum-5/?attribute_pa_yves-saint-laurent_size=yves-saint-laurent_3oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.0 oz."
     }
    ],
    "fs": {
@@ -3510,13 +3315,13 @@
    "size": "3.4 oz.",
    "type": "Eau de Toilette",
    "gender": "men",
-   "price": 66.95,
+   "price": 54.99,
    "was": 84.0,
-   "pct_off": 20,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/invictus-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz",
+   "pct_off": 35,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/invictus-cologne",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2024/06/FS36327.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3524,13 +3329,6 @@
      "price": 66.95,
      "url": "https://www.fragranceshop.com/product/invictus-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 130.0,
-     "url": "https://www.ecosmetics.com/product/invictus-eau-de-toilette-4/?attribute_pa_paco-rabanne_size=paco-rabanne_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     },
     {
      "retailer": "HottPerfume",
@@ -3547,7 +3345,12 @@
     "name": "Invictus Cologne for Men",
     "variation": "size: Eau de Toilette Spray 3.4 oz"
    },
-   "sku": "FS36327"
+   "sku": "FS36327",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 66.95,
+    "url": "https://www.fragranceshop.com/product/invictus-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz"
+   }
   },
   {
    "id": "cafe-rose-eau-de-parfum-spray-for-women-by-tom-ford",
@@ -3570,13 +3373,6 @@
      "price": 199.99,
      "url": "https://www.perfumania.com/products/cafe-rose-eau-de-parfum-spray-for-women-by-tom-ford?variant=31839362711685",
      "checked": "2026-12-22T17:58:00Z",
-     "size": "3.4 oz."
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 240.0,
-     "url": "https://www.ecosmetics.com/product/cafe-rose-eau-de-parfum-3/?attribute_pa_tom-ford_size=tom-ford_34oz",
-     "checked": "2026-12-10T14:32:00Z",
      "size": "3.4 oz."
     }
    ]
@@ -3609,13 +3405,6 @@
      "price": 105.0,
      "url": "https://www.ulta.com/p/emporio-armani-stronger-with-you-intensely-eau-de-parfum-pimprod2045709?sku=2628034",
      "checked": "2026-10-16 11:50 ET (Muse.ai find, re-verified live)"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 102.91,
-     "url": "https://www.ecosmetics.com/product/stronger-with-you-intensely-eau-de-parfum-3/?attribute_pa_giorgio-armani_size=giorgio-armani_17oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.7 oz."
     }
    ]
   },
@@ -3742,14 +3531,14 @@
    "size": "1.7 oz.",
    "type": "Eau de Toilette",
    "gender": "men",
-   "price": 91.95,
+   "price": 79.99,
    "was": 110.0,
    "was_label": "Ulta",
-   "pct_off": 16,
-   "retailer": "Perfumania",
-   "url": "https://www.perfumania.com/products/valentino-uomo-born-in-roma-cologne-eau-de-toilette-for-men?variant=40908118196357",
+   "pct_off": 27,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/valentino-born-in-roma-uomo",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/files/Valentino_Uomo_BornInRoma_EDT_34_M_B.png?v=1782228732",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3771,7 +3560,12 @@
      "checked": "2026-12-22T18:15:04Z",
      "size": "1.7 oz."
     }
-   ]
+   ],
+   "also": {
+    "retailer": "Perfumania",
+    "price": 91.95,
+    "url": "https://www.perfumania.com/products/valentino-uomo-born-in-roma-cologne-eau-de-toilette-for-men?variant=40908118196357"
+   }
   },
   {
    "id": "stronger-with-you-absolutely-eau-de-parfum",
@@ -3780,14 +3574,14 @@
    "size": "3.4 oz.",
    "type": "Eau de Parfum",
    "gender": "men",
-   "price": 112.95,
+   "price": 79.99,
    "was": 135.0,
    "was_label": "Ulta",
-   "pct_off": 16,
-   "retailer": "Perfumania",
-   "url": "https://www.perfumania.com/products/stronger-with-you-absolutely-eau-de-parfum?variant=41146900611205",
+   "pct_off": 41,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/emporio-armani-stronger-with-you-absolutely",
    "image": "https://cdn.shopify.com/s/files/1/0269/7763/2389/files/stronger_with_you_absolutely.png?v=1741624910",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3809,7 +3603,12 @@
      "checked": "2026-12-22T18:15:04Z",
      "size": "3.4 oz."
     }
-   ]
+   ],
+   "also": {
+    "retailer": "Perfumania",
+    "price": 112.95,
+    "url": "https://www.perfumania.com/products/stronger-with-you-absolutely-eau-de-parfum?variant=41146900611205"
+   }
   },
   {
    "id": "fs-dior-sauvage-elixir-edp-2",
@@ -3818,13 +3617,13 @@
    "size": "2.0 oz.",
    "type": "Eau de Parfum",
    "gender": "men",
-   "price": 162.95,
+   "price": 129.99,
    "was": 193.0,
-   "pct_off": 16,
-   "retailer": "FragranceShop",
-   "url": "https://www.fragranceshop.com/product/sauvage-elixir-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-2-0-oz",
+   "pct_off": 33,
+   "retailer": "HottPerfume",
+   "url": "https://hottperfume.com/dior-sauvage-elixir",
    "image": "https://www.fragranceshop.com/wp-content/uploads/2025/02/fs190134.jpg",
-   "checked": "2026-12-22T17:58:00Z",
+   "checked": "2026-12-22T18:15:04Z",
    "in_stock": true,
    "comps": [
     {
@@ -3848,7 +3647,12 @@
     "name": "Sauvage Elixir Cologne for Men",
     "variation": "size: Eau de Parfum Spray 2.0 oz"
    },
-   "sku": "FS190134"
+   "sku": "FS190134",
+   "also": {
+    "retailer": "FragranceShop",
+    "price": 162.95,
+    "url": "https://www.fragranceshop.com/product/sauvage-elixir-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-2-0-oz"
+   }
   },
   {
    "id": "fs-dior-eau-sauvage-edt-3-4",
@@ -3871,13 +3675,6 @@
      "price": 104.95,
      "url": "https://www.fragranceshop.com/product/eau-sauvage-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz",
      "checked": "2026-12-22T17:58:00Z"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 142.0,
-     "url": "https://www.ecosmetics.com/product/eau-sauvage-eau-de-toilette-3/?attribute_pa_christian-dior_size=christian-dior_34oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "3.4 oz."
     }
    ],
    "fs": {
@@ -3929,13 +3726,6 @@
      "url": "https://www.fragrancenet.com/cologne/gianni-versace/versace-eros/edt",
      "checked": "2026-12-22T17:58:00Z",
      "size": "1.7 oz"
-    },
-    {
-     "retailer": "eCosmetics",
-     "price": 72.64,
-     "url": "https://www.ecosmetics.com/product/eros-eau-de-toilette-4/?attribute_pa_versace_size=versace_17oz",
-     "checked": "2026-12-10T14:32:00Z",
-     "size": "1.7 oz."
     },
     {
      "retailer": "HottPerfume",

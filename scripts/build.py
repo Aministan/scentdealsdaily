@@ -1096,9 +1096,47 @@ def _annotate_hott_coupon(html):
     html=_HP_LINK.sub(link_repl, html)
     html=re.sub(r"(<(?:span|div) class=(?:'meta'|\"meta\")>at HottPerfume)(?!, before code)", r"\1, before code", html)
     html=html.replace(" at HottPerfume ·", " at HottPerfume, before code ·")
+    html=re.sub(r" at HottPerfume(?!, before code)(?= vs |</li>)", " at HottPerfume, before code", html)
     return html
+def _body_lists_hott_deal(html):
+    """True when the page body lists a HottPerfume deal price or buy link.
+
+    Store-name mentions on About, Disclosure, and gift FAQ copy do not count.
+    """
+    if not html:
+        return False
+    if "Buy at HottPerfume" in html or "at HottPerfume" in html:
+        return True
+    return bool(_HP_LINK.search(html))
+def _ensure_hott_deal_callout(html):
+    """Put the reader-code callout on a HottPerfume deal page that has no chip yet.
+
+    Table hubs can list a HottPerfume price without a HottPerfume Buy button.
+    The annotator only writes the chip beside those buttons, so this places
+    the same centralized note next to the lead offer or the deal table.
+    """
+    note=_hott_note_html()
+    if not note or not html:
+        return html
+    if "class='hp-code'" in html or 'class="hp-code"' in html:
+        return html
+    if not _body_lists_hott_deal(html):
+        return html
+    lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", html, flags=re.S)
+    if lead:
+        return html[:lead.end()]+note+html[lead.end():]
+    table=html.find("<table")
+    if table>=0:
+        return html[:table]+note+html[table:]
+    sub=re.search(r"<p class=['\"]sub['\"]>.*?</p>", html, flags=re.S)
+    if sub:
+        return html[:sub.end()]+note+html[sub.end():]
+    heading=re.search(r"</h1>", html)
+    if heading:
+        return html[:heading.end()]+note+html[heading.end():]
+    return note+html
 def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None,in_stock=None):
-    body=_place_disclosure(path, _annotate_hott_coupon(body))
+    body=_ensure_hott_deal_callout(_place_disclosure(path, _annotate_hott_coupon(body)))
     if path=="index.html":
         banner=_hott_coupon_banner()
         if banner and "</h1>" in body: body=body.replace("</h1>", "</h1>"+banner, 1)
@@ -5954,7 +5992,13 @@ def _write_vs_hub():
         f"Fragrance vs fragrance comparisons with today's checked price, size, concentration, and price per ounce. {len(rows)} pairs. Checked {upd:%b %-d, %Y}.",
         f"Side-by-side fragrance comparisons using the prices checked {upd:%b %-d, %Y}. Each pair links both deal pages.",
     ])
+    hott_vs=any(
+        (isinstance(v.get("A"), dict) and v["A"].get("retailer")=="HottPerfume")
+        or (isinstance(v.get("B"), dict) and v["B"].get("retailer")=="HottPerfume")
+        for v in VS
+    )
     body=(f"<h1>Fragrance vs Fragrance</h1><p class='sub'>{len(rows)} priced comparisons · checked {e(upd_h)}</p>"
+        +(_hott_note_html() if hott_vs else "")
         +("<ul>"+"".join(rows)+"</ul>" if rows else "<p>No pair has two checked prices today.</p>")
         +f"<p><a href='{PREFIX}/gifts/'>Holiday gift guides</a></p>")
     faqs=[("Where do these comparison prices come from?",
@@ -13820,7 +13864,26 @@ def audit_hott_coupon():
     """The reader code sits beside HottPerfume offers. It is not a new price."""
     import hott_coupon
     coupon=hott_coupon.load()
-    if not coupon or coupon.get("code")!="SCENTDEALS" or coupon.get("terms")!="Extra 10% off orders of $50 or more":
+    if not coupon:
+        for dirpath, _, files in os.walk(OUT):
+            if "index.html" not in files:
+                continue
+            path=os.path.join(dirpath, "index.html")
+            rel=os.path.relpath(path, OUT).replace("\\","/")
+            text=open(path, encoding="utf-8").read()
+            main=text.split("<main>",1)[-1].split("</main>",1)[0] if "<main>" in text else text
+            if "SCENTDEALS" in main or "class='hp-code'" in main or "hp-banner" in main:
+                raise SystemExit(f"{rel}: coupon switch is off but the SCENTDEALS callout is still on the page")
+            if "before code" in main or "before this code" in main:
+                raise SystemExit(f"{rel}: coupon switch is off but before-code wording is still on the page")
+            if "G-XKR2Q2MGNY" not in text:
+                raise SystemExit(f"{rel}: GA4 tag is missing")
+        js=open(f"{OUT}/channel.js", encoding="utf-8").read()
+        if "clickref" not in js or "isAwin" not in js:
+            raise SystemExit("channel.js lost the Awin clickref stamp")
+        print("hott coupon: switch is off, callout omitted")
+        return
+    if coupon.get("code")!="SCENTDEALS" or coupon.get("terms")!="Extra 10% off orders of $50 or more":
         raise SystemExit(f"HottPerfume coupon config drifted: {coupon}")
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
     if "hp-banner" not in home or "SCENTDEALS" not in home or "extra 10% off orders of $50 or more" not in home:
@@ -13877,7 +13940,45 @@ def audit_hott_coupon():
     js=open(f"{OUT}/channel.js", encoding="utf-8").read()
     if "clickref" not in js or "isAwin" not in js:
         raise SystemExit("channel.js lost the Awin clickref stamp")
-    print(f"hott coupon: {_HP_MAIN_BEFORE} stored as retailer, {_HP_MAIN_AFTER} buy buttons, {len(HP_ONLY_PAGES)} catalog-only pages")
+    hub_checked=0
+    for dirpath, _, files in os.walk(OUT):
+        if "index.html" not in files:
+            continue
+        path=os.path.join(dirpath, "index.html")
+        rel=os.path.relpath(path, OUT).replace("\\","/")
+        text=open(path, encoding="utf-8").read()
+        main=text.split("<main>",1)[-1].split("</main>",1)[0] if "<main>" in text else text
+        if not _body_lists_hott_deal(main):
+            continue
+        if "SCENTDEALS" not in main or "class='hp-code'" not in main:
+            raise SystemExit(f"{rel}: HottPerfume deal is missing the SCENTDEALS callout")
+        chip=main.split("class='hp-code'",1)[1].split("</p>",1)[0].lower()
+        if "stack" in chip:
+            raise SystemExit(f"{rel}: coupon callout claims the code stacks")
+        if "before this code" not in chip and "before this code" not in main.lower():
+            raise SystemExit(f"{rel}: coupon callout does not say the price is before the code")
+        if "G-XKR2Q2MGNY" not in text:
+            raise SystemExit(f"{rel}: GA4 tag is missing")
+        hub_checked+=1
+    if hub_checked<1:
+        raise SystemExit("hott coupon audit found no HottPerfume deal pages")
+    for rel in (
+        "giorgio-armani-stronger-with-you-deals/index.html",
+        "yves-saint-laurent-black-opium-deals/index.html",
+        "vs/index.html",
+    ):
+        path=os.path.join(OUT, rel)
+        if not os.path.isfile(path):
+            raise SystemExit(f"{rel}: expected hub page is missing")
+        text=open(path, encoding="utf-8").read()
+        main=text.split("<main>",1)[-1].split("</main>",1)[0]
+        if "at HottPerfume" in main and ("SCENTDEALS" not in main or "class='hp-code'" not in main):
+            raise SystemExit(f"{rel}: hub lists a HottPerfume deal without the SCENTDEALS callout")
+        if 'rel="nofollow sponsored noopener"' not in text and "Buy at " in main:
+            raise SystemExit(f"{rel}: sponsored rel missing")
+        if "clickref=nojs-" not in text and "sid=" not in text and "Buy at " in main:
+            raise SystemExit(f"{rel}: affiliate sid or Awin clickref missing")
+    print(f"hott coupon: {_HP_MAIN_BEFORE} stored as retailer, {_HP_MAIN_AFTER} buy buttons, {len(HP_ONLY_PAGES)} catalog-only pages, {hub_checked} deal pages with the callout")
 audit_hott_coupon()
 def _buy_disclosure(rel, text):
     """The one-line disclosure sits after the title and directly above the first Buy button."""
@@ -13918,8 +14019,12 @@ def audit_disclosure_and_mix():
         main=text.split("<main>",1)[1]
         lead=main.split("<div class='lead-offer'>",1)[-1].split("</div>",1)[0]
         _buy_disclosure(rel, text)
-        if "SCENTDEALS" not in lead or "badge" not in lead or f"${float(sample['price']):.2f}" not in lead:
-            raise SystemExit(f"{rel}: HottPerfume lead is missing the savings badge or the code pill")
+        if "badge" not in lead or f"${float(sample['price']):.2f}" not in lead:
+            raise SystemExit(f"{rel}: HottPerfume lead is missing the savings badge")
+        if _hott_coupon() and "SCENTDEALS" not in lead:
+            raise SystemExit(f"{rel}: HottPerfume lead is missing the code pill")
+        if not _hott_coupon() and "SCENTDEALS" in lead:
+            raise SystemExit(f"{rel}: coupon switch is off but the lead still shows SCENTDEALS")
         if f"${round(float(sample['price'])*0.9, 2):.2f}" in lead:
             raise SystemExit(f"{rel}: lead prints a price after the code")
         checked+=1
@@ -13932,8 +14037,10 @@ def audit_disclosure_and_mix():
             block=text.split("id='mix-deals'",1)[1].split("</div></div>",1)[0]
             if "Buy at " not in block or "$" not in block:
                 raise SystemExit(f"{rel}: mix row is missing a checked price or a Buy button")
-            if any(mix_deal(d) and d.get("retailer")=="HottPerfume" and d.get("id") not in (None,) for d in deals) and "SCENTDEALS" not in block and "HottPerfume" in block:
+            if _hott_coupon() and any(mix_deal(d) and d.get("retailer")=="HottPerfume" and d.get("id") not in (None,) for d in deals) and "SCENTDEALS" not in block and "HottPerfume" in block:
                 raise SystemExit(f"{rel}: HottPerfume mix card is missing the code pill")
+            if not _hott_coupon() and "SCENTDEALS" in block:
+                raise SystemExit(f"{rel}: coupon switch is off but the mix card still shows SCENTDEALS")
             if "class='badge'" not in block and "class=\"badge\"" not in block:
                 raise SystemExit(f"{rel}: mix row is missing the savings badge")
     deal_page=next((rel for rel in (

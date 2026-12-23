@@ -73,6 +73,30 @@ def _deal_slug(ns, deal):
     return ns["frag_slug"](deal)
 
 
+def _listed_hott(deals):
+    """True when this chooser lists a HottPerfume selling price."""
+    for deal in deals or []:
+        if isinstance(deal, dict) and (deal.get("retailer") or deal.get("store")) == "HottPerfume":
+            return True
+    return False
+
+
+def _hott_deal_callout(ns, deals):
+    """Centralized SCENTDEALS callout. Empty when the switch is off or no row is HottPerfume.
+
+    Winner hubs print the store in the table and keep the Buy button on the
+    lead bottle. When that lead is another store, the page still needs the
+    reader code beside the table. The note comes from build._hott_note_html,
+    which reads stores.HottPerfume.coupon.active through hott_coupon.load.
+    """
+    if not _listed_hott(deals):
+        return ""
+    render = ns.get("_hott_note_html")
+    if not callable(render):
+        return ""
+    return render() or ""
+
+
 def _deal_urls(deal):
     """Plain product URLs already stored on the deal, including a store that is not the buy button."""
     urls = []
@@ -813,6 +837,7 @@ def _write_family(ns, family, sets):
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
+        _hott_deal_callout(ns, family),
         "<h2>Choose a bottle</h2>"
         "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Official notes</th></tr></thead><tbody>"
         + "".join(rows_html)
@@ -1880,6 +1905,7 @@ def _write_winner_hub(ns, hub, sets):
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
+        _hott_deal_callout(ns, family),
         f"<h2>{ns['e'](table_h)}</h2>"
         "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>$/oz</th><th>Official notes</th></tr></thead><tbody>"
         + "".join(rows_html)
@@ -2534,6 +2560,7 @@ def _write_notes_hub(ns, hub):
         + _stock_bit(ns, lead)
         + ns["ext_a"](lead["url"], f"Buy at {ns['e'](lead['retailer'])}", cls="btn", style="max-width:340px", placement="cta", product=_deal_slug(ns, lead))
         + "</div>",
+        _hott_deal_callout(ns, family),
         f"<p>{ns['e'](hub['lead'])} The list is built from today's price check. A bottle with no cited source is left off.</p>",
         "<h2>Compare cited bottles</h2>"
         "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Our price</th><th>$/oz · $/ml</th><th>Official notes</th><th>Buy</th></tr></thead><tbody>"
