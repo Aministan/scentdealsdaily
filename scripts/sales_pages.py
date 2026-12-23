@@ -818,6 +818,8 @@ def _write_family(ns, family, sets):
     for href, label in (
         ("/vs/le-male-le-parfum-vs-elixir/", "Le Male Le Parfum vs Elixir"),
         ("/vs/le-beau-vs-versace-eros/", "Le Beau vs Versace Eros"),
+        ("/vs/le-beau-vs-le-male-elixir/", "Le Beau vs Le Male Elixir"),
+        ("/vs/le-beau-vs-le-male-le-parfum/", "Le Beau vs Le Male Le Parfum"),
         ("/best/le-male-le-parfum-deal/", "Le Male Le Parfum deal"),
         ("/best/le-male-elixir-deal/", "Le Male Elixir deal"),
         ("/best/ultra-male-deal/", "Ultra Male deal"),
@@ -1306,6 +1308,7 @@ _WINNER_HUBS = (
             ("/best/la-vie-est-belle-deal/", "La Vie Est Belle deal"),
             ("/vs/la-vie-est-belle-vs-donna-born-in-roma/", "La Vie Est Belle vs Donna Born in Roma"),
             ("/vs/eilish-vs-la-vie-est-belle/", "Eilish vs La Vie Est Belle"),
+            ("/vs/prada-paradoxe-vs-la-vie-est-belle/", "Prada Paradoxe vs La Vie Est Belle"),
             ("/gifts/good-girl-vs-la-vie-est-belle/", "Good Girl vs La Vie Est Belle"),
             ("/gifts/la-vie-est-belle-christmas-gifts/", "La Vie Est Belle Christmas gifts"),
             ("/gifts/christmas-fragrance-gifts-for-her/", "Christmas fragrance gifts for her"),
