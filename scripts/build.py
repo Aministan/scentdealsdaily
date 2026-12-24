@@ -3126,6 +3126,7 @@ if holiday_gift_on():
         f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>",
         f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>",
         f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>",
+        f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>",
         f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
     ) if b]
     _home_sale=" · ".join(_home_bits)
@@ -10276,6 +10277,7 @@ def link_after_christmas():
     for rel in boxing_rels:
         _splice_after_link(rel, boxing_href, boxing_label)
         _splice_after_link(rel, "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
+        _splice_after_link(rel, "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
     nye_href="/new-years-eve-fragrance-deals/"
     nye_label="New Year's Eve fragrance deals"
     nye_rels=["boxing-day-fragrance-deals/index.html","after-christmas-fragrance-deals/index.html",
@@ -10320,6 +10322,8 @@ def link_after_christmas():
             bits.append(f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>")
         if os.path.isfile(f"{OUT}/after-christmas-fragrance-deals/index.html"):
             bits.append(f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>")
+        if os.path.isfile(f"{OUT}/new-years-eve-fragrance-deals/index.html"):
+            bits.append(f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>")
         if not bits:
             continue
         note=("<p id='post-christmas-crosslink'>After Christmas, or spending a gift card? "
@@ -10953,6 +10957,7 @@ write_christmas_shipping()
 write_coupons_page()
 _splice_after_link("coupons/index.html", "/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
 _splice_after_link("coupons/index.html", "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
+_splice_after_link("coupons/index.html", "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
 # rewrite sitemap with new pages + keyword list + IndexNow key
 _sitemap_day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
 open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{_sitemap_day:%Y-%m-%d}</lastmod></url>" for u in PAGES)+"</urlset>\n")
