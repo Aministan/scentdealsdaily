@@ -1,5 +1,27 @@
 # ScentDealsDaily CEO log
 
+## 2026-12-24 (Thu) optimizer — Boxing Day hub + demand comparisons
+
+**Refresh status:** origin/main at the start of this pass was e7e5e773 "Track GA4 affiliate clicks and add the After-Christmas deals hub (#64)". data/deals.json is stamped 2026-12-22T17:58:00Z. No Dec 24 daily-refresh commit was on origin/main. This pass did not edit live deal prices. data/deals.json and muse_deals.json were left unchanged.
+
+**Muse result:** No deal merge. The uploaded muse_deals.json is 56 rows, sha1 26cbc2509317eb00083be99cb218afc8c4359a31, the same Oct 15 file already in the repo. Retailers are eBay, Nordstrom Rack, Sephora, and other excluded merchants. demand.json was checked 2026-12-24T08:29:21 ET and was not merged. No prices, ratings, reviews, scent notes, or codes were invented.
+
+**Five new pages.** Each indexed page shows the checked price, $/oz, a Buy button above the fold, Product/Offer and FAQPage JSON-LD, and no aggregateRating. A missing SKU is skipped. A comparison with one missing bottle stays up as noindex,follow and leaves the sitemap.
+- /boxing-day-fragrance-deals/ lists live FragranceShop, HottPerfume, Perfumania, and FragranceNet bottles. Title "Boxing Day Fragrance Deals 2026: From $14.95". Featured proven and high-demand bottles include Le Male Elixir, Le Male Le Parfum, Ultra Male, The Most Wanted Parfum, La Vie Est Belle, Good Girl, Good Girl Blush, Prada Paradoxe, Lancôme Idôle, and Versace Eros Flame. Value picks under $50 include Calvin Klein Eternity, Burberry Weekend, and Lattafa Yara. The HottPerfume SCENTDEALS callout is shown while that reader offer is active. Linked from /, /after-christmas-fragrance-deals/, /men/, /women/, /best-sellers/, and /coupons/.
+- /vs/lancome-idole-vs-la-vie-est-belle/ compares Idôle 3.4 oz at $97.95 and La Vie Est Belle 3.4 oz at $93.95. Notes cite Lancôme.
+- /vs/lancome-idole-vs-good-girl/ compares Idôle 3.4 oz at $97.95 and Good Girl 2.7 oz at $89.99. Notes cite Lancôme and Carolina Herrera. If the 2.7 oz leaves the check, the 5.1 oz is used when it is still priced.
+- /vs/good-girl-blush-vs-la-vie-est-belle/ compares Good Girl Blush 2.7 oz at $99.99 and La Vie Est Belle 3.4 oz at $93.95. Notes cite Carolina Herrera and Lancôme.
+- /vs/azzaro-most-wanted-vs-versace-eros-flame/ compares The Most Wanted Parfum 3.4 oz at $68.95 and Eros Flame 3.4 oz at $44.99. Notes cite Azzaro and Versace.
+The comparison pages link from both product pages, /vs/, and the Boxing Day hub.
+
+**Conversion.** Homepage, /gifts/christmas-cologne-gift-sets/, and /gifts/holiday-gift-sets/ keep the lead price and Buy button directly under the heading. Each of those three pages now has a short gift-card line linking /boxing-day-fragrance-deals/ and /after-christmas-fragrance-deals/. Close prices still use the higher-commission approved merchant as the buy button. No buy button moved on this file.
+
+**SKU-drop test:** A rebuild with fs-lancome-idole-edp-3-4 removed exited 0. The two Idôle comparison URLs stayed up as noindex,follow and left the sitemap. /boxing-day-fragrance-deals/ stayed indexed and dropped the missing bottle. data/deals.json was restored unchanged and the full build was run again.
+
+**Checks:** SITE_URL=https://scentdealsdaily.com python3 scripts/build.py exited 0. scripts/validate_jsonld.py, scripts/check_links.py, scripts/test_channel.py, scripts/test_stock_state.py, scripts/price_history.py, scripts/hott_coupon.py, scripts/test_hott_coupon_hubs.py, and scripts/test_hub_spoke_links.py exited 0. Sitemap and llms.txt include the five new URLs. CNAME is scentdealsdaily.com. Both Google site-verification meta tags stay. Canonicals use https://scentdealsdaily.com. Affiliate hrefs were checked as strings only. No request was made to a CJ, Awin, Rakuten, or /go URL.
+
+**Deploy:** this push goes straight to main and triggers deploy.
+
 ## 2026-12-23 (Wed) optimizer — After-Christmas perfume + demand comparisons
 
 **Refresh status:** origin/main at the start of this pass was b8b22c39 "Show the HottPerfume SCENTDEALS callout on table hubs (#61)". data/deals.json is stamped 2026-12-22T17:58:00Z. No Dec 23 daily-refresh commit was on origin/main. This pass did not edit live deal prices. A local build can rewrite buy-button merchant order and write that file back. The rewrite was discarded, and data/deals.json was restored to the committed file.

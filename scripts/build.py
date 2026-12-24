@@ -1139,8 +1139,14 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
     body=_ensure_hott_deal_callout(_place_disclosure(path, _annotate_hott_coupon(body)))
     if path=="index.html":
         banner=_hott_coupon_banner()
-        if banner and "</h1>" in body: body=body.replace("</h1>", "</h1>"+banner, 1)
-        elif banner: body=banner+body
+        if banner:
+            lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", body, flags=re.S)
+            if lead:
+                body=body[:lead.end()]+banner+body[lead.end():]
+            elif "</h1>" in body:
+                body=body.replace("</h1>", "</h1>"+banner, 1)
+            else:
+                body=banner+body
     copy_js=_HOTT_COPY_JS if "code-chip" in (body or "") else ""
     if title in TITLES: title=f"{title} ({path.split('/')[0].title()})"
     TITLES.add(title); desc=clip(desc)
@@ -1240,6 +1246,7 @@ _COMPARE_HUBS=(
     "hugo-boss-bottled-deals",
     "giorgio-armani-stronger-with-you-deals",
     "after-christmas-fragrance-deals",
+    "boxing-day-fragrance-deals",
     "guides/fragranceshop-vs-fragrancenet-vs-perfumania",
 )
 def feed_kind(path):
@@ -1849,7 +1856,13 @@ for _raw in CFG.get("vs", []) or []:
     if not isinstance(_raw, dict) or not _raw.get("slug") or not _raw.get("title") or not _raw.get("a") or not _raw.get("b"):
         print("SKIP vs: a comparison is missing a slug, title, or bottle id")
         continue
-    VS_ALL.append(dict(_raw, A=_vs_live(BYID.get(_raw.get("a"))), B=_vs_live(BYID.get(_raw.get("b")))))
+    _a=_vs_live(BYID.get(_raw.get("a")))
+    _b=_vs_live(BYID.get(_raw.get("b")))
+    if not _a and _raw.get("a_fallback"):
+        _a=_vs_live(BYID.get(_raw.get("a_fallback")))
+    if not _b and _raw.get("b_fallback"):
+        _b=_vs_live(BYID.get(_raw.get("b_fallback")))
+    VS_ALL.append(dict(_raw, A=_a, B=_b))
 VS=[v for v in VS_ALL if v.get("A") and v.get("B")]
 def vs_of(d):
     did=(d or {}).get("id")
@@ -2165,7 +2178,8 @@ def post_cutoff_note_html():
     return ("<div class='box' id='post-cutoff-note'><p style='margin:0'><b>Past the Christmas shipping cutoff for standard shipping.</b> "
             "Most stores here ship in 5 to 10 business days, so a bottle ordered now is not expected by December 25. "
             "These prices are live for buying for yourself, for gift-card shoppers, and for after-Christmas deals. "
-            f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a> lists Boxing Day cologne and perfume prices and gift-card budget picks. "
+            f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a> and "
+            f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a> list Boxing Day cologne and perfume prices and gift-card budget picks. "
             f"Each store's own order-by dates are on the <a href='{PREFIX}/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a> page.</p></div>")
 def commission_fold_html(rows, skip_ids=()):
     """Compact row for bottles HottPerfume or eCosmetics already prices lowest.
@@ -3108,6 +3122,7 @@ if holiday_gift_on():
         f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>",
         f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>",
         f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>",
+        f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>",
         f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>",
         f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
     ) if b]
@@ -5689,7 +5704,7 @@ _NOTE_HOSTS=(
     "maisonmargiela.com","rabanne.com","pacorabanne.com","calvinklein.com",
     "versace.com","valentino.com","gucci.com","prada.com","montblanc.com",
     "hugoboss.com","clinique.com","elizabetharden.com","dolcegabbana.com",
-    "burberry.com","azzaroparis.com","davidoff.com",
+    "burberry.com","azzaroparis.com","azzaro.com","davidoff.com",
 )
 def _vs_conc(d):
     """EDT, EDP, or Parfum from the product name or the stored type. Nothing else."""
@@ -5983,9 +5998,9 @@ def _check_vs_template():
     print("vs template: missing price noindexes, FragranceShop leads within $2, notes need a source")
 _check_vs_template()
 for v in VS_ALL:
+    use_sid("cmp", v["slug"])
     built=_vs_page(v)
     rel=f"vs/{v['slug']}/index.html"
-    use_sid("cmp", v["slug"])
     page(rel, built["title"], built["desc"], built["body"], built["ld"], index=built["indexed"], feed=built["indexed"],
          robots=None if built["indexed"] else "noindex,follow")
     if built["indexed"]:
@@ -9533,6 +9548,198 @@ def write_after_christmas_fragrance_hub():
     KW.append("after-christmas fragrance deals 2026")
     KW.append("boxing day cologne perfume sales")
     print(f"after-christmas-fragrance-deals: {len(shown)} bottles, title {len(title)} chars, meta {len(desc)} chars")
+_BOXING_STORES=("FragranceShop","HottPerfume","Perfumania","FragranceNet")
+_BOXING_FEATURED=(
+    "fs-jpg-le-male-elixir-parfum-4-2",
+    "fs-jpg-le-male-le-parfum-4-2",
+    "fs-jpg-ultra-male-edt-4-2",
+    "fs-azzaro-most-wanted-parfum-3-4",
+    "fs-lancome-la-vie-est-belle-edp-3-4",
+    "fs-ch-good-girl-edp-2-7",
+    "fs-ch-good-girl-edp-5-1",
+    "fs-ch-good-girl-blush-edp-2-7",
+    "fs-prada-paradoxe-edp-3",
+    "fs-lancome-idole-edp-3-4",
+    "versace-eros-flame-eau-de-parfum-for-men",
+)
+_BOXING_VALUE=(
+    "calvin-klein-eternity-womens-eau-de-parfum-spray",
+    "calvin-klein-eternity-mens-eau-de-toilette-spray",
+    "burberry-weekend-mens-eau-de-toilette-spray",
+    "fs-lattafa-yara-edp-3-4",
+)
+_BOXING_VS=(
+    ("/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
+    ("/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
+    ("/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
+    ("/vs/azzaro-most-wanted-vs-versace-eros-flame/", "Most Wanted Parfum vs Eros Flame"),
+)
+def _boxing_live(d):
+    """A sealed bottle at one of the four Boxing Day stores. A missing SKU is skipped."""
+    if not _hub_live_deal(d):
+        return False
+    return d.get("retailer") in _BOXING_STORES
+def _boxing_pick(ids):
+    rows=[]
+    seen=set()
+    for deal_id in ids:
+        d=BYID.get(deal_id)
+        if not d or not _boxing_live(d):
+            continue
+        key=d.get("id") or frag_slug(d)
+        if key in seen:
+            continue
+        seen.add(key)
+        rows.append(d)
+    return rows
+def write_boxing_day_fragrance_hub():
+    """Boxing Day Fragrance & Cologne Deals 2026. Prices come from the live deal check."""
+    rel="boxing-day-fragrance-deals/index.html"
+    live=[d for d in deals if _boxing_live(d)]
+    live.sort(key=lambda d: (d["price"], d.get("id") or ""))
+    when=upd_h
+    use_sid("boxing", "hub")
+    if len(live)<2:
+        title=fit(["Boxing Day Fragrance Deals 2026", "Boxing Day Fragrance Deals"])
+        desc=_clip_after(
+            "Boxing Day fragrance deals are not in today's price check, so this page does not list a price. The row comes back on the next refresh that prices a bottle.",
+            "Boxing Day fragrance deals are not priced in today's check. This page does not keep an old price.",
+        )
+        body=(
+            "<h1>Boxing Day Fragrance Deals 2026</h1>"
+            f"<p class='sub'>Prices checked {e(when)}.</p>"
+            "<p>None of the bottles in this check has a current price today. This page does not keep an old price.</p>"
+            f"<p><a href='{PREFIX}/'>Today's deals</a> · <a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a></p>"
+        )
+        page(rel, title, desc, body, index=False, feed=False, image=DEFAULT_SHARE)
+        print("boxing-day-fragrance-deals: fewer than 2 priced bottles, page is noindex")
+        return
+    lead=min([d for d in live if row_is_fresh(d)] or live, key=lambda d: (d["price"], d.get("id") or ""))
+    floor=f"${lead['price']:.2f}"
+    title=fit([
+        f"Boxing Day Fragrance Deals 2026: From {floor}",
+        "Boxing Day Fragrance Deals 2026",
+        f"Boxing Day Fragrance Deals: From {floor}",
+    ])
+    desc=next((c for c in [
+        f"Buy Boxing Day fragrance deals from {floor}. Cologne and perfume prices for Dec 26 and Christmas gift cards.",
+        f"Buy Boxing Day cologne and perfume from {floor}. Live FragranceShop, HottPerfume, Perfumania, and FragranceNet bottles.",
+        f"Buy Boxing Day Fragrance Deals 2026 from {floor}. Spend a Christmas gift card on a sealed bottle.",
+    ] if 70<=len(c)<=160), None)
+    if not desc:
+        raise SystemExit(f"{rel}: meta does not fit")
+    if len(title)>60:
+        raise SystemExit(f"{rel}: title is {len(title)} chars ({title})")
+    coupon=_scentdeals_offer_on()
+    featured=_boxing_pick(_BOXING_FEATURED)
+    value=[d for d in _boxing_pick(_BOXING_VALUE) if float(d["price"])<50]
+    hott=[d for d in live if d.get("retailer")=="HottPerfume"][:8]
+    fs=[d for d in live if d.get("retailer")=="FragranceShop"][:8]
+    pm=[d for d in live if d.get("retailer")=="Perfumania"][:6]
+    fn=[d for d in live if d.get("retailer")=="FragranceNet"][:6]
+    shown=[]
+    seen=set()
+    for group in (featured, value, hott, fs, pm, fn, [lead]):
+        for d in group:
+            key=d.get("id") or frag_slug(d)
+            if key in seen:
+                continue
+            seen.add(key)
+            shown.append(d)
+    featured_html=""
+    if featured:
+        featured_html=(
+            "<section class='box' id='boxing-featured'><h2 style='margin-top:0'>Proven winners and high-demand bottles</h2>"
+            "<p>Le Male Elixir, Le Male Le Parfum, Ultra Male, The Most Wanted Parfum, La Vie Est Belle, Good Girl, "
+            "Good Girl Blush, Prada Paradoxe, Lancôme Idôle, and Versace Eros Flame, kept only while that bottle is still in this check. "
+            "A missing SKU is left off. This page does not invent a price.</p>"
+            f"{gift_table(featured)}</section>"
+        )
+    value_html=""
+    if value:
+        value_html=(
+            "<section class='box' id='boxing-value'><h2 style='margin-top:0'>Value picks under $50</h2>"
+            "<p>Calvin Klein Eternity, Burberry Weekend, and Lattafa Yara, only when the checked price is under $50.</p>"
+            f"{gift_table(value)}</section>"
+        )
+    store_bits=[]
+    if hott:
+        if coupon:
+            hott_note=(
+                f"HottPerfume bottles in this check. Extra 10% off $50+ with code {e(coupon['code'])} "
+                "only while that reader offer is active. The listed price is before the code."
+            )
+        else:
+            hott_note="HottPerfume bottles in this check. This page does not add a coupon code. The listed price is the checked selling price."
+        store_bits.append(f"<h3>HottPerfume</h3><p>{hott_note}</p>{gift_table(hott)}")
+    if fs:
+        store_bits.append("<h3>FragranceShop</h3><p>FragranceShop bottles still in this check.</p>"+gift_table(fs))
+    if pm:
+        store_bits.append("<h3>Perfumania</h3><p>Perfumania bottles still in this check.</p>"+gift_table(pm))
+    if fn:
+        store_bits.append("<h3>FragranceNet</h3><p>FragranceNet bottles still in this check.</p>"+gift_table(fn))
+    store_html=""
+    if store_bits:
+        store_html="<section class='box' id='boxing-stores'><h2 style='margin-top:0'>Live deals by store</h2>"+"".join(store_bits)+"</section>"
+    vs_bits=[]
+    for href, label in _BOXING_VS:
+        if os.path.isfile(f"{OUT}{href}index.html"):
+            vs_bits.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
+    hub_bits=[]
+    for href, label in (
+        ("/after-christmas-fragrance-deals/", "After-Christmas fragrance deals"),
+        ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
+        ("/best/after-christmas-perfume-deals/", "After-Christmas perfume deals"),
+        ("/men/", "Men's cologne deals"),
+        ("/women/", "Women's perfume deals"),
+        ("/best-sellers/", "Best sellers"),
+        ("/coupons/", "Coupon codes"),
+    ):
+        if href in ("/men/", "/women/", "/best-sellers/", "/coupons/") or os.path.isfile(f"{OUT}{href}index.html"):
+            hub_bits.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
+    showdown=""
+    if vs_bits or hub_bits:
+        showdown=(
+            "<section class='box' id='boxing-showdowns'><h2 style='margin-top:0'>Compare two bottles before Boxing Day</h2>"
+            "<p>These matchups use the same checked prices. A missing comparison stays off this list.</p>"
+            +(f"<p class='chips'>{''.join(vs_bits)}</p>" if vs_bits else "")
+            +(f"<p class='chips'>{''.join(hub_bits)}</p>" if hub_bits else "")
+            +"</section>"
+        )
+    faqs=[
+        ("What are Boxing Day Fragrance Deals 2026?",
+         f"This page lists sealed bottles still in the price check for Boxing Day, December 26, 2026, and for spending a Christmas gift card. The lowest checked price here is {floor} for {fullname(lead)} ({sz(lead.get('size') or '')}) at {lead['retailer']}. Checked {checked_h(lead.get('checked'))}."),
+        ("Can I spend a Christmas gift card on these bottles?",
+         "Yes. Each price is the checked selling price. A bottle that leaves the check is dropped. This page does not keep that old price."),
+        ("Is the HottPerfume reader code applied to these prices?",
+         ("No. Extra 10% off $50+ with code SCENTDEALS is HottPerfume's reader offer while it is active. The prices on this page are before that code."
+          if coupon else
+          "This page does not add a coupon code. Each price is the checked selling price.")),
+        ("Are these Boxing Day prices a separate markdown?",
+         "No. Each price is one we already checked at FragranceShop, HottPerfume, Perfumania, or FragranceNet. This page does not invent a Boxing Day markdown."),
+    ]
+    intro=(
+        "Boxing Day Fragrance and Cologne Deals 2026 for December 26 shopping and for spending a Christmas gift card. "
+        f"The lowest checked price on this page is {floor}. Prices are the ones in this check at FragranceShop, HottPerfume, Perfumania, and FragranceNet. "
+        "We do not invent a rating, a review, or an expired code."
+    )
+    body=(
+        "<h1>Boxing Day Fragrance Deals 2026</h1>"
+        f"<p class='sub'>Boxing Day is December 26. Prices checked {e(when)}.</p>"
+        +lead_offer(live, prefer=lead)
+        +f"<p>{intro}</p>"
+        +featured_html+value_html+store_html+showdown
+        +faqhtml(faqs)
+        +GIFT_DISC
+        +"<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>"
+    )
+    extra=share_kwargs(lead)
+    page(rel, title, desc, body, [itemlist(shown, "Boxing Day Fragrance Deals 2026"), faqld(faqs)], feed=True,
+         image="/media/pins/holiday-fragrance-gifts.png",
+         image_alt="Boxing Day Fragrance Deals 2026", price=extra.get("price"))
+    KW.append("boxing day fragrance deals 2026")
+    KW.append("boxing day cologne deals")
+    print(f"boxing-day-fragrance-deals: {len(shown)} bottles, title {len(title)} chars, meta {len(desc)} chars")
 def _after_christmas_ok(d):
     if d.get("in_stock") is False or not d.get("url"):
         return False
@@ -9806,10 +10013,14 @@ def _splice_after_link(rel, href, label):
     if needle in text or f'href="{PREFIX}{href}"' in text:
         return
     anchor=f"<a href='{PREFIX}{href}'>{e(label)}</a>"
-    h1=re.search(r"</h1>", text)
-    if not h1:
-        return
-    text=text[:h1.end()]+f"<p class='chips'>{anchor}</p>"+text[h1.end():]
+    lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", text, flags=re.S)
+    if lead:
+        text=text[:lead.end()]+f"<p class='chips'>{anchor}</p>"+text[lead.end():]
+    else:
+        h1=re.search(r"</h1>", text)
+        if not h1:
+            return
+        text=text[:h1.end()]+f"<p class='chips'>{anchor}</p>"+text[h1.end():]
     open(path, "w", encoding="utf-8").write(text)
 def link_after_christmas():
     href="/best/after-christmas-cologne-deals/"
@@ -9873,6 +10084,64 @@ def link_after_christmas():
     )
     for rel, href, label in vs_links:
         _splice_after_link(rel, href, label)
+    boxing_href="/boxing-day-fragrance-deals/"
+    boxing_label="Boxing Day fragrance deals"
+    boxing_rels=["men/index.html","women/index.html","best-sellers/index.html",
+                 "coupons/index.html","after-christmas-fragrance-deals/index.html"]
+    for rel in boxing_rels:
+        _splice_after_link(rel, boxing_href, boxing_label)
+        _splice_after_link(rel, "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
+    bottle_links=(
+        ("fragrance/lanc-me-id-le-perfume/index.html", "/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
+        ("fragrance/lanc-me-id-le-perfume/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
+        ("fragrance/lanc-me-id-le-perfume/index.html", boxing_href, boxing_label),
+        ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", "/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
+        ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", "/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
+        ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", boxing_href, boxing_label),
+        ("fragrance/lanc-me-la-vie-est-belle-perfume/index.html", boxing_href, boxing_label),
+        ("fragrance/carolina-herrera-good-girl-perfume/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
+        ("fragrance/carolina-herrera-good-girl-perfume/index.html", boxing_href, boxing_label),
+        ("fragrance/carolina-herrera-good-girl-perfume-5-1-oz/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
+        ("fragrance/carolina-herrera-good-girl-perfume-5-1-oz/index.html", boxing_href, boxing_label),
+        ("fragrance/carolina-herrera-good-girl-blush-perfume/index.html", "/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
+        ("fragrance/carolina-herrera-good-girl-blush-perfume/index.html", boxing_href, boxing_label),
+        ("fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/index.html", "/vs/azzaro-most-wanted-vs-versace-eros-flame/", "Most Wanted Parfum vs Eros Flame"),
+        ("fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/index.html", boxing_href, boxing_label),
+        ("fragrance/azzaro-the-most-wanted-parfum-cologne/index.html", boxing_href, boxing_label),
+        ("fragrance/versace-eros-flame-cologne/index.html", "/vs/azzaro-most-wanted-vs-versace-eros-flame/", "Most Wanted Parfum vs Eros Flame"),
+        ("fragrance/versace-eros-flame-cologne/index.html", boxing_href, boxing_label),
+        ("vs/index.html", "/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
+        ("vs/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
+        ("vs/index.html", "/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
+        ("vs/index.html", "/vs/azzaro-most-wanted-vs-versace-eros-flame/", "Most Wanted Parfum vs Eros Flame"),
+    )
+    for rel, href, label in bottle_links:
+        _splice_after_link(rel, href, label)
+    for rel in ("gifts/christmas-cologne-gift-sets/index.html","gifts/holiday-gift-sets/index.html","index.html"):
+        path=f"{OUT}/{rel}"
+        if not os.path.isfile(path):
+            continue
+        text=open(path, encoding="utf-8").read()
+        if "id='post-christmas-crosslink'" in text:
+            continue
+        bits=[]
+        if os.path.isfile(f"{OUT}/boxing-day-fragrance-deals/index.html"):
+            bits.append(f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>")
+        if os.path.isfile(f"{OUT}/after-christmas-fragrance-deals/index.html"):
+            bits.append(f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>")
+        if not bits:
+            continue
+        note=("<p id='post-christmas-crosslink'>After Christmas, or spending a gift card? "
+              +" · ".join(bits)+".</p>")
+        lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", text, flags=re.S)
+        if lead:
+            text=text[:lead.end()]+note+text[lead.end():]
+        else:
+            h1=re.search(r"</h1>", text)
+            if not h1:
+                continue
+            text=text[:h1.end()]+note+text[h1.end():]
+        open(path, "w", encoding="utf-8").write(text)
     page_path=f"{OUT}/best/after-christmas-cologne-deals/index.html"
     if os.path.isfile(page_path):
         text=open(page_path, encoding="utf-8").read()
@@ -9896,6 +10165,7 @@ def link_after_christmas():
 write_after_christmas_page()
 write_after_christmas_perfume_page()
 write_after_christmas_fragrance_hub()
+write_boxing_day_fragrance_hub()
 import sales_pages
 sales_pages.build_pages(globals())
 print(f"freshness guard: {len(FRESH_STATS['noted'])} rows flagged with a last-checked note, {len(FRESH_STATS['hidden'])} rows hidden after 72 hours")
@@ -10461,6 +10731,8 @@ def write_coupons_page():
     print(f"coupons: {len(rows)} live code(s)")
 write_christmas_shipping()
 write_coupons_page()
+_splice_after_link("coupons/index.html", "/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
+_splice_after_link("coupons/index.html", "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
 # rewrite sitemap with new pages + keyword list + IndexNow key
 _sitemap_day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
 open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{_sitemap_day:%Y-%m-%d}</lastmod></url>" for u in PAGES)+"</urlset>\n")
@@ -11233,7 +11505,7 @@ def audit_gift_pins():
             if rel.startswith("gifts/"): continue
             og=og_of(rel)
             if not og: continue
-            if (rel.startswith(("black-friday-","black-friday/","cyber-monday-")) or rel=="after-christmas-fragrance-deals/index.html") and rel.endswith("/index.html"):
+            if (rel.startswith(("black-friday-","black-friday/","cyber-monday-")) or rel in ("after-christmas-fragrance-deals/index.html","boxing-day-fragrance-deals/index.html")) and rel.endswith("/index.html"):
                 if not og.endswith("/media/pins/holiday-fragrance-gifts.png"):
                     bad.append(f"{rel}: image changed ({og})")
             elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html","giorgio-armani-stronger-with-you-deals/index.html","notes/vanilla/index.html","notes/lavender/index.html","notes/cardamom/index.html","notes/mint/index.html"):

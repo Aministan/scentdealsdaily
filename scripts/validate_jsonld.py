@@ -34,6 +34,7 @@ CTR_RELS=(
     "cyber-monday-cologne-deals/index.html",
     "cyber-monday-perfume-deals/index.html",
     "after-christmas-fragrance-deals/index.html",
+    "boxing-day-fragrance-deals/index.html",
     "gifts/stocking-stuffers-for-men/index.html",
     "gifts/stocking-stuffers-for-her/index.html",
     "gifts/christmas-cologne-gifts-for-him/index.html",
@@ -145,6 +146,7 @@ def needs_itemlist(rel, text):
     if rel.startswith("best/"): return True
     if rel.startswith("black-friday") or rel.startswith("cyber-monday"): return True
     if rel.startswith("after-christmas-fragrance-deals"): return True
+    if rel.startswith("boxing-day-fragrance-deals"): return True
     if rel.startswith("gifts/") and '<article class="card">' in text: return True
     return False
 

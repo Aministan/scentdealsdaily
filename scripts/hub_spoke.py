@@ -27,6 +27,7 @@ _SALE_HUBS = frozenset({
     "cyber-monday-fragrance-deals",
     "cyber-monday-perfume-deals",
     "after-christmas-fragrance-deals",
+    "boxing-day-fragrance-deals",
 })
 _SIZE_TAIL = re.compile(r"-\d+(?:-\d+)?-oz$")
 _HREF = re.compile(r"""href\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)

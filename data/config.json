@@ -1226,6 +1226,51 @@
    "b_notes": "Lavender essence, Moroccan orange blossom, musk accord, vanilla",
    "b_notes_url": "https://www.yslbeautyus.com/fragrance/womens-fragrances/libre/libre-eau-de-parfum/109YSL.html",
    "lead": "Dior J'adore 3.4 oz and YSL Libre 3.0 oz are both eau de parfum. J'adore is solar ylang-ylang, Damascus rose, jasmine grandiflorum, and jasmine sambac. Libre is lavender, Moroccan orange blossom, musk, and vanilla. The bottles are different sizes, so read the size row and the price per ounce."
+  },
+  {
+   "slug": "lancome-idole-vs-la-vie-est-belle",
+   "title": "Lancôme Idôle vs La Vie Est Belle",
+   "a": "fs-lancome-idole-edp-3-4",
+   "b": "fs-lancome-la-vie-est-belle-edp-3-4",
+   "a_notes": "Bergamot, juicy pear, pink peppercorn; rose and jasmine; white musk, vanilla, patchouli, cedarwood",
+   "a_notes_url": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/idole/idole-eau-de-parfum/LAN387.html",
+   "b_notes": "Iris accord, patchouli, vanilla, spun sugar",
+   "b_notes_url": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/la-vie-est-belle/la-vie-est-belle-eau-de-parfum/100606.html",
+   "lead": "Lancôme Idôle 3.4 oz and La Vie Est Belle 3.4 oz are both eau de parfum. Idôle is bergamot, pear, pink peppercorn, rose, jasmine, white musk, vanilla, patchouli, and cedarwood. La Vie Est Belle is iris, patchouli, vanilla, and spun sugar. Both bottles in this check are 3.4 oz."
+  },
+  {
+   "slug": "lancome-idole-vs-good-girl",
+   "title": "Lancôme Idôle vs Good Girl",
+   "a": "fs-lancome-idole-edp-3-4",
+   "b": "fs-ch-good-girl-edp-2-7",
+   "b_fallback": "fs-ch-good-girl-edp-5-1",
+   "a_notes": "Bergamot, juicy pear, pink peppercorn; rose and jasmine; white musk, vanilla, patchouli, cedarwood",
+   "a_notes_url": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/idole/idole-eau-de-parfum/LAN387.html",
+   "b_notes": "Almond, jasmine sambac, tuberose, tonka bean, and cocoa",
+   "b_notes_url": "https://www.carolinaherrera.com/us/en/p-fragrance/good-girl-eau-de-parfum",
+   "lead": "Lancôme Idôle 3.4 oz and Carolina Herrera Good Girl are both eau de parfum. Idôle is bergamot, pear, rose, jasmine, and white musk. Good Girl is almond, jasmine sambac, tuberose, tonka bean, and cocoa. The bottles are different sizes, so read the size row and the price per ounce."
+  },
+  {
+   "slug": "good-girl-blush-vs-la-vie-est-belle",
+   "title": "Good Girl Blush vs La Vie Est Belle",
+   "a": "fs-ch-good-girl-blush-edp-2-7",
+   "b": "fs-lancome-la-vie-est-belle-edp-3-4",
+   "a_notes": "Bergamot, bitter almond; ylang-ylang, peony; vanilla",
+   "a_notes_url": "https://www.carolinaherrera.com/us/en/p-fragrance/good-girl-blush",
+   "b_notes": "Iris accord, patchouli, vanilla, spun sugar",
+   "b_notes_url": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/la-vie-est-belle/la-vie-est-belle-eau-de-parfum/100606.html",
+   "lead": "Good Girl Blush 2.7 oz and La Vie Est Belle 3.4 oz are both eau de parfum. Blush is bergamot, bitter almond, ylang-ylang, peony, and vanilla. La Vie Est Belle is iris, patchouli, vanilla, and spun sugar. The bottles are different sizes, so read the size row and the price per ounce."
+  },
+  {
+   "slug": "azzaro-most-wanted-vs-versace-eros-flame",
+   "title": "Most Wanted Parfum vs Eros Flame",
+   "a": "fs-azzaro-most-wanted-parfum-3-4",
+   "b": "versace-eros-flame-eau-de-parfum-for-men",
+   "a_notes": "Melting caramel accord, Bourbon vanilla, incandescent woody accord, spicy cocktail",
+   "a_notes_url": "https://www.azzaro.com/en/fragrances",
+   "b_notes": "Chinotto accord, Madagascar black pepper; wild rosemary, pepperwood; patchouli, Haitian vetiver, vanilla",
+   "b_notes_url": "https://www.versace.com/us/en/men/accessories/fragrances-body-care/eros-flame/SET_Fragrances_ErosFlame.html",
+   "lead": "Azzaro The Most Wanted Parfum 3.4 oz is a parfum. Versace Eros Flame 3.4 oz is an eau de parfum. Azzaro describes caramel, Bourbon vanilla, woods, and spice. Versace lists chinotto, black pepper, rosemary, pepperwood, patchouli, vetiver, and vanilla. Both bottles in this check are 3.4 oz."
   }
  ],
  "roundups": [
