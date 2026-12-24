@@ -1166,6 +1166,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         if not str(refresh).startswith(("https://","http://","/")):
             raise SystemExit("refresh target is not a page URL")
         refresh_tag=f'<meta http-equiv="refresh" content="0;url={e(refresh)}">'
+        refresh_tag+=f'<script>location.replace({json.dumps(str(refresh))} + location.search + location.hash);</script>'
     if simpletics_for(path):
         body=body+simpletics_html()
     chosen=image or pin_for_page(path) or DEFAULT_SHARE

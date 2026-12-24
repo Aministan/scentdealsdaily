@@ -69,6 +69,12 @@ from an off-site link.
 
 ## Worked examples
 
+- X posts for the Dec 24 SCENTDEALS last day (the code's final day; the
+  site callouts hide automatically after Dec 24, 2026):
+  `https://scentdealsdaily.com/after-christmas-fragrance-deals/?utm_source=x&utm_medium=social&utm_campaign=scentdeals-last-day&utm_content=2026-12-24-<bottle>`
+  Build these with `scripts/social_links.py`:
+  `publish_url(path, "x", campaign="scentdeals-last-day")` (the helper now
+  accepts a campaign and replaces any existing utm_campaign).
 - X post for the Dec 22-24 HottPerfume promo:
   `https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/?utm_source=x&utm_medium=social&utm_campaign=hottperfume-scentdeals-dec22-24&utm_content=2026-12-22-le-parfum`
 - Brevo send:

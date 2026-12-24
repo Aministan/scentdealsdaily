@@ -69,7 +69,7 @@ def write_redirects(out, base, prefix=""):
             "<meta name=\"robots\" content=\"noindex\">\n"
             f"<meta http-equiv=\"refresh\" content=\"0; url={esc}\">\n"
             f"<link rel=\"canonical\" href=\"{esc}\">\n"
-            f"<script>location.replace({url!r});</script>\n"
+            f"<script>location.replace({url!r} + location.search + location.hash);</script>\n"
             "</head>\n<body>\n"
             f"<p>This page has moved. <a href=\"{esc}\">Continue to {html.escape(chosen)}</a></p>\n"
             "</body>\n</html>\n"

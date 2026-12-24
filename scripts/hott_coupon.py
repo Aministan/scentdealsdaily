@@ -8,14 +8,42 @@ or more, code SCENTDEALS. It is not a store price. Nothing here subtracts
 """
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import re
+
+try:
+    from zoneinfo import ZoneInfo
+    ET = ZoneInfo("America/New_York")
+except Exception:
+    ET = datetime.timezone(datetime.timedelta(hours=-5))
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CONFIG = os.path.join(ROOT, "data", "config.json")
 DEALS = os.path.join(ROOT, "data", "deals.json")
 RETAILER = "HottPerfume"
+
+
+def _ended(coupon, now=None):
+    """True when the config coupon carries an ends date that has passed (ET).
+
+    ends is a YYYY-MM-DD day; the code stays live through 23:59:59 ET that
+    day and hides from the next build after it. No ends date, no auto-hide.
+    """
+    raw = str(coupon.get("ends") or "").strip()
+    if not raw:
+        return False
+    try:
+        day = datetime.date.fromisoformat(raw[:10])
+    except ValueError:
+        return False
+    end = datetime.datetime(day.year, day.month, day.day, 23, 59, 59, tzinfo=ET)
+    if now is None:
+        now = datetime.datetime.now(ET)
+    elif now.tzinfo is None:
+        now = now.replace(tzinfo=ET)
+    return now.astimezone(ET) > end
 
 
 def coupon_from(doc):
@@ -35,11 +63,14 @@ def coupon_from(doc):
     terms = str(coupon.get("terms") or "").strip()
     if not code or not terms:
         return None
+    if _ended(coupon):
+        return None
     return {
         "code": code,
         "terms": terms,
         "min_order": coupon.get("min_order"),
         "percent_off": coupon.get("percent_off"),
+        "ends": str(coupon.get("ends") or "").strip() or None,
     }
 
 
@@ -119,8 +150,22 @@ def retailer_for_page(page, deals_path=DEALS):
 
 
 if __name__ == "__main__":
+    _doc = {"stores": {"HottPerfume": {"coupon": {"active": True, "code": "SCENTDEALS", "terms": "Extra 10% off orders of $50 or more", "ends": "2020-01-01"}}}}
+    if coupon_from(_doc) is not None:
+        raise SystemExit("an ends date in the past did not hide the coupon")
+    _doc["stores"]["HottPerfume"]["coupon"]["ends"] = "2999-01-01"
+    if coupon_from(_doc) is None:
+        raise SystemExit("a future ends date hid the coupon early")
     coupon = load()
-    if not coupon or coupon.get("code") != "SCENTDEALS":
+    if not coupon:
+        import json as _json
+        _cfg = _json.load(open(CONFIG, encoding="utf-8"))
+        _raw = _cfg["stores"]["HottPerfume"]["coupon"]
+        if _raw.get("active") is True and _ended(_raw):
+            print("hott coupon: ends date passed, coupon hidden")
+            raise SystemExit(0)
+        raise SystemExit(f"config coupon: {coupon}")
+    if coupon.get("code") != "SCENTDEALS":
         raise SystemExit(f"config coupon: {coupon}")
     if coupon.get("terms") != "Extra 10% off orders of $50 or more":
         raise SystemExit(f"terms drifted: {coupon.get('terms')}")

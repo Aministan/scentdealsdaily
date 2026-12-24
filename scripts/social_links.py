@@ -20,16 +20,19 @@ def _with_disclosure(body):
     return DISCLOSURE + ("\n" + body if body else "")
 
 
-def publish_url(path, source):
+def publish_url(path, source, campaign=None):
     """Absolute page URL with ?utm_source=<channel>&utm_medium=social.
 
     path is a site path (/fragrance/example/) or an absolute scentdealsdaily.com
     URL. A fragment after # is kept. An existing utm_source or utm_medium is
-    replaced so the published channel is the one this call names.
+    replaced so the published channel is the one this call names. campaign,
+    when given, is set as utm_campaign (an existing one is replaced); when
+    omitted, no utm_campaign is added.
     """
     source = (source or "").strip().lower()
     if source not in PUBLISH_CHANNELS:
         raise ValueError(f"publish channel must be one of {PUBLISH_CHANNELS}")
+    campaign = (campaign or "").strip()
     path = path or "/"
     frag = ""
     if "#" in path:
@@ -45,15 +48,18 @@ def publish_url(path, source):
     kept = [
         part for part in query.split("&")
         if part and not part.startswith("utm_source=") and not part.startswith("utm_medium=")
+        and not (campaign and part.startswith("utm_campaign="))
     ]
     kept.append("utm_source=" + source)
     kept.append("utm_medium=social")
+    if campaign:
+        kept.append("utm_campaign=" + campaign)
     return base + "?" + "&".join(kept) + frag
 
 
-def buffer_text(channel, body, path):
+def buffer_text(channel, body, path, campaign=None):
     """One Buffer post for a single channel. The link matches that channel."""
-    return _with_disclosure(body) + "\n" + publish_url(path, channel)
+    return _with_disclosure(body) + "\n" + publish_url(path, channel, campaign=campaign)
 
 
 def _coupon_line(retailer):
@@ -64,7 +70,7 @@ def _coupon_line(retailer):
     return hott_coupon.caption_line(retailer)
 
 
-def video_caption(channel, title, path, retailer=""):
+def video_caption(channel, title, path, retailer="", campaign=None):
     """TikTok or YouTube description. The link is that channel's utm_source.
 
     retailer adds the HottPerfume reader code only when the bottle's store is
@@ -76,16 +82,16 @@ def video_caption(channel, title, path, retailer=""):
     extra = _coupon_line(retailer)
     if extra:
         body = body + "\n" + extra
-    return _with_disclosure(body) + "\n" + publish_url(path, channel)
+    return _with_disclosure(body) + "\n" + publish_url(path, channel, campaign=campaign)
 
 
-def pin_caption(title, path, retailer=""):
+def pin_caption(title, path, retailer="", campaign=None):
     """Pinterest description. The code is added only for a HottPerfume bottle."""
     body = (title or "").strip()
     extra = _coupon_line(retailer)
     if extra:
         body = body + "\n" + extra
-    return _with_disclosure(body) + "\n" + publish_url(path, "pinterest")
+    return _with_disclosure(body) + "\n" + publish_url(path, "pinterest", campaign=campaign)
 
 
 def bio_link(channel):
@@ -93,9 +99,9 @@ def bio_link(channel):
     return publish_url("/", channel)
 
 
-def buffer_templates(path="/", body="Checked fragrance deals at authorized retailers."):
+def buffer_templates(path="/", body="Checked fragrance deals at authorized retailers.", campaign=None):
     """Buffer text for each network we post to. One link, one utm_source."""
     return [
-        {"channel": channel, "text": buffer_text(channel, body, path)}
+        {"channel": channel, "text": buffer_text(channel, body, path, campaign=campaign)}
         for channel in PUBLISH_CHANNELS
     ]

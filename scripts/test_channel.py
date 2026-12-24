@@ -359,6 +359,12 @@ def main():
     pin_url = social_links.publish_url("/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/", "pinterest")
     if pin_url != "https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/?utm_source=pinterest&utm_medium=social":
         fail(f"pin url: {pin_url}")
+    camp_url = social_links.publish_url("/after-christmas-fragrance-deals/", "x", campaign="scentdeals-last-day")
+    if camp_url != "https://scentdealsdaily.com/after-christmas-fragrance-deals/?utm_source=x&utm_medium=social&utm_campaign=scentdeals-last-day":
+        fail(f"campaign url: {camp_url}")
+    camp_swap = social_links.publish_url("/men/?utm_campaign=old-drive", "x", campaign="scentdeals-last-day")
+    if "utm_campaign=old-drive" in camp_swap or "utm_campaign=scentdeals-last-day" not in camp_swap:
+        fail(f"campaign swap: {camp_swap}")
     for channel in ("tiktok", "youtube", "x"):
         link = social_links.bio_link(channel)
         if f"utm_source={channel}&utm_medium=social" not in link:
