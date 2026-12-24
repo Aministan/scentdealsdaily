@@ -2912,6 +2912,20 @@ def holiday_gift_on(now=None):
     start=datetime.datetime(2026, 12, 2, 0, 0, 0, tzinfo=ET)
     end=datetime.datetime(2027, 1, 6, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
+def post_christmas_on(now=None):
+    """Post-Christmas hub wording: Dec 25, 2026 through Jan 1, 2027, Eastern Time.
+
+    The window opens Christmas Day at 12:00 AM ET and runs through January 1,
+    11:59:59 PM ET. Inside it the homepage, /men/, /women/, and /best-sellers/
+    drop the Christmas titles and H1s. Men and women also swap the meta
+    description. Dec 24 stays on the Christmas wording. Jan 2 through Jan 6
+    returns to the holiday_gift_on() Christmas window. Prices stay the checked
+    deals.json prices.
+    """
+    now=now or _promo_now()
+    start=datetime.datetime(2026, 12, 25, 0, 0, 0, tzinfo=ET)
+    end=datetime.datetime(2027, 1, 1, 23, 59, 59, tzinfo=ET)
+    return start<=now<=end
 def le_male_christmas_titles_on(now=None):
     """Christmas wording on the evergreen Le Male titles only.
 
@@ -3090,13 +3104,18 @@ _home_desc_cands+=[
 _home_desc=fit([c for c in _home_desc_cands if c],160)
 if not (70<=len(_home_desc)<=160) or "Prices checked" not in _home_desc or _home_when not in _home_desc or f"${_home_lo:.2f}" not in _home_desc:
     raise SystemExit(f"homepage meta is {len(_home_desc)} chars or misses the price or the check date ({_home_desc})")
-if holiday_gift_on() and ("Christmas" not in _home_desc or "December" not in _home_desc):
+if post_christmas_on():
+    if "Prices checked" not in _home_desc:
+        raise SystemExit(f"homepage meta missed the check date ({_home_desc})")
+elif holiday_gift_on() and ("Christmas" not in _home_desc or "December" not in _home_desc):
     raise SystemExit(f"homepage meta missed Christmas or December ({_home_desc})")
 _home_titles=[]
 if cm_title_on():
     _home_titles.append(f"Buy Fragrance Deals Cyber Monday 2026: From ${_home_lo:.2f}")
 if bf_week_on():
     _home_titles.append(f"Buy Fragrance Deals Black Friday 2026: From ${_home_lo:.2f}")
+elif post_christmas_on():
+    _home_titles.append(f"After-Christmas Fragrance Deals: From ${_home_lo:.2f}")
 elif holiday_gift_on():
     _home_titles.append(f"Buy Christmas Fragrance Sale December 2026: From ${_home_lo:.2f}")
     _home_titles.append(f"Buy Late December Fragrance Sale: From ${_home_lo:.2f}")
@@ -3130,7 +3149,7 @@ if holiday_gift_on():
         f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
     ) if b]
     _home_sale=" · ".join(_home_bits)
-    _home_h1="Late December Christmas fragrance sale 2026"
+    _home_h1="After-Christmas fragrance deals and gift-card picks" if post_christmas_on() else "Late December Christmas fragrance sale 2026"
 elif cm_title_on():
     _home_sale=(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
                 f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
@@ -3143,7 +3162,10 @@ else:
                 f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
     _home_h1="Today's best designer fragrance deals"
 _home_title=fit(_home_titles)
-if holiday_gift_on() and ("Christmas" not in _home_title or "December" not in _home_title):
+if post_christmas_on():
+    if "After-Christmas" not in _home_title or "Fragrance Deals" not in _home_title or f"${_home_lo:.2f}" not in _home_title or len(_home_title)>60:
+        raise SystemExit(f"homepage title missed the post-Christmas wording ({_home_title})")
+elif holiday_gift_on() and ("Christmas" not in _home_title or "December" not in _home_title):
     raise SystemExit(f"homepage title missed Christmas or December ({_home_title})")
 page("index.html",_home_title,
  _home_desc,
@@ -3392,6 +3414,11 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
                 f"Buy {label} Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
                 f"Buy {label} Black Friday 2026: From ${lo_p:.2f}",
             ]
+        elif post_christmas_on():
+            title_cands+=[
+                f"Men's Cologne Deals: From ${lo_p:.2f} ({mx}% Off)",
+                f"After-Christmas Men's Cologne Deals: From ${lo_p:.2f} ({mx}% Off)",
+            ]
         elif holiday_gift_on():
             title_cands+=[
                 f"Buy Men's Cologne Christmas 2026: From ${lo_p:.2f} ({mx}% Off)",
@@ -3403,7 +3430,9 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         ]
         desc_cands=[]
         _lead_bit=f" Lead ${hub_lead['price']:.2f}." if hub_lead else ""
-        if holiday_gift_on():
+        if post_christmas_on():
+            desc_cands.append(f"Shop men's cologne deals after Christmas from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Gift card picks. Prices checked {when}.")
+        elif holiday_gift_on():
             desc_cands.append(f"Buy Christmas cologne gifts for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
         if cm_hook_on():
             desc_cands.append(f"Buy {query} for Black Friday 2026 and Cyber Monday from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
@@ -3417,7 +3446,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
             f"Buy men's cologne for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
             f"Buy men's cologne from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
         ]
-        hook="Cyber Monday 2026" if cm_title_on() else ("Black Friday 2026" if bf_week_on() else ("Christmas 2026" if holiday_gift_on() else mon))
+        hook="Cyber Monday 2026" if cm_title_on() else ("Black Friday 2026" if bf_week_on() else ("Men's Cologne Deals" if post_christmas_on() else ("Christmas 2026" if holiday_gift_on() else mon)))
     elif g=="women":
         title_cands=[]
         if cm_title_on():
@@ -3430,6 +3459,11 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
                 f"Buy Women's Perfume Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
                 f"Buy Perfume Black Friday 2026: From ${lo_p:.2f} ({mx}% Off)",
             ]
+        elif post_christmas_on():
+            title_cands+=[
+                f"Women's Perfume Deals: From ${lo_p:.2f} ({mx}% Off)",
+                f"After-Christmas Women's Perfume Deals: From ${lo_p:.2f} ({mx}% Off)",
+            ]
         elif holiday_gift_on():
             title_cands+=[
                 f"Buy Women's Perfume Christmas 2026: From ${lo_p:.2f} ({mx}% Off)",
@@ -3441,7 +3475,9 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         ]
         desc_cands=[]
         _lead_bit=f" Lead ${hub_lead['price']:.2f}." if hub_lead else ""
-        if holiday_gift_on():
+        if post_christmas_on():
+            desc_cands.append(f"Shop women's perfume deals after Christmas from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Gift card picks. Prices checked {when}.")
+        elif holiday_gift_on():
             desc_cands.append(f"Buy Christmas perfume gifts for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
         if cm_hook_on():
             desc_cands.append(f"Buy {query} for Black Friday 2026 and Cyber Monday from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.")
@@ -3455,7 +3491,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
             f"Buy women's perfume for December 2026 from ${lo_p:.2f}.{_lead_bit} Up to {mx}% off. Prices checked {when}.",
             f"Buy women's perfume from ${lo_p:.2f}. Up to {mx}% off. Prices checked {when}.",
         ]
-        hook="Cyber Monday 2026" if cm_title_on() else ("Black Friday 2026" if bf_week_on() else ("Christmas 2026" if holiday_gift_on() else mon))
+        hook="Cyber Monday 2026" if cm_title_on() else ("Black Friday 2026" if bf_week_on() else ("Women's Perfume Deals" if post_christmas_on() else ("Christmas 2026" if holiday_gift_on() else mon)))
     else:
         title_cands=[
             f"Buy {label} Deals {mon}: From ${lo_p:.2f} ({mx}% Off)",
@@ -3473,13 +3509,20 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         hook=mon
     gtitle=fit(title_cands)
     gdesc=fit(desc_cands,155)
-    if len(gtitle)>60 or not gtitle.startswith("Buy ") or hook not in gtitle or f"${lo_p:.2f}" not in gtitle or (g=="men" and f"{mx}% Off" not in gtitle) or (g!="men" and f"{mx}% Off" not in gtitle):
+    if post_christmas_on() and g in ("men","women"):
+        if len(gtitle)>60 or hook not in gtitle or f"${lo_p:.2f}" not in gtitle or f"{mx}% Off" not in gtitle:
+            raise SystemExit(f"/{g}/: title is {len(gtitle)} chars or misses the post-Christmas hook, price, or percent ({gtitle})")
+    elif len(gtitle)>60 or not gtitle.startswith("Buy ") or hook not in gtitle or f"${lo_p:.2f}" not in gtitle or (g=="men" and f"{mx}% Off" not in gtitle) or (g!="men" and f"{mx}% Off" not in gtitle):
         raise SystemExit(f"/{g}/: title is {len(gtitle)} chars or misses Buy, month, price, or percent ({gtitle})")
     if not (70<=len(gdesc)<=155) or f"${lo_p:.2f}" not in gdesc or f"{mx}%" not in gdesc or "Prices checked" not in gdesc or when not in gdesc:
         raise SystemExit(f"/{g}/: meta is {len(gdesc)} chars or misses price, percent, or the check date ({gdesc})")
     if g in ("men","women") and (cm_title_on() or bf_week_on()) and "Black Friday 2026" not in gdesc:
         raise SystemExit(f"/{g}/: meta is missing Black Friday 2026 ({gdesc})")
-    if g in ("men","women") and holiday_gift_on() and ("Christmas" not in gdesc or "December" not in gdesc):
+    if g in ("men","women") and post_christmas_on():
+        _pc_query="men's cologne deals" if g=="men" else "women's perfume deals"
+        if _pc_query not in gdesc.lower() or "after christmas" not in gdesc.lower() or "gift card" not in gdesc.lower():
+            raise SystemExit(f"/{g}/: meta is missing the post-Christmas query, after Christmas, or gift card ({gdesc})")
+    elif g in ("men","women") and holiday_gift_on() and ("Christmas" not in gdesc or "December" not in gdesc):
         raise SystemExit(f"/{g}/: meta is missing Christmas or December ({gdesc})")
     if g in ("men","women") and cm_hook_on() and "Cyber Monday" not in gdesc:
         raise SystemExit(f"/{g}/: meta is missing Cyber Monday ({gdesc})")
@@ -3497,7 +3540,11 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs]
     focus_html=("<p>"+" ".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(text)}</a>." for slug, text in focus)+"</p>") if focus else ""
     sub_links=(f" {season_links_text()}." if g=="men" or cm_title_on() or holiday_gift_on() else "")
-    if holiday_gift_on() and g=="men":
+    if post_christmas_on() and g=="men":
+        h1_text="Men's cologne deals"
+    elif post_christmas_on() and g=="women":
+        h1_text="Women's perfume deals"
+    elif holiday_gift_on() and g=="men":
         h1_text="Christmas cologne gifts for December 2026"
     elif holiday_gift_on() and g=="women":
         h1_text="Christmas perfume gifts for December 2026"
@@ -12315,7 +12362,10 @@ def audit_nov9_buys():
         if rel.split("/")[0] in ("men","women","unisex"):
             title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
             desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
-            if len(title)>60 or "2026" not in title or "From $" not in title or "% Off" not in title:
+            if post_christmas_on() and rel in ("men/index.html","women/index.html"):
+                if len(title)>60 or "From $" not in title or "% Off" not in title:
+                    raise SystemExit(f"{rel}: title is {len(title)} chars or misses the price hook ({title})")
+            elif len(title)>60 or "2026" not in title or "From $" not in title or "% Off" not in title:
                 raise SystemExit(f"{rel}: title is {len(title)} chars or misses the price hook ({title})")
             if not (70<=len(desc)<=155) or "Prices checked" not in desc or "%" not in desc:
                 raise SystemExit(f"{rel}: meta is {len(desc)} chars or misses the check date ({desc})")
@@ -12563,8 +12613,10 @@ def audit_nov10_pages():
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)} / {len(key)} bottles")
     men=open(f"{OUT}/men/index.html", encoding="utf-8").read()
     men_title=html.unescape(re.search(r"<title>(.*?)</title>", men, re.S).group(1))
-    if not men_title.startswith("Buy ") or "Black Friday by brand" not in men:
+    if (not post_christmas_on() and not men_title.startswith("Buy ")) or "Black Friday by brand" not in men:
         raise SystemExit(f"men/index.html: title or Black Friday brand row missing ({men_title})")
+    if post_christmas_on() and ("Cologne Deals" not in men_title or "From $" not in men_title):
+        raise SystemExit(f"men/index.html: post-Christmas title missing ({men_title})")
     women=open(f"{OUT}/women/index.html", encoding="utf-8").read()
     if "Black Friday by brand" not in women:
         raise SystemExit("women/index.html: missing the Black Friday by brand row")
@@ -12578,10 +12630,16 @@ def audit_nov11_pages():
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         if expect_buy and not title.startswith("Buy "):
-            raise SystemExit(f"{rel}: title does not lead with Buy ({title})")
+            if not (post_christmas_on() and rel in ("women/index.html","index.html")):
+                raise SystemExit(f"{rel}: title does not lead with Buy ({title})")
         if "From $" not in title:
             raise SystemExit(f"{rel}: title is missing the from-price ({title})")
-        if rel in ("women/index.html","unisex/index.html") and ("% Off" not in title or "2026" not in title):
+        if rel=="index.html" and post_christmas_on() and "After-Christmas" not in title:
+            raise SystemExit(f"{rel}: post-Christmas title missing ({title})")
+        if rel=="women/index.html" and post_christmas_on():
+            if "Perfume Deals" not in title or "% Off" not in title:
+                raise SystemExit(f"{rel}: post-Christmas title missing ({title})")
+        elif rel in ("women/index.html","unisex/index.html") and ("% Off" not in title or "2026" not in title):
             raise SystemExit(f"{rel}: title is missing the month hook ({title})")
         card_at=text.find('<article class="card">')
         sub=re.search(r"<p class='sub'>(.*?)</p>", text, re.S)
@@ -13263,7 +13321,9 @@ def audit_bf_ctr_pages():
         return nums
     men=open(f"{OUT}/men/index.html", encoding="utf-8").read()
     men_title, men_desc=title_desc(men)
-    if holiday_gift_on():
+    if post_christmas_on():
+        _men_hook="Cologne Deals"
+    elif holiday_gift_on():
         _men_hook="Christmas 2026"
     elif cm_title_on():
         _men_hook="Cyber Monday 2026"
@@ -13271,9 +13331,15 @@ def audit_bf_ctr_pages():
         _men_hook="Black Friday 2026"
     else:
         _men_hook="Buy "
-    if _men_hook not in men_title or "From $" not in men_title or "% Off" not in men_title or not men_title.startswith("Buy "):
+    if post_christmas_on():
+        if _men_hook not in men_title or "From $" not in men_title or "% Off" not in men_title:
+            raise SystemExit(f"men title missed the {_men_hook} hook ({men_title})")
+    elif _men_hook not in men_title or "From $" not in men_title or "% Off" not in men_title or not men_title.startswith("Buy "):
         raise SystemExit(f"men title missed the {_men_hook} hook ({men_title})")
-    if holiday_gift_on():
+    if post_christmas_on():
+        if "men's cologne deals" not in men_desc.lower() or "after christmas" not in men_desc.lower() or "gift card" not in men_desc.lower() or "Prices checked" not in men_desc or when not in men_desc:
+            raise SystemExit(f"men meta missed the post-Christmas query, after Christmas, gift card, or the check date ({men_desc})")
+    elif holiday_gift_on():
         if "Christmas" not in men_desc or "December" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
             raise SystemExit(f"men meta missed Christmas, December, or the check date ({men_desc})")
     elif "Black Friday 2026" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
@@ -13663,6 +13729,13 @@ def audit_nov21_pages():
     xmas_after=datetime.datetime(2027, 1, 7, 0, 0, tzinfo=ET)
     if not (holiday_gift_on(xmas_on) and holiday_gift_on(xmas_edge) and not holiday_gift_on(edge) and not holiday_gift_on(xmas_after)):
         raise SystemExit("Christmas wording window is not Dec 2, 2026 through Jan 6, 2027 ET")
+    pc_before=datetime.datetime(2026, 12, 24, 23, 59, 59, tzinfo=ET)
+    pc_on=datetime.datetime(2026, 12, 25, 0, 0, tzinfo=ET)
+    pc_morning=datetime.datetime(2026, 12, 25, 8, 0, tzinfo=ET)
+    pc_edge=datetime.datetime(2027, 1, 1, 23, 59, 59, tzinfo=ET)
+    pc_after=datetime.datetime(2027, 1, 2, 0, 0, tzinfo=ET)
+    if not (post_christmas_on(pc_on) and post_christmas_on(pc_morning) and post_christmas_on(pc_edge) and not post_christmas_on(pc_before) and not post_christmas_on(pc_after)):
+        raise SystemExit("Post-Christmas wording window is not Dec 25, 2026 through Jan 1, 2027 ET")
     on=bf_week_on()
     for rel, d in SELLER_PAGES:
         if d.get("id") not in PROVEN_IDS: continue
@@ -14146,7 +14219,24 @@ def audit_nov27_pages():
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         # During December the hubs use Christmas wording. The sale pages stay up as archives.
-        if holiday_gift_on():
+        if post_christmas_on() and rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html"):
+            if len(title)>60 or "From $" not in title:
+                raise SystemExit(f"{rel}: post-Christmas title is {len(title)} chars or misses the from-price ({title})")
+            if rel=="index.html" and "After-Christmas Fragrance Deals" not in title:
+                raise SystemExit(f"{rel}: title missed After-Christmas Fragrance Deals ({title})")
+            if rel=="men/index.html" and "Cologne Deals" not in title:
+                raise SystemExit(f"{rel}: title missed Men's Cologne Deals ({title})")
+            if rel=="women/index.html" and "Perfume Deals" not in title:
+                raise SystemExit(f"{rel}: title missed Women's Perfume Deals ({title})")
+            if rel=="best-sellers/index.html" and "Best-Selling Fragrance Deals" not in title:
+                raise SystemExit(f"{rel}: title missed Best-Selling Fragrance Deals ({title})")
+            if rel in ("men/index.html","women/index.html"):
+                _need="men's cologne deals" if rel=="men/index.html" else "women's perfume deals"
+                if _need not in desc.lower() or "after christmas" not in desc.lower() or "gift card" not in desc.lower() or "Prices checked" not in desc or not (70<=len(desc)<=160):
+                    raise SystemExit(f"{rel}: meta missed the post-Christmas wording ({len(desc)}) {desc}")
+            elif ("Christmas" not in desc and "December" not in desc) or "2026" not in desc or not (70<=len(desc)<=160):
+                raise SystemExit(f"{rel}: meta missed Christmas or December 2026 ({len(desc)}) {desc}")
+        elif holiday_gift_on():
             _hub_hook="Christmas" if "Christmas" in title else "December"
             if _hub_hook not in title or "2026" not in title or len(title)>60:
                 raise SystemExit(f"{rel}: title missed Christmas or December 2026 ({len(title)}) {title}")

@@ -635,12 +635,15 @@ def _write_best(ns, groups, linked):
     when_short = f"{ns['upd']:%b %-d, %Y}"
     names = ", ".join(ns["_pick_label"](d) for d in shoppers)
     holiday = bool(ns.get("holiday_gift_on") and ns["holiday_gift_on"]())
+    post_xmas = bool(ns.get("post_christmas_on") and ns["post_christmas_on"]())
     cm = " 2026 and Cyber Monday" if ns["cm_hook_on"]() else " 2026"
     title_cands = []
     if lo_bit and ns["cm_title_on"]():
         title_cands.append(f"Buy Best Sellers Cyber Monday 2026: From {lo_bit}")
     if lo_bit and ns["bf_week_on"]():
         title_cands.append(f"Buy Best Sellers Black Friday 2026: From {lo_bit}")
+    elif lo_bit and post_xmas:
+        title_cands.append(f"Best-Selling Fragrance Deals: From {lo_bit}")
     elif lo_bit and holiday:
         title_cands.append(f"Buy Christmas Best Sellers December 2026: From {lo_bit}")
         title_cands.append(f"Buy Best Sellers December 2026: From {lo_bit}")
@@ -669,7 +672,7 @@ def _write_best(ns, groups, linked):
             f"<a href='{ns['PREFIX']}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
             f"<a href='{ns['PREFIX']}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>"
         )
-        h1 = "Christmas best sellers for December 2026"
+        h1 = "Best-selling fragrance deals" if post_xmas else "Christmas best sellers for December 2026"
     elif ns["cm_title_on"]():
         sale_links = (
             f"<a href='{ns['PREFIX']}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
