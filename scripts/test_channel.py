@@ -378,13 +378,26 @@ def main():
     if "SCENTDEALS" in fs_caption or "10%" in fs_caption:
         fail(fs_caption)
     hp_caption = social_links.video_caption("tiktok", "Good Girl", "/fragrance/carolina-herrera-good-girl-perfume/", retailer="HottPerfume")
-    if "SCENTDEALS" not in hp_caption or "orders of $50 or more" not in hp_caption or "before the code" not in hp_caption:
-        fail(hp_caption)
-    if "stack" in hp_caption.lower() or "utm_source=tiktok&utm_medium=social" not in hp_caption:
-        fail(hp_caption)
+    import hott_coupon
+    if hott_coupon.load():
+        if "SCENTDEALS" not in hp_caption or "orders of $50 or more" not in hp_caption or "before the code" not in hp_caption:
+            fail(hp_caption)
+        if "stack" in hp_caption.lower() or "utm_source=tiktok&utm_medium=social" not in hp_caption:
+            fail(hp_caption)
+    else:
+        if "SCENTDEALS" in hp_caption:
+            fail("an ended HottPerfume coupon stayed in the caption")
+        if "utm_source=tiktok&utm_medium=social" not in hp_caption:
+            fail(hp_caption)
     hp_pin = social_links.pin_caption("Good Girl", "/fragrance/carolina-herrera-good-girl-perfume/", retailer="HottPerfume")
-    if "SCENTDEALS" not in hp_pin or "utm_source=pinterest&utm_medium=social" not in hp_pin:
-        fail(hp_pin)
+    if hott_coupon.load():
+        if "SCENTDEALS" not in hp_pin or "utm_source=pinterest&utm_medium=social" not in hp_pin:
+            fail(hp_pin)
+    else:
+        if "SCENTDEALS" in hp_pin:
+            fail("an ended HottPerfume coupon stayed in the pin caption")
+        if "utm_source=pinterest&utm_medium=social" not in hp_pin:
+            fail(hp_pin)
     fs_pin = social_links.pin_caption("Jazz Club", "/fragrance/maison-margiela-replica-jazz-club/", retailer="FragranceShop")
     if "SCENTDEALS" in fs_pin:
         fail(fs_pin)

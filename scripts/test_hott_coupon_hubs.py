@@ -220,7 +220,24 @@ def check_off(pages):
             fail("config.json was not restored to coupon.active true")
 
 
+def check_ended():
+    pages = affected_pages()
+    for rel in list(REQUIRED_HUBS) + list(CONTROL_PAGES) + list(pages):
+        path = os.path.join(SITE, rel)
+        if os.path.isfile(path):
+            assert_callout_off(rel, open(path, encoding="utf-8").read())
+    home = read("index.html")
+    home_main = main_html(home)
+    if "SCENTDEALS" in home_main or "hp-banner" in home_main or "class='hp-code'" in home_main:
+        fail("homepage kept the HottPerfume coupon line after the ends date")
+    print("hott coupon hubs: ends date passed, callout omitted")
+
+
 def main():
+    coupon = hott_coupon.load()
+    if not coupon:
+        check_ended()
+        return
     pages = check_on()
     if os.environ.get("HOTT_COUPON_SKIP_OFF") == "1":
         print("hott coupon hubs: skipped active=false rebuild")

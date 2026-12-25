@@ -91,12 +91,17 @@ def checked_label(raw):
 
 if __name__ == "__main__":
     rows = live()
-    if len(rows) != 1 or rows[0].get("code") != "SCENTDEALS":
-        raise SystemExit(f"expected the HottPerfume code, got {rows}")
-    if rows[0].get("terms") != "Extra 10% off orders of $50 or more":
-        raise SystemExit("terms drifted")
-    if rows[0].get("expires"):
-        raise SystemExit("the seed code has no expiry; do not invent one")
+    import hott_coupon
+    coupon = hott_coupon.load()
+    if coupon:
+        if len(rows) != 1 or rows[0].get("code") != "SCENTDEALS":
+            raise SystemExit(f"expected the HottPerfume code, got {rows}")
+        if rows[0].get("terms") != "Extra 10% off orders of $50 or more":
+            raise SystemExit("terms drifted")
+        if rows[0].get("expires"):
+            raise SystemExit("the seed code has no expiry; do not invent one")
+    elif rows:
+        raise SystemExit(f"ended HottPerfume coupon still listed: {rows}")
     past = datetime.datetime(2026, 12, 31, 12, tzinfo=ET)
     sample = {"merchant": "HottPerfume", "code": "OLD", "terms": "A real code", "expires": "2026-12-01"}
     if not _expired(sample, past):
@@ -104,4 +109,4 @@ if __name__ == "__main__":
     sample["expires"] = ""
     if _expired(sample, past):
         raise SystemExit("a blank expiry was treated as expired")
-    print("coupons: SCENTDEALS is live, expired rows hide")
+    print("coupons: live rows only, expired rows hide")

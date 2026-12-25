@@ -643,7 +643,7 @@ footer{max-width:1100px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .price-alert input[type=email],.price-alert input[type=number]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d9d3cc;border-radius:10px;font:16px/1.4 inherit;color:#1d1b20;background:#fff}
 .price-alert button{display:inline-block;margin-top:12px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-width:140px}
 .price-alert-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
-.crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}
+.crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}nav a[aria-current=page]{text-decoration:underline}
 .nav-scroll{min-width:0;max-width:100%}
 .more-btn{display:inline-block;margin:8px 0 16px;background:#fff;color:#6b2d5c;border:1px solid #e3ddd6;border-radius:10px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
 .more-grid.is-clipped>:nth-child(n+13){display:none}
@@ -1135,6 +1135,39 @@ def _ensure_hott_deal_callout(html):
     if heading:
         return html[:heading.end()]+note+html[heading.end():]
     return note+html
+def _nav_stem(path):
+    rel=(path or "").replace("\\","/").lstrip("/")
+    if rel.endswith("/index.html"):
+        rel=rel[:-len("/index.html")]
+    elif rel.endswith("index.html"):
+        rel=rel[:-len("index.html")]
+    return rel.strip("/")
+def _site_nav(path):
+    """Primary header links. /black-friday/ stays live; the nav points at the current holiday hub."""
+    stem=_nav_stem(path)
+    current="/" if not stem else "/"+stem+"/"
+    items=[
+        ("/", "Today's deals"),
+        ("/best-sellers/", "Best sellers"),
+        ("/jean-paul-gaultier-le-male-deals/", "Le Male"),
+        ("/fragrance-gift-sets/", "Gift sets"),
+        ("/after-christmas-fragrance-deals/", "After Christmas"),
+    ]
+    if cm_title_on():
+        items.append(("/cyber-monday-fragrance-deals/", "Cyber Monday"))
+    items.extend((
+        ("/dupes/", "Dupes"),
+        ("/men/", "Men"),
+        ("/women/", "Women"),
+        ("/brands/", "Brands"),
+        ("/sponsor/", "Sponsor"),
+    ))
+    bits=[]
+    for href, label in items:
+        on=current==href or (href!="/" and current.startswith(href))
+        attr=' aria-current="page"' if on else ""
+        bits.append(f'<a href="{PREFIX}{href}"{attr}>{label}</a>')
+    return "".join(bits)
 def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None,in_stock=None):
     body=_ensure_hott_deal_callout(_place_disclosure(path, _annotate_hott_coupon(body)))
     if path=="index.html":
@@ -1181,7 +1214,6 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         price_meta=(f'<meta property="product:price:amount" content="{price:.2f}">'
                     f'<meta property="product:price:currency" content="USD">')
     sort_js=SORT_JS if path in ("men/index.html","women/index.html","best-sellers/index.html") else ""
-    cm_nav=(f'<a href="{p}/cyber-monday-fragrance-deals/">Cyber Monday</a>' if cm_title_on() else "")
     og_kind=_og_kind(path, price if isinstance(price,(int,float)) and not isinstance(price,bool) else None)
     rich=""
     if og_kind=="product":
@@ -1216,7 +1248,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 {refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
 {social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
-<header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav><a href="{p}/">Today's deals</a><a href="{p}/best-sellers/">Best sellers</a><a href="{p}/jean-paul-gaultier-le-male-deals/">Le Male</a><a href="{p}/fragrance-gift-sets/">Gift sets</a><a href="{p}/black-friday/">Black Friday</a>{cm_nav}<a href="{p}/dupes/">Dupes</a><a href="{p}/men/">Men</a><a href="{p}/women/">Women</a><a href="{p}/brands/">Brands</a><a href="{p}/sponsor/">Sponsor</a></nav></div></header>{fs_sale_banner()}
+<header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
@@ -12453,8 +12485,12 @@ def audit_holiday_hub_links():
     if "id='home-chips'" not in home:
         raise SystemExit("homepage is missing the short chip row")
     nav=re.search(r"<nav>(.*?)</nav>", home, re.S)
-    if not nav or not has(nav.group(1), f"{PREFIX}{BF_HUB_PATH}"):
-        raise SystemExit("site nav does not link /black-friday/")
+    if not nav or not has(nav.group(1), f"{PREFIX}/after-christmas-fragrance-deals/"):
+        raise SystemExit("site nav does not link /after-christmas-fragrance-deals/")
+    if has(nav.group(1), f"{PREFIX}{BF_HUB_PATH}"):
+        raise SystemExit("site nav still links /black-friday/")
+    if 'aria-current="page"' not in nav.group(1):
+        raise SystemExit("site nav is missing aria-current on the homepage")
     hero=re.search(r"<p class='sub'>(.*?)</p>", home, re.S)
     if not hero or not has(hero.group(1), f"{PREFIX}{BF_HUB_PATH}"):
         raise SystemExit("homepage hero does not link /black-friday/")
@@ -12490,7 +12526,7 @@ def audit_holiday_hub_links():
     hub=f"{BASE}{PREFIX}{BF_HUB_PATH}"
     if f"<loc>{hub}</loc>" not in sm:
         raise SystemExit(f"{BF_HUB_PATH} is not in the sitemap")
-    print(f"holiday hub links: /black-friday/ in the nav, hero, homepage, men, women, unisex, sitemap, and {gift_n} gift pages")
+    print(f"holiday hub links: /after-christmas-fragrance-deals/ in the nav, /black-friday/ in the hero, homepage, men, women, unisex, sitemap, and {gift_n} gift pages")
 audit_holiday_hub_links()
 def audit_fs_fold():
     """Top traffic pages show FragranceShop prices and Buy buttons before the product grid.
