@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-22T18:15:28Z",
+  "updated": "2026-12-25T17:57:23Z",
   "videos": [
     {
       "file": "1-million-lucky-newformat.mp4",
@@ -161,9 +161,9 @@
       "sku": "FS191152",
       "deal_id": "fs-jpg-le-male-elixir-parfum-4-2",
       "store": "FragranceShop",
-      "price": 100.95,
-      "checked": "2026-12-15T08:38:30Z",
-      "rendered": "2026-12-15T08:50:25Z",
+      "price": 98.95,
+      "checked": "2026-12-25T17:43:57Z",
+      "rendered": "2026-12-25T17:57:23Z",
       "source": "render"
     },
     {
@@ -205,9 +205,9 @@
       "sku": "FS191154",
       "deal_id": "fs-jpg-le-male-le-parfum-4-2",
       "store": "FragranceShop",
-      "price": 91.95,
-      "checked": "2026-12-18T16:45:52Z",
-      "rendered": "2026-12-18T16:58:17Z",
+      "price": 88.95,
+      "checked": "2026-12-25T17:43:57Z",
+      "rendered": "2026-12-25T17:57:23Z",
       "source": "render"
     },
     {
@@ -271,9 +271,9 @@
       "sku": "FS42082",
       "deal_id": "fs-ysl-black-opium-edp-3-0",
       "store": "FragranceShop",
-      "price": 102.95,
-      "checked": "2026-12-13T02:52:23Z",
-      "rendered": "2026-12-13T19:07:42Z",
+      "price": 98.95,
+      "checked": "2026-12-25T17:43:57Z",
+      "rendered": "2026-12-25T17:57:23Z",
       "source": "render"
     }
   ]
