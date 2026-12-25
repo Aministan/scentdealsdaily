@@ -595,7 +595,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .lead-offer:has(>.bottle-thumb)>.meta,.lead-offer:has(>.bottle-thumb)>.btn,.fold-deal:has(>.bottle-thumb)>.btn{grid-column:1/-1}
 .lead-offer:has(>.bottle-thumb)>.bottle-thumb,.fold-deal:has(>.bottle-thumb)>.bottle-thumb{grid-column:1;grid-row:auto/span 2;align-self:center}
 .lead-offer:has(>.bottle-thumb)>.lead-name,.lead-offer:has(>.bottle-thumb)>.lead-price,.fold-deal:has(>.bottle-thumb)>.lead-name,.fold-deal:has(>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
-.bf-banner{background:#1d1b20;color:#fff;text-align:center;margin:0;padding:6px 12px;font-size:14px}.bf-banner a{color:#e7b75f;font-weight:700;text-decoration:none}
+.bf-banner{background:#1d1b20;color:#fff;text-align:center;margin:0;padding:6px 12px;font-size:14px;line-height:1.45}.bf-banner a{color:#e7b75f;font-weight:700;text-decoration:none}
 .proven-picks{margin:0 0 8px;font-size:14px;line-height:1.4}.proven-picks a{display:inline-block;margin:0 8px 4px 0}
 .selling-now{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .selling-now .selling-label{margin:0 0 6px;font-size:16px}.selling-now ul{margin:0 0 8px;padding-left:18px}.selling-now li{margin:2px 0}
@@ -1143,7 +1143,7 @@ def _nav_stem(path):
         rel=rel[:-len("index.html")]
     return rel.strip("/")
 def _site_nav(path):
-    """Primary header links. /black-friday/ stays live; the nav points at the current holiday hub."""
+    """Primary header links. /black-friday/ stays live; the nav points at the current holiday hub. /sponsor/ stays in the footer."""
     stem=_nav_stem(path)
     current="/" if not stem else "/"+stem+"/"
     items=[
@@ -1160,7 +1160,6 @@ def _site_nav(path):
         ("/men/", "Men"),
         ("/women/", "Women"),
         ("/brands/", "Brands"),
-        ("/sponsor/", "Sponsor"),
     ))
     bits=[]
     for href, label in items:
@@ -1252,7 +1251,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
-<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
+<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
@@ -3063,8 +3062,13 @@ def fs_sale_banner():
     """Slim sitewide link.
 
     Cyber Monday through Dec 1. Christmas and December gift wording from Dec 2
-    through Jan 6. Before November 29 it stays the Black Friday picks link.
+    through Jan 6, except Dec 25 through Jan 1 ET, when the banner points at the
+    live Boxing Day and New Year's Eve deal hubs. Before November 29 it stays
+    the Black Friday picks link.
     """
+    if post_christmas_on():
+        return (f"<p class='bf-banner'><a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>"
+                f" · <a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a></p>")
     if holiday_gift_on():
         return f"<p class='bf-banner'><a href='{PREFIX}/gifts/'>Christmas fragrance gifts for December 2026</a></p>"
     if _promo_now()>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
@@ -12491,6 +12495,35 @@ def audit_holiday_hub_links():
         raise SystemExit("site nav still links /black-friday/")
     if 'aria-current="page"' not in nav.group(1):
         raise SystemExit("site nav is missing aria-current on the homepage")
+    if has(nav.group(1), f"{PREFIX}/sponsor/"):
+        raise SystemExit("site nav still links /sponsor/")
+    buyer_nav=(
+        ("/", "Today's deals"),
+        ("/best-sellers/", "Best sellers"),
+        ("/jean-paul-gaultier-le-male-deals/", "Le Male"),
+        ("/fragrance-gift-sets/", "Gift sets"),
+        ("/after-christmas-fragrance-deals/", "After Christmas"),
+        ("/dupes/", "Dupes"),
+        ("/men/", "Men"),
+        ("/women/", "Women"),
+        ("/brands/", "Brands"),
+    )
+    for href, label in buyer_nav:
+        if not has(nav.group(1), f"{PREFIX}{href}") or f">{label}</a>" not in nav.group(1):
+            raise SystemExit(f"site nav is missing {label} ({href})")
+    home_footer=home.split("</main>",1)[-1]
+    if not has(home_footer, f"{PREFIX}/sponsor/"):
+        raise SystemExit("footer does not link /sponsor/")
+    if post_christmas_on():
+        banner=re.search(r"<p class='bf-banner'>.*?</p>", home.split("<main>",1)[0])
+        banner_html=banner.group(0) if banner else ""
+        if (not has(banner_html, f"{PREFIX}/boxing-day-fragrance-deals/")
+                or ">Boxing Day fragrance deals</a>" not in banner_html
+                or not has(banner_html, f"{PREFIX}/new-years-eve-fragrance-deals/")
+                or ">New Year's Eve fragrance deals</a>" not in banner_html):
+            raise SystemExit("site banner does not promote Boxing Day and New Year's Eve deals")
+        if "Christmas fragrance gifts for December 2026" in banner_html:
+            raise SystemExit("site banner still promotes Christmas gifts during the post-Christmas window")
     hero=re.search(r"<p class='sub'>(.*?)</p>", home, re.S)
     if not hero or not has(hero.group(1), f"{PREFIX}{BF_HUB_PATH}"):
         raise SystemExit("homepage hero does not link /black-friday/")
@@ -13559,7 +13592,7 @@ def audit_layout_fixes():
     if "Bright Crystal" in intro:
         raise SystemExit("brands intro still names Bright Crystal")
     sm=open(f"{OUT}/sitemap.xml", encoding="utf-8").read()
-    for path in ("/about/","/privacy/"):
+    for path in ("/about/","/privacy/","/sponsor/"):
         if not os.path.isfile(f"{OUT}/{path.strip('/')}/index.html"):
             raise SystemExit(f"missing {path}")
         if f"<loc>{BASE}{PREFIX}{path}</loc>" not in sm:
