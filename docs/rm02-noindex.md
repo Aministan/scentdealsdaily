@@ -178,3 +178,9 @@ The reason column is the closest other gift page by shared bottles (Jaccard). "S
 The "More gift guides" rail on every `/gifts/` page is 8 to 12 indexed pages, starting with for-him, for-her, the Le Male and La Vie Est Belle Christmas pages, Good Girl, best-selling colognes 2026, the Christmas under-$100 lists, luxury, stocking minis, veterans, holiday sets, teens, mother-in-law, and Black Friday gift sets. A noindexed slug is not in that rail, not in the gift chip nav, not in the `/gifts/` hub list, not on the homepage fold, and not in the header nav.
 
 Brand, fragrance, and comparison pages link a gift guide only when that guide is still indexed and actually lists the bottle.
+
+## Expired sale archives (2026-12-25)
+
+After Black Friday (November 27, 2026) and Cyber Monday (November 30, 2026), the dated sale URLs stay on disk so existing Buy buttons and internal links keep working. From December 2, 2026 they render `<meta name="robots" content="noindex,follow">` and stay out of `sitemap.xml`, `llms.txt`, and `feed.xml`. That set is `/black-friday/`, each `/black-friday/<brand>/` page, the Black Friday and Cyber Monday fragrance, cologne, perfume, and under-$30 landings, `/best/cyber-monday-cologne-deal/`, and the `/gifts/` guides whose slug still names Black Friday or Cyber Monday.
+
+`/sponsor/`, `/privacy/`, and `/disclosure/` stay live and linked from the footer. They are omitted from `sitemap.xml`. The homepage Gift sets chip points at `/fragrance-gift-sets/`.

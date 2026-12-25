@@ -56,6 +56,33 @@ GIFT_NOINDEX=_load_gift_noindex()
 _THIN_GIFT_NOINDEX=set()
 def gift_noindex(slug):
     return bool(slug) and (slug in GIFT_NOINDEX or slug in _THIN_GIFT_NOINDEX or slug in GIFT_CANONICAL_OVERRIDES)
+def sale_archive_expired(now=None):
+    """Nov 2026 Black Friday and Cyber Monday pages stay live as archives after Dec 1."""
+    now=now or _promo_now()
+    return now>=datetime.datetime(2026, 12, 2, 0, 0, 0, tzinfo=ET)
+def sale_archive_path(path):
+    """True for an expired Black Friday or Cyber Monday archive URL this pass noindexes."""
+    stem=(path or "").replace("\\","/").lstrip("/")
+    if stem.endswith("/index.html"):
+        stem=stem[:-len("/index.html")]
+    elif stem.endswith("index.html"):
+        stem=stem[:-len("index.html")]
+    stem=stem.strip("/")
+    if stem=="black-friday" or stem.startswith("black-friday/") or stem.startswith("black-friday-"):
+        return True
+    if stem.startswith("cyber-monday-") or stem=="best/cyber-monday-cologne-deal":
+        return True
+    return False
+def sale_archive_noindex(path):
+    return sale_archive_expired() and sale_archive_path(path)
+UTILITY_SITEMAP_OMIT=("/sponsor/","/privacy/","/disclosure/")
+def sitemap_urls():
+    """Indexable pages for sitemap.xml. Utility pages stay live and stay out of the sitemap."""
+    omit={f"{BASE}{PREFIX}{path}" for path in UTILITY_SITEMAP_OMIT}
+    return [u for u in PAGES if u not in omit]
+def write_sitemap():
+    day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
+    open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{day:%Y-%m-%d}</lastmod></url>" for u in sitemap_urls())+"</urlset>\n")
 # One page per intent (Dec 21, 2026 lab): these gift guides stay live at 200
 # so existing links keep working, but they canonicalize to the page that owns
 # the intent, carry noindex,follow, and stay out of the sitemap. /vs/ owns
@@ -72,20 +99,20 @@ def _thin_gift_fallback(slug, text):
     so audits written for indexable guides must not also demand the bottle
     minimum, sitemap/llms/feed listing, or hub links from it. The fallback
     itself is still checked: noindex,follow on the page, and the URL out of
-    sitemap.xml, llms.txt, and feed.xml. Statically noindexed guides and
-    indexable guides return False and keep every existing check.
+    sitemap.xml, llms.txt, and feed.xml. A statically noindexed guide takes
+    the same path. Indexable guides return False and keep every existing check.
     """
-    if slug not in _THIN_GIFT_NOINDEX:
+    if slug not in _THIN_GIFT_NOINDEX and slug not in GIFT_NOINDEX:
         return False
     rel=f"gifts/{slug}/index.html"
     if 'content="noindex,follow"' not in text.split("</head>", 1)[0]:
-        raise SystemExit(f"{rel}: a guide under its minimum is still indexed")
+        raise SystemExit(f"{rel}: a noindex guide is still indexed")
     loc=f"{BASE}{PREFIX}/gifts/{slug}/"
     for listing in ("sitemap.xml", "llms.txt", "feed.xml"):
         path=f"{OUT}/{listing}"
         if os.path.isfile(path) and loc in open(path, encoding="utf-8").read():
             raise SystemExit(f"{rel}: a noindex guide is in {listing}")
-    print(f"{rel}: under the minimum, noindex, still on disk")
+    print(f"{rel}: noindex, still on disk")
     return True
 # Related-link rail on each /gifts/ page. Indexed, proven, or Search Console pages only.
 GIFT_RELATED_RAIL=(
@@ -3866,8 +3893,7 @@ open(f"{OUT}/robots.txt","w").write(
     "User-agent: *\nAllow: /\n"
     "Disallow: /go/\nDisallow: /out/\nDisallow: /redirect/\nDisallow: /r/\n\n"
     f"Sitemap: {BASE}{PREFIX}/sitemap.xml\n")
-_sitemap_day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
-open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{_sitemap_day:%Y-%m-%d}</lastmod></url>" for u in PAGES)+"</urlset>\n")
+write_sitemap()
 use_sid("llms")
 def plain_url(url):
     """Retailer or citation URL safe to publish where a bot will fetch every link."""
@@ -5735,8 +5761,13 @@ for r in ROUNDUPS:
         # price, not the cheapest alternative's from-price.
         LP=f"${lead_row['price']:.2f}"
         title_cands=[f"{tag}: {LP}", f"{tag} From {LP}", f"{tag}: {fullname(lead_row)} {LP}"]+title_cands
-    page(f"best/{r['slug']}/index.html",fit(title_cands),
-      fit(meta_cands,160),body,[il,faqld(qs)], **share_kwargs(lead_row or cheap))
+    _best_rel=f"best/{r['slug']}/index.html"
+    _best_archive=sale_archive_noindex(_best_rel)
+    page(_best_rel,fit(title_cands),
+      fit(meta_cands,160),body,[il,faqld(qs)],
+      index=not _best_archive, feed=not _best_archive,
+      robots="noindex,follow" if _best_archive else None,
+      **share_kwargs(lead_row or cheap))
 def srclinks(srcs): return " ".join(source_link(u, i) for i,u in enumerate(srcs))
 def hubrow(x):
     link=f"{PREFIX}/dupe/{slug(x['original']+' dupe '+x['dupe'])}/"
@@ -8212,9 +8243,10 @@ _bf_lead=(lead_offer(bf_singles, prefer=proven_bottle(bf_singles))+proven_picks_
     +fs_fold_html(bf_singles, ("le male le parfum", "le male elixir", "ultra male", {"sku":"FS1191490"}, {"sku":"FS190074"}, {"brand":"carolina","name_is":"good girl perfume","size":"2.7"}, {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"}, {"sku":"FS42082"}, {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"}, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}))
     +fs_bf_section()+promo_upcoming())
 _bf_top, _bf_rest=fold_offer(_bf_lead, bf_intro, "".join(bf_parts))
+_bf_archive=sale_archive_noindex("black-friday-fragrance-deals/index.html")
 page("black-friday-fragrance-deals/index.html", bf_title, bf_desc,
  f"{archive_note('bf')}<h1>{e(bf_h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{promo_callout()}{_bf_top}{NEW_HOLIDAY_MARK}{gift_nav()}{bf_jumps}{_bf_rest}{bf_seasonal_note()}{cm_back}{GIFT_DISC}{faqhtml(bf_faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
- bf_ld+[faqld(bf_faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=bool(bf_ids), canonical=archive_canonical("black-friday-fragrance-deals/index.html"))
+ bf_ld+[faqld(bf_faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=bool(bf_ids) and not _bf_archive, index=not _bf_archive, robots="noindex,follow" if _bf_archive else None, canonical=archive_canonical("black-friday-fragrance-deals/index.html"))
 KW+=["black friday perfume deals 2026","cyber monday cologne deals"]
 print(f"black friday page: {len(bf_ids)} unique deals, {bf_cards} cards; men {len(bf_men)}, women {len(bf_women)}, sets {len(bf_sets)}, under $50 {len(bf_u50)}")
 def bf_related_links(spec):
@@ -8311,9 +8343,10 @@ def render_bf_landing(spec):
     related="<p class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href,label in bf_related_links(spec))+"</p>"
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
     _bf_rel=spec["path"].strip("/")+"/index.html"
+    _bf_archive=sale_archive_noindex(_bf_rel)
     page(_bf_rel, title, desc,
      f"{archive_note('bf')}<h1>{e(spec['h1'])}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. Black Friday prices may change. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, spec["h1"]), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(_bf_rel))
+     [itemlist(rows, spec["h1"]), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=not _bf_archive, index=not _bf_archive, robots="noindex,follow" if _bf_archive else None, canonical=archive_canonical(_bf_rel))
     KW.append(spec["phrase"])
     text=open(f"{OUT}/{spec['path'].strip('/')}/index.html", encoding="utf-8").read()
     if f"<h1>{e(spec['h1'])}</h1>" not in text:
@@ -8449,9 +8482,10 @@ def render_cyber_monday():
     blurb="Single bottles from the deals we checked. Bottles shoppers have bought lead. The rest are largest discount first. Men's, women's, and unisex bottles are together. A boxed set is not listed in this section."
     listing=f"<h2 id='best-current-deals'>{e('Best current deals')}</h2><p>{e(blurb)}</p>{gift_table(rows)}"
     top, rest_html=fold_offer(lead_offer(rows, prefer=cm_prefer) if cm_prefer else lead_offer(rows), intro, listing)
+    _cm_archive=sale_archive_noindex(CM_PATH.strip("/")+"/index.html")
     page(CM_PATH.strip("/")+"/index.html", title, desc,
      f"{archive_note('cm')}<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{promo_callout()}{top}{NEW_HOLIDAY_MARK}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(CM_PATH.strip("/")+"/index.html"))
+     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=not _cm_archive, index=not _cm_archive, robots="noindex,follow" if _cm_archive else None, canonical=archive_canonical(CM_PATH.strip("/")+"/index.html"))
     KW.append("cyber monday fragrance deals 2026")
     text=open(f"{OUT}/{CM_PATH.strip('/')}/index.html", encoding="utf-8").read()
     if f"<h1>{e(h1)}</h1>" not in text:
@@ -8613,9 +8647,10 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
     related="<p class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href,label in _cm_budget_links(path))+"</p>"
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
     _cm_rel=path.strip("/")+"/index.html"
+    _cm_archive=sale_archive_noindex(_cm_rel)
     page(_cm_rel, title, desc,
      f"{archive_note('cm')}<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(_cm_rel))
+     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=not _cm_archive, index=not _cm_archive, robots="noindex,follow" if _cm_archive else None, canonical=archive_canonical(_cm_rel))
     KW.append(phrase)
     text=open(f"{OUT}/{path.strip('/')}/index.html", encoding="utf-8").read()
     if text.count('<article class="card">')!=len(rows):
@@ -8763,9 +8798,10 @@ def render_bf_under_30():
         related_bits.insert(1, (CM_PATH, "Cyber Monday fragrance deals"))
     related="<p class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href, label in related_bits)+"</p>"
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
+    _u30_archive=sale_archive_noindex(BF_U30_PATH.strip("/")+"/index.html")
     page(BF_U30_PATH.strip("/")+"/index.html", title, desc,
      f"{archive_note('bf')}<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{related}{gift_nav()}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices are current and checked daily. Black Friday prices may change. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical(BF_U30_PATH.strip("/")+"/index.html"))
+     [itemlist(rows, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=not _u30_archive, index=not _u30_archive, robots="noindex,follow" if _u30_archive else None, canonical=archive_canonical(BF_U30_PATH.strip("/")+"/index.html"))
     KW.append("black friday fragrance deals under $30")
     text=open(f"{OUT}/{BF_U30_PATH.strip('/')}/index.html", encoding="utf-8").read()
     if text.count('<article class="card">')!=len(rows):
@@ -9158,11 +9194,12 @@ def _render_one_bf_brand(spec):
     use_sid("bfcm", slug_s)
     related=_related_html(brand, rows)
     top, rest_html=fold_offer(lead_offer(rows), intro, gift_table(rows))
+    listed=index and not sale_archive_expired()
     thin="" if index else "<p>Fewer than 3 bottles are priced for this brand today, so this page is not in the sitemap.</p>"
     page(f"black-friday/{slug_s}/index.html", title, desc,
          f"<h1>{e(h1)}</h1><p class='sub'>Last updated {e(bf_when)}. Checked {e(upd_h)}.</p>{top}{links_html}{rest_html}{thin}{related}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, gift sets, or Amazon.</p>",
          [itemlist(rows, h1), faqld(faqs)],
-         index=index, feed=index, robots=None if index else "noindex,follow",
+         index=listed, feed=listed, robots=None if listed else "noindex,follow",
          image="/media/pins/holiday-fragrance-gifts.png")
     KW.append(f"{brand.lower()} black friday deals")
     text=open(f"{OUT}/black-friday/{slug_s}/index.html", encoding="utf-8").read()
@@ -9179,11 +9216,11 @@ def _render_one_bf_brand(spec):
     for href, label in link_pairs:
         if f"<a href='{PREFIX}{href}'>{e(label)}</a>" not in text:
             raise SystemExit(f"/black-friday/{slug_s}/: missing link {label} {href}")
-    if index and 'content="noindex' in text:
+    if listed and 'content="noindex' in text:
         raise SystemExit(f"/black-friday/{slug_s}/: indexable page is noindex")
-    if not index and 'content="noindex' not in text:
+    if not listed and 'content="noindex' not in text:
         raise SystemExit(f"/black-friday/{slug_s}/: thin page is missing noindex")
-    state="index" if index else "noindex"
+    state="index" if listed else "noindex"
     print(f"black friday brand /black-friday/{slug_s}/: {len(rows)} bottles, from ${lo['price']:.2f}, title {len(title)} chars, {state}")
 def render_bf_brand_pages():
     """One /black-friday/<brand>/ page per house with 3 priced bottles, plus a noindex shell if it later falls short."""
@@ -9304,15 +9341,26 @@ def audit_bf_brand_pages():
         raise SystemExit("no indexable Black Friday brand pages")
     if "Shop by brand" not in hub or "id='shop-by-brand'" not in hub:
         raise SystemExit(f"{BF_HUB_PATH}: missing the Shop by brand grid")
+    expired=sale_archive_expired()
     for p in BF_BRAND_PAGES:
         loc=f"{BASE}{PREFIX}/black-friday/{p['slug']}/"
         rel=f"black-friday/{p['slug']}/index.html"
         exists=os.path.isfile(f"{OUT}/{rel}")
         listed=f"<loc>{loc}</loc>" in sm
         href=f"href='{PREFIX}/black-friday/{p['slug']}/'"
-        if p["index"]:
+        if p["index"] and not expired:
             if not exists or not listed:
                 raise SystemExit(f"{loc} missing from the built site or the sitemap")
+            if href not in hub or f"From ${p['lo']:.2f}" not in hub:
+                raise SystemExit(f"{BF_HUB_PATH}: Shop by brand is missing {p['brand']} from ${p['lo']:.2f}")
+        elif p["index"] and expired:
+            if not exists:
+                raise SystemExit(f"archive brand page was deleted: {loc}")
+            if listed:
+                raise SystemExit(f"expired brand page is still in the sitemap: {loc}")
+            text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+            if 'content="noindex,follow"' not in text:
+                raise SystemExit(f"{rel}: expected noindex,follow")
             if href not in hub or f"From ${p['lo']:.2f}" not in hub:
                 raise SystemExit(f"{BF_HUB_PATH}: Shop by brand is missing {p['brand']} from ${p['lo']:.2f}")
         else:
@@ -9425,9 +9473,10 @@ def render_black_friday_hub():
     related_html="<section class='box'><h2 style='margin-top:0'>Holiday and sale guides</h2><div class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href, label in related)+"</div></section>"
     use_sid("bfcm", "hub")
     top, rest_html=fold_offer(lead_offer(shown)+proven_deal_links_html()+fs_fold_html(deals, _HUB_FOLD_PINS), intro, "".join(parts))
+    _hub_archive=sale_archive_noindex("black-friday/index.html")
     page("black-friday/index.html", title, desc,
      f"{archive_note('bf')}<h1>{e(h1)}</h1><p class='sub'>Prices checked {e(when)}.</p>{top}{gift_nav(skip_hub=True)}{related_html}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
-     [itemlist(shown, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=True, canonical=archive_canonical("black-friday/index.html"))
+     [itemlist(shown, h1), faqld(faqs)], image="/media/pins/holiday-fragrance-gifts.png", feed=not _hub_archive, index=not _hub_archive, robots="noindex,follow" if _hub_archive else None, canonical=archive_canonical("black-friday/index.html"))
     KW.append("black friday perfume and cologne deals 2026")
     text=open(f"{OUT}/black-friday/index.html", encoding="utf-8").read()
     if text.count('<article class="card">')!=len(shown):
@@ -10516,7 +10565,7 @@ def apply_money_chips():
         (BF_COLOGNE_PATH,"Black Friday cologne"),
         (BF_PERFUME_PATH,"Black Friday perfume"),
         (BF_U30_PATH,"Under $30"),
-        ("/gifts/black-friday-gift-sets/","Gift sets"),
+        ("/fragrance-gift-sets/","Gift sets"),
     )
     if cm_title_on():
         home_specs=((CM_PATH,"Cyber Monday"),)+tuple(item for item in home_specs if item[0]!=CM_PATH)
@@ -10847,8 +10896,8 @@ def assert_404_unlisted():
         if "404.html" in blob:
             raise SystemExit(f"{rel} lists the 404 page")
     n=len(re.findall(r"<loc>", open(f"{OUT}/sitemap.xml",encoding="utf-8").read()))
-    if n!=len(PAGES):
-        raise SystemExit(f"sitemap has {n} urls, page index has {len(PAGES)}")
+    if n!=len(sitemap_urls()):
+        raise SystemExit(f"sitemap has {n} urls, page index has {len(sitemap_urls())}")
     print(f"404.html excluded from sitemap ({n} urls), llms.txt, feed.xml, and IndexNow")
 def _ship_checked_label(raw):
     text=str(raw or "").strip()
@@ -11042,8 +11091,7 @@ _splice_after_link("coupons/index.html", "/boxing-day-fragrance-deals/", "Boxing
 _splice_after_link("coupons/index.html", "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
 _splice_after_link("coupons/index.html", "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
 # rewrite sitemap with new pages + keyword list + IndexNow key
-_sitemap_day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
-open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{_sitemap_day:%Y-%m-%d}</lastmod></url>" for u in PAGES)+"</urlset>\n")
+write_sitemap()
 apply_people_buying()
 def audit_vs_gift_links():
     """Every sitemap /vs/ URL links the gift guides that list either bottle, or the /gifts/ hub."""
@@ -12021,7 +12069,15 @@ def audit_bf_landings():
         exists=os.path.isfile(f"{OUT}/{rel}")
         listed=f"<loc>{loc}</loc>" in sm
         if path in published:
-            if not exists or not listed or loc not in llms or loc not in feed:
+            if sale_archive_noindex(path):
+                if not exists:
+                    raise SystemExit(f"{path} archive page is missing from the built site")
+                if listed or loc in llms or loc in feed:
+                    raise SystemExit(f"{path} expired archive is still listed")
+                text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+                if 'content="noindex,follow"' not in text:
+                    raise SystemExit(f"{path}: expected noindex,follow")
+            elif not exists or not listed or loc not in llms or loc not in feed:
                 raise SystemExit(f"{path} missing from the built site, sitemap, llms.txt, or feed")
             text=open(f"{OUT}/{rel}", encoding="utf-8").read()
             if text.count('<article class="card">')<BF_MIN_BOTTLES:
@@ -12050,7 +12106,15 @@ def audit_holiday_additions():
     exists=os.path.isfile(f"{OUT}/{rel}")
     listed=f"<loc>{loc}</loc>" in sm
     if CM_ROWS:
-        if not exists or not listed or loc not in llms or loc not in feed:
+        if sale_archive_noindex(CM_PATH):
+            if not exists:
+                raise SystemExit(f"{CM_PATH} archive page is missing from the built site")
+            if listed or loc in llms or loc in feed:
+                raise SystemExit(f"{CM_PATH} expired archive is still listed")
+            text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+            if 'content="noindex,follow"' not in text:
+                raise SystemExit(f"{CM_PATH}: expected noindex,follow")
+        elif not exists or not listed or loc not in llms or loc not in feed:
             raise SystemExit(f"{CM_PATH} missing from the built site, sitemap, llms.txt, or feed")
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         if text.count('<article class="card">')<CM_MIN_BOTTLES:
@@ -12231,7 +12295,7 @@ def audit_conversion_order():
         raise SystemExit("homepage CSS is missing the sticky lead")
     lead_at=home.find("lead-offer")
     form_at=home.find('id="newsletter"')
-    for href in ("/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/","/gifts/black-friday-gift-sets/"):
+    for href in ("/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/","/fragrance-gift-sets/"):
         at=home.find(f"href='{PREFIX}{href}'", lead_at)
         if not (0<=lead_at<at<form_at):
             raise SystemExit(f"homepage money link {href} is not between the lead Buy and the newsletter")
@@ -12557,9 +12621,15 @@ def audit_holiday_hub_links():
             gift_n+=1
     sm=open(f"{OUT}/sitemap.xml", encoding="utf-8").read()
     hub=f"{BASE}{PREFIX}{BF_HUB_PATH}"
-    if f"<loc>{hub}</loc>" not in sm:
+    if sale_archive_noindex(BF_HUB_PATH):
+        if f"<loc>{hub}</loc>" in sm:
+            raise SystemExit(f"{BF_HUB_PATH} expired archive is still in the sitemap")
+        hub_html=open(f"{OUT}/black-friday/index.html", encoding="utf-8").read()
+        if 'content="noindex,follow"' not in hub_html:
+            raise SystemExit(f"{BF_HUB_PATH}: expected noindex,follow")
+    elif f"<loc>{hub}</loc>" not in sm:
         raise SystemExit(f"{BF_HUB_PATH} is not in the sitemap")
-    print(f"holiday hub links: /after-christmas-fragrance-deals/ in the nav, /black-friday/ in the hero, homepage, men, women, unisex, sitemap, and {gift_n} gift pages")
+    print(f"holiday hub links: /after-christmas-fragrance-deals/ in the nav, /black-friday/ in the hero, homepage, men, women, unisex, and {gift_n} gift pages")
 audit_holiday_hub_links()
 def audit_fs_fold():
     """Top traffic pages show FragranceShop prices and Buy buttons before the product grid.
@@ -13592,11 +13662,15 @@ def audit_layout_fixes():
     if "Bright Crystal" in intro:
         raise SystemExit("brands intro still names Bright Crystal")
     sm=open(f"{OUT}/sitemap.xml", encoding="utf-8").read()
-    for path in ("/about/","/privacy/","/sponsor/"):
+    for path in ("/about/","/privacy/","/sponsor/","/disclosure/"):
         if not os.path.isfile(f"{OUT}/{path.strip('/')}/index.html"):
             raise SystemExit(f"missing {path}")
-        if f"<loc>{BASE}{PREFIX}{path}</loc>" not in sm:
-            raise SystemExit(f"{path} is not in the sitemap")
+        listed=f"<loc>{BASE}{PREFIX}{path}</loc>" in sm
+        if path=="/about/":
+            if not listed:
+                raise SystemExit(f"{path} is not in the sitemap")
+        elif listed:
+            raise SystemExit(f"{path} utility page is still in the sitemap")
         text=open(f"{OUT}/{path.strip('/')}/index.html", encoding="utf-8").read()
         if f"href='{PREFIX}{path}'" not in text and f'href="{PREFIX}{path}"' not in text:
             raise SystemExit(f"footer does not link {path}")
@@ -13855,6 +13929,14 @@ def audit_nov21_pages():
             continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         if rel.startswith("gifts/") and _thin_gift_fallback(rel.split("/")[1], text):
+            continue
+        if sale_archive_noindex(rel):
+            if 'content="noindex,follow"' not in text:
+                raise SystemExit(f"{rel}: expected noindex,follow")
+            loc=f"{BASE}{PREFIX}{href}"
+            if f"<loc>{loc}</loc>" in sm or loc in llms or loc in feed:
+                raise SystemExit(f"{loc} expired archive is still listed")
+            print(f"{rel}: expired archive, noindex, still on disk")
             continue
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
@@ -14187,7 +14269,7 @@ def audit_nov26_pages():
             print(f"{rel}: not built today, missing {', '.join(missing)}")
             continue
         slug=rel.split("/")[1]
-        if slug in _THIN_GIFT_NOINDEX and os.path.isfile(f"{OUT}/{rel}") and _thin_gift_fallback(slug, open(f"{OUT}/{rel}", encoding="utf-8").read()):
+        if gift_noindex(slug) and os.path.isfile(f"{OUT}/{rel}") and _thin_gift_fallback(slug, open(f"{OUT}/{rel}", encoding="utf-8").read()):
             continue
         key=by_picks.get(slug)
         if not key or len(key)<4:

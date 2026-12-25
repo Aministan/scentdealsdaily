@@ -270,7 +270,8 @@ def main():
             # Aliases are noindex and canonicalize to a different guide. The homepage
             # and the 404 have no trail. A noindex page that is its own URL, such as
             # the subscribe confirmation, still has one.
-            alias=noindex and canon_path.rstrip("/")!=own_path.rstrip("/")
+            archive=rel=="black-friday/index.html" or rel.startswith("black-friday/") or rel.startswith("black-friday-") or rel.startswith("cyber-monday-") or rel=="best/cyber-monday-cologne-deal/index.html"
+            alias=noindex and canon_path.rstrip("/")!=own_path.rstrip("/") and not archive
             found=[n for n in nodes if "BreadcrumbList" in types_of(n)]
             if rel in ("index.html","404.html") or alias:
                 if found: bad.append(f"{rel}: unexpected BreadcrumbList")
