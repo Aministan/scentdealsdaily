@@ -82,7 +82,7 @@ def _listed_hott(deals):
 
 
 def _hott_deal_callout(ns, deals):
-    """Centralized SCENTDEALS callout. Empty when the switch is off or no row is HottPerfume.
+    """Centralized HottPerfume reader-code callout. Empty when the switch is off or no row is HottPerfume.
 
     Winner hubs print the store in the table and keep the Buy button on the
     lead bottle. When that lead is another store, the page still needs the

@@ -3,8 +3,8 @@
 
 stores.HottPerfume.coupon.active turns the note on or off everywhere.
 The sentence is the offer HottPerfume sent: extra 10% off orders of $50
-or more, code SCENTDEALS. It is not a store price. Nothing here subtracts
-10% from a bottle price, and nothing says the code combines with another promotion.
+or more. The live code comes from config. It is not a store price. Deal
+pages keep the checked price and do not subtract 10% from a bottle price.
 """
 from __future__ import annotations
 
@@ -150,12 +150,15 @@ def retailer_for_page(page, deals_path=DEALS):
 
 
 if __name__ == "__main__":
-    _doc = {"stores": {"HottPerfume": {"coupon": {"active": True, "code": "SCENTDEALS", "terms": "Extra 10% off orders of $50 or more", "ends": "2020-01-01"}}}}
+    _doc = {"stores": {"HottPerfume": {"coupon": {"active": True, "code": "GIFT26", "terms": "Extra 10% off orders of $50 or more", "ends": "2020-01-01"}}}}
     if coupon_from(_doc) is not None:
         raise SystemExit("an ends date in the past did not hide the coupon")
     _doc["stores"]["HottPerfume"]["coupon"]["ends"] = "2999-01-01"
     if coupon_from(_doc) is None:
         raise SystemExit("a future ends date hid the coupon early")
+    _doc["stores"]["HottPerfume"]["coupon"]["ends"] = ""
+    if coupon_from(_doc) is None:
+        raise SystemExit("a blank ends date hid an open-ended coupon")
     coupon = load()
     if not coupon:
         import json as _json
@@ -165,20 +168,22 @@ if __name__ == "__main__":
             print("hott coupon: ends date passed, coupon hidden")
             raise SystemExit(0)
         raise SystemExit(f"config coupon: {coupon}")
-    if coupon.get("code") != "SCENTDEALS":
+    if coupon.get("code") != "GIFT26":
         raise SystemExit(f"config coupon: {coupon}")
     if coupon.get("terms") != "Extra 10% off orders of $50 or more":
         raise SystemExit(f"terms drifted: {coupon.get('terms')}")
     if coupon.get("percent_off") != 10 or coupon.get("min_order") != 50:
         raise SystemExit("coupon numbers drifted")
+    if coupon.get("ends"):
+        raise SystemExit("GIFT26 has no listed expiry; do not invent an ends date")
     line = caption_line("HottPerfume")
-    if "SCENTDEALS" not in line or "orders of $50 or more" not in line or "before the code" not in line:
+    if "GIFT26" not in line or "orders of $50 or more" not in line or "before the code" not in line:
         raise SystemExit(line)
     if caption_line("FragranceShop") or caption_line("Perfumania") or caption_line(""):
         raise SystemExit("the code leaked onto another store")
     if "stack" in line.lower() or re.search(r"\$\d", line.replace("$50", "")):
         raise SystemExit(f"caption invented a price or a stack claim: {line}")
-    off = coupon_from({"stores": {"HottPerfume": {"coupon": {"active": False, "code": "SCENTDEALS", "terms": "Extra 10% off orders of $50 or more"}}}})
+    off = coupon_from({"stores": {"HottPerfume": {"coupon": {"active": False, "code": "GIFT26", "terms": "Extra 10% off orders of $50 or more"}}}})
     if off is not None:
         raise SystemExit("active false did not turn the coupon off")
     sample = {

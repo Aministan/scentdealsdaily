@@ -6,12 +6,12 @@
    "commission": 12.5,
    "coupon": {
     "active": true,
-    "code": "SCENTDEALS",
+    "code": "GIFT26",
     "terms": "Extra 10% off orders of $50 or more",
     "min_order": 50,
     "percent_off": 10,
-    "ends": "2026-12-24",
-    "note": "Exclusive for ScentDealsDaily readers. Set active to false to remove the note, the homepage line, and the caption line. The checked price stays the live price. The code is not subtracted from that price. The ends date is the offer's last day (through 11:59 PM ET); after it, the note, homepage line, and caption line hide automatically."
+    "ends": "",
+    "note": "HottPerfume GIFT26: extra 10% off orders of $50 or more, stackable on sitewide sale prices. Set active to false to remove the note, the homepage line, and the caption line. The checked price stays the live price. Deal pages do not subtract the code from that price. No ends date was listed; leave ends blank so the offer stays live until it is turned off or verified expired."
    }
   }
  },

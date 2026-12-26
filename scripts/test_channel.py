@@ -372,34 +372,42 @@ def main():
     caption = social_links.video_caption("youtube", "Le Male Le Parfum", "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/")
     if "utm_source=youtube&utm_medium=social" not in caption:
         fail(caption)
-    if "SCENTDEALS" in caption:
+    import hott_coupon
+    live_code = (hott_coupon.load() or {}).get("code") or ""
+    stale_codes = [code for code in ("SCENTDEALS", "GIFT26") if code != live_code]
+    if live_code and live_code in caption:
         fail("a caption with no HottPerfume store printed the code")
+    if any(code in caption for code in stale_codes):
+        fail("a caption with no HottPerfume store printed a stale code")
     fs_caption = social_links.video_caption("tiktok", "Le Male Elixir", "/fragrance/jean-paul-gaultier-le-male-elixir-cologne/", retailer="FragranceShop")
-    if "SCENTDEALS" in fs_caption or "10%" in fs_caption:
+    if (live_code and live_code in fs_caption) or any(code in fs_caption for code in stale_codes) or "10%" in fs_caption:
         fail(fs_caption)
     hp_caption = social_links.video_caption("tiktok", "Good Girl", "/fragrance/carolina-herrera-good-girl-perfume/", retailer="HottPerfume")
-    import hott_coupon
-    if hott_coupon.load():
-        if "SCENTDEALS" not in hp_caption or "orders of $50 or more" not in hp_caption or "before the code" not in hp_caption:
+    if live_code:
+        if live_code not in hp_caption or "orders of $50 or more" not in hp_caption or "before the code" not in hp_caption:
             fail(hp_caption)
         if "stack" in hp_caption.lower() or "utm_source=tiktok&utm_medium=social" not in hp_caption:
             fail(hp_caption)
+        if any(code in hp_caption for code in stale_codes):
+            fail(hp_caption)
     else:
-        if "SCENTDEALS" in hp_caption:
+        if any(code in hp_caption for code in ("SCENTDEALS", "GIFT26")):
             fail("an ended HottPerfume coupon stayed in the caption")
         if "utm_source=tiktok&utm_medium=social" not in hp_caption:
             fail(hp_caption)
     hp_pin = social_links.pin_caption("Good Girl", "/fragrance/carolina-herrera-good-girl-perfume/", retailer="HottPerfume")
-    if hott_coupon.load():
-        if "SCENTDEALS" not in hp_pin or "utm_source=pinterest&utm_medium=social" not in hp_pin:
+    if live_code:
+        if live_code not in hp_pin or "utm_source=pinterest&utm_medium=social" not in hp_pin:
+            fail(hp_pin)
+        if any(code in hp_pin for code in stale_codes):
             fail(hp_pin)
     else:
-        if "SCENTDEALS" in hp_pin:
+        if any(code in hp_pin for code in ("SCENTDEALS", "GIFT26")):
             fail("an ended HottPerfume coupon stayed in the pin caption")
         if "utm_source=pinterest&utm_medium=social" not in hp_pin:
             fail(hp_pin)
     fs_pin = social_links.pin_caption("Jazz Club", "/fragrance/maison-margiela-replica-jazz-club/", retailer="FragranceShop")
-    if "SCENTDEALS" in fs_pin:
+    if (live_code and live_code in fs_pin) or any(code in fs_pin for code in stale_codes):
         fail(fs_pin)
     templates = social_links.buffer_templates("/men/")
     channels = [item["channel"] for item in templates]

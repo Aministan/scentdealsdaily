@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hub pages that list HottPerfume deals must show the centralized SCENTDEALS callout.
+"""Hub pages that list HottPerfume deals must show the centralized reader-code callout.
 
 Reads built HTML only. Does not request any URL, including affiliate click URLs.
 Set HOTT_COUPON_SKIP_OFF=1 to skip the active=false rebuild.
@@ -108,10 +108,18 @@ def assert_tracking(rel, text):
             fail(f"{rel}: CJ link lost sid attribution")
 
 
+def live_code():
+    coupon = hott_coupon.load()
+    return (coupon or {}).get("code") or ""
+
+
 def assert_callout_on(rel, text):
     main = main_html(text)
-    if "SCENTDEALS" not in main or "class='hp-code'" not in main:
-        fail(f"{rel}: missing the SCENTDEALS callout")
+    code = live_code()
+    if not code or code not in main or "class='hp-code'" not in main:
+        fail(f"{rel}: missing the {code or 'HottPerfume'} callout")
+    if "SCENTDEALS" in main:
+        fail(f"{rel}: ended SCENTDEALS code is still on the page")
     chip = main.split("class='hp-code'", 1)[1].split("</p>", 1)[0]
     low = chip.lower()
     if "before this code" not in low and "before the code" not in low:
@@ -125,8 +133,8 @@ def assert_callout_on(rel, text):
 
 def assert_callout_off(rel, text):
     main = main_html(text)
-    if "SCENTDEALS" in main or "class='hp-code'" in main or "class='hp-banner'" in main:
-        fail(f"{rel}: SCENTDEALS callout stayed after the coupon switch was turned off")
+    if "SCENTDEALS" in main or "GIFT26" in main or "class='hp-code'" in main or "class='hp-banner'" in main:
+        fail(f"{rel}: reader-code callout stayed after the coupon switch was turned off")
     if "before code" in main or "before this code" in main:
         fail(f"{rel}: before-code wording stayed after the coupon switch was turned off")
     assert_tracking(rel, text)
@@ -147,7 +155,7 @@ def affected_pages():
 
 def check_on():
     coupon = hott_coupon.load()
-    if not coupon or coupon.get("code") != "SCENTDEALS":
+    if not coupon or coupon.get("code") != "GIFT26":
         fail(f"config coupon is not active: {coupon}")
     pages = affected_pages()
     if not pages:
@@ -204,7 +212,7 @@ def check_off(pages):
                 assert_callout_off(rel, open(path, encoding="utf-8").read())
         home = read("index.html")
         home_main = main_html(home)
-        if "SCENTDEALS" in home_main or "hp-banner" in home_main or "class='hp-code'" in home_main:
+        if "SCENTDEALS" in home_main or "GIFT26" in home_main or "hp-banner" in home_main or "class='hp-code'" in home_main:
             fail("homepage kept the HottPerfume coupon line after the switch was turned off")
         print("hott coupon hubs off: callout omitted")
     finally:
@@ -228,7 +236,7 @@ def check_ended():
             assert_callout_off(rel, open(path, encoding="utf-8").read())
     home = read("index.html")
     home_main = main_html(home)
-    if "SCENTDEALS" in home_main or "hp-banner" in home_main or "class='hp-code'" in home_main:
+    if "SCENTDEALS" in home_main or "GIFT26" in home_main or "hp-banner" in home_main or "class='hp-code'" in home_main:
         fail("homepage kept the HottPerfume coupon line after the ends date")
     print("hott coupon hubs: ends date passed, callout omitted")
 

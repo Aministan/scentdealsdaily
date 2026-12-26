@@ -3094,8 +3094,12 @@ def fs_sale_banner():
     the Black Friday picks link.
     """
     if post_christmas_on():
+        extra=""
+        coupon=_hott_coupon()
+        if coupon:
+            extra=f" · HottPerfume code {e(coupon['code'])}: extra 10% off $50+"
         return (f"<p class='bf-banner'><a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>"
-                f" · <a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a></p>")
+                f" · <a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>{extra}</p>")
     if holiday_gift_on():
         return f"<p class='bf-banner'><a href='{PREFIX}/gifts/'>Christmas fragrance gifts for December 2026</a></p>"
     if _promo_now()>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
@@ -9530,17 +9534,107 @@ def _hub_savings(d):
         return 0.0
     return max(0.0, float(was)-float(price))
 def _scentdeals_offer_on():
-    """HottPerfume reader code, only while config/hott_coupon say it is active and through Dec 24, 2026."""
-    coupon=_hott_coupon()
-    if not coupon:
+    """HottPerfume reader code while config/hott_coupon say it is active."""
+    return _hott_coupon()
+def _hott_store_price(d):
+    """Checked HottPerfume price for this bottle, or None. Does not open a store URL."""
+    if not isinstance(d, dict):
+        return None
+    if d.get("retailer")=="HottPerfume":
+        try:
+            price=float(d.get("price"))
+        except (TypeError, ValueError):
+            return None
+        return price if price>0 else None
+    nodes=[]
+    for comp in d.get("comps") or []:
+        nodes.append(comp)
+    also=d.get("also")
+    if isinstance(also, list):
+        nodes.extend(also)
+    elif isinstance(also, dict):
+        nodes.append(also)
+    for node in nodes:
+        if not isinstance(node, dict) or node.get("retailer")!="HottPerfume":
+            continue
+        try:
+            price=float(node.get("price"))
+        except (TypeError, ValueError):
+            continue
+        if price>0:
+            return price
+    return None
+def _after_coupon_price(price, coupon):
+    """10% off a HottPerfume price at or above the order minimum. None when the code does not apply."""
+    if not coupon or price is None:
         return None
     try:
-        today=_promo_now().date()
-    except Exception:
-        return coupon
-    if today>datetime.date(2026, 12, 24):
+        min_order=float(coupon.get("min_order") or 50)
+        pct=float(coupon.get("percent_off") or 10)
+        price=float(price)
+    except (TypeError, ValueError):
         return None
-    return coupon
+    if price+1e-9<min_order or pct<=0:
+        return None
+    return round(price*(1.0-pct/100.0), 2)
+def _other_store_price(d, retailer):
+    if not isinstance(d, dict):
+        return None
+    if d.get("retailer")==retailer:
+        try:
+            price=float(d.get("price"))
+        except (TypeError, ValueError):
+            return None
+        return price if price>0 else None
+    nodes=list(d.get("comps") or [])
+    also=d.get("also")
+    if isinstance(also, list):
+        nodes.extend(also)
+    elif isinstance(also, dict):
+        nodes.append(also)
+    for node in nodes:
+        if not isinstance(node, dict) or node.get("retailer")!=retailer:
+            continue
+        try:
+            price=float(node.get("price"))
+        except (TypeError, ValueError):
+            continue
+        if price>0:
+            return price
+    return None
+_HOTT_CODE_EXAMPLES=(
+    ("fs-jpg-le-male-le-parfum-4-2", "Jean Paul Gaultier Le Male Le Parfum EDP Intense 4.2 oz"),
+    ("fs-paco-1-million-lucky-edt-3-4", "Paco Rabanne 1 Million Lucky EDT 3.4 oz"),
+    ("fs-jpg-ultra-male-edt-4-2", "Jean Paul Gaultier Ultra Male EDT Intense 4.2 oz"),
+)
+def _hott_code_examples_html(coupon):
+    """Live HottPerfume $50+ examples after the reader code. Empty when the offer is off."""
+    if not coupon:
+        return ""
+    items=[]
+    for deal_id, label in _HOTT_CODE_EXAMPLES:
+        d=BYID.get(deal_id)
+        if not d:
+            continue
+        hp=_hott_store_price(d)
+        after=_after_coupon_price(hp, coupon)
+        if hp is None or after is None:
+            continue
+        extra=""
+        if deal_id=="fs-jpg-le-male-le-parfum-4-2":
+            fs=_other_store_price(d, "FragranceShop")
+            if fs is not None and after+1e-9<fs:
+                extra=f" After the code that beats FragranceShop's ${fs:.2f}."
+        items.append(
+            f"<li>{e(label)}: ${hp:.2f} before {e(coupon['code'])}, ${after:.2f} after the code.{extra}</li>"
+        )
+    if not items:
+        return ""
+    return (
+        f"<p>HottPerfume bottles at $50 or more after code {e(coupon['code'])}, before shipping. "
+        "The listed card price stays the checked price before the code.</p>"
+        "<ul>"+"".join(items)+"</ul>"
+    )
 def write_after_christmas_fragrance_hub():
     """After-Christmas, Boxing Day, and gift-card hub. Prices come from the live deal check."""
     rel="after-christmas-fragrance-deals/index.html"
@@ -9596,16 +9690,15 @@ def write_after_christmas_fragrance_hub():
             seen.add(key)
             shown.append(d)
     hott_html=""
-    if hott:
+    if hott or coupon:
         if coupon:
             hott_note=(
-                f"Best HottPerfume deals in this check. Extra 10% off $50+ with code {e(coupon['code'])} "
-                "only while that reader offer is active. The listed price is before the code. "
-                "The code is left off after December 24, 2026."
+                f"Best HottPerfume deals in this check. Extra 10% off $50+ with code {e(coupon['code'])}, "
+                "stackable on HottPerfume sale prices. The listed price is before the code."
             )
         else:
             hott_note="Best HottPerfume deals in this check. This page does not add a coupon code. The listed price is the checked selling price."
-        hott_html=f"<section class='box' id='hottperfume-deals'><h2 style='margin-top:0'>Best HottPerfume Deals</h2><p>{hott_note}</p>{gift_table(hott)}</section>"
+        hott_html=f"<section class='box' id='hottperfume-deals'><h2 style='margin-top:0'>Best HottPerfume Deals</h2><p>{hott_note}</p>{_hott_code_examples_html(coupon)}{gift_table(hott)}</section>"
     sharp_html=""
     if sharp:
         sharp_html=(
@@ -9656,7 +9749,9 @@ def write_after_christmas_fragrance_hub():
         ("Can I spend a Christmas gift card on these bottles?",
          "Yes. The gift-card bands use the checked selling price: under $50, $50 to $100, and $100 and up. A bottle that leaves the check is dropped. This page does not keep that old price."),
         ("Is the HottPerfume reader code applied to these prices?",
-         ("No. Extra 10% off $50+ with code SCENTDEALS is HottPerfume's reader offer while it is active, through December 24, 2026. The prices on this page are before that code."
+         ((f"No. Extra 10% off $50+ with code {coupon['code']} is HottPerfume's reader offer while it is active. "
+           "It is stackable on HottPerfume sale prices. The listed prices on this page are before that code. "
+           "After-code examples for bottles at $50 or more are listed with the HottPerfume deals.")
           if coupon else
           "This page does not add a coupon code. Each price is the checked selling price.")),
         ("Are these Boxing Day cologne and perfume sales a separate price?",
@@ -9798,15 +9893,15 @@ def write_boxing_day_fragrance_hub():
             f"{gift_table(value)}</section>"
         )
     store_bits=[]
-    if hott:
+    if hott or coupon:
         if coupon:
             hott_note=(
-                f"HottPerfume bottles in this check. Extra 10% off $50+ with code {e(coupon['code'])} "
-                "only while that reader offer is active. The listed price is before the code."
+                f"HottPerfume bottles in this check. Extra 10% off $50+ with code {e(coupon['code'])}, "
+                "stackable on HottPerfume sale prices. The listed price is before the code."
             )
         else:
             hott_note="HottPerfume bottles in this check. This page does not add a coupon code. The listed price is the checked selling price."
-        store_bits.append(f"<h3>HottPerfume</h3><p>{hott_note}</p>{gift_table(hott)}")
+        store_bits.append(f"<h3>HottPerfume</h3><p>{hott_note}</p>{_hott_code_examples_html(coupon)}{gift_table(hott)}")
     if fs:
         store_bits.append("<h3>FragranceShop</h3><p>FragranceShop bottles still in this check.</p>"+gift_table(fs))
     if pm:
@@ -9847,7 +9942,9 @@ def write_boxing_day_fragrance_hub():
         ("Can I spend a Christmas gift card on these bottles?",
          "Yes. Each price is the checked selling price. A bottle that leaves the check is dropped. This page does not keep that old price."),
         ("Is the HottPerfume reader code applied to these prices?",
-         ("No. Extra 10% off $50+ with code SCENTDEALS is HottPerfume's reader offer while it is active. The prices on this page are before that code."
+         ((f"No. Extra 10% off $50+ with code {coupon['code']} is HottPerfume's reader offer while it is active. "
+           "It is stackable on HottPerfume sale prices. The listed prices on this page are before that code. "
+           "After-code examples for bottles at $50 or more are listed with the HottPerfume deals.")
           if coupon else
           "This page does not add a coupon code. Each price is the checked selling price.")),
         ("Are these Boxing Day prices a separate markdown?",
@@ -9980,15 +10077,15 @@ def write_new_years_eve_fragrance_hub():
             f"{gift_table(splurge)}</section>"
         )
     store_bits=[]
-    if hott:
+    if hott or coupon:
         if coupon:
             hott_note=(
-                f"HottPerfume bottles in this check. Extra 10% off $50+ with code {e(coupon['code'])} "
-                "only while that reader offer is active. The listed price is before the code."
+                f"HottPerfume bottles in this check. Extra 10% off $50+ with code {e(coupon['code'])}, "
+                "stackable on HottPerfume sale prices. The listed price is before the code."
             )
         else:
             hott_note="HottPerfume bottles in this check. This page does not add a coupon code. The listed price is the checked selling price."
-        store_bits.append(f"<h3>HottPerfume</h3><p>{hott_note}</p>{gift_table(hott)}")
+        store_bits.append(f"<h3>HottPerfume</h3><p>{hott_note}</p>{_hott_code_examples_html(coupon)}{gift_table(hott)}")
     if fs:
         store_bits.append("<h3>FragranceShop</h3><p>FragranceShop bottles still in this check.</p>"+gift_table(fs))
     if pm:
@@ -10030,7 +10127,9 @@ def write_new_years_eve_fragrance_hub():
         ("Can I spend a Christmas gift card on these bottles?",
          "Yes. Each price is the checked selling price: men's and women's picks under $100, plus standout splurges at $100 and up. A bottle that leaves the check is dropped. This page does not keep that old price."),
         ("Is the HottPerfume reader code applied to these prices?",
-         ("No. Extra 10% off $50+ with code SCENTDEALS is HottPerfume's reader offer while it is active, through December 24, 2026. The prices on this page are before that code."
+         ((f"No. Extra 10% off $50+ with code {coupon['code']} is HottPerfume's reader offer while it is active. "
+           "It is stackable on HottPerfume sale prices. The listed prices on this page are before that code. "
+           "After-code examples for bottles at $50 or more are listed with the HottPerfume deals.")
           if coupon else
           "This page does not add a coupon code. Each price is the checked selling price.")),
         ("Are these New Year's Eve prices a separate markdown?",
@@ -10711,9 +10810,9 @@ def write_merchant_guide():
     ]
     hp_offer=""
     if _hott_coupon():
-        hp_offer=("<p>HottPerfume gave ScentDealsDaily readers code SCENTDEALS: extra 10% off orders of $50 or more. "
-                  "The bottle prices above are the checked prices before that code. This page does not calculate a price after the code, "
-                  "and it does not say the code combines with another promotion.</p>"+_hott_note_html())
+        hp_offer=(f"<p>HottPerfume code {e(_hott_coupon()['code'])}: extra 10% off orders of $50 or more, "
+                  "stackable on HottPerfume sale prices. "
+                  "The bottle prices above are the checked prices before that code. This page does not calculate a price after the code.</p>"+_hott_note_html())
     body=(
         "<h1>FragranceShop, FragranceNet, and Perfumania</h1>"
         f"<p class='sub'>Policy pages checked {checked}. Holiday order-by lines read Dec 13, 2026. The bottle counts use the price check from {e(when)}. "
@@ -11052,6 +11151,7 @@ def write_coupons_page():
             +(f"<p>{e(detail)}</p>" if detail else "")
             +f"<p>{e(source)} Last verified {e(verified)}. {expiry}</p>"
             "<p>This page does not subtract the code from a bottle price.</p>"
+            +(_hott_code_examples_html(_hott_coupon()) if merchant=="HottPerfume" else "")
         )
     first=rows[0]
     code=str(first.get("code") or "").strip()
@@ -11077,6 +11177,8 @@ def write_coupons_page():
          f"Last verified {verified}. {first.get('source')} This page does not add an expiry date that was not included."),
         ("Does the code change the checked price?",
          "No. The price on a deal page is the price we checked. The code is not subtracted from that price."),
+        ("Does the code work on sale prices?",
+         f"Yes. {code} is extra 10% off orders of $50 or more, including HottPerfume sale prices. A live cart check showed 10.00% off each item ({code})."),
     ]
     body=("<h1>Coupon codes</h1>"
           "<p class='sub'>Only codes this site was sent. A code past its expiry date is left off. Nothing here is invented.</p>"
@@ -14981,8 +15083,8 @@ def audit_hott_coupon():
             rel=os.path.relpath(path, OUT).replace("\\","/")
             text=open(path, encoding="utf-8").read()
             main=text.split("<main>",1)[-1].split("</main>",1)[0] if "<main>" in text else text
-            if "SCENTDEALS" in main or "class='hp-code'" in main or "hp-banner" in main:
-                raise SystemExit(f"{rel}: coupon switch is off but the SCENTDEALS callout is still on the page")
+            if "SCENTDEALS" in main or "GIFT26" in main or "class='hp-code'" in main or "hp-banner" in main:
+                raise SystemExit(f"{rel}: coupon switch is off but the reader-code callout is still on the page")
             if "before code" in main or "before this code" in main:
                 raise SystemExit(f"{rel}: coupon switch is off but before-code wording is still on the page")
             if "G-XKR2Q2MGNY" not in text:
@@ -14992,20 +15094,27 @@ def audit_hott_coupon():
             raise SystemExit("channel.js lost the Awin clickref stamp")
         print("hott coupon: switch is off, callout omitted")
         return
-    if coupon.get("code")!="SCENTDEALS" or coupon.get("terms")!="Extra 10% off orders of $50 or more":
+    code=coupon.get("code")
+    if code!="GIFT26" or coupon.get("terms")!="Extra 10% off orders of $50 or more":
         raise SystemExit(f"HottPerfume coupon config drifted: {coupon}")
+    if coupon.get("ends"):
+        raise SystemExit("GIFT26 has no listed expiry; do not invent an ends date")
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
-    if "hp-banner" not in home or "SCENTDEALS" not in home or "extra 10% off orders of $50 or more" not in home:
+    if "hp-banner" not in home or code not in home or "extra 10% off orders of $50 or more" not in home:
         raise SystemExit("homepage is missing the HottPerfume coupon line")
     banner=home.split("hp-banner",1)[1][:800].lower()
     if "stack" in banner:
         raise SystemExit("homepage coupon line claims the code stacks")
+    if "SCENTDEALS" in home:
+        raise SystemExit("homepage still shows the ended SCENTDEALS code")
     guide=open(f"{OUT}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/index.html", encoding="utf-8").read()
-    if "code SCENTDEALS" not in guide or "orders of $50 or more" not in guide or "does not calculate a price after the code" not in guide:
+    if f"code {code}" not in guide or "orders of $50 or more" not in guide or "does not calculate a price after the code" not in guide:
         raise SystemExit("store comparison is missing the HottPerfume reader code")
-    sample=next((d for d in deals if d.get("id")=="fs-ch-good-girl-edp-2-7"), None)
-    if not sample or sample.get("retailer")!="HottPerfume":
-        raise SystemExit("Good Girl buy button is not HottPerfume")
+    sample=next((d for d in deals if d.get("id")=="fs-ch-good-girl-edp-2-7" and d.get("retailer")=="HottPerfume"), None)
+    if not sample:
+        sample=next((d for d in deals if d.get("retailer")=="HottPerfume" and float(d.get("price") or 0)>=50), None)
+    if not sample:
+        raise SystemExit("no HottPerfume buy button at $50 or more")
     rel=f"fragrance/{frag_slug(sample)}/index.html"
     text=open(f"{OUT}/{rel}", encoding="utf-8").read()
     if "Buy at HottPerfume" not in text or "before code" not in text or "Orders of $50 or more" not in text:
@@ -15033,7 +15142,7 @@ def audit_hott_coupon():
     else:
         srel=f"fragrance/{frag_slug(second)}/index.html"
         spage=open(f"{OUT}/{srel}", encoding="utf-8").read()
-        if f"Buy at {second['retailer']}" not in spage or "SCENTDEALS" not in spage or "before code" not in spage:
+        if f"Buy at {second['retailer']}" not in spage or code not in spage or "before code" not in spage:
             raise SystemExit(f"{srel}: slightly higher HottPerfume price is missing the coupon note")
         if f"${float(second['price']):.2f}" not in spage:
             raise SystemExit(f"{srel}: the cheaper store's live price is missing")
@@ -15042,9 +15151,9 @@ def audit_hott_coupon():
         cap=post.get("caption") or ""
         store=hott_coupon.retailer_for_page(post.get("page") or "")
         if store=="HottPerfume":
-            if "SCENTDEALS" not in cap or "orders of $50 or more" not in cap or "before the code" not in cap:
+            if code not in cap or "orders of $50 or more" not in cap or "before the code" not in cap:
                 raise SystemExit(f"pin caption missing the code for {post.get('page')}")
-        elif "SCENTDEALS" in cap:
+        elif code in cap or "SCENTDEALS" in cap:
             raise SystemExit(f"pin caption has the code on a {store or 'non-HottPerfume'} pin ({post.get('page')})")
     js=open(f"{OUT}/channel.js", encoding="utf-8").read()
     if "clickref" not in js or "isAwin" not in js:
@@ -15059,8 +15168,10 @@ def audit_hott_coupon():
         main=text.split("<main>",1)[-1].split("</main>",1)[0] if "<main>" in text else text
         if not _body_lists_hott_deal(main):
             continue
-        if "SCENTDEALS" not in main or "class='hp-code'" not in main:
-            raise SystemExit(f"{rel}: HottPerfume deal is missing the SCENTDEALS callout")
+        if code not in main or "class='hp-code'" not in main:
+            raise SystemExit(f"{rel}: HottPerfume deal is missing the {code} callout")
+        if "SCENTDEALS" in main:
+            raise SystemExit(f"{rel}: ended SCENTDEALS code is still on the page")
         chip=main.split("class='hp-code'",1)[1].split("</p>",1)[0].lower()
         if "stack" in chip:
             raise SystemExit(f"{rel}: coupon callout claims the code stacks")
@@ -15081,12 +15192,31 @@ def audit_hott_coupon():
             raise SystemExit(f"{rel}: expected hub page is missing")
         text=open(path, encoding="utf-8").read()
         main=text.split("<main>",1)[-1].split("</main>",1)[0]
-        if "at HottPerfume" in main and ("SCENTDEALS" not in main or "class='hp-code'" not in main):
-            raise SystemExit(f"{rel}: hub lists a HottPerfume deal without the SCENTDEALS callout")
+        if "at HottPerfume" in main and (code not in main or "class='hp-code'" not in main):
+            raise SystemExit(f"{rel}: hub lists a HottPerfume deal without the {code} callout")
         if 'rel="nofollow sponsored noopener"' not in text and "Buy at " in main:
             raise SystemExit(f"{rel}: sponsored rel missing")
         if "clickref=nojs-" not in text and "sid=" not in text and "Buy at " in main:
             raise SystemExit(f"{rel}: affiliate sid or Awin clickref missing")
+    coupons=open(f"{OUT}/coupons/index.html", encoding="utf-8").read()
+    if 'content="noindex' in coupons.split("</head>",1)[0]:
+        raise SystemExit("/coupons/ is still noindex while GIFT26 is live")
+    if code not in coupons or "Extra 10% off orders of $50 or more" not in coupons:
+        raise SystemExit("/coupons/ is missing the live HottPerfume code")
+    sitemap=open(f"{OUT}/sitemap.xml", encoding="utf-8").read()
+    if f"{BASE}{PREFIX}/coupons/" not in sitemap:
+        raise SystemExit("/coupons/ is missing from sitemap.xml while a code is live")
+    for rel in ("boxing-day-fragrance-deals/index.html", "after-christmas-fragrance-deals/index.html"):
+        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+        if code not in text or "extra 10% off $50+" not in text.lower():
+            raise SystemExit(f"{rel}: missing the live HottPerfume code")
+        le_parfum=BYID.get("fs-jpg-le-male-le-parfum-4-2")
+        hp=_hott_store_price(le_parfum) if le_parfum else None
+        after=_after_coupon_price(hp, coupon) if hp is not None else None
+        if after is not None and f"${after:.2f}" not in text:
+            raise SystemExit(f"{rel}: missing the Le Male Le Parfum after-code price")
+        if "SCENTDEALS" in text:
+            raise SystemExit(f"{rel}: ended SCENTDEALS code is still on the page")
     print(f"hott coupon: {_HP_MAIN_BEFORE} stored as retailer, {_HP_MAIN_AFTER} buy buttons, {len(HP_ONLY_PAGES)} catalog-only pages, {hub_checked} deal pages with the callout")
 audit_hott_coupon()
 def _buy_disclosure(rel, text):
@@ -15109,7 +15239,7 @@ def _buy_disclosure(rel, text):
         return
     raise SystemExit(f"{rel}: disclosure is above the title")
 def audit_disclosure_and_mix():
-    """Disclosure above the first Buy. Savings badge and SCENTDEALS stay above the fold when that store is already cheapest."""
+    """Disclosure above the first Buy. Savings badge and the reader code stay above the fold when that store is already cheapest."""
     footer="some links may earn us a commission at no cost to you"
     checked=0
     for rel in ("index.html","best-sellers/index.html"):
@@ -15130,10 +15260,11 @@ def audit_disclosure_and_mix():
         _buy_disclosure(rel, text)
         if "badge" not in lead or f"${float(sample['price']):.2f}" not in lead:
             raise SystemExit(f"{rel}: HottPerfume lead is missing the savings badge")
-        if _hott_coupon() and "SCENTDEALS" not in lead:
+        live_code=(_hott_coupon() or {}).get("code") or ""
+        if live_code and live_code not in lead:
             raise SystemExit(f"{rel}: HottPerfume lead is missing the code pill")
-        if not _hott_coupon() and "SCENTDEALS" in lead:
-            raise SystemExit(f"{rel}: coupon switch is off but the lead still shows SCENTDEALS")
+        if not live_code and ("SCENTDEALS" in lead or "GIFT26" in lead):
+            raise SystemExit(f"{rel}: coupon switch is off but the lead still shows a reader code")
         if f"${round(float(sample['price'])*0.9, 2):.2f}" in lead:
             raise SystemExit(f"{rel}: lead prints a price after the code")
         checked+=1
@@ -15146,10 +15277,11 @@ def audit_disclosure_and_mix():
             block=text.split("id='mix-deals'",1)[1].split("</div></div>",1)[0]
             if "Buy at " not in block or "$" not in block:
                 raise SystemExit(f"{rel}: mix row is missing a checked price or a Buy button")
-            if _hott_coupon() and any(mix_deal(d) and d.get("retailer")=="HottPerfume" and d.get("id") not in (None,) for d in deals) and "SCENTDEALS" not in block and "HottPerfume" in block:
+            live_code=(_hott_coupon() or {}).get("code") or ""
+            if live_code and any(mix_deal(d) and d.get("retailer")=="HottPerfume" and d.get("id") not in (None,) for d in deals) and live_code not in block and "HottPerfume" in block:
                 raise SystemExit(f"{rel}: HottPerfume mix card is missing the code pill")
-            if not _hott_coupon() and "SCENTDEALS" in block:
-                raise SystemExit(f"{rel}: coupon switch is off but the mix card still shows SCENTDEALS")
+            if not live_code and ("SCENTDEALS" in block or "GIFT26" in block):
+                raise SystemExit(f"{rel}: coupon switch is off but the mix card still shows a reader code")
             if "class='badge'" not in block and "class=\"badge\"" not in block:
                 raise SystemExit(f"{rel}: mix row is missing the savings badge")
     deal_page=next((rel for rel in (

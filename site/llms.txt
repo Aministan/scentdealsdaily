@@ -1,5 +1,5 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-24T17:42:51Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-25T17:43:57Z.
 
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $19.95 ($5.87/oz · $0.20/ml) (was $104.00, -81%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
@@ -33,6 +33,7 @@
 - Burberry Weekend Cologne 1.7 oz.: $23.95 ($14.09/oz · $0.48/ml) (was $46.00, -48%) at FragranceShop: https://www.fragranceshop.com/product/burberry-weekend-for-men/?attribute_pa_size=eau-de-toilette-spray-1-7-oz
 - Burberry London Perfume 1.0 oz.: $21.95 ($21.95/oz · $0.74/ml) (was $42.00, -48%) at FragranceShop: https://www.fragranceshop.com/product/burberry-london-for-women/?attribute_pa_size=eau-de-parfum-spray-1-0-oz
 - Maison Margiela Replica Jazz Club 3.4 oz.: $88.95 ($26.16/oz · $0.88/ml) (was $170.00, -48%) at FragranceShop: https://www.fragranceshop.com/product/maison-margiela-replica-jazz-club-perfume-for-unisex/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
+- Giorgio Armani Aqua Di Gio Cologne 2.5 oz.: $68.95 ($27.58/oz · $0.93/ml) (was $130.00, -47%) at FragranceShop: https://www.fragranceshop.com/product/aqua-di-gio-for-men/?attribute_pa_size=eau-de-parfum-refillable-spray-2-5-oz
 - Clinique Happy Perfume 3.4 oz: $48.99 ($14.41/oz · $0.49/ml) (was $108.00, -55%) at HottPerfume: https://hottperfume.com/clinique-happy-perfume
 - Versace Dylan Blue Pour Femme Perfume 3.4 oz.: $49.99 ($14.70/oz · $0.50/ml) (was $120.00, -58%) at HottPerfume: https://hottperfume.com/versace-dylan-blue-women
 - Carolina Herrera Good Girl Blush Perfume 2.7 oz.: $99.99 ($37.03/oz · $1.25/ml) (was $184.00, -46%) at HottPerfume: https://hottperfume.com/carolina-herrera-good-girl-blush
@@ -52,12 +53,13 @@
 - Jean Paul Gaultier Ultra Male Cologne 4.2 oz.: $75.95 ($18.08/oz · $0.61/ml) (was $125.00, -39%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-ultra-male-cologne-for-men/?attribute_pa_size=eau-de-toilette-spray-4-2-oz
 - Gucci Bloom Perfume 3.3 oz.: $78.95 ($23.92/oz · $0.81/ml) (was $130.00, -39%) at FragranceShop: https://www.fragranceshop.com/product/gucci-bloom-for-women/?attribute_pa_size=eau-de-parfum-spray-3-3-oz
 - Burberry Touch Cologne 3.3 oz: $49.99 ($15.15/oz · $0.51/ml) (was $105.00, -52%) at HottPerfume: https://hottperfume.com/burberry-touch-for-men
-- Jean Paul Gaultier Le Male Elixir Cologne 4.2 oz.: $100.95 ($24.04/oz · $0.81/ml) (was $160.00, -37%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-elixir-cologne-for-men/?attribute_pa_size=parfum-spray-4-2-oz
+- Jean Paul Gaultier Le Male Elixir Cologne 4.2 oz.: $98.95 ($23.56/oz · $0.80/ml) (was $160.00, -38%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-elixir-cologne-for-men/?attribute_pa_size=parfum-spray-4-2-oz
+- Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz.: $88.95 ($21.18/oz · $0.72/ml) (was $142.00, -37%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz
 - Versace Bright Crystal Absolu Perfume 3.0 oz.: $70.95 ($23.65/oz · $0.80/ml) (was $110.00, -36%) at FragranceShop: https://www.fragranceshop.com/product/versace-bright-crystal-absolu-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Calvin Klein CK Everyone 6.7 oz: $56.99 ($8.51/oz · $0.29/ml) (was $89.00, -36%) at FragranceNet: https://www.fragrancenet.com/fragrances/calvin-klein/ck-everyone/edt
 - Prada Paradoxe Perfume 3.0 oz.: $107.95 ($35.98/oz · $1.22/ml) (was $170.00, -36%) at FragranceShop: https://www.fragranceshop.com/product/prada-paradoxe-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Giorgio Armani Si Passione Perfume 1.0 oz.: $59.95 ($59.95/oz · $2.03/ml) (was $92.00, -35%) at FragranceShop: https://www.fragranceshop.com/product/armani-si-passione-for-women/?attribute_pa_size=eau-de-parfum-spray-1-0-oz
-- Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz.: $91.95 ($21.89/oz · $0.74/ml) (was $142.00, -35%) at FragranceShop: https://www.fragranceshop.com/product/jean-paul-gaultier-le-male-le-parfum-cologne-for-men/?attribute_pa_size=eau-de-parfum-intense-spray-4-2-oz
+- Giorgio Armani Acqua Di Gio Profondo Cologne 3.3 oz.: $95.95 ($29.08/oz · $0.98/ml) (was $145.00, -34%) at FragranceShop: https://www.fragranceshop.com/product/acqua-di-gio-profondo-for-men/?attribute_pa_size=eau-de-parfum-spray-3-3-oz
 - Carolina Herrera Very Good Girl Perfume 1.7 oz.: $81.95 ($48.21/oz · $1.63/ml) (was $125.00, -34%) at FragranceShop: https://www.fragranceshop.com/product/carolina-herrera-very-good-girl-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-1-7-oz
 - Lancome Poeme Perfume 3.4 oz.: $69.99 ($20.59/oz · $0.70/ml) (was $126.00, -44%) at HottPerfume: https://hottperfume.com/lancome-poeme/
 - Hugo Boss Bottled No. 6 Cologne 3.4 oz.: $95.95 ($28.22/oz · $0.95/ml) (was $143.00, -33%) at Perfumania: https://www.perfumania.com/products/bottled-no-6-cologne-for-men?variant=40886186803333
@@ -80,9 +82,9 @@
 - Lancôme La Vie Est Belle Perfume 1.0 oz.: $61.95 ($61.95/oz · $2.09/ml) (was $82.00, -24%) at FragranceShop: https://www.fragranceshop.com/product/lancome-la-vie-est-belle-for-women/?attribute_pa_size=eau-de-parfum-spray-1-0-oz
 - Lancôme La Vie Est Belle Perfume 3.4 oz.: $93.95 ($27.63/oz · $0.93/ml) (was $123.00, -24%) at FragranceShop: https://www.fragranceshop.com/product/lancome-la-vie-est-belle-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Yves Saint Laurent Black Opium Perfume 1.6 oz.: $79.99 ($49.99/oz · $1.69/ml) (was $112.00, -29%) at HottPerfume: https://hottperfume.com/black-opium
+- Yves Saint Laurent Black Opium Perfume 3.0 oz.: $98.95 ($32.98/oz · $1.12/ml) (was $131.00, -24%) at FragranceShop: https://www.fragranceshop.com/product/black-opium-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Dior J'adore Perfume 3.4 oz.: $119.99 ($35.29/oz · $1.19/ml) (was $163.00, -26%) at HottPerfume: https://hottperfume.com/jadore-dior
 - Carolina Herrera Good Girl Perfume 2.7 oz.: $89.99 ($33.33/oz · $1.13/ml) (was $120.00, -25%) at HottPerfume: https://hottperfume.com/carolina-herrera-good-girl
-- Yves Saint Laurent Black Opium Perfume 3.0 oz.: $102.95 ($34.32/oz · $1.16/ml) (was $131.00, -21%) at FragranceShop: https://www.fragranceshop.com/product/black-opium-for-women/?attribute_pa_size=eau-de-parfum-spray-3-0-oz
 - Paco Rabanne Invictus Cologne 3.4 oz.: $54.99 ($16.17/oz · $0.55/ml) (was $84.00, -35%) at HottPerfume: https://hottperfume.com/invictus-cologne
 - Tom Ford Cafe Rose Perfume 3.4 oz.: $199.99 ($58.82/oz · $1.99/ml) (was $240.00, -17%) at Perfumania: https://www.perfumania.com/products/cafe-rose-eau-de-parfum-spray-for-women-by-tom-ford?variant=31839362711685
 - Paco Rabanne 1 Million Lucky Cologne 3.4 oz.: $75.95 ($22.34/oz · $0.76/ml) (was $92.00, -17%) at FragranceShop: https://www.fragranceshop.com/product/1-million-lucky-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
@@ -98,12 +100,12 @@
 - Creed Aventus -> Armaf Club de Nuit Intense Man: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/club-de-nuit-intense-eau-de-toilette-spray-for-men?variant=40543196479621 (sources: https://dupenote.com/articles/best-fragrance-dupes, https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
 - Kilian Angels' Share -> Lattafa Khamrah: $25.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/lattafa-khamrah-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://www.thelastspritz.com/best-cologne-dupes)
 - Kilian Angels' Share (coffee twist) -> Lattafa Khamrah Qahwa: $25.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/lattafa-khamrah-qahwa-perfume-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
-- MFK Baccarat Rouge 540 -> Ariana Grande Cloud: $51.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/ariana-grande-cloud-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
+- MFK Baccarat Rouge 540 -> Ariana Grande Cloud: $46.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/ariana-grande-cloud-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
 - MFK Baccarat Rouge 540 -> Al Haramain Amber Oud Rouge (sources: https://scentfile.com/clone-list.csv, https://www.thelastspritz.com/best-cologne-dupes)
 - MFK Baccarat Rouge 540 Extrait -> Armaf Club de Nuit Untold: $42.95 3.6 oz at Perfumania https://www.perfumania.com/products/club-de-nuit-untold-unisex-fragrance?variant=41264895918213 (sources: https://altscent.app/clone-list/)
 - Dior Sauvage Elixir -> Lattafa Asad: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/lattafa-asad-cologne-eau-de-parfum-for-men?variant=41094013976709 (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
 - Creed Silver Mountain Water -> Armaf Club de Nuit Sillage: $34.95 3.6 oz. at Perfumania https://www.perfumania.com/products/club-de-nuit-sillage-unisex-fragrance?variant=41266471370885 (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026, https://altscent.app/clone-list/)
-- Jean Paul Gaultier Ultra Male -> Afnan 9PM: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/9pm-cologne?variant=41284110418053 (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
+- Jean Paul Gaultier Ultra Male -> Afnan 9PM (sources: https://perfumania.com/blogs/articles/top-6-luxury-fragrance-dupes-in-2026)
 - Creed Millésime Impérial -> Armaf Club de Nuit Milestone: $26.95 3.6 oz. at FragranceShop https://www.fragranceshop.com/product/armaf-club-de-nuit-milestone-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-6-oz (sources: https://scentfile.com/clone-list.csv, https://altscent.app/clone-list/)
 - YSL Y Eau de Parfum -> Lattafa Fakhar Black: $39.99 3.4 oz. at Perfumania https://www.perfumania.com/products/fakhar-eau-de-parfum-1?variant=41052514484357 (sources: https://altscent.app/clone-list/)
 - Mugler Angel Nova -> Lattafa Mayar: $20.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/lattafa-mayar-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://altscent.app/clone-list/)
@@ -114,7 +116,7 @@
 - Jean Paul Gaultier Le Male Elixir -> Lattafa The Kingdom Cologne: $27.99 3.4 oz. at Perfumania https://www.perfumania.com/products/the-kingdom-cologne?variant=41543603224709 (sources: https://scentfile.com/clone-list.csv, https://scentfile.com/fragrance/jean-paul-gaultier-le-male-elixir, https://altscent.app/clone-list/)
 - Azzaro The Most Wanted Parfum -> Lattafa Asad Bourbon: $22.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/lattafa-asad-bourbon-perfume-for-unisex/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://altscent.app/clone-list/, https://dupejoy.com/dupes/azzaro-the-most-wanted/, https://scentfile.com/fragrance/azzaro-the-most-wanted)
 - Paco Rabanne 1 Million -> Lattafa Fakhar Extrait: $26.99 3.4 oz. at Perfumania https://www.perfumania.com/products/fakhar-extrait-perfume?variant=41543405502597 (sources: https://altscent.app/clone-list/, https://dupejoy.com/dupes/paco-rabanne-1-million/)
-- Carolina Herrera Very Good Girl -> Lattafa Hayaati Florence: $20.99 3.4 oz. at Perfumania https://www.perfumania.com/products/hayaati-florence-eau-de-parfum?variant=41173436629125 (sources: https://scentfile.com/clone-list.csv, https://scentfile.com/fragrance/carolina-herrera-very-good-girl)
+- Carolina Herrera Very Good Girl -> Lattafa Hayaati Florence: $15.95 3.4 oz. at FragranceShop https://www.fragranceshop.com/product/lattafa-hayaati-florence-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz (sources: https://scentfile.com/clone-list.csv, https://scentfile.com/fragrance/carolina-herrera-very-good-girl)
 - Creed Absolu Aventus -> Afnan Supremacy Collector's Edition: $49.99 3.4 oz. at Perfumania https://www.perfumania.com/products/supremacy-collectors-edition-perfume?variant=42886746603653 (sources: https://altscent.app/clone-list/)
 - Parfums de Marly Delina -> Maison Alhambra Delilah: $25.99 3.4 oz. at Perfumania https://www.perfumania.com/products/delilah-eau-de-parfum?variant=41052878012549 (sources: https://altscent.app/clone-list/)
 - Xerjoff Erba Pura -> Al Haramain Amber Oud Gold Edition: $75.95 4.0 oz. at Perfumania https://www.perfumania.com/products/amber-oud-gold-edition-unisex-fragrance?variant=39455100993669 (sources: https://altscent.app/clone-list/)
@@ -158,6 +160,7 @@ https://scentdealsdaily.com/fragrance/burberry-touch-perfume/
 https://scentdealsdaily.com/fragrance/burberry-weekend-cologne/
 https://scentdealsdaily.com/fragrance/burberry-london-perfume/
 https://scentdealsdaily.com/fragrance/maison-margiela-replica-jazz-club/
+https://scentdealsdaily.com/fragrance/giorgio-armani-aqua-di-gio-cologne/
 https://scentdealsdaily.com/fragrance/clinique-happy-perfume-3-4-oz/
 https://scentdealsdaily.com/fragrance/versace-dylan-blue-pour-femme-perfume/
 https://scentdealsdaily.com/fragrance/carolina-herrera-good-girl-blush-perfume/
@@ -178,11 +181,12 @@ https://scentdealsdaily.com/fragrance/jean-paul-gaultier-ultra-male-cologne/
 https://scentdealsdaily.com/fragrance/gucci-bloom-perfume/
 https://scentdealsdaily.com/fragrance/burberry-touch-cologne/
 https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-elixir-cologne/
+https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
 https://scentdealsdaily.com/fragrance/versace-bright-crystal-absolu-perfume/
 https://scentdealsdaily.com/fragrance/calvin-klein-ck-everyone/
 https://scentdealsdaily.com/fragrance/prada-paradoxe-perfume/
 https://scentdealsdaily.com/fragrance/giorgio-armani-si-passione-perfume/
-https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
+https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne/
 https://scentdealsdaily.com/fragrance/carolina-herrera-very-good-girl-perfume/
 https://scentdealsdaily.com/fragrance/lancome-poeme-perfume/
 https://scentdealsdaily.com/fragrance/hugo-boss-bottled-no-6-cologne/
@@ -205,9 +209,9 @@ https://scentdealsdaily.com/fragrance/paco-rabanne-1-million-lucky-cologne-6-7-o
 https://scentdealsdaily.com/fragrance/lanc-me-la-vie-est-belle-perfume/
 https://scentdealsdaily.com/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/
 https://scentdealsdaily.com/fragrance/yves-saint-laurent-black-opium-perfume/
+https://scentdealsdaily.com/fragrance/yves-saint-laurent-black-opium-perfume-3-0-oz/
 https://scentdealsdaily.com/fragrance/dior-j-adore-perfume/
 https://scentdealsdaily.com/fragrance/carolina-herrera-good-girl-perfume/
-https://scentdealsdaily.com/fragrance/yves-saint-laurent-black-opium-perfume-3-0-oz/
 https://scentdealsdaily.com/fragrance/paco-rabanne-invictus-cologne/
 https://scentdealsdaily.com/fragrance/tom-ford-cafe-rose-perfume/
 https://scentdealsdaily.com/fragrance/paco-rabanne-1-million-lucky-cologne/
@@ -234,8 +238,6 @@ https://scentdealsdaily.com/fragrance/dior-sauvage-eau-de-parfum/
 https://scentdealsdaily.com/fragrance/dolce-gabbana-the-one-gold-intense-cologne/
 https://scentdealsdaily.com/fragrance/gianni-versace-versace-eros/
 https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio/
-https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne/
-https://scentdealsdaily.com/fragrance/giorgio-armani-aqua-di-gio-cologne/
 https://scentdealsdaily.com/fragrance/giorgio-armani-my-way-perfume/
 https://scentdealsdaily.com/fragrance/giorgio-armani-stronger-with-you-intensely-cologne/
 https://scentdealsdaily.com/fragrance/gucci-guilty-essence-cologne/
@@ -293,6 +295,7 @@ https://scentdealsdaily.com/best/black-opium-3-oz-deal/
 https://scentdealsdaily.com/best/le-male-le-parfum-deal/
 https://scentdealsdaily.com/best/la-vie-est-belle-deal/
 https://scentdealsdaily.com/best/good-girl-deal/
+https://scentdealsdaily.com/best/acqua-di-gio-deal/
 https://scentdealsdaily.com/best/donna-born-in-roma-deal/
 https://scentdealsdaily.com/best/invictus-deal/
 https://scentdealsdaily.com/best/mens-fragrances-under-100/
@@ -388,7 +391,9 @@ https://scentdealsdaily.com/gifts/la-vie-est-belle-christmas-gifts/
 https://scentdealsdaily.com/gifts/good-girl-perfume-gift-deals/
 https://scentdealsdaily.com/gifts/best-selling-womens-perfume-gifts-under-100/
 https://scentdealsdaily.com/gifts/famous-fragrance-gifts-under-100/
+https://scentdealsdaily.com/gifts/le-male-christmas-gifts/
 https://scentdealsdaily.com/gifts/calvin-klein-christmas-fragrance-deals/
+https://scentdealsdaily.com/gifts/christmas-gift-sets-for-her-under-50/
 https://scentdealsdaily.com/gifts/christmas-cologne-gifts-under-50/
 https://scentdealsdaily.com/gifts/christmas-perfume-gifts-under-50/
 https://scentdealsdaily.com/gifts/perfume-gifts-for-her-under-25/
@@ -425,6 +430,7 @@ https://scentdealsdaily.com/gifts/best-selling-colognes-2026/
 https://scentdealsdaily.com/gifts/best-selling-perfumes-2026/
 https://scentdealsdaily.com/gifts/christmas-cologne-gift-sets/
 https://scentdealsdaily.com/gifts/christmas-cologne-gifts-for-dad-under-100/
+https://scentdealsdaily.com/gifts/le-male-le-parfum-or-elixir/
 https://scentdealsdaily.com/gifts/afternoon-delight-good-girl-gift/
 https://scentdealsdaily.com/gifts/azzaro-most-wanted-christmas-gift/
 https://scentdealsdaily.com/gifts/le-male-elixir-gift-for-him/
@@ -459,3 +465,4 @@ https://scentdealsdaily.com/guides/fragranceshop-vs-fragrancenet-vs-perfumania/
 
 ## Christmas shipping and coupons
 https://scentdealsdaily.com/christmas-shipping-deadlines-2026/
+https://scentdealsdaily.com/coupons/
