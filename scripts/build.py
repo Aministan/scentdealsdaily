@@ -931,6 +931,8 @@ def simpletics_for(path):
     match=re.fullmatch(r"gifts/([^/]+)/index\.html", path or "")
     if not match: return False
     slug=match.group(1)
+    if any(a.get("slug")==slug for a in GIFT_ALIASES):
+        return False
     blocked={
         "","under-50","gift-sets","holiday-gift-sets","famous-fragrance-gifts-under-100",
         "cyber-monday-famous-fragrance-deals","best-selling-fragrance-deals-this-week",
@@ -2795,7 +2797,7 @@ def write_winner_gift_pages():
         ("azzaro-most-wanted-christmas-gift","Azzaro Most Wanted Christmas gift","an","fs-azzaro-most-wanted-parfum-3-4",
          (("/azzaro-the-most-wanted-deals/","Azzaro The Most Wanted deals"),("/men/","Men's cologne deals"),("/gifts/christmas-cologne-gifts-under-100/","Christmas cologne gifts under $100"))),
         ("le-male-elixir-gift-for-him","Le Male Elixir gift for him","a","fs-jpg-le-male-elixir-parfum-4-2",
-         (("/jean-paul-gaultier-le-male-deals/","Jean Paul Gaultier Le Male deals"),("/gifts/le-male-christmas-gifts/","Le Male Christmas gifts"),("/men/","Men's cologne deals"))),
+         (("/jean-paul-gaultier-le-male-deals/","Jean Paul Gaultier Le Male deals"),("/gifts/le-male-christmas-gifts/","Le Male cologne gifts"),("/men/","Men's cologne deals"))),
         ("acqua-di-gio-profondo-gift","Acqua di Gio Profondo gift","an","fs-armani-acqua-di-gio-profondo-edp-6-7",
          (("/brands/giorgio-armani/","Giorgio Armani deals"),("/men/","Men's cologne deals"),("/gifts/christmas-cologne-gifts-for-him/","Christmas cologne gifts for him"))),
     )
@@ -2805,7 +2807,7 @@ def write_winner_gift_pages():
         if not _sellable(d):
             print(f"gift /gifts/{slug_s}/: {deal_id} is not in this price check, so the page was not generated")
             continue
-        if any(g["slug"]==slug_s for g in GIFT_GUIDES) or any(s==slug_s for s,_ in GIFT_SUBPAGES):
+        if any(g["slug"]==slug_s for g in GIFT_GUIDES) or any(s==slug_s for s,_ in GIFT_SUBPAGES) or any(a.get("slug")==slug_s for a in GIFT_ALIASES):
             print(f"gift /gifts/{slug_s}/: already present")
             continue
         offer=_best_offer(d)
@@ -4221,7 +4223,7 @@ PROVEN_COPY={
             ("/gifts/cologne-gifts-for-him-under-100/", "Cologne gifts for him under $100"),
             ("/best/ultra-male-deal/", "Ultra Male deal"),
             ("/gifts/cyber-monday-famous-fragrance-deals/", "Cyber Monday famous fragrance deals"),
-            ("/gifts/le-male-christmas-gifts/", "Le Male Christmas cologne deals"),
+            ("/gifts/le-male-christmas-gifts/", "Le Male cologne gifts"),
             ("/gifts/cologne-gifts-for-husband-under-100/", "Cologne gifts for husband under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
             ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
@@ -4405,7 +4407,7 @@ PROVEN_COPY={
             ("/best/ultra-male-deal/", "Ultra Male deal"),
             ("/best/le-male-elixir-deal/", "Le Male Elixir deal"),
             ("/best/le-male-le-parfum-deal/", "Le Male Le Parfum deal"),
-            ("/gifts/le-male-christmas-gifts/", "Le Male Christmas cologne deals"),
+            ("/gifts/le-male-christmas-gifts/", "Le Male cologne gifts"),
             ("/gifts/cyber-monday-famous-fragrance-deals/", "Cyber Monday famous fragrance deals"),
             ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
             ("/black-friday/jean-paul-gaultier/", "Jean Paul Gaultier Black Friday deals"),
@@ -7055,7 +7057,7 @@ if any(g["slug"]=="cyber-monday-luxury-fragrance-deals" and g.get("picks") for g
         _prepend_gift_link(_slug, "/gifts/cyber-monday-luxury-fragrance-deals/", "Cyber Monday luxury fragrance deals")
 if any(g["slug"]=="le-male-christmas-gifts" and g.get("picks") for g in GIFT_GUIDES):
     for _slug in ("christmas-cologne-gifts-under-100","christmas-cologne-gifts-for-him","best-selling-colognes-2026","cologne-gifts-for-husband","christmas-cologne-gifts-for-dad"):
-        _prepend_gift_link(_slug, "/gifts/le-male-christmas-gifts/", "Le Male Christmas gifts")
+        _prepend_gift_link(_slug, "/gifts/le-male-christmas-gifts/", "Le Male cologne gifts")
 if any(g["slug"]=="replica-christmas-gifts" and g.get("picks") for g in GIFT_GUIDES):
     for _slug in ("luxury-fragrance-gifts","luxury-fragrance-gifts-under-100","cyber-monday-luxury-fragrance-deals","christmas-cologne-gifts-for-him","for-him"):
         _prepend_gift_link(_slug, "/gifts/replica-christmas-gifts/", "Replica Christmas gifts")
@@ -7294,8 +7296,15 @@ def write_gift_aliases():
         rel=f"gifts/{slug_s}/index.html"
         ALIAS_RELS.add(rel)
         note="This page has moved. The checked list is"
+        also_href=str(spec.get("also_href") or "").strip()
+        also_label=str(spec.get("also_label") or "").strip()
+        also=""
+        if also_href or also_label:
+            if not also_href.startswith("/") or not also_label:
+                raise SystemExit(f"gift alias {slug_s}: also_href and also_label must both be set")
+            also=f" The bottle price is on <a href='{PREFIX}{also_href}'>{e(also_label)}</a>."
         body=(f"<h1>{e(h1)}</h1>"
-              f"<div class='box'><p>{e(note)} <a href='{href}'>{e(label)}</a>.</p></div>"
+              f"<div class='box'><p>{e(note)} <a href='{href}'>{e(label)}</a>.{also}</p></div>"
               f"{gift_nav()}")
         desc=f"This page has moved. The checked list is {label}, with the prices we checked."
         page(rel, h1, desc, body, index=False, feed=False, canonical=canon_url,
@@ -7307,6 +7316,8 @@ def write_gift_aliases():
             raise SystemExit(f"{rel}: missing noindex,follow")
         if f"<a href='{href}'>{e(label)}</a>" not in text:
             raise SystemExit(f"{rel}: missing the link to /gifts/{target}/")
+        if also_href and f"<a href='{PREFIX}{also_href}'>{e(also_label)}</a>" not in text:
+            raise SystemExit(f"{rel}: missing the extra link to {also_href}")
         if slug_s in text.split("<main>",1)[-1]:
             raise SystemExit(f"{rel}: body still names its own slug")
         print(f"gift alias: /gifts/{slug_s}/ -> /gifts/{target}/ (noindex,follow)")
@@ -9047,7 +9058,7 @@ def bf_brand_page_links(brand, rows):
             ("/best/le-male-le-parfum-deal/", "Le Male Le Parfum deal"),
             ("/best/jazz-club-deal/", "Jazz Club deal"),
             ("/jean-paul-gaultier-le-male-deals/", "Le Male deals"),
-            ("/gifts/le-male-christmas-gifts/", "Le Male Christmas gifts"),
+            ("/gifts/le-male-christmas-gifts/", "Le Male cologne gifts"),
             ("/gifts/cologne-gifts-for-husband-under-100/", "Cologne gifts for husband under $100"),
             ("/gifts/cologne-gifts-for-boyfriend-under-100/", "Cologne gifts for boyfriend under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),

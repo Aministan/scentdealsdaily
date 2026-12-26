@@ -932,15 +932,15 @@
    "b": "fs-jpg-le-male-elixir-parfum-4-2",
    "a_notes": "Stronger Le Male, mint and vanilla in the stored brand copy. Sold here as eau de parfum intense. No separate note pyramid is stored for Le Parfum versus Elixir.",
    "b_notes": "Stronger Le Male, mint and vanilla in the stored brand copy. Sold here as parfum. The same copy groups it with Le Parfum.",
-   "intro": "Two stronger bottles in the Le Male line, both 4.2 oz in this price check. Le Male Le Parfum is the eau de parfum intense. Le Male Elixir is the parfum. The stored brand copy calls Le Male mint and vanilla and calls both of these the stronger versions of that line. It does not publish a separate note list for one versus the other, so this page compares concentration and the checked price. Ultra Male is the sweeter eau de toilette and stays on the Le Male Christmas page. The original Le Male eau de toilette is not in this price check.",
+   "intro": "Two stronger bottles in the Le Male line, both 4.2 oz in this price check. Le Male Le Parfum is the eau de parfum intense. Le Male Elixir is the parfum. The stored brand copy calls Le Male mint and vanilla and calls both of these the stronger versions of that line. It does not publish a separate note list for one versus the other, so this page compares concentration and the checked price. Ultra Male is the sweeter eau de toilette and stays on the Le Male cologne gifts page. The original Le Male eau de toilette is not in this price check.",
    "difference": "Le Male Le Parfum and Le Male Elixir are both the stronger Le Male in the stored brand copy, which describes the line as mint and vanilla. The retailer lists Le Parfum as eau de parfum intense and Elixir as parfum. Both are 4.2 oz here. The copy does not split cardamom, iris, or any other note between them, so this page does not invent that split. Ultra Male is the sweeter eau de toilette flanker. This is not a wear-time test.",
-   "pick": "Pick Le Male Le Parfum or Elixir when you want the stronger Le Male, then use the concentration row and the checked price. Pick Ultra Male on the Le Male Christmas page when you want the sweeter eau de toilette. This page does not price the original Le Male eau de toilette.",
+   "pick": "Pick Le Male Le Parfum or Elixir when you want the stronger Le Male, then use the concentration row and the checked price. Pick Ultra Male on the Le Male cologne gifts page when you want the sweeter eau de toilette. This page does not price the original Le Male eau de toilette.",
    "title_tag": "Le Male Le Parfum vs Elixir",
    "meta_hook": "Buy the eau de parfum intense or the parfum.",
    "faq": [
     [
      "Is the original Le Male on this page?",
-     "No. The original eau de toilette is not in this price check. The two bottles here are Le Male Le Parfum and Le Male Elixir. Ultra Male is the eau de toilette on the Le Male Christmas page."
+     "No. The original eau de toilette is not in this price check. The two bottles here are Le Male Le Parfum and Le Male Elixir. Ultra Male is the eau de toilette on the Le Male cologne gifts page."
     ],
     [
      "What does Le Male Le Parfum smell like compared with Elixir?",
@@ -1518,7 +1518,7 @@
    ],
    "links": [
     {"href": "/best/le-male-le-parfum-deal/", "label": "Le Male Le Parfum deal"},
-    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas gifts"},
+    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
     {"href": "/gifts/cyber-monday-famous-fragrance-deals/", "label": "Cyber Monday famous fragrance deals"},
     {"href": "/vs/le-beau-vs-versace-eros/", "label": "Le Beau vs Versace Eros"},
     {"href": "/jean-paul-gaultier-le-male-deals/", "label": "All Le Male deals"}
@@ -1666,7 +1666,7 @@
     {"href": "/gifts/le-male-le-parfum-or-elixir/", "label": "Le Male Le Parfum or Elixir"},
     {"href": "/best/le-male-elixir-deal/", "label": "Le Male Elixir deal"},
     {"href": "/vs/le-male-le-parfum-vs-elixir/", "label": "Le Male Le Parfum vs Elixir"},
-    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas cologne deals"},
+    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
     {"href": "/jean-paul-gaultier-le-male-deals/", "label": "All Le Male deals"}
    ],
    "faq": [
@@ -2009,7 +2009,7 @@
     {"id": "calvin-klein-free-mens-eau-de-toilette-spray", "notes": "Eau de toilette: juniper, star anise, coffee, cedar, oak, patchouli."}
    ],
    "links": [
-    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas cologne deals"},
+    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
     {"href": "/vs/le-male-le-parfum-vs-elixir/", "label": "Le Male Le Parfum vs Elixir"},
     {"href": "/best/long-lasting-cologne-deals/", "label": "Long-lasting men's cologne deals"},
     {"href": "/gifts/christmas-cologne-gifts-under-100/", "label": "Christmas cologne gifts under $100"},
@@ -2075,7 +2075,7 @@
    ],
    "links": [
     {"href": "/vs/le-male-le-parfum-vs-elixir/", "label": "Le Male Le Parfum vs Elixir"},
-    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas cologne deals"},
+    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
     {"href": "/best/mens-fragrances-under-100/", "label": "Men's fragrances under $100"},
     {"href": "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/", "label": "Le Male Le Parfum price"}
    ],
@@ -3216,7 +3216,7 @@
   "links": [
     {"href": "/gifts/cologne-gifts-for-husband/", "label": "Cologne gifts for husband"},
     {"href": "/gifts/cologne-gifts-for-boyfriend-under-100/", "label": "Cologne gifts for boyfriend under $100"},
-    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas gifts"},
+    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
     {"href": "/gifts/1-million-christmas-cologne-deals/", "label": "1 Million Christmas cologne deals"},
     {"href": "/gifts/best-selling-cologne-gifts-black-friday/", "label": "Best-selling cologne gifts for Black Friday"},
     {"href": "/gifts/best-selling-fragrance-deals-this-week/", "label": "Best-selling fragrance deals this week"},
@@ -3682,7 +3682,7 @@
     },
     {
       "href": "/gifts/le-male-christmas-gifts/",
-      "label": "Le Male Christmas gifts"
+      "label": "Le Male cologne gifts"
     },
     {
       "href": "/gifts/replica-christmas-gifts/",
@@ -4107,12 +4107,12 @@
    "fs-mm-bubble-bath-edt-3-4"
   ],
   "filled_label": "famous fragrance gifts under $100",
-  "intro": "The five bottles shoppers have bought from this site, lowest price first, for a gift under $100. The list is Afternoon Delight, Bubble Bath, Good Girl, Le Male Le Parfum, and La Vie Est Belle 3.4 oz. Le Male Christmas gifts is the Le Male line only. Replica Christmas gifts is Afternoon Delight, Jazz Club, and Bubble Bath. This page leaves Jazz Club, Ultra Male, and Le Male Elixir off and keeps the women's bottles those pages leave off. For Christmas and December 2026 shopping. Best fragrance gifts under $100 is the longer list of bottles shoppers have bought, still under $100.",
+  "intro": "The five bottles shoppers have bought from this site, lowest price first, for a gift under $100. The list is Afternoon Delight, Bubble Bath, Good Girl, Le Male Le Parfum, and La Vie Est Belle 3.4 oz. Le Male cologne gifts is the Le Male line only. Replica Christmas gifts is Afternoon Delight, Jazz Club, and Bubble Bath. This page leaves Jazz Club, Ultra Male, and Le Male Elixir off and keeps the women's bottles those pages leave off. For Christmas and December 2026 shopping. Best fragrance gifts under $100 is the longer list of bottles shoppers have bought, still under $100.",
   "empty": "None of these bottles are under $100 in the price check, so this page has no list. These guides have bottles we priced.",
   "empty_desc": "Famous fragrance gifts under $100: none of these bottles are under $100 in the price check. Other gift guides list bottles we did price.",
   "choose": [
    "These five are the bottles shoppers have bought here. Afternoon Delight and Bubble Bath are the unisex Replica bottles. Good Girl and La Vie Est Belle 3.4 oz are the women's bottles. Le Male Le Parfum is the men's bottle. Read the size on the card.",
-   "Use Le Male Christmas gifts for the rest of the Le Male line. Use Replica Christmas gifts when the gift should stay in Replica and can include Jazz Club. Use best-selling women's perfume gifts under $100 when the gift is women's perfume only.",
+   "Use Le Male cologne gifts for the rest of the Le Male line. Use Replica Christmas gifts when the gift should stay in Replica and can include Jazz Club. Use best-selling women's perfume gifts under $100 when the gift is women's perfume only.",
    "The buy button is the checked offer. When two stores for the same bottle are within $2, the higher-commission store is the button. A wider gap keeps the lower price."
   ],
   "faq": [
@@ -4136,7 +4136,7 @@
    {"href": "/fragrance/carolina-herrera-good-girl-perfume/", "label": "Good Girl price"},
    {"href": "/fragrance/maison-margiela-replica-afternoon-delight/", "label": "Replica Afternoon Delight price"},
    {"href": "/fragrance/maison-margiela-replica-bubble-bath/", "label": "Replica Bubble Bath price"},
-   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas gifts"},
+   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
    {"href": "/gifts/replica-christmas-gifts/", "label": "Replica Christmas gifts"},
    {"href": "/gifts/la-vie-est-belle-christmas-gifts/", "label": "La Vie Est Belle Christmas gifts"},
    {"href": "/gifts/good-girl-perfume-gift-deals/", "label": "Good Girl perfume gift deals"},
@@ -4149,10 +4149,10 @@
 },
 {
   "slug": "le-male-christmas-gifts",
-  "title": "Le Male Christmas cologne deals",
-  "title_tag": "Buy Le Male Christmas Cologne Deals",
+  "title": "Le Male cologne gifts",
+  "title_tag": "Buy Le Male Cologne Gifts",
   "buy_meta": true,
-  "chip": "Le Male Christmas gifts",
+  "chip": "Le Male cologne gifts",
   "gender": "men",
   "max_price": 100,
   "exclude_mini": true,
@@ -4163,10 +4163,10 @@
    "fs-jpg-le-male-elixir-parfum-4-2",
    "fs-jpg-le-male-le-parfum-4-2"
   ],
-  "filled_label": "Le Male Christmas gifts under $100",
-  "intro": "Le Male Christmas cologne deals under $100, lowest checked price first. The list is Le Male Le Parfum, Le Male Elixir, and Ultra Male. Le Male Le Parfum is one of the bottles shoppers have bought from this site. Christmas cologne gifts under $100 is every men's cologne from $50 up to $100, so these three also sit on that longer list. Best-selling colognes 2026 keeps Le Beau and leaves this Le Male line off. Le Beau stays on the Jean Paul Gaultier brand page. A boxed Jean Paul Gaultier set stays on the gift-set guides. For Christmas shopping through December 25, 2026.",
+  "filled_label": "Le Male cologne gifts under $100",
+  "intro": "Le Male cologne gifts under $100, lowest checked price first. The list is Le Male Le Parfum, Le Male Elixir, and Ultra Male. Le Male Le Parfum is one of the bottles shoppers have bought from this site. Christmas cologne gifts under $100 is every men's cologne from $50 up to $100, so these three also sit on that longer list. Best-selling colognes 2026 keeps Le Beau and leaves this Le Male line off. Le Beau stays on the Jean Paul Gaultier brand page. A boxed Jean Paul Gaultier set stays on the gift-set guides. This is the Le Male gift guide for any occasion.",
   "empty": "No Le Male cologne we checked is under $100, so this page has no list. These guides have bottles we priced.",
-  "empty_desc": "Le Male Christmas gifts: no Le Male cologne we checked is under $100. Other gift guides list bottles we did price.",
+  "empty_desc": "Le Male cologne gifts: no Le Male cologne we checked is under $100. Other gift guides list bottles we did price.",
   "choose": [
    "Start with Le Male Le Parfum when the gift is the bottle shoppers have already bought here. Ultra Male is the lowest checked price in this line. Le Male Elixir is the parfum concentration. Read the size on the card. These three are 4.2 oz.",
    "Use Christmas cologne gifts under $100 when the gift can be any men's cologne from $50 up to $100. This page is only the Le Male line. Best-selling colognes 2026 is a different short list and it keeps Le Beau.",
@@ -4194,8 +4194,8 @@
     "The stored brand copy calls Le Male mint and vanilla. Le Parfum and Elixir are the stronger versions of that line. Ultra Male is the sweeter flanker. The copy does not split a separate note pyramid for Le Parfum versus Elixir."
    ],
    [
-    "Is Le Male Le Parfum on sale for Black Friday?",
-    "The cards use the daily price check, including around Black Friday. The Jean Paul Gaultier Black Friday page is the same house. It is not a second price."
+    "Are these separate sale prices?",
+    "No. Each card uses the price already in the daily price check. The Jean Paul Gaultier brand page is the same house. It is not a second price."
    ]
   ],
   "sections": [
@@ -4203,11 +4203,12 @@
    {"h": "How the Le Male line smells", "p": "The stored brand copy calls Le Male mint and vanilla. Le Parfum and Elixir are the stronger versions of that line. Ultra Male pushes it sweeter. The copy does not split a separate note pyramid for Le Parfum versus Elixir."}
   ],
   "keywords": [
+   "le male cologne gifts",
+   "le male gift guide",
    "le male le parfum deal",
    "le male le parfum sale",
    "le male le parfum 4.2 oz price",
    "le male gift set",
-   "le male black friday",
    "cheapest le male le parfum",
    "smells like le male le parfum"
   ],
@@ -4228,6 +4229,13 @@
    {"href": "/gifts/", "label": "All holiday gift guides"},
    {"href": "/black-friday/", "label": "Black Friday hub"}
   ]
+},
+{
+  "slug": "le-male-elixir-gift-for-him",
+  "canonical_slug": "le-male-christmas-gifts",
+  "title": "Le Male Elixir gift for him",
+  "also_href": "/fragrance/jean-paul-gaultier-le-male-elixir-cologne/",
+  "also_label": "Le Male Elixir price"
 },
 {
   "slug": "replica-christmas-gifts",
@@ -4298,7 +4306,7 @@
    {"href": "/fragrance/maison-margiela-replica-afternoon-delight/", "label": "Replica Afternoon Delight price"},
    {"href": "/fragrance/maison-margiela-replica-bubble-bath/", "label": "Replica Bubble Bath price"},
    {"href": "/gifts/famous-fragrance-gifts-under-100/", "label": "Famous fragrance gifts under $100"},
-   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas gifts"},
+   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
    {"href": "/gifts/calvin-klein-christmas-fragrance-deals/", "label": "Calvin Klein Christmas fragrance deals"},
    {"href": "/black-friday/maison-margiela/", "label": "Maison Margiela Black Friday deals"},
    {"href": "/brands/maison-margiela/", "label": "Maison Margiela deals"},
@@ -4356,7 +4364,7 @@
    {"href": "/fragrance/calvin-klein-free-cologne/", "label": "Calvin Klein Free price"},
    {"href": "/gifts/black-friday-calvin-klein-under-30/", "label": "Black Friday Calvin Klein under $30"},
    {"href": "/gifts/christmas-cologne-gifts-under-50/", "label": "Christmas cologne gifts under $50"},
-   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas gifts"},
+   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
    {"href": "/black-friday/calvin-klein/", "label": "Calvin Klein Black Friday deals"},
    {"href": "/brands/calvin-klein/", "label": "Calvin Klein deals"},
    {"href": "/men/", "label": "All men's cologne deals"},
@@ -9602,12 +9610,12 @@
    "fs-paco-1-million-lucky-edt-3-4"
   ],
   "filled_label": "Christmas fragrance gifts for him",
-  "intro": "A short Christmas list for him, built from men's bottles shoppers have bought from this site. The buy button is Le Male Le Parfum when that bottle is still in the price check, then the next bottle on this list that is still priced. The cards below are lowest checked price first. Christmas cologne gifts for him is every men's cologne in the price check. Le Male Christmas gifts is only the Le Male line. This page keeps Le Male beside The Most Wanted, Ultra Male, Acqua di Gio, Legend, Invictus, and 1 Million Lucky when each one is still priced. A missing bottle is left off. No second price is added. For Christmas and December 2026 gift shopping.",
+  "intro": "A short Christmas list for him, built from men's bottles shoppers have bought from this site. The buy button is Le Male Le Parfum when that bottle is still in the price check, then the next bottle on this list that is still priced. The cards below are lowest checked price first. Christmas cologne gifts for him is every men's cologne in the price check. Le Male cologne gifts is only the Le Male line. This page keeps Le Male beside The Most Wanted, Ultra Male, Acqua di Gio, Legend, Invictus, and 1 Million Lucky when each one is still priced. A missing bottle is left off. No second price is added. For Christmas and December 2026 gift shopping.",
   "empty": "None of these men's bottles are in the price check, so this page has no list. These guides have bottles we priced.",
   "empty_desc": "Christmas fragrance gifts for him: none of these bottles are in the price check. Other gift guides list bottles we did price.",
   "choose": [
    "Start with the buy button. Le Male Le Parfum is the bottle with the most orders from this site when it is still priced. Le Male Elixir, The Most Wanted Parfum, The Most Wanted Intense, and Ultra Male are the other bottles shoppers kept buying.",
-   "Use Christmas cologne gifts for him for every men's cologne we checked. Use Le Male Christmas gifts when the gift has to stay in the Le Male line. This page is the short list across those houses.",
+   "Use Christmas cologne gifts for him for every men's cologne we checked. Use Le Male cologne gifts when the gift has to stay in the Le Male line. This page is the short list across those houses.",
    "Read the size on the card. The Most Wanted Parfum is here in 3.4 oz and in 1.7 oz when both are priced. They are different amounts. The buy button uses the checked offer. When two stores for the same bottle are within 5%, the higher-commission store is the button."
   ],
   "faq": [
@@ -9616,8 +9624,8 @@
     "Christmas cologne gifts for him lists every men's cologne in the price check. This page is the short list of men's bottles shoppers have bought here, including Le Male Le Parfum and The Most Wanted."
    ],
    [
-    "How is this different from Le Male Christmas gifts?",
-    "Le Male Christmas gifts is Le Male Le Parfum, Le Male Elixir, and Ultra Male. This page keeps those when they are priced and adds The Most Wanted, Acqua di Gio, Legend, Invictus, and 1 Million Lucky."
+    "How is this different from Le Male cologne gifts?",
+    "Le Male cologne gifts is Le Male Le Parfum, Le Male Elixir, and Ultra Male. This page keeps those when they are priced and adds The Most Wanted, Acqua di Gio, Legend, Invictus, and 1 Million Lucky."
    ],
    [
     "Are these separate Christmas sale prices?",
@@ -9639,7 +9647,7 @@
    },
    {
     "href": "/gifts/le-male-christmas-gifts/",
-    "label": "Le Male Christmas gifts"
+    "label": "Le Male cologne gifts"
    },
    {
     "href": "/gifts/christmas-cologne-gifts-for-him/",
@@ -9939,7 +9947,7 @@
   "empty_desc": "Christmas cologne gifts for him under $100: none of these bottles are under $100 in the price check. Other gift guides list bottles we did price.",
   "choose": [
    "Start with the buy button. It is a bottle shoppers have bought here, at the price in this check, and only while that price is under $100.",
-   "Use Christmas cologne gifts for him when the gift can be any men's cologne we checked. Use Le Male Christmas gifts when the gift has to stay in the Le Male line. This page is the under-$100 cut, and it adds Armani Code and CK Free when those are still priced.",
+   "Use Christmas cologne gifts for him when the gift can be any men's cologne we checked. Use Le Male cologne gifts when the gift has to stay in the Le Male line. This page is the under-$100 cut, and it adds Armani Code and CK Free when those are still priced.",
    "Read the size on the card before comparing two stickers. The buy button uses the checked offer. When two stores for the same bottle are within 5%, the higher-commission store is the button."
   ],
   "faq": [
@@ -9962,7 +9970,7 @@
    {"href": "/fragrance/giorgio-armani-code-cologne/", "label": "Armani Code price"},
    {"href": "/jean-paul-gaultier-le-male-deals/", "label": "All Le Male deals"},
    {"href": "/gifts/christmas-fragrance-gifts-for-him/", "label": "Christmas fragrance gifts for him"},
-   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas gifts"},
+   {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
    {"href": "/gifts/best-selling-fragrance-gifts-december-2026/", "label": "Best-selling fragrance gifts December 2026"},
    {"href": "/men/", "label": "All men's cologne deals"},
    {"href": "/gifts/", "label": "All holiday gift guides"}
@@ -10580,7 +10588,7 @@
   ],
   "links": [
     {"href": "/best/le-male-le-parfum-deal/", "label": "Le Male Le Parfum deal"},
-    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male Christmas cologne deals"},
+    {"href": "/gifts/le-male-christmas-gifts/", "label": "Le Male cologne gifts"},
     {"href": "/gifts/best-selling-mens-cologne-black-friday/", "label": "Best-selling men's cologne for Black Friday"},
     {"href": "/men/", "label": "All men's deals"}
   ]
