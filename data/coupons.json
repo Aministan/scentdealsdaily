@@ -3,11 +3,11 @@
   "coupons": [
     {
       "merchant": "HottPerfume",
-      "code": "SCENTDEALS",
+      "code": "GIFT26",
       "terms": "Extra 10% off orders of $50 or more",
-      "detail": "The price shown is before this code.",
-      "source": "Sent by HottPerfume via Awin on Dec 12, 2026. The same offer is already shown beside HottPerfume Buy buttons.",
-      "last_verified": "2026-12-12",
+      "detail": "Stackable on HottPerfume sale prices. A live cart check showed 10.00% off each item (GIFT26). The listed bottle price is before this code.",
+      "source": "Sent by HottPerfume via Awin on Dec 26, 2026. The same offer is already shown beside HottPerfume Buy buttons.",
+      "last_verified": "2026-12-26",
       "expires": ""
     }
   ]

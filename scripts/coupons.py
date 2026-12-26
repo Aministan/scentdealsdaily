@@ -54,14 +54,14 @@ def _expired(row, now):
 
 def _config_blocks(row):
     """The HottPerfume switch in data/config.json still turns this code off."""
-    if row.get("merchant") != "HottPerfume" or row.get("code") != "SCENTDEALS":
+    if row.get("merchant") != "HottPerfume":
         return False
     try:
         import hott_coupon
         coupon = hott_coupon.load()
     except Exception:
         return False
-    return not coupon or coupon.get("code") != "SCENTDEALS"
+    return not coupon or coupon.get("code") != row.get("code")
 
 
 def live(now=None, path=PATH):
@@ -94,7 +94,7 @@ if __name__ == "__main__":
     import hott_coupon
     coupon = hott_coupon.load()
     if coupon:
-        if len(rows) != 1 or rows[0].get("code") != "SCENTDEALS":
+        if len(rows) != 1 or rows[0].get("code") != coupon.get("code"):
             raise SystemExit(f"expected the HottPerfume code, got {rows}")
         if rows[0].get("terms") != "Extra 10% off orders of $50 or more":
             raise SystemExit("terms drifted")

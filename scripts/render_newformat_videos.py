@@ -850,8 +850,11 @@ def card_product(product):
     center(draw, product["price"], price_y, display(108), GOLD)
     center(draw, f"at {product['store']}", price_y + 130, sans(36, semibold=True), CREAM)
     if product.get("coupon"):
+        import hott_coupon
+        code = (hott_coupon.load() or {}).get("code") or ""
         center(draw, "before code · extra 10% off $50+", price_y + 186, sans(26), CREAM)
-        center(draw, "code SCENTDEALS", price_y + 228, sans(28), GOLD)
+        if code:
+            center(draw, f"code {code}", price_y + 228, sans(28), GOLD)
     center(draw, checked_line(product), 1728, sans(28), MUTED)
     center(draw, "#ad · Affiliate links may earn us a commission", 1790, sans(26), GOLD)
     return image
@@ -869,8 +872,11 @@ def card_end(product):
     center(draw, product["price"], y + 40, display(120), GOLD)
     center(draw, f"at {product['store']}", y + 190, sans(40, semibold=True), CREAM)
     if product.get("coupon"):
+        import hott_coupon
+        code = (hott_coupon.load() or {}).get("code") or ""
         center(draw, "before code · extra 10% off $50+", y + 260, sans(28), CREAM)
-        center(draw, "code SCENTDEALS", y + 310, sans(32), GOLD)
+        if code:
+            center(draw, f"code {code}", y + 310, sans(32), GOLD)
     center(draw, "scentdealsdaily.com", 1500, display(52), CREAM)
     center(draw, checked_line(product), 1620, sans(30), MUTED)
     center(draw, "#ad · Affiliate links may earn us a commission", 1690, sans(26), GOLD)
