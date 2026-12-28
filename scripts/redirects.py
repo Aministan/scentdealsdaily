@@ -65,6 +65,7 @@ def write_redirects(out, base, prefix=""):
             "  gtag('js', new Date());\n"
             "  gtag('config', 'G-XKR2Q2MGNY');\n"
             "</script>\n"
+            f"<script src=\"{prefix}/channel.js\" defer></script>\n"
             "<title>This page has moved | ScentDealsDaily</title>\n"
             "<meta name=\"robots\" content=\"noindex\">\n"
             f"<meta http-equiv=\"refresh\" content=\"0; url={esc}\">\n"
@@ -72,7 +73,6 @@ def write_redirects(out, base, prefix=""):
             f"<script>location.replace({url!r} + location.search + location.hash);</script>\n"
             "</head>\n<body>\n"
             f"<p>This page has moved. <a href=\"{esc}\">Continue to {html.escape(chosen)}</a></p>\n"
-            f"<script src=\"{prefix}/channel.js\"></script>\n"
             "</body>\n</html>\n"
         )
         dest = os.path.join(out, old.lstrip("/"))

@@ -63,7 +63,7 @@ def main():
         fail("index page canonical is not the production URL")
     if "G-XKR2Q2MGNY" not in html:
         fail("index page is missing GA4")
-    if '<script src="/channel.js"></script>' not in html:
+    if '<script src="/channel.js" defer></script>' not in html:
         fail("index page is missing channel.js")
     if 'content="noindex' in head:
         fail("index page is noindex")

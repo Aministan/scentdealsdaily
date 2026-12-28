@@ -1286,6 +1286,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
   gtag('js', new Date());
   gtag('config', 'G-XKR2Q2MGNY');
 </script>
+<script src="{p}/channel.js" defer></script>
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
 {refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
@@ -1295,7 +1296,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
-<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -15126,10 +15127,13 @@ def audit_channel_js():
             if not fn.endswith(".html"): continue
             text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
             rel=os.path.relpath(os.path.join(dirpath, fn), OUT)
-            stamp=f'src="{PREFIX}/channel.js"'
+            stamp=f'<script src="{PREFIX}/channel.js" defer></script>'
             n=text.count(stamp)
             if n!=1:
-                raise SystemExit(f"{rel}: expected channel.js once, found {n}")
+                raise SystemExit(f"{rel}: expected channel.js defer once, found {n}")
+            head=text.split("</head>",1)[0]
+            if stamp not in head:
+                raise SystemExit(f"{rel}: channel.js defer is missing from <head>")
             pages+=1
             if 'rel="nofollow sponsored noopener"' not in text and "rel='nofollow sponsored noopener'" not in text:
                 if "anrdoezrs.net" in text or "awin1.com" in text or "tkqlhce.com" in text:
