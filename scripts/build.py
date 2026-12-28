@@ -12,6 +12,7 @@ import json, os, html, re, datetime, urllib.parse, shutil, tempfile
 import links
 import merchants
 import stock_state
+import price_index
 try:
     import pins as giftpins
 except ImportError as _pin_err:
@@ -661,6 +662,19 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;
 .brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .brand-tile{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
 .brand-tile .price{font-size:20px}
+.index-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:0 0 16px}
+.index-kpi{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px}
+.index-kpi .kpi-value{font-size:26px;font-weight:800;line-height:1.15;margin:0}
+.index-kpi .kpi-label{font-size:13px;color:#6f6976;margin:4px 0 0}
+.index-scroll{overflow-x:auto}
+.index-bars{margin-top:8px}
+.index-bar-row{display:grid;grid-template-columns:minmax(7.5rem,12rem) 1fr 3.6rem;gap:8px;align-items:center;margin:5px 0}
+.index-bar-label{font-size:14px}
+.index-bar-track{display:block;background:#f3efe9;border-radius:99px;height:12px;overflow:hidden}
+.index-bar-fill{display:block;height:100%;background:#6b2d5c;border-radius:99px}
+.index-bar-value{font-size:13px;font-weight:700;text-align:right}
+.cite{background:#faf8f5;border:1px dashed #d9d3cc;border-radius:10px;padding:10px 12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:640px){.index-bar-row{grid-template-columns:1fr 3.4rem}.index-bar-label{grid-column:1/-1}.index-kpi .kpi-value{font-size:22px}}
 footer{max-width:1100px;margin:20px auto;padding:16px;font-size:13px;color:#6f6976}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
 .price-alert{max-width:540px}
@@ -680,7 +694,7 @@ footer{max-width:1100px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative}.nav-scroll::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,rgba(29,27,32,0),#1d1b20)}nav{flex-wrap:nowrap;overflow-x:auto;margin-top:1px;gap:10px;font-size:13px;line-height:1.2;scrollbar-width:thin}nav::-webkit-scrollbar{height:4px}nav::-webkit-scrollbar-thumb{background:#e7b75f;border-radius:4px}nav a{flex:0 0 auto}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative}.nav-scroll::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,rgba(29,27,32,0),#1d1b20)}nav{flex-wrap:nowrap;overflow-x:auto;margin-top:1px;gap:10px;font-size:13px;line-height:1.2;scrollbar-width:thin}nav::-webkit-scrollbar{height:4px}nav::-webkit-scrollbar-thumb{background:#e7b75f;border-radius:4px}nav a{flex:0 0 auto}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
@@ -1280,7 +1294,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
-<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
+<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<script src="{p}/channel.js"></script><!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
@@ -3905,7 +3919,7 @@ def plain_url(url):
     """Retailer or citation URL safe to publish where a bot will fetch every link."""
     return links.retailer_url(url) or url
 llms=[f"# {NAME}",f"> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated {D['updated']}.","",
- "## Today's deals (price USD, size, retailer, % off listed compare-at)"]+[f"- {d['brand']} {d['name']} {d['size']}: ${d['price']:.2f}"+(f" ({unit_pair(d)})" if unit_pair(d) else "")+f" (was ${d['was']:.2f}, -{d['pct_off']}%) at {d['retailer']}: {plain_url(d['url'])}" for d in deals]+["","## Dupes (designer original -> alternative)"]+[f"- {d['original']} -> {d['dupe']}"+(f": ${d['price']:.2f} {d['size']} at {d['retailer']} {plain_url(d['url'])}" if d['price'] else "")+f" (sources: {', '.join(plain_url(s) for s in d['sources'])})" for d in D['dupes']]+["","## Pages",f"- Deals: {BASE}{PREFIX}/",f"- Dupes: {BASE}{PREFIX}/dupes/",f"- Raw data (JSON): {BASE}{PREFIX}/deals.json"]
+ "## Today's deals (price USD, size, retailer, % off listed compare-at)"]+[f"- {d['brand']} {d['name']} {d['size']}: ${d['price']:.2f}"+(f" ({unit_pair(d)})" if unit_pair(d) else "")+f" (was ${d['was']:.2f}, -{d['pct_off']}%) at {d['retailer']}: {plain_url(d['url'])}" for d in deals]+["","## Dupes (designer original -> alternative)"]+[f"- {d['original']} -> {d['dupe']}"+(f": ${d['price']:.2f} {d['size']} at {d['retailer']} {plain_url(d['url'])}" if d['price'] else "")+f" (sources: {', '.join(plain_url(s) for s in d['sources'])})" for d in D['dupes']]+["","## Pages",f"- Deals: {BASE}{PREFIX}/",f"- Dupes: {BASE}{PREFIX}/dupes/",f"- Fragrance Discount Index: {BASE}{PREFIX}/fragrance-price-index/",f"- Fragrance Discount Index CSV: {BASE}{PREFIX}/fragrance-price-index/fragrance-price-index.csv",f"- Raw data (JSON): {BASE}{PREFIX}/deals.json"]
 open(f"{OUT}/llms.txt","w").write("\n".join(llms)+"\n")
 json.dump(D,open(f"{OUT}/deals.json","w"))
 open(f"{OUT}/.nojekyll","w").write("")
@@ -11203,6 +11217,40 @@ write_coupons_page()
 _splice_after_link("coupons/index.html", "/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
 _splice_after_link("coupons/index.html", "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
 _splice_after_link("coupons/index.html", "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
+def _index_built(path):
+    rel=(path or "").strip("/")
+    if not rel:
+        return os.path.isfile(f"{OUT}/index.html")
+    return os.path.isfile(f"{OUT}/{rel}/index.html")
+def write_fragrance_price_index():
+    """Live discount index from the deal rows this build already checked. No URL is requested."""
+    index=price_index.compute(deals, now=_FRESH_NOW, updated=D.get("updated"))
+    price_index.assert_publishable(index)
+    updated_label=price_index.display_date(D.get("updated"))
+    title, desc=price_index.page_copy(index, updated_label)
+    if len(title)>60:
+        raise SystemExit(f"fragrance price index: title is {len(title)} chars ({title})")
+    if not (70<=len(desc)<=160):
+        raise SystemExit(f"fragrance price index: meta is {len(desc)} chars ({desc})")
+    canonical=f"{BASE}{PREFIX}/fragrance-price-index/"
+    csv_href=f"{PREFIX}/fragrance-price-index/{price_index.CSV_NAME}"
+    csv_url=f"{BASE}{PREFIX}/fragrance-price-index/{price_index.CSV_NAME}"
+    body=price_index.html_body(index, PREFIX, _index_built, updated_label, csv_href)
+    # The page names HottPerfume prices. Keep the reader-code note under the heading,
+    # not inside the brand table.
+    note=_hott_note_html()
+    if note and "at HottPerfume" in body and "class='hp-code'" not in body:
+        body=body.replace("</h1>", "</h1>"+note, 1)
+    use_sid("index", "price")
+    page("fragrance-price-index/index.html", title, desc, body,
+         price_index.jsonld(index, title, desc, canonical, csv_url, D.get("updated")),
+         canonical=canonical, feed=False)
+    os.makedirs(f"{OUT}/fragrance-price-index", exist_ok=True)
+    open(f"{OUT}/fragrance-price-index/{price_index.CSV_NAME}","w", encoding="utf-8").write(
+        price_index.csv_text(index, BASE, PREFIX, _index_built))
+    KW.append("fragrance discount index")
+    print(f"fragrance price index: {index['count']} bottles, median {index['median_pct']:.1f}% off, average savings ${index['avg_savings']:.2f}")
+write_fragrance_price_index()
 # rewrite sitemap with new pages + keyword list + IndexNow key
 write_sitemap()
 apply_people_buying()
