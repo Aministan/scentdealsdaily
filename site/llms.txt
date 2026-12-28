@@ -1,5 +1,11 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-25T17:43:57Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-27T17:22:53Z.
+
+## Late December hubs
+- New Year's Eve fragrance deals: https://scentdealsdaily.com/new-years-eve-fragrance-deals/
+- After-Christmas fragrance deals: https://scentdealsdaily.com/after-christmas-fragrance-deals/
+- Boxing Day fragrance deals: https://scentdealsdaily.com/boxing-day-fragrance-deals/
+- Best sellers: https://scentdealsdaily.com/best-sellers/
 
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $19.95 ($5.87/oz · $0.20/ml) (was $104.00, -81%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
@@ -75,7 +81,7 @@
 - Azzaro Wanted Cologne 3.4 oz.: $65.95 ($19.40/oz · $0.66/ml) (was $90.00, -27%) at FragranceShop: https://www.fragranceshop.com/product/azzaro-wanted-night-for-men/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
 - Paco Rabanne Olympea Perfume 1.7 oz.: $59.95 ($35.26/oz · $1.19/ml) (was $82.00, -27%) at Perfumania: https://www.perfumania.com/products/olympea-eau-de-parfum-spray-for-women-by-paco-rabanne?variant=31839144083589
 - Coach Coach Cologne 2.0 oz.: $68.95 ($34.48/oz · $1.17/ml) (was $94.00, -27%) at Perfumania: https://www.perfumania.com/products/coach-for-men-eau-de-toilette?variant=31839425462405
-- Yves Saint Laurent Libre Perfume 3.0 oz.: $94.99 ($31.66/oz · $1.07/ml) (was $166.00, -43%) at HottPerfume: https://hottperfume.com/ysl-libre
+- Yves Saint Laurent Libre Perfume 3.0 oz.: $99.99 ($33.33/oz · $1.13/ml) (was $166.00, -40%) at HottPerfume: https://hottperfume.com/ysl-libre
 - Valentino Uomo Born In Roma Intense Cologne 3.4 oz.: $109.99 ($32.35/oz · $1.09/ml) (was $160.00, -31%) at HottPerfume: https://hottperfume.com/valentino-born-in-roma-uomo-intense
 - Yves Saint Laurent Y Intense Cologne 3.3 oz.: $112.95 ($34.23/oz · $1.16/ml) (was $150.00, -25%) at FragranceShop: https://www.fragranceshop.com/product/ysl-y-intense-cologne-for-men/?attribute_pa_size=eau-de-parfum-spray-3-3-oz
 - Paco Rabanne 1 Million Lucky Cologne 6.7 oz.: $122.95 ($18.35/oz · $0.62/ml) (was $163.00, -25%) at FragranceShop: https://www.fragranceshop.com/product/1-million-lucky-for-men/?attribute_pa_size=eau-de-toilette-spray-6-7-oz
@@ -125,6 +131,7 @@
 
 ## Pages
 - Deals: https://scentdealsdaily.com/
+- Best sellers: https://scentdealsdaily.com/best-sellers/
 - Dupes: https://scentdealsdaily.com/dupes/
 - Raw data (JSON): https://scentdealsdaily.com/deals.json
 

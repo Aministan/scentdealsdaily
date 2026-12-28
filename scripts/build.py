@@ -3905,7 +3905,13 @@ def plain_url(url):
     """Retailer or citation URL safe to publish where a bot will fetch every link."""
     return links.retailer_url(url) or url
 llms=[f"# {NAME}",f"> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated {D['updated']}.","",
- "## Today's deals (price USD, size, retailer, % off listed compare-at)"]+[f"- {d['brand']} {d['name']} {d['size']}: ${d['price']:.2f}"+(f" ({unit_pair(d)})" if unit_pair(d) else "")+f" (was ${d['was']:.2f}, -{d['pct_off']}%) at {d['retailer']}: {plain_url(d['url'])}" for d in deals]+["","## Dupes (designer original -> alternative)"]+[f"- {d['original']} -> {d['dupe']}"+(f": ${d['price']:.2f} {d['size']} at {d['retailer']} {plain_url(d['url'])}" if d['price'] else "")+f" (sources: {', '.join(plain_url(s) for s in d['sources'])})" for d in D['dupes']]+["","## Pages",f"- Deals: {BASE}{PREFIX}/",f"- Dupes: {BASE}{PREFIX}/dupes/",f"- Raw data (JSON): {BASE}{PREFIX}/deals.json"]
+ "## Late December hubs",
+ f"- New Year's Eve fragrance deals: {BASE}{PREFIX}/new-years-eve-fragrance-deals/",
+ f"- After-Christmas fragrance deals: {BASE}{PREFIX}/after-christmas-fragrance-deals/",
+ f"- Boxing Day fragrance deals: {BASE}{PREFIX}/boxing-day-fragrance-deals/",
+ f"- Best sellers: {BASE}{PREFIX}/best-sellers/",
+ "",
+ "## Today's deals (price USD, size, retailer, % off listed compare-at)"]+[f"- {d['brand']} {d['name']} {d['size']}: ${d['price']:.2f}"+(f" ({unit_pair(d)})" if unit_pair(d) else "")+f" (was ${d['was']:.2f}, -{d['pct_off']}%) at {d['retailer']}: {plain_url(d['url'])}" for d in deals]+["","## Dupes (designer original -> alternative)"]+[f"- {d['original']} -> {d['dupe']}"+(f": ${d['price']:.2f} {d['size']} at {d['retailer']} {plain_url(d['url'])}" if d['price'] else "")+f" (sources: {', '.join(plain_url(s) for s in d['sources'])})" for d in D['dupes']]+["","## Pages",f"- Deals: {BASE}{PREFIX}/",f"- Best sellers: {BASE}{PREFIX}/best-sellers/",f"- Dupes: {BASE}{PREFIX}/dupes/",f"- Raw data (JSON): {BASE}{PREFIX}/deals.json"]
 open(f"{OUT}/llms.txt","w").write("\n".join(llms)+"\n")
 json.dump(D,open(f"{OUT}/deals.json","w"))
 open(f"{OUT}/.nojekyll","w").write("")
@@ -15072,8 +15078,10 @@ def audit_channel_js():
             if not fn.endswith(".html"): continue
             text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
             rel=os.path.relpath(os.path.join(dirpath, fn), OUT)
-            if f'src="{PREFIX}/channel.js"' not in text:
-                raise SystemExit(f"{rel}: missing channel.js")
+            stamp=f'src="{PREFIX}/channel.js"'
+            n=text.count(stamp)
+            if n!=1:
+                raise SystemExit(f"{rel}: expected channel.js once, found {n}")
             pages+=1
             if 'rel="nofollow sponsored noopener"' not in text and "rel='nofollow sponsored noopener'" not in text:
                 if "anrdoezrs.net" in text or "awin1.com" in text or "tkqlhce.com" in text:
@@ -15499,6 +15507,7 @@ audit_noindex_listings_guard()
 audit_no_empty_sections()
 import redirects as _redirects
 _redirects.write_redirects(OUT, BASE, PREFIX)
+audit_channel_js()
 import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:
