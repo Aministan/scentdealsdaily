@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render 12-15s v2 shorts into site/media/videos/.
+"""Render 12-14s v2 shorts into site/media/videos/.
 
 Frame 0 already shows the bottle, the hook, and a slow push-in. Store prices
 for the same size slide in, the lowest checked price turns gold with the
@@ -11,9 +11,11 @@ Prices come from data/deals.json. A store row is used only when that row was
 checked within 48 hours, the store is allowed, and the size matches the bottle.
 A missing comparison is skipped. Nothing is filled in.
 
+Text, captions, price cards, the date badge, and the CTA stay inside the
+TikTok / YouTube Shorts safe zone: y=210..1490 and x=70..930.
+
 Usage: render_v2_videos.py [--only montblanc] [--out-dir DIR] [--dry-prices]
-Env: SDD_TTS_VOICE (default tries en-US-AndrewNeural, then en-US-BrianNeural),
-SDD_TTS_RATE (default +5%).
+Env: SDD_TTS_VOICE (default en-US-BrianNeural), SDD_TTS_RATE (default +8%).
 """
 import argparse
 import asyncio
@@ -29,8 +31,10 @@ import sys
 import tempfile
 import time
 import wave
+from collections import deque
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render_newformat_videos as base
@@ -47,7 +51,18 @@ CREAM = (247, 241, 230)
 WHITE = (255, 255, 255)
 MUTED = (198, 192, 180)
 MIN_SECONDS = 12.0
-MAX_SECONDS = 15.0
+MAX_SECONDS = 14.0
+# TikTok / YouTube Shorts UI chrome. Nothing readable sits outside this box.
+SAFE_TOP = 210
+SAFE_BOTTOM = 1490
+SAFE_LEFT = 70
+SAFE_RIGHT = 930
+SAFE_WIDTH = SAFE_RIGHT - SAFE_LEFT
+# Centered plates must stay inside x=70..930, so the widest centered box is 780.
+CENTER_WIDTH = 2 * min(W / 2 - SAFE_LEFT, SAFE_RIGHT - W / 2)
+CAPTION_TOP = 1284
+CAPTION_BOTTOM = 1392
+DATE_TOP = 1410
 # Extra guardrails for this format. The shared renderer already drops the
 # marketplace stores named in EXCLUDED_STORES.
 BLOCKED_BRANDS = ("gucci",)
@@ -360,17 +375,22 @@ def record_render(product, rendered_at):
 
 
 def synth_voice(text, mp3_path):
-    """Neural voice plus word boundaries. Andrew first, then Brian."""
+    """Natural neural voice plus word boundaries. Brian first, then Andrew."""
     import edge_tts
 
     voices = []
     preferred = os.environ.get("SDD_TTS_VOICE", "").strip()
     if preferred:
         voices.append(preferred)
-    for voice in ("en-US-AndrewNeural", "en-US-BrianNeural", "en-US-BrianMultilingualNeural"):
+    for voice in (
+        "en-US-BrianNeural",
+        "en-US-AndrewMultilingualNeural",
+        "en-US-AndrewNeural",
+        "en-US-BrianMultilingualNeural",
+    ):
         if voice not in voices:
             voices.append(voice)
-    rate = os.environ.get("SDD_TTS_RATE", "+5%")
+    rate = os.environ.get("SDD_TTS_RATE", "+8%")
     last_error = None
     for voice in voices:
         for attempt in range(3):
@@ -385,7 +405,9 @@ def synth_voice(text, mp3_path):
 
 
 async def _stream_voice(edge_tts, text, voice, rate, mp3_path):
-    communicate = edge_tts.Communicate(text, voice, rate=rate, boundary="WordBoundary")
+    communicate = edge_tts.Communicate(
+        text, voice, rate=rate, pitch="+0Hz", boundary="WordBoundary",
+    )
     words = []
     with open(mp3_path, "wb") as handle:
         async for chunk in communicate.stream():
@@ -507,31 +529,57 @@ def write_wav(path, samples, rate=44100):
 
 
 def synth_beat(path, seconds):
-    """Original light beat, one pulse every 0.5 s. No borrowed recording."""
+    """Quiet original pad. No borrowed recording."""
     rate = 44100
     n = int(seconds * rate)
-    rng = random.Random(11)
     out = []
     for i in range(n):
         t = i / rate
-        beat = t % 0.5
-        half = t % 0.25
-        kick = math.sin(2 * math.pi * 68 * beat) * math.exp(-beat * 26) * 0.22
-        hat = 0.0
-        if half < 0.03:
-            hat = (rng.uniform(-1, 1)) * math.exp(-half * 90) * 0.06
-        bass = math.sin(2 * math.pi * 110 * t) * 0.03
+        trem = 0.82 + 0.18 * math.sin(2 * math.pi * 0.16 * t)
+        sample = (
+            math.sin(2 * math.pi * 110.0 * t) * 0.018
+            + math.sin(2 * math.pi * 164.81 * t) * 0.012
+            + math.sin(2 * math.pi * 220.0 * t) * 0.008
+        ) * trem
         fade = 1.0
-        if t < 0.15:
-            fade = t / 0.15
-        elif t > seconds - 0.2:
-            fade = max(0.0, (seconds - t) / 0.2)
-        out.append((kick + hat + bass) * fade * 32767)
+        if t < 0.18:
+            fade = t / 0.18
+        elif t > seconds - 0.16:
+            fade = max(0.0, (seconds - t) / 0.16)
+        out.append(sample * fade * 32767)
     write_wav(path, out, rate)
 
 
-def synth_tick(path):
-    base.synth_click(path)
+def synth_pop(path):
+    """Short original UI pop for a price reveal."""
+    rate = 44100
+    n = int(0.11 * rate)
+    out = []
+    for i in range(n):
+        t = i / rate
+        env = math.exp(-t * 38)
+        sample = math.sin(2 * math.pi * 740 * t) * env * 0.42
+        sample += math.sin(2 * math.pi * 1180 * t) * env * 0.16
+        out.append(sample * 32767)
+    write_wav(path, out, rate)
+
+
+def synth_whoosh(path):
+    """Short original whoosh. Filtered noise, not a sampled recording."""
+    rate = 44100
+    n = int(0.20 * rate)
+    rng = random.Random(41)
+    prev = 0.0
+    out = []
+    for i in range(n):
+        t = i / rate
+        noise = rng.uniform(-1, 1)
+        hp = noise - prev
+        prev = noise
+        env = math.sin(math.pi * min(1.0, t / 0.20)) ** 1.4
+        sweep = 0.35 + 0.65 * (t / 0.20)
+        out.append(hp * env * sweep * 0.22 * 32767)
+    write_wav(path, out, rate)
 
 
 def ease(x):
@@ -539,109 +587,120 @@ def ease(x):
     return x * x * (3 - 2 * x)
 
 
-def lerp(a, b, x):
-    return a + (b - a) * x
+def ease_out(x):
+    x = 0.0 if x < 0 else 1.0 if x > 1 else x
+    return 1.0 - (1.0 - x) ** 3
 
 
-def cutout_backdrop(image, tol=18):
-    """Clear the studio backdrop that touches the photo edge. Keep the bottle."""
-    image = image.convert("RGBA")
-    pixels = image.load()
-    width, height = image.size
-    border = []
+def note(overlays, name, box):
+    if overlays is None:
+        return
+    x0, y0, x1, y1 = box
+    overlays.append((name, (float(x0), float(y0), float(x1), float(y1))))
+
+
+def flood_from_border(walk):
+    height, width = walk.shape
+    seen = np.zeros((height, width), dtype=bool)
+    out = np.zeros((height, width), dtype=bool)
+    queue = deque()
     for x in range(width):
-        border.append(pixels[x, 0][:3])
-        border.append(pixels[x, height - 1][:3])
+        queue.append((x, 0))
+        queue.append((x, height - 1))
     for y in range(height):
-        border.append(pixels[0, y][:3])
-        border.append(pixels[width - 1, y][:3])
-    mid = tuple(sorted(channel[i] for channel in border)[len(border) // 2] for i in range(3))
+        queue.append((0, y))
+        queue.append((width - 1, y))
+    while queue:
+        x, y = queue.popleft()
+        if not (0 <= x < width and 0 <= y < height) or seen[y, x]:
+            continue
+        seen[y, x] = True
+        if not walk[y, x]:
+            continue
+        out[y, x] = True
+        queue.extend(((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)))
+    return out
 
-    def near(x, y):
-        r, g, b, _a = pixels[x, y]
-        return abs(r - mid[0]) <= tol and abs(g - mid[1]) <= tol and abs(b - mid[2]) <= tol
 
-    seen = bytearray(width * height)
-    stack = [(x, 0) for x in range(width)] + [(x, height - 1) for x in range(width)]
-    stack += [(0, y) for y in range(height)] + [(width - 1, y) for y in range(height)]
-    cleared = 0
-    while stack:
-        x, y = stack.pop()
-        index = y * width + x
-        if seen[index]:
-            continue
-        seen[index] = 1
-        if not near(x, y):
-            continue
-        r, g, b, _a = pixels[x, y]
-        pixels[x, y] = (r, g, b, 0)
-        cleared += 1
-        if x + 1 < width:
-            stack.append((x + 1, y))
-        if x:
-            stack.append((x - 1, y))
-        if y + 1 < height:
-            stack.append((x, y + 1))
-        if y:
-            stack.append((x, y - 1))
-    if cleared < width * height * 0.08 or cleared > width * height * 0.92:
-        return image
-    # The backdrop is not one flat color. Clear a pale fringe that still touches
-    # the removed area, without eating a darker bottle edge.
-    for _pass in range(3):
-        fringe = []
-        for y in range(height):
-            for x in range(width):
-                r, g, b, a = pixels[x, y]
-                if a == 0 or min(r, g, b) < 188:
-                    continue
-                if abs(r - mid[0]) > 30 or abs(g - mid[1]) > 30 or abs(b - mid[2]) > 30:
-                    continue
-                if any(
-                    0 <= nx < width and 0 <= ny < height and pixels[nx, ny][3] == 0
-                    for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1))
-                ):
-                    fringe.append((x, y))
-        if not fringe:
-            break
-        for x, y in fringe:
-            r, g, b, _a = pixels[x, y]
-            pixels[x, y] = (r, g, b, 0)
-    # Floor reflections are lighter than the bottle and touch the cleared backdrop.
-    stack = []
-    for y in range(height):
-        for x in range(width):
-            if pixels[x, y][3] == 0:
-                stack.append((x, y))
-    seen = bytearray(width * height)
-    while stack:
-        x, y = stack.pop()
-        index = y * width + x
-        if seen[index]:
-            continue
-        seen[index] = 1
+def grow_from(seed, walk):
+    height, width = seed.shape
+    out = seed.copy()
+    seen = seed.copy()
+    ys, xs = np.where(seed)
+    queue = deque(zip(xs.tolist(), ys.tolist()))
+    while queue:
+        x, y = queue.popleft()
         for nx, ny in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-            if not (0 <= nx < width and 0 <= ny < height):
-                continue
-            r, g, b, a = pixels[nx, ny]
-            if a == 0 or min(r, g, b) < 200:
-                continue
-            pixels[nx, ny] = (r, g, b, 0)
-            stack.append((nx, ny))
-    return image
+            if 0 <= nx < width and 0 <= ny < height and not seen[ny, nx] and walk[ny, nx]:
+                seen[ny, nx] = True
+                out[ny, nx] = True
+                queue.append((nx, ny))
+    return out
+
+
+def pad_source(image, pad=64):
+    """Give a tight studio crop room so a nozzle on the edge is never sliced."""
+    rgb = image.convert("RGB")
+    arr = np.asarray(rgb).astype(np.int16)
+    border = np.concatenate([arr[0], arr[-1], arr[:, 0], arr[:, -1]], axis=0)
+    bg = tuple(int(v) for v in np.median(border, axis=0))
+    canvas = Image.new("RGB", (rgb.width + 2 * pad, rgb.height + 2 * pad), bg)
+    canvas.paste(rgb, (pad, pad))
+    return canvas, bg
+
+
+def cutout_backdrop(image):
+    """Clear the studio backdrop. Keep pale nozzles and drop floor reflections."""
+    canvas, bg = pad_source(image, 64)
+    blur = canvas.filter(ImageFilter.GaussianBlur(0.6))
+    arr = np.asarray(blur).astype(np.int16)
+    raw = np.asarray(canvas).astype(np.int16)
+    bg_arr = np.array(bg, dtype=np.int16)
+    dist = np.abs(arr - bg_arr).sum(axis=2)
+    gray = np.asarray(ImageOps.grayscale(blur)).astype(np.float32)
+    gy, gx = np.gradient(gray)
+    grad = np.hypot(gx, gy)
+    # Walk only through backdrop-colored pixels that are not a product edge.
+    # A pale spray nozzle stays because its rim is a real edge.
+    walk = (dist < 42) & (grad < 9.5)
+    bgmask = flood_from_border(walk)
+    mn = raw.min(axis=2)
+    mx = raw.max(axis=2)
+    sat = mx - mn
+    pale = ((dist < 78) & (mn > 165) & (sat < 40)) | ((mn > 150) & (sat < 50) & (dist < 120))
+    grow = grow_from(bgmask, bgmask | pale)
+    keep = ~grow
+    mask = Image.fromarray((keep.astype(np.uint8) * 255))
+    mask = mask.filter(ImageFilter.MaxFilter(3)).filter(ImageFilter.MinFilter(3))
+    filled_src = np.asarray(mask) > 0
+    exterior = flood_from_border(~filled_src)
+    filled = ~exterior
+    alpha = Image.fromarray((filled.astype(np.uint8) * 255)).filter(ImageFilter.GaussianBlur(0.7))
+    out = canvas.convert("RGBA")
+    out.putalpha(alpha)
+    return out
 
 
 def load_bottle(product):
     image = Image.open(os.path.join(ROOT, product["image"])).convert("RGBA")
     if product.get("knockout"):
         image = cutout_backdrop(image)
+    else:
+        image, _bg = pad_source(image, 48)
+        image = image.convert("RGBA")
     bounds = image.getbbox()
     if bounds:
-        image = image.crop(bounds)
-    # As large as the vertical frame allows. A wide box-and-bottle shot is
-    # limited by width; a single bottle can fill about 58% of the height.
-    max_w, max_h = 1000, 1120
-    scale = min(max_w / image.width, max_h / image.height)
+        x0, y0, x1, y1 = bounds
+        pad = 18
+        image = image.crop((
+            max(0, x0 - pad),
+            max(0, y0 - pad),
+            min(image.width, x1 + pad),
+            min(image.height, y1 + pad),
+        ))
+    # Contain-fit later. Keep a high-res sprite so the Ken Burns zoom stays sharp.
+    max_w, max_h = 920, 980
+    scale = min(max_w / max(image.width, 1), max_h / max(image.height, 1), 2.4)
     image = image.resize(
         (max(1, int(image.width * scale)), max(1, int(image.height * scale))),
         Image.Resampling.LANCZOS,
@@ -649,87 +708,108 @@ def load_bottle(product):
     return image
 
 
+def bottle_luma(bottle):
+    arr = np.asarray(bottle)
+    alpha = arr[:, :, 3] > 40
+    if not np.any(alpha):
+        return 80.0
+    rgb = arr[:, :, :3][alpha].astype(np.float32)
+    return float((0.2126 * rgb[:, 0] + 0.7152 * rgb[:, 1] + 0.0722 * rgb[:, 2]).mean())
+
+
 def paste_bottle(canvas, bottle, cx, cy, scale):
     width = max(1, int(bottle.width * scale))
     height = max(1, int(bottle.height * scale))
     sprite = bottle.resize((width, height), Image.Resampling.LANCZOS)
     canvas.paste(sprite, (int(cx - width / 2), int(cy - height / 2)), sprite)
+    return sprite
 
 
-def text_size(draw, text, font):
-    box = draw.textbbox((0, 0), text, font=font, stroke_width=0)
-    return box[2] - box[0], box[3] - box[1]
+def text_size(draw, text, font, stroke=0):
+    box = draw.textbbox((0, 0), text, font=font, stroke_width=stroke)
+    return box[2] - box[0], box[3] - box[1], box
 
 
-def draw_centered(draw, text, y, font, fill, stroke=5, max_width=880):
+def draw_centered(draw, text, y, font, fill, stroke=5, max_width=None, overlays=None, name="text"):
+    if max_width is None:
+        max_width = CENTER_WIDTH
     # Shrink until the line fits the safe width.
     size = font.size
     path = font.path
-    while size > 28:
+    while size > 26:
         font = face(path, size)
-        width, _ = text_size(draw, text, font)
+        width, height, box = text_size(draw, text, font, stroke)
         if width <= max_width:
             break
         size -= 2
-    width, height = text_size(draw, text, font)
-    x = (W - width) / 2
-    x = min(max(x, 80), W - 80 - width)
+    width, height, box = text_size(draw, text, font, stroke)
+    x = (W - width) / 2 - box[0]
+    x = min(max(x, SAFE_LEFT - box[0]), SAFE_RIGHT - width - box[0])
     draw.text((x, y), text, font=font, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0))
+    ink = (x + box[0], y + box[1], x + box[2], y + box[3])
+    note(overlays, name, ink)
     return height
 
 
-def draw_hook(draw, product, y, gold_bits):
+def draw_hook(draw, product, y, overlays=None, alpha=1.0):
+    if alpha <= 0:
+        return
     if product["format"] == "v2-gap":
-        draw_centered(draw, "SAME BOTTLE.", y, xbold(92), WHITE, stroke=6)
-        draw_centered(draw, f"{gap_label(product['gap'])} APART.", y + 100, xbold(108), GOLD, stroke=6)
+        draw_centered(draw, "SAME BOTTLE.", y, xbold(86), WHITE, stroke=6, overlays=overlays, name="hook")
+        draw_centered(draw, f"{gap_label(product['gap'])} APART.", y + 92, xbold(100), GOLD, stroke=6, overlays=overlays, name="hook")
     elif product["format"] == "v2-twoprice":
         draw_centered(
             draw,
             f"{money(product['low']['price'])} OR {money(product['high']['price'])}?",
             y,
-            xbold(86),
+            xbold(78),
             GOLD,
             stroke=6,
+            overlays=overlays,
+            name="hook",
         )
-        draw_centered(draw, "SAME BOTTLE.", y + 100, xbold(72), WHITE, stroke=5)
+        draw_centered(draw, "SAME BOTTLE.", y + 90, xbold(68), WHITE, stroke=5, overlays=overlays, name="hook")
     else:
-        draw_centered(draw, "WHICH STORE HAS", y, xbold(78), WHITE, stroke=6)
-        draw_centered(draw, f"{product['short'].upper()} CHEAPEST?", y + 92, xbold(78), GOLD, stroke=6)
+        draw_centered(draw, "WHICH STORE HAS", y, xbold(70), WHITE, stroke=6, overlays=overlays, name="hook")
+        draw_centered(draw, f"{product['short'].upper()} CHEAPEST?", y + 84, xbold(70), GOLD, stroke=6, overlays=overlays, name="hook")
 
 
 def row_progress(t, appear):
     if t < appear:
         return 0.0
-    return ease((t - appear) / 0.35)
+    return ease_out((t - appear) / 0.38)
 
 
-def draw_row(canvas, draw, store, price, size_label, y, progress, gold=False, dim=False):
+def draw_row(canvas, draw, store, price, size_label, y, progress, gold=False, dim=False, overlays=None):
     if progress <= 0:
         return
-    width = 860
-    height = 92
-    x = int(lerp(W + 20, (W - width) / 2, progress))
+    width = int(CENTER_WIDTH)
+    height = 78
+    rest_x = (W - width) / 2
+    # Pop upward into place. A right-edge slide would leave the x=70..930 safe box.
+    y_draw = y + int((1.0 - progress) * 18)
     fill = (36, 48, 28) if gold else NAVY_ROW
     outline = GOLD if gold else (70, 86, 120)
-    draw.rounded_rectangle((x, y, x + width, y + height), radius=18, fill=fill, outline=outline, width=3)
+    box = (rest_x, y_draw, rest_x + width, y_draw + height)
+    draw.rounded_rectangle(box, radius=18, fill=fill, outline=outline, width=3)
     label = f"{store}  ·  {size_label}"
     color = GOLD if gold else (CREAM if not dim else MUTED)
-    draw.text((x + 28, y + 22), label, font=bold(40), fill=color)
-    price_font = xbold(52)
-    pw, _ = text_size(draw, price, price_font)
-    draw.text((x + width - pw - 28, y + 16), price, font=price_font, fill=GOLD if gold else WHITE)
+    draw.text((rest_x + 24, y_draw + 18), label, font=bold(36), fill=color)
+    price_font = xbold(46)
+    pw, ph, pbox = text_size(draw, price, price_font)
+    draw.text((rest_x + width - pw - 24, y_draw + 14), price, font=price_font, fill=GOLD if gold else WHITE)
+    note(overlays, f"price-card:{store}:{price}", box)
+    note(overlays, "price-card-text", (rest_x + 24, y_draw + 14, rest_x + width - 20, y_draw + height - 10))
 
 
-def draw_captions(draw, aligned, t):
+def draw_captions(draw, aligned, t, overlays=None):
     unit = caption_at(aligned, t)
     if not unit:
         return
     words = unit["show"].split()
     if not words:
         return
-    font = xbold(54)
-    # Active word is the spoken word whose window contains t, mapped onto the
-    # displayed caption. Price numerals stay gold for the whole price phrase.
+    font = xbold(50)
     active = None
     for word in unit.get("words") or []:
         if word["start"] <= t <= word["end"] + 0.05:
@@ -739,27 +819,42 @@ def draw_captions(draw, aligned, t):
     for word in words:
         gold = word.startswith("$") or (active and active.lower().strip(".,?") in word.lower())
         pieces.append((word, GOLD if gold else WHITE))
-    gap = 14
-    widths = [text_size(draw, word, font)[0] for word, _ in pieces]
+    gap = 12
+    widths = [text_size(draw, word, font, 6)[0] for word, _ in pieces]
     total = sum(widths) + gap * (len(pieces) - 1)
-    # Keep captions inside the TikTok-safe band.
-    if total > 880:
-        font = xbold(44)
-        widths = [text_size(draw, word, font)[0] for word, _ in pieces]
+    if total > CENTER_WIDTH - 36:
+        font = xbold(40)
+        widths = [text_size(draw, word, font, 6)[0] for word, _ in pieces]
         total = sum(widths) + gap * (len(pieces) - 1)
+    pad_x, pad_y = 22, 12
+    pill_w = min(CENTER_WIDTH, total + pad_x * 2)
+    pill_h = 78
+    pill_x = (W - pill_w) / 2
+    pill_y = CAPTION_TOP
+    # Soft pill shadow, then the caption plate.
+    draw.rounded_rectangle(
+        (pill_x + 3, pill_y + 5, pill_x + pill_w + 3, pill_y + pill_h + 5),
+        radius=22,
+        fill=(0, 0, 0, 90),
+    )
+    draw.rounded_rectangle(
+        (pill_x, pill_y, pill_x + pill_w, pill_y + pill_h),
+        radius=22,
+        fill=(8, 10, 18, 210),
+    )
     x = (W - total) / 2
-    x = min(max(x, 70), W - 70 - total)
-    y = 1368
+    x = min(max(x, SAFE_LEFT + 8), SAFE_RIGHT - 8 - total)
+    y = pill_y + 12
     for (word, fill), width in zip(pieces, widths):
-        draw.text((x, y), word, font=font, fill=fill, stroke_width=5, stroke_fill=(0, 0, 0))
+        draw.text((x, y), word, font=font, fill=fill, stroke_width=6, stroke_fill=(0, 0, 0))
         x += width + gap
+    note(overlays, "caption", (pill_x, pill_y, pill_x + pill_w, pill_y + pill_h))
 
 
 def scene_times(duration):
-    """Beat times that stay inside a 12-15 s clip and change at least every 2 s."""
-    # Loop tail returns to the hook composition in the last 1.15 s.
-    tail = 1.15
-    cta = max(9.0, duration - tail - 2.0)
+    """Beat times that stay inside a 12-14 s clip and change at least every 2 s."""
+    tail = 1.05
+    cta = max(8.8, duration - tail - 1.85)
     return {
         "hook_end": 2.0,
         "row1": 2.05,
@@ -774,143 +869,319 @@ def scene_times(duration):
     }
 
 
-def fit_pose(bottle, top, bottom, zoom):
-    """Place the sprite under `top` and above `bottom`, then apply the push-in."""
-    avail = max(1, bottom - top)
-    scale = min(1.0, avail / max(bottle.height, 1)) * zoom
+def fit_bottle(bottle, box, zoom, float_y):
+    """Contain-fit the sprite inside box, then apply zoom and float without clipping."""
+    left, top, right, bottom = box
+    avail_w = max(1, right - left)
+    avail_h = max(1, bottom - top)
+    pad = 18
+    scale = min((avail_w - pad * 2) / max(bottle.width, 1), (avail_h - pad * 2) / max(bottle.height, 1))
+    scale *= zoom
+    width = bottle.width * scale
     height = bottle.height * scale
-    if height > avail:
-        scale = avail / max(bottle.height, 1)
-        height = avail
-    return top + height / 2, scale
+    if width > avail_w - 8 or height > avail_h - 8:
+        scale *= min((avail_w - 8) / max(width, 1), (avail_h - 8) / max(height, 1))
+        width = bottle.width * scale
+        height = bottle.height * scale
+    cx = (left + right) / 2
+    cy = (top + bottom) / 2 + float_y
+    half_h = height / 2
+    cy = min(max(cy, top + half_h + 4), bottom - half_h - 4)
+    return cx, cy, scale
 
 
 def product_pose(bottle, t, beats):
-    """Return (center_y, scale). Scale 1.0 is the loaded sprite size."""
+    """Return (cx, cy, scale). Continuous Ken Burns zoom plus a gentle float."""
     duration = beats["duration"]
-    if t < 2.0:
-        zoom = 1.0 + 0.06 * (t / 2.0)
-        return fit_pose(bottle, 420, 1280, zoom)
-    if t >= beats["tail"]:
-        tail_x = ease((t - beats["tail"]) / max(0.01, duration - beats["tail"]))
-        hook_y, hook_s = fit_pose(bottle, 420, 1280, 1.0)
-        mid_y, mid_s = fit_pose(bottle, 250, 900, 1.0)
-        return lerp(mid_y, hook_y, tail_x), lerp(mid_s, hook_s, tail_x)
-    if t < beats["cta"]:
-        lift = ease(min(1.0, (t - 2.0) / 0.4))
-        zoom = 1.0 + 0.04 * ((t - 2.0) / max(0.01, beats["tail"] - 2.0))
-        if beats["punch"] <= t < beats["punch"] + 0.55:
-            zoom += 0.03 * math.sin(math.pi * (t - beats["punch"]) / 0.55)
-        hook_y, hook_s = fit_pose(bottle, 420, 1280, zoom)
-        mid_y, mid_s = fit_pose(bottle, 250, 870, zoom)
-        return lerp(hook_y, mid_y, lift), lerp(hook_s, mid_s, lift)
-    return fit_pose(bottle, 240, 940, 1.02)
-
-
-def render_frame(product, bottle, aligned, t, beats):
-    image = Image.new("RGB", (W, H), NAVY)
-    bottle_y, bottle_scale = product_pose(bottle, t, beats)
-    paste_bottle(image, bottle, W / 2, bottle_y, bottle_scale)
-
-    shade = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    shade_draw = ImageDraw.Draw(shade)
-    shade_draw.rectangle((0, 1288, W, 1520), fill=(8, 12, 24, 170))
-    image = Image.alpha_composite(image.convert("RGBA"), shade).convert("RGB")
-    draw = ImageDraw.Draw(image)
-
-    draw.text((W / 2, 78), "ScentDealsDaily", font=bold(32), fill=GOLD, anchor="mt")
-
-    show_hook = t < 2.0 or t >= beats["tail"]
-    if show_hook:
-        draw_hook(draw, product, 150, True)
+    zoom = 1.0 + 0.08 * (t / max(duration, 0.01))
+    float_y = 7.0 * math.sin(2 * math.pi * t / 3.4)
+    if t < beats["hook_end"] or t >= beats["tail"]:
+        box = (SAFE_LEFT + 20, 430, SAFE_RIGHT - 20, 1248)
     elif t < beats["cta"]:
-        draw_centered(draw, product["title"].upper(), 128, xbold(58), CREAM, stroke=4)
-        draw_centered(draw, product["size_label"], 190, bold(34), MUTED, stroke=3)
+        box = (SAFE_LEFT + 20, 368, SAFE_RIGHT - 20, 848)
+    else:
+        box = (SAFE_LEFT + 20, 368, SAFE_RIGHT - 20, 900)
+    return fit_bottle(bottle, box, zoom, float_y)
+
+
+_BACKDROP_CACHE = {}
+_VIGNETTE = None
+_PARTICLES = None
+
+
+def vignette_overlay():
+    global _VIGNETTE
+    if _VIGNETTE is None:
+        yy, xx = np.mgrid[0:H, 0:W]
+        nx = (xx - W / 2) / (W / 2)
+        ny = (yy - H / 2) / (H / 2)
+        radius = np.sqrt(nx * nx * 0.72 + ny * ny)
+        alpha = np.clip((radius - 0.42) / 0.78, 0, 1) ** 1.35
+        overlay = np.zeros((H, W, 4), dtype=np.uint8)
+        overlay[:, :, 3] = (alpha * 96).astype(np.uint8)
+        _VIGNETTE = Image.fromarray(overlay, "RGBA")
+    return _VIGNETTE
+
+
+def particle_spec():
+    global _PARTICLES
+    if _PARTICLES is None:
+        rng = random.Random(19)
+        specs = []
+        for _ in range(16):
+            specs.append({
+                "x": rng.uniform(80, W - 80),
+                "y": rng.uniform(120, H - 160),
+                "r": rng.uniform(6, 18),
+                "speed": rng.uniform(8, 22),
+                "drift": rng.uniform(-10, 10),
+                "phase": rng.uniform(0, math.tau),
+                "warm": rng.random() > 0.45,
+            })
+        _PARTICLES = specs
+    return _PARTICLES
+
+
+def studio_backdrop(t, duration):
+    """Slow-shifting luxury gradient. Cached per tenth of a second."""
+    key = int(t * 10)
+    cached = _BACKDROP_CACHE.get(key)
+    if cached is not None:
+        return cached.copy()
+    yy = np.linspace(0.0, 1.0, H, dtype=np.float32)[:, None]
+    xx = np.linspace(0.0, 1.0, W, dtype=np.float32)[None, :]
+    shift = 0.07 * math.sin(2 * math.pi * (key / 10) / max(duration, 0.01))
+    glow = 0.5 + 0.5 * math.sin(2 * math.pi * (key / 10) / 7.5)
+    base_r = 10 + 10 * yy + 6 * glow
+    base_g = 16 + 14 * yy + 4 * (1 - glow)
+    base_b = 34 + 22 * (1 - yy) + 8 * glow
+    radial = np.exp(-((xx - 0.5 - shift) ** 2 * 3.4 + (yy - 0.38) ** 2 * 2.2))
+    rgb = np.stack([
+        np.clip(base_r + radial * 28, 0, 255),
+        np.clip(base_g + radial * 18, 0, 255),
+        np.clip(base_b + radial * 10, 0, 255),
+    ], axis=2).astype(np.uint8)
+    image = Image.fromarray(rgb, "RGB").convert("RGBA")
+    draw = ImageDraw.Draw(image, "RGBA")
+    for spec in particle_spec():
+        y = (spec["y"] - spec["speed"] * (key / 10)) % (H + 80) - 40
+        x = spec["x"] + spec["drift"] * math.sin((key / 10) * 0.7 + spec["phase"])
+        r = spec["r"]
+        color = (232, 196, 120, 22) if spec["warm"] else (170, 196, 230, 18)
+        draw.ellipse((x - r, y - r, x + r, y + r), fill=color)
+    image = Image.alpha_composite(image, vignette_overlay())
+    _BACKDROP_CACHE[key] = image
+    if len(_BACKDROP_CACHE) > 24:
+        oldest = min(_BACKDROP_CACHE)
+        if oldest != key:
+            _BACKDROP_CACHE.pop(oldest, None)
+    return image.copy()
+
+
+def spotlight_layer(cx, cy, bottle_w, bottle_h, dark=False):
+    layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(layer, "RGBA")
+    halo_w = int(bottle_w * 0.92)
+    halo_h = int(bottle_h * 0.78)
+    if dark:
+        inner = (214, 226, 245, 118)
+        mid = (120, 150, 196, 70)
+        outer = (70, 92, 140, 0)
+    else:
+        inner = (236, 206, 140, 96)
+        mid = (168, 132, 72, 54)
+        outer = (80, 60, 30, 0)
+    for scale, color in ((1.35, outer), (1.05, mid), (0.62, inner)):
+        draw.ellipse(
+            (cx - halo_w * scale, cy - halo_h * scale, cx + halo_w * scale, cy + halo_h * scale),
+            fill=color,
+        )
+    return layer.filter(ImageFilter.GaussianBlur(28))
+
+
+def paste_reflection(canvas, sprite, cx, cy, max_bottom):
+    """Short pedestal reflection. Fade out before cards and captions."""
+    flipped = ImageOps.flip(sprite)
+    band = max(18, min(int(sprite.height * 0.16), int(max_bottom - (cy + sprite.height / 2) - 4)))
+    if band < 12:
+        return
+    crop = flipped.crop((0, 0, flipped.width, band))
+    alpha = np.asarray(crop.split()[-1]).astype(np.float32)
+    ramp = (1.0 - np.linspace(0.0, 1.0, crop.height, dtype=np.float32)) ** 1.4
+    faded = np.clip(alpha * (0.22 * ramp)[:, None], 0, 255).astype(np.uint8)
+    crop.putalpha(Image.fromarray(faded))
+    top = int(cy + sprite.height / 2 - 2)
+    canvas.paste(crop, (int(cx - sprite.width / 2), top), crop)
+
+
+def draw_podium(draw, cx, cy, bottle_w):
+    width = max(140, int(bottle_w * 0.58))
+    y = int(cy + 2)
+    draw.ellipse((cx - width, y, cx + width, y + 28), fill=(28, 32, 46, 120))
+    draw.ellipse((cx - width + 22, y + 5, cx + width - 22, y + 22), outline=(224, 177, 90, 90), width=2)
+
+
+def draw_progress(draw, t, duration, overlays=None):
+    x0, x1 = SAFE_LEFT + 20, SAFE_RIGHT - 20
+    y0, y1 = SAFE_TOP + 6, SAFE_TOP + 12
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=3, fill=(40, 48, 68, 220))
+    filled = x0 + (x1 - x0) * min(1.0, max(0.0, t / max(duration, 0.01)))
+    if filled > x0 + 4:
+        draw.rounded_rectangle((x0, y0, filled, y1), radius=3, fill=GOLD)
+    note(overlays, "progress", (x0, y0, x1, y1))
+
+
+def draw_date_badge(draw, product, overlays=None):
+    if not product.get("checked"):
+        return
+    label = f"Checked {product['checked']}"
+    font = bold(28)
+    width, height, box = text_size(draw, label, font, 0)
+    pad_x, pad_y = 16, 8
+    pill_w = width + pad_x * 2
+    pill_h = height + pad_y * 2
+    x0 = (W - pill_w) / 2
+    y0 = DATE_TOP
+    x1, y1 = x0 + pill_w, y0 + pill_h
+    draw.rounded_rectangle((x0, y0, x1, y1), radius=14, fill=(10, 14, 24, 220), outline=GOLD, width=2)
+    draw.text((x0 + pad_x - box[0], y0 + pad_y - box[1]), label, font=font, fill=CREAM)
+    note(overlays, "date", (x0, y0, x1, y1))
+
+
+def render_frame(product, bottle, aligned, t, beats, overlays=None):
+    duration = beats["duration"]
+    image = studio_backdrop(t, duration)
+    cx, cy, scale = product_pose(bottle, t, beats)
+    bottle_w = bottle.width * scale
+    bottle_h = bottle.height * scale
+    dark = bottle_luma(bottle) < 78
+    image = Image.alpha_composite(image, spotlight_layer(cx, cy, bottle_w, bottle_h, dark=dark))
+    draw_rgba = ImageDraw.Draw(image, "RGBA")
+    if t < beats["hook_end"] or t >= beats["tail"]:
+        reflect_limit = 1248
+    elif t < beats["cta"]:
+        reflect_limit = 856
+    else:
+        reflect_limit = 960
+    draw_podium(draw_rgba, cx, cy + bottle_h / 2 - 8, bottle_w)
+    sprite = paste_bottle(image, bottle, cx, cy, scale)
+    paste_reflection(image, sprite, cx, cy, reflect_limit)
+
+    draw = ImageDraw.Draw(image, "RGBA")
+    draw_progress(draw, t, duration, overlays)
+    draw_centered(draw, "ScentDealsDaily", SAFE_TOP + 22, bold(30), GOLD, stroke=3, overlays=overlays, name="brand")
+
+    hook_in = ease_out(min(1.0, t / 0.32))
+    show_hook = t < beats["hook_end"] or t >= beats["tail"]
+    if show_hook:
+        hook_y = 268 + int((1.0 - hook_in) * 18)
+        draw_hook(draw, product, hook_y, overlays=overlays)
+    elif t < beats["cta"]:
+        draw_centered(draw, product["title"].upper(), 262, xbold(54), CREAM, stroke=4, overlays=overlays, name="title")
+        draw_centered(draw, product["size_label"], 318, bold(32), MUTED, stroke=3, overlays=overlays, name="size")
 
     offers = product["offers"]
     order = sorted(offers, key=lambda row: -row["price"]) if product["format"] == "v2-question" else list(offers)
     appear = [beats["row1"], beats["row2"], beats["row3"]]
     if beats["hook_end"] <= t < beats["payoff"]:
-        base_y = 900
+        base_y = 868
         for index, row in enumerate(order[:3]):
             progress = row_progress(t, appear[index])
             gold = t >= beats["gold"] and row["store"] == product["low"]["store"]
             dim = t >= beats["gold"] and row["store"] != product["low"]["store"]
+            y = base_y + index * 86
             if product["format"] == "v2-question" and t < appear[index]:
-                draw_row(image, draw, "Checked store", "$?", product["size_label"], base_y + index * 108, 1.0, dim=True)
                 continue
             draw_row(
                 image, draw, row["store"], money(row["price"]), product["size_label"],
-                base_y + index * 108, 1.0 if product["format"] == "v2-question" else progress,
-                gold=gold, dim=dim,
+                y, progress,
+                gold=gold, dim=dim, overlays=overlays,
             )
         if t >= beats["gold"]:
             draw_centered(
                 draw,
                 f"LOWEST WE CHECKED   {gap_label(product['gap'])} LESS",
-                1236,
-                bold(36),
+                1132,
+                bold(34),
                 GOLD,
                 stroke=3,
+                overlays=overlays,
+                name="lowest",
             )
 
     if beats["payoff"] <= t < beats["cta"]:
-        draw_centered(draw, f"{product['short']}  {product['size_label']}", 980, xbold(52), WHITE, stroke=4)
+        pop = ease_out(min(1.0, (t - beats["payoff"]) / 0.28))
+        y = 980 + int((1.0 - pop) * 16)
+        draw_centered(draw, f"{product['short']}  {product['size_label']}", y, xbold(48), WHITE, stroke=4, overlays=overlays, name="payoff")
         draw_centered(
             draw,
             f"{money(product['low']['price'])} at {product['low']['store']}",
-            1050,
-            xbold(58),
+            y + 62,
+            xbold(54),
             GOLD,
             stroke=4,
+            overlays=overlays,
+            name="payoff",
         )
         draw_centered(
             draw,
             f"{gap_label(product['gap'])} less than {product['high']['store']}",
-            1124,
-            bold(40),
+            y + 128,
+            bold(38),
             CREAM,
             stroke=3,
+            overlays=overlays,
+            name="payoff",
         )
 
     if beats["cta"] <= t < beats["tail"]:
-        draw_centered(draw, "Compare every store at", 980, bold(46), CREAM, stroke=4)
-        draw_centered(draw, "scentdealsdaily.com", 1040, xbold(68), GOLD, stroke=5)
-        draw_centered(draw, "link in bio", 1120, bold(38), CREAM, stroke=3)
-        draw_centered(draw, "#ad  ·  Affiliate links may earn us a commission", 1180, bold(32), GOLD, stroke=3)
+        pop = ease_out(min(1.0, (t - beats["cta"]) / 0.28))
+        y = 980 + int((1.0 - pop) * 16)
+        draw_centered(draw, "Compare every store at", y, bold(42), CREAM, stroke=4, overlays=overlays, name="cta")
+        draw_centered(draw, "scentdealsdaily.com", y + 52, xbold(62), GOLD, stroke=5, overlays=overlays, name="cta")
+        draw_centered(draw, "link in bio", y + 122, bold(34), CREAM, stroke=3, overlays=overlays, name="cta")
+        draw_centered(draw, "#ad  ·  Affiliate links may earn a commission", y + 168, bold(28), GOLD, stroke=3, overlays=overlays, name="cta")
 
-    if product.get("checked"):
-        draw_centered(draw, f"checked {product['checked']}", 1488, bold(28), MUTED, stroke=2)
     if t >= beats["cta"]:
-        draw_centered(draw, "#ad", 1448, bold(28), GOLD, stroke=3)
+        draw_centered(draw, "#ad", 1236, bold(26), GOLD, stroke=3, overlays=overlays, name="ad")
 
-    draw_captions(draw, aligned, t)
-    return image
+    draw_captions(draw, aligned, t, overlays=overlays)
+    draw_date_badge(draw, product, overlays=overlays)
+    return image.convert("RGB")
 
 
-def mix_audio(voice, bed, tick, out_wav, duration, voice_start, tick_times):
+def mix_audio(voice, bed, pop, whoosh, out_wav, duration, voice_start, pop_times, whoosh_times):
     delays = "".join(
-        f"[3:a]adelay={int(moment * 1000)}|{int(moment * 1000)},volume=0.28,aformat=channel_layouts=stereo[t{i}];"
-        for i, moment in enumerate(tick_times)
+        f"[3:a]adelay={int(moment * 1000)}|{int(moment * 1000)},volume=0.22,aformat=channel_layouts=stereo[p{i}];"
+        for i, moment in enumerate(pop_times)
     )
-    tick_labels = "".join(f"[t{i}]" for i in range(len(tick_times)))
-    tick_mix = (
-        f"{tick_labels}amix=inputs={len(tick_times)}:duration=longest:normalize=0[ticks];"
-        if tick_times else "anullsrc=r=44100:cl=stereo,atrim=0:0.1[ticks];"
+    whoosh_delays = "".join(
+        f"[4:a]adelay={int(moment * 1000)}|{int(moment * 1000)},volume=0.16,aformat=channel_layouts=stereo[w{i}];"
+        for i, moment in enumerate(whoosh_times)
+    )
+    pop_labels = "".join(f"[p{i}]" for i in range(len(pop_times)))
+    whoosh_labels = "".join(f"[w{i}]" for i in range(len(whoosh_times)))
+    pop_mix = (
+        f"{pop_labels}amix=inputs={len(pop_times)}:duration=longest:normalize=0[pops];"
+        if pop_times else "anullsrc=r=44100:cl=stereo,atrim=0:0.1[pops];"
+    )
+    whoosh_mix = (
+        f"{whoosh_labels}amix=inputs={len(whoosh_times)}:duration=longest:normalize=0[whooshes];"
+        if whoosh_times else "anullsrc=r=44100:cl=stereo,atrim=0:0.1[whooshes];"
     )
     vs = int(voice_start * 1000)
     filt = (
-        f"[1:a]aformat=channel_layouts=stereo,apad=whole_dur={duration:.3f},volume=0.55[bedraw];"
+        f"[1:a]aformat=channel_layouts=stereo,apad=whole_dur={duration:.3f},volume=0.42[bedraw];"
         f"[0:a]adelay={vs}|{vs},aformat=channel_layouts=stereo,apad=whole_dur={duration:.3f},asplit=2[voice][vkey];"
         f"[bedraw][vkey]sidechaincompress=threshold=0.02:ratio=7:attack=30:release=280[bed];"
-        + delays + tick_mix +
-        f"[bed][voice][ticks]amix=inputs=3:duration=first:normalize=0,"
+        + delays + whoosh_delays + pop_mix + whoosh_mix +
+        f"[bed][voice][pops][whooshes]amix=inputs=4:duration=first:normalize=0,"
         f"loudnorm=I=-14:TP=-1.5:LRA=7,aresample=44100,"
-        f"afade=t=out:st={max(0.0, duration - 0.18):.3f}:d=0.18[a]"
+        f"afade=t=out:st={max(0.0, duration - 0.12):.3f}:d=0.12[a]"
     )
     subprocess.check_call([
         "ffmpeg", "-y", "-v", "error",
-        "-i", voice, "-i", bed, "-i", tick, "-i", tick,
+        "-i", voice, "-i", bed, "-i", pop, "-i", pop, "-i", whoosh,
         "-filter_complex", filt, "-map", "[a]", "-ar", "44100", "-ac", "2", out_wav,
     ])
 
@@ -961,10 +1232,10 @@ def frame_zero_has_bottle(path):
     pixels = image.load()
     changed = 0
     # Center band where the bottle sits on the opening frame.
-    for y in range(520, 1280, 4):
+    for y in range(480, 1200, 4):
         for x in range(220, 860, 4):
             r, g, b = pixels[x, y]
-            if abs(r - NAVY[0]) + abs(g - NAVY[1]) + abs(b - NAVY[2]) > 40:
+            if abs(r - NAVY[0]) + abs(g - NAVY[1]) + abs(b - NAVY[2]) > 36:
                 changed += 1
     return changed > 800, image
 
@@ -976,7 +1247,7 @@ def verify(path):
     audio = [stream for stream in info["streams"] if stream["codec_type"] == "audio"]
     problems = []
     if not (MIN_SECONDS - 0.05 <= duration <= MAX_SECONDS + 0.05):
-        problems.append(f"duration {duration:.2f}s outside 12-15s")
+        problems.append(f"duration {duration:.2f}s outside 12-14s")
     if video.get("width") != W or video.get("height") != H:
         problems.append(f"resolution {video.get('width')}x{video.get('height')}")
     if not audio:
@@ -992,6 +1263,33 @@ def verify(path):
         "frame0_bottle": ok,
         "problems": problems,
     }
+
+
+def overlay_problems(overlays):
+    problems = []
+    for name, (x0, y0, x1, y1) in overlays:
+        if y0 < SAFE_TOP - 0.5:
+            problems.append(f"{name} top {y0:.1f} above {SAFE_TOP}")
+        if y1 > SAFE_BOTTOM + 0.5:
+            problems.append(f"{name} bottom {y1:.1f} below {SAFE_BOTTOM}")
+        if x0 < SAFE_LEFT - 0.5:
+            problems.append(f"{name} left {x0:.1f} outside {SAFE_LEFT}")
+        if x1 > SAFE_RIGHT + 0.5:
+            problems.append(f"{name} right {x1:.1f} outside {SAFE_RIGHT}")
+        if name == "caption" and (y0 < CAPTION_TOP - 1 or y1 > CAPTION_BOTTOM + 8):
+            problems.append(f"caption band {y0:.1f}-{y1:.1f} left the lower-middle safe zone")
+    return problems
+
+
+def dummy_aligned(product, duration=13.0):
+    units = product["captions"]
+    aligned = []
+    span = max(0.4, (duration - 0.2) / max(len(units), 1))
+    t = 0.08
+    for unit in units:
+        aligned.append({"show": unit["show"], "start": t, "end": t + span * 0.92, "words": []})
+        t += span
+    return aligned
 
 
 def render_product(product, work, out_dir):
@@ -1010,23 +1308,30 @@ def render_product(product, work, out_dir):
     first_word = aligned[0]["start"] if aligned else 0.0
     if first_word > 0.2:
         raise SystemExit(f"{product['file']}: first word starts at {first_word:.2f}s")
-    if voice_len > MAX_SECONDS - 0.08:
+    if voice_len > MAX_SECONDS - 0.06:
         raise SystemExit(
             f"{product['file']}: voice {voice_len:.2f}s leaves no room inside {MAX_SECONDS:.0f}s"
         )
-    duration = min(MAX_SECONDS, max(MIN_SECONDS, voice_len + 0.16))
-    # Keep a visual change through the tail so the clip does not end on silence.
+    duration = min(MAX_SECONDS, max(MIN_SECONDS, voice_len + 0.10))
     beats = scene_times(duration)
     bottle = load_bottle(product)
+    overlays = []
+    render_frame(product, bottle, aligned, 0.5, beats, overlays)
+    problems = overlay_problems(overlays)
+    if problems:
+        raise SystemExit(f"{product['file']}: " + "; ".join(problems[:6]))
     bed = os.path.join(work, stem + "-bed.wav")
-    tick = os.path.join(work, stem + "-tick.wav")
+    pop = os.path.join(work, stem + "-pop.wav")
+    whoosh = os.path.join(work, stem + "-whoosh.wav")
     mix = os.path.join(work, stem + "-mix.wav")
     synth_beat(bed, duration)
-    synth_tick(tick)
-    ticks = [beats["row1"], beats["row2"], beats["gold"], beats["cta"]]
+    synth_pop(pop)
+    synth_whoosh(whoosh)
+    pops = [beats["row1"], beats["row2"], beats["gold"], beats["cta"]]
     if len(product["offers"]) > 2:
-        ticks.append(beats["row3"])
-    mix_audio(voice, bed, tick, mix, duration, 0.0, ticks)
+        pops.append(beats["row3"])
+    whooshes = [beats["hook_end"], beats["payoff"]]
+    mix_audio(voice, bed, pop, whoosh, mix, duration, 0.0, pops, whooshes)
     out = os.path.join(out_dir, product["file"])
     encode(product, bottle, aligned, beats, mix, out)
     report = verify(out)
@@ -1036,6 +1341,8 @@ def render_product(product, work, out_dir):
         f"wrote {out} ({report['duration']:.2f}s, {report['width']}x{report['height']}, "
         f"audio {report['audio']}, voice {voice_name} {rate}, first word {first_word:.2f}s)"
     )
+    report["voice"] = voice_name
+    report["rate"] = rate
     return report
 
 
