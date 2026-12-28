@@ -133,6 +133,8 @@
 - Deals: https://scentdealsdaily.com/
 - Best sellers: https://scentdealsdaily.com/best-sellers/
 - Dupes: https://scentdealsdaily.com/dupes/
+- Fragrance Discount Index: https://scentdealsdaily.com/fragrance-price-index/
+- Fragrance Discount Index CSV: https://scentdealsdaily.com/fragrance-price-index/fragrance-price-index.csv
 - Raw data (JSON): https://scentdealsdaily.com/deals.json
 
 ## Per-product & per-dupe pages
