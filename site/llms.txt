@@ -1,6 +1,12 @@
 # ScentDealsDaily
 > Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-27T17:22:53Z.
 
+## Late December hubs
+- New Year's Eve fragrance deals: https://scentdealsdaily.com/new-years-eve-fragrance-deals/
+- After-Christmas fragrance deals: https://scentdealsdaily.com/after-christmas-fragrance-deals/
+- Boxing Day fragrance deals: https://scentdealsdaily.com/boxing-day-fragrance-deals/
+- Best sellers: https://scentdealsdaily.com/best-sellers/
+
 ## Today's deals (price USD, size, retailer, % off listed compare-at)
 - Calvin Klein Eternity Air Cologne 3.4 oz.: $19.95 ($5.87/oz · $0.20/ml) (was $104.00, -81%) at FragranceShop: https://www.fragranceshop.com/product/eternity-air-for-men/?attribute_pa_size=eau-de-toilette-spray-3-4-oz
 - Juicy Couture Peace Love & Juicy Couture Perfume 3.4 oz.: $20.95 ($6.16/oz · $0.21/ml) (was $89.00, -76%) at FragranceShop: https://www.fragranceshop.com/product/peace-love-juicy-couture-perfume-for-women/?attribute_pa_size=eau-de-parfum-spray-3-4-oz
@@ -125,6 +131,7 @@
 
 ## Pages
 - Deals: https://scentdealsdaily.com/
+- Best sellers: https://scentdealsdaily.com/best-sellers/
 - Dupes: https://scentdealsdaily.com/dupes/
 - Fragrance Discount Index: https://scentdealsdaily.com/fragrance-price-index/
 - Fragrance Discount Index CSV: https://scentdealsdaily.com/fragrance-price-index/fragrance-price-index.csv
