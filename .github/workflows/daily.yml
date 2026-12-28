@@ -20,7 +20,7 @@ jobs:
         timeout-minutes: 45
         env:
           HP_SCOPE: matched
-      - run: python3 -m pip install --disable-pip-version-check 'Pillow>=10.4,<12' edge-tts
+      - run: python3 -m pip install --disable-pip-version-check 'Pillow>=10.4,<12' edge-tts numpy
       # Fresh prices are already in data/deals.json. Redraw the Pinterest deal pins before the data commit.
       - run: python3 scripts/deal_pins.py
         env:
@@ -28,7 +28,8 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       # Re-render a short whose baked price drifted, when edge-tts can run.
       # A miss still writes data/stale-videos.json and does not block the data push.
-      - run: python3 scripts/check_video_prices.py --rerender || python3 scripts/check_video_prices.py
+      - continue-on-error: true
+        run: python3 scripts/check_video_prices.py --rerender || python3 scripts/check_video_prices.py || echo '::warning::video check failed'
       - run: |
           git config user.name "scentdeals-bot"; git config user.email "actions@users.noreply.github.com"
           git pull --rebase origin main || true
