@@ -23,6 +23,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import render_newformat_videos as videos
+import render_v2_videos as v2
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 STALE_PATH = os.path.join(ROOT, "data", "stale-videos.json")
@@ -102,6 +103,67 @@ def classify(spec, feed, baked, moment):
     return row
 
 
+def classify_v2(spec, feed, baked, moment):
+    """A v2 short is stale when any on-screen store price no longer matches."""
+    product, reason = v2.resolve(spec, feed, moment)
+    exists = os.path.isfile(os.path.join(videos.OUT_DIR, spec["file"]))
+    baked_offers = {}
+    if baked:
+        for row in baked.get("offers") or []:
+            if row.get("store") and row.get("price") is not None:
+                baked_offers[row["store"]] = round(float(row["price"]), 2)
+    row = {
+        "file": spec["file"],
+        "path": f"site/media/videos/{spec['file']}",
+        "sku": spec["sku"],
+        "deal_id": spec["deal_id"],
+        "store": (baked or {}).get("store"),
+        "baked_price": (baked or {}).get("price"),
+        "feed_price": product["price_value"] if product else None,
+        "feed_store": product["store"] if product else None,
+        "feed_checked": product["checked_iso"] if product else None,
+    }
+    reasons = []
+    if not exists:
+        reasons.append("video file missing")
+    if product is None:
+        reasons.append(reason or "no current feed price within 48h")
+    else:
+        live = {item["store"]: item["price"] for item in product["offers"]}
+        if not baked_offers:
+            reasons.append("baked comparison prices missing")
+        elif baked_offers != live:
+            reasons.append("baked price does not match the feed")
+        if baked and baked.get("store") and baked.get("store") != product["store"]:
+            reasons.append("baked store does not match the feed")
+    if reasons:
+        if not exists:
+            reasons = [item for item in reasons if item not in (
+                "baked price does not match the feed",
+                "baked store does not match the feed",
+                "baked comparison prices missing",
+            )] or ["video file missing"]
+        row["reason"] = "; ".join(dict.fromkeys(reasons))
+        row["stale"] = True
+    else:
+        row["stale"] = False
+    row["can_render"] = product is not None
+    return row
+
+
+def render_v2_one(spec, feed, moment):
+    product, reason = v2.resolve(spec, feed, moment)
+    if product is None:
+        return False, reason or "no current feed price within 48h"
+    try:
+        with tempfile.TemporaryDirectory(prefix="sdd-v2-") as work:
+            v2.render_product(product, work, v2.OUT_DIR)
+        v2.record_render(product, now_stamp(moment))
+    except (Exception, SystemExit) as exc:
+        return False, f"rerender failed: {exc}"
+    return True, None
+
+
 def render_one(spec, feed, moment):
     product, reason = videos.resolve(spec, feed, moment)
     if product is None:
@@ -134,10 +196,15 @@ def main():
     manifest = seed_legacy(videos.load_manifest(), moment)
     baked = {row.get("file"): row for row in manifest.get("videos") or []}
     rows = [classify(spec, feed, baked.get(spec["file"]), moment) for spec in videos.SPECS]
-    known = {spec["file"] for spec in videos.SPECS}
+    rows.extend(
+        classify_v2(spec, feed, baked.get(spec["file"]), moment)
+        for spec in v2.SPECS
+        if not spec.get("backup") or os.path.isfile(os.path.join(videos.OUT_DIR, spec["file"]))
+    )
+    known = {spec["file"] for spec in videos.SPECS} | {spec["file"] for spec in v2.SPECS}
     if os.path.isdir(videos.OUT_DIR):
         for name in sorted(os.listdir(videos.OUT_DIR)):
-            if name.endswith("-newformat.mp4") and name not in known:
+            if (name.endswith("-newformat.mp4") or name.endswith("-v2.mp4")) and name not in known:
                 rows.append({
                     "file": name,
                     "path": f"site/media/videos/{name}",
@@ -166,11 +233,42 @@ def main():
                 if not ok:
                     current["reason"] = err
                     print(f"keep stale {spec['file']}: {err}")
+            for spec in v2.SPECS:
+                current = next((row for row in rows if row["file"] == spec["file"]), None)
+                if current is None or not current["stale"] or not current["can_render"]:
+                    continue
+                if spec.get("backup") and not os.path.isfile(os.path.join(videos.OUT_DIR, spec["file"])):
+                    continue
+                ok, err = render_v2_one(spec, feed, moment)
+                if not ok:
+                    current["reason"] = err
+                    print(f"keep stale {spec['file']}: {err}")
             manifest = videos.load_manifest()
             baked = {row.get("file"): row for row in manifest.get("videos") or []}
-            rows = [classify(spec, feed, baked.get(spec["file"]), moment) for spec in videos.SPECS] + [
-                row for row in rows if row["file"] not in known
-            ]
+            rows = [classify(spec, feed, baked.get(spec["file"]), moment) for spec in videos.SPECS]
+            rows.extend(
+                classify_v2(spec, feed, baked.get(spec["file"]), moment)
+                for spec in v2.SPECS
+                if not spec.get("backup") or os.path.isfile(os.path.join(videos.OUT_DIR, spec["file"]))
+            )
+            known_now = {row["file"] for row in rows}
+            if os.path.isdir(videos.OUT_DIR):
+                for name in sorted(os.listdir(videos.OUT_DIR)):
+                    if (name.endswith("-newformat.mp4") or name.endswith("-v2.mp4")) and name not in known_now:
+                        rows.append({
+                            "file": name,
+                            "path": f"site/media/videos/{name}",
+                            "sku": None,
+                            "deal_id": None,
+                            "store": None,
+                            "baked_price": None,
+                            "feed_price": None,
+                            "feed_store": None,
+                            "feed_checked": None,
+                            "reason": "video is not in the price manifest",
+                            "stale": True,
+                            "can_render": False,
+                        })
     stale = []
     for row in rows:
         if not row["stale"]:

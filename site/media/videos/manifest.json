@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-25T17:57:23Z",
+  "updated": "2026-12-28T15:58:54Z",
   "videos": [
     {
       "file": "1-million-lucky-newformat.mp4",
@@ -156,6 +156,35 @@
       "source": "render"
     },
     {
+      "file": "giorgio-armani-code-cologne-v2.mp4",
+      "path": "site/media/videos/giorgio-armani-code-cologne-v2.mp4",
+      "sku": "FS16013",
+      "deal_id": "fs-armani-code-edt-4-2",
+      "store": "HottPerfume",
+      "price": 59.99,
+      "checked": "2026-12-27T16:07:09Z",
+      "rendered": "2026-12-28T15:58:54Z",
+      "source": "render-v2",
+      "format": "v2-question",
+      "offers": [
+        {
+          "store": "HottPerfume",
+          "price": 59.99,
+          "checked": "2026-12-27T16:07:09Z"
+        },
+        {
+          "store": "FragranceShop",
+          "price": 70.95,
+          "checked": "2026-12-27T17:22:53Z"
+        },
+        {
+          "store": "Perfumania",
+          "price": 115.95,
+          "checked": "2026-12-27T17:22:53Z"
+        }
+      ]
+    },
+    {
       "file": "jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
       "path": "site/media/videos/jean-paul-gaultier-le-male-elixir-cologne-newformat.mp4",
       "sku": "FS191152",
@@ -233,6 +262,30 @@
       "source": "render"
     },
     {
+      "file": "montblanc-legend-cologne-v2.mp4",
+      "path": "site/media/videos/montblanc-legend-cologne-v2.mp4",
+      "sku": "FS90750",
+      "deal_id": "fs-montblanc-legend-edt-6-7",
+      "store": "FragranceShop",
+      "price": 52.95,
+      "checked": "2026-12-27T17:22:53Z",
+      "rendered": "2026-12-28T15:58:54Z",
+      "source": "render-v2",
+      "format": "v2-gap",
+      "offers": [
+        {
+          "store": "FragranceShop",
+          "price": 52.95,
+          "checked": "2026-12-27T17:22:53Z"
+        },
+        {
+          "store": "Perfumania",
+          "price": 98.95,
+          "checked": "2026-12-27T17:22:53Z"
+        }
+      ]
+    },
+    {
       "file": "paco-rabanne-invictus-cologne-newformat.mp4",
       "path": "site/media/videos/paco-rabanne-invictus-cologne-newformat.mp4",
       "sku": "FS36327",
@@ -264,6 +317,35 @@
       "checked": "2026-12-15T08:38:30Z",
       "rendered": "2026-12-15T08:50:25Z",
       "source": "render"
+    },
+    {
+      "file": "versace-eros-flame-cologne-v2.mp4",
+      "path": "site/media/videos/versace-eros-flame-cologne-v2.mp4",
+      "sku": "FS89324",
+      "deal_id": "versace-eros-flame-eau-de-parfum-for-men",
+      "store": "HottPerfume",
+      "price": 44.99,
+      "checked": "2026-12-27T16:07:09Z",
+      "rendered": "2026-12-28T15:58:54Z",
+      "source": "render-v2",
+      "format": "v2-twoprice",
+      "offers": [
+        {
+          "store": "HottPerfume",
+          "price": 44.99,
+          "checked": "2026-12-27T16:07:09Z"
+        },
+        {
+          "store": "FragranceShop",
+          "price": 70.95,
+          "checked": "2026-12-27T17:22:53Z"
+        },
+        {
+          "store": "Perfumania",
+          "price": 109.99,
+          "checked": "2026-12-27T17:22:53Z"
+        }
+      ]
     },
     {
       "file": "yves-saint-laurent-black-opium-perfume-3-0-oz-newformat.mp4",
