@@ -2161,6 +2161,19 @@ def verified_hero_deal(rows):
     if not scored: return None, None
     scored.sort(reverse=True)
     return scored[0][4], scored[0][5]
+def lead_offer_pick(rows, prefer=None):
+    """The row lead_offer renders, and whether prefer was kept. Shared with the audits."""
+    forced=None
+    if isinstance(prefer, dict) and prefer.get("url") and prefer.get("in_stock") is not False and isinstance(prefer.get("price"), (int, float)) and not isinstance(prefer.get("price"), bool) and price_is_current(prefer.get("checked")):
+        forced=prefer
+    live=[row for row in (rows or []) if row.get("in_stock") is not False and price_is_current(row.get("checked"))]
+    fresh_rows=[row for row in live if row_is_fresh(row)]
+    pool=fresh_rows or live
+    if forced and fresh_rows and not row_is_fresh(forced):
+        forced=None
+    if forced: return forced, True
+    if not pool: return None, False
+    return min(pool, key=lambda row:(row["price"], -(row.get("pct_off") or 0), row["id"])), False
 def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None, home=False):
     """Checked price and one Buy button before the rest of the page.
 
@@ -2205,7 +2218,7 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None, home=
     thumb=bottle_thumb(d, True)
     low=recorded_low_html(d)
     low_html=f" {low}" if low else ""
-    save_html=f" <span class='hero-save'>{e(savings)}</span>" if savings else ""
+    save_html=f" <span class='hero-save'>{e(savings)}</span>" if savings and forced else ""
     deliver=christmas_delivery_line(d.get("retailer"))
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
@@ -12790,8 +12803,9 @@ def audit_luxury_and_home_buy():
         if rel=="index.html":
             hero, _verified=verified_hero_deal(rows)
             proven=proven_bottle(rows)
-            if hero: expect=hero
-            elif proven: expect=proven
+            # Same pick the homepage renders: a preferred hero that is not fresh gives way to the lowest fresh deal.
+            picked, _kept=lead_offer_pick(deals, prefer=hero or proven)
+            if picked: expect=picked
         price=f"${expect['price']:.2f}"
         if price not in lead.group(1) or f"at {e(expect['retailer'])}" not in lead.group(1):
             raise SystemExit(f"{rel}: lead block is not {fullname(expect)} at {expect['retailer']}")
@@ -15017,6 +15031,10 @@ def audit_nov27_pages():
         if lead_at<0 or (img_at>=0 and img_at<lead_at):
             raise SystemExit(f"{rel}: the photo is above the Buy button")
         d=hub_lead(rel)
+        if d and not lead_offer_pick(deals, prefer=d)[1]:
+            # lead_offer drops a preferred bottle that was not confirmed in the latest check.
+            print(f"{rel}: {fullname(d)} not confirmed in the latest check, lead fell back to a fresh price")
+            d=None
         if d:
             if f"${d['price']:.2f}" not in lead.group(1) or fullname(d) not in html.unescape(lead.group(1)):
                 raise SystemExit(f"{rel}: lead is not {fullname(d)} at ${d['price']:.2f}")
