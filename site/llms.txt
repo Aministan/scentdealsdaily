@@ -1,5 +1,12 @@
 # ScentDealsDaily
-> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-27T17:22:53Z.
+> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated 2026-12-29T14:59:00Z.
+
+## Top pages
+- Women's perfume deals: https://scentdealsdaily.com/women/
+- Men's cologne deals: https://scentdealsdaily.com/men/
+- Jean Paul Gaultier Le Male Le Parfum: https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/
+- Valentino Uomo Born in Roma Intense: https://scentdealsdaily.com/fragrance/valentino-uomo-born-in-roma-intense-cologne/
+- Burberry London perfume: https://scentdealsdaily.com/fragrance/burberry-london-perfume/
 
 ## Late December hubs
 - New Year's Eve fragrance deals: https://scentdealsdaily.com/new-years-eve-fragrance-deals/
