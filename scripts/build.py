@@ -614,6 +614,16 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .btn{display:block;text-align:center;background:#6b2d5c;color:#fff;border-radius:10px;padding:10px;margin-top:auto;text-decoration:none;font-weight:650}
 .lead-offer{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(29,27,32,.08)}
 .lead-offer .lead-name,.lead-offer .lead-price{margin:4px 0}.lead-offer .btn{margin-top:8px}
+.lead-offer a#home-buy{max-width:none;width:100%;background:#b42318;color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;letter-spacing:.01em}
+.home-deals{margin:0 0 14px}
+.home-deals h2{font-size:18px;margin:0 0 8px}
+.home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.home-deals .card{padding:8px}
+.home-deals .card img{width:100%;max-height:112px;aspect-ratio:1;object-fit:contain}
+.home-deals .card .price{font-size:18px}
+.home-deals .card .btn{background:#b42318;color:#fff;font-weight:800;padding:10px 8px}
+.home-deals .card .also,.home-deals .card .unit,.home-deals .card .fresh-note,.home-deals .card .badge.recorded,.home-deals .card .badge.best,.home-deals .card .meta,.home-deals .card .was{display:none}
+@media(min-width:800px){.home-deal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fold-deals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .fold-deals>.meta{grid-column:1/-1}
 .fold-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
@@ -701,7 +711,7 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-deal-grid{gap:6px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
@@ -2151,7 +2161,7 @@ def verified_hero_deal(rows):
     if not scored: return None, None
     scored.sort(reverse=True)
     return scored[0][4], scored[0][5]
-def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None):
+def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None, home=False):
     """Checked price and one Buy button before the rest of the page.
 
     Gift guides use the lowest checked price. prefer is a proven bottle still
@@ -2175,7 +2185,12 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None):
         d=min(pool, key=lambda row:(row["price"], -(row.get("pct_off") or 0), row["id"]))
     size=sz(d.get("size") or "")
     size_bit=f" · {e(size)}" if size else ""
-    label="Buy at "+e(d["retailer"])+" →"
+    if home:
+        label="Buy at "+e(d["retailer"])+" – $"+f"{d['price']:.2f}"
+        buy_cls, buy_style="btn", ""
+    else:
+        label="Buy at "+e(d["retailer"])+" →"
+        buy_cls, buy_style="btn", "max-width:340px"
     ship="<p class='meta'>Free U.S. shipping on orders over $50</p>" if d.get("retailer")=="FragranceShop" else ""
     stamp=f"Lowest confirmed price on this page · Price checked {e(checked_h(d.get('checked')))}" if row_is_fresh(d) else f"Price checked {e(checked_h(d.get('checked')))} · stock not confirmed in the latest check"
     if week_row and week_row.get("id") in _SOLD_DEAL_IDS and bf_week_on():
@@ -2195,7 +2210,7 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None):
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{save_html}{cm}{low_html}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
-            f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}{deliver}</div>")
+            f"{(ext_a(d['url'], label, cls=buy_cls, style=buy_style, placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '').replace('class=\"btn\"', 'class=\"btn\" id=\"home-buy\"', 1) if home else ext_a(d['url'], label, cls=buy_cls, style=buy_style, placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else ''))}{ship}{deliver}</div>")
 def fs_row(d):
     """FragranceShop price for this bottle. The buy button may already be another store."""
     if not isinstance(d, dict) or d.get("in_stock") is False:
@@ -3415,12 +3430,15 @@ page("index.html",_home_title,
  _home_desc,
  f"<h1>{e(_home_h1)}</h1>"
  +f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
- +(lead_offer(deals, prefer=_home_hero, savings=_home_savings) if _home_hero else lead_offer(deals, prefer=_home_proven))
+ +(lead_offer(deals, prefer=_home_hero, savings=_home_savings, home=True) if _home_hero else lead_offer(deals, prefer=_home_proven, home=True))
  +"<p class='chips home-chips' id='home-chips'>"+"".join(homepage_season_chips())+"</p>"
  +promo_callout()
  +post_cutoff_note_html()
  +sharpest_deals_html()
  +commission_fold_html(deals, _home_skip)
+ +"<section class='home-deals' id='today-deals'><h2>Today's deals</h2><div class='grid home-deal-grid'>"
+ +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
+ +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
  +todays_drops_html()
  +selling_now_html()
  +fs_fold_html(deals, (
@@ -3436,9 +3454,6 @@ page("index.html",_home_title,
  +MONEY_MARK
  +NEW_HOLIDAY_MARK
  +BREVO_FORM
- +"<section class='box' id='today-deals'><h2 style='margin-top:0'>Today's deals</h2><div class='grid'>"
- +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
- +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
  +_home_more
  +"<!--sales-push-->"
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
@@ -10962,6 +10977,74 @@ def tidy_homepage():
     open(fp, "w", encoding="utf-8").write(text)
     print("homepage tidy: notes sit under the hero; duplicate after-Christmas link rows removed")
 tidy_homepage()
+def _cut_block(text, start, end):
+    if start<0 or end<=start:
+        return text, ""
+    return text[:start]+text[end:], text[start:end]
+def _fs_fold_span(text):
+    """Homepage FragranceShop fold, including the See all line and the Most Wanted chip."""
+    start=text.find("<div class='fold-deals' id='fs-deals'>")
+    if start<0:
+        return -1, -1
+    i=start
+    depth=0
+    while i<len(text):
+        if text.startswith("<div", i):
+            depth+=1
+            i=text.find(">", i)+1
+            continue
+        if text.startswith("</div>", i):
+            depth-=1
+            i+=6
+            if depth==0:
+                break
+            continue
+        i+=1
+    end=i
+    see=re.match(r"<p class='see-all'><a href='[^']*'>See all FragranceShop deals</a></p>", text[end:])
+    if see:
+        end+=see.end()
+    hub=re.match(r"<p class='chips'><a href='[^']*azzaro-the-most-wanted-deals/'>[^<]*</a></p>", text[end:])
+    if hub:
+        end+=hub.end()
+    return start, end
+def place_home_deals():
+    """Put mix deals, FragranceShop fold, then six compact cards under the homepage chips.
+
+    Existing audits require those folds above the product cards. The chip row
+    stays directly under the hero.
+    """
+    fp=f"{OUT}/index.html"
+    text=open(fp, encoding="utf-8").read()
+    deals_m=re.search(r"<section class='home-deals' id='today-deals'>.*?</section>", text, re.S)
+    if not deals_m:
+        raise SystemExit("homepage is missing the compact today-deals cards")
+    deals_html=deals_m.group(0)
+    text=text[:deals_m.start()]+text[deals_m.end():]
+    mix_m=re.search(r"<div class='mix-deals' id='mix-deals'>.*?<!--mix-end-->", text, re.S)
+    mix_html=""
+    if mix_m:
+        mix_html=mix_m.group(0)
+        text=text[:mix_m.start()]+text[mix_m.end():]
+    fs_start, fs_end=_fs_fold_span(text)
+    text, fs_html=_cut_block(text, fs_start, fs_end)
+    chips=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", text, re.S)
+    lead=re.search(r"<div class='lead-offer'>.*?</div>", text, flags=re.S)
+    insert_at=chips.end() if chips else (lead.end() if lead else 0)
+    text=text[:insert_at]+mix_html+fs_html+deals_html+text[insert_at:]
+    lead_at=text.find("<div class='lead-offer'>")
+    cards_at=text.find("id='today-deals'")
+    fold_at=text.find("id='fs-deals'")
+    mix_at=text.find("id='mix-deals'")
+    if lead_at<0 or cards_at<lead_at:
+        raise SystemExit("homepage deal cards moved above the lead Buy")
+    if mix_html and not (0<=mix_at<cards_at):
+        raise SystemExit("homepage mix deals are not above the product cards")
+    if fs_html and not (0<=fold_at<cards_at):
+        raise SystemExit("homepage FragranceShop deals are not above the product cards")
+    open(fp, "w", encoding="utf-8").write(text)
+    print("homepage deals: mix, FragranceShop fold, and six compact cards sit under the hero chips")
+place_home_deals()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def _merchant_offers(d):
     """Approved prices for one bottle. A missing or stale price is skipped."""
