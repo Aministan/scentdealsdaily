@@ -2619,14 +2619,22 @@ def _notes_rail(ns, rel, hubs):
         for hub in hubs
     )
     block = f"<p class='chips'>{anchors}</p>"
-    match = re.search(r"<p class='sub'>.*?</p>", text, re.S)
-    if match:
-        text = text[:match.end()] + block + text[match.end():]
-    else:
-        h1 = re.search(r"</h1>", text)
-        if not h1:
+    if rel == "index.html":
+        chips = re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", text, re.S)
+        lead = re.search(r"<div class='lead-offer'>.*?</div>", text, flags=re.S)
+        anchor = chips or lead
+        if not anchor:
             return
-        text = text[:h1.end()] + block + text[h1.end():]
+        text = text[:anchor.end()] + block + text[anchor.end():]
+    else:
+        match = re.search(r"<p class='sub'>.*?</p>", text, re.S)
+        if match:
+            text = text[:match.end()] + block + text[match.end():]
+        else:
+            h1 = re.search(r"</h1>", text)
+            if not h1:
+                return
+            text = text[:h1.end()] + block + text[h1.end():]
     open(path, "w", encoding="utf-8").write(text)
 
 

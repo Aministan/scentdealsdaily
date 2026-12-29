@@ -2076,10 +2076,11 @@ def _money_amount(value):
 def _size_key(value):
     return re.sub(r"\s+","",(value or "").lower())
 def verified_discount(d):
-    """Largest discount that can be checked from stored compare-at, another store, or a recorded median.
+    """Discount for the homepage hero.
 
-    A missing baseline is skipped. Nothing here invents a price. The word retail is
-    used only when the stored row already labels that higher price as retail.
+    Prefer a current checked price for the same bottle and size at another store.
+    Use the selling store's own list price only when no such comparison exists.
+    Nothing here invents a price, and the wording never calls a price retail.
     """
     if not isinstance(d, dict): return None
     price=_money_amount(_price_of(d) if _price_of(d) is not None else d.get("price"))
@@ -2094,15 +2095,6 @@ def verified_discount(d):
         cand={"pct":pct,"baseline":amount,"kind":kind,"source":source,"save":round(amount-price,2)}
         if best is None or (cand["pct"], cand["save"], cand["baseline"])>(best["pct"], best["save"], best["baseline"]):
             best=cand
-    was=_money_amount(d.get("was"))
-    if was is not None and was>price:
-        label=(d.get("was_label") or "").strip()
-        if label:
-            consider(was, "labeled", label)
-        elif "retail" in str(d.get("was_note") or "").lower():
-            consider(was, "retail", d.get("retailer") or "")
-        else:
-            consider(was, "compare-at", d.get("retailer") or "")
     want=_size_key(d.get("size"))
     comps=d.get("comps")
     if isinstance(comps, dict): comps=[comps]
@@ -2111,43 +2103,35 @@ def verified_discount(d):
         if not isinstance(comp, dict): continue
         store=comp.get("retailer")
         if not store or store==d.get("retailer"): continue
-        checked=comp.get("checked") or d.get("checked")
-        if not price_is_current(checked): continue
+        checked=comp.get("checked")
+        if not checked or checked_dt(checked) is None or not price_is_current(checked): continue
         other_size=_size_key(comp.get("size"))
-        if want and other_size and want not in other_size and other_size not in want: continue
+        if want and (not other_size or (want not in other_size and other_size not in want)): continue
         consider(comp.get("price"), "cross-store", store)
     also=d.get("also") if isinstance(d.get("also"), dict) else None
     if also and also.get("retailer") and also.get("retailer")!=d.get("retailer"):
-        consider(also.get("price"), "cross-store", also.get("retailer"))
-    try:
-        import statistics
-        merchant=d.get("retailer")
-        for sku in _deal_history_keys(d):
-            points=_history_points(sku, merchant)
-            if len(points)<3: continue
-            median=statistics.median([stored for _day, stored in points])
-            consider(median, "median", merchant or "")
-            break
-    except Exception:
-        pass
+        also_checked=also.get("checked")
+        also_size=_size_key(also.get("size"))
+        if also_checked and checked_dt(also_checked) is not None and price_is_current(also_checked) and (not want or (also_size and (want in also_size or also_size in want))):
+            consider(also.get("price"), "cross-store", also.get("retailer"))
+    label=(d.get("was_label") or "").strip()
+    was=_money_amount(d.get("was"))
+    if best is None and label and was is not None and was>price and label!=d.get("retailer"):
+        consider(was, "cross-store", label)
+    if best is not None:
+        return best
+    if was is not None and was>price:
+        consider(was, "list", d.get("retailer") or "")
     return best
 def format_verified_savings(d, info):
-    """Hero savings line from a verified_discount() result. Empty when the baseline is missing."""
+    """Hero savings line. The checked price is already shown beside it, so this line starts with the savings."""
     if not isinstance(d, dict) or not isinstance(info, dict): return ""
-    price=_money_amount(_price_of(d) if _price_of(d) is not None else d.get("price"))
-    if price is None: return ""
     pct=int(info["pct"]); baseline=float(info["baseline"]); kind=info.get("kind"); source=info.get("source") or ""
     if kind=="cross-store":
-        return f"${price:.2f} — {pct}% below ${baseline:.2f} at {source}"
-    if kind=="median":
-        return f"${price:.2f} — {pct}% below its ${baseline:.2f} recorded median at {source}"
-    if kind=="labeled":
-        retail=" retail" if "retail" in source.lower() else ""
-        return f"${price:.2f} — {pct}% below its ${baseline:.2f}{retail} price at {source}"
-    if kind=="retail":
-        return f"${price:.2f} — {pct}% below its ${baseline:.2f} retail price at {source}"
+        poss=source+"'" if source.endswith("s") else source+"'s"
+        return f"{pct}% below {poss} ${baseline:.2f}"
     store=d.get("retailer") or source
-    return f"${price:.2f} — {pct}% below its ${baseline:.2f} compare-at at {store}"
+    return f"{pct}% vs. its ${baseline:.2f} list price at {store}"
 def verified_hero_deal(rows):
     """In-stock bottle with the largest verified discount. None when no baseline exists."""
     scored=[]
@@ -3397,7 +3381,14 @@ _home_more=(
     +f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>"
     +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-her/'>Christmas gifts for her</a>"
     +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-him/'>Christmas gifts for him</a>"
-    +"</p></details>"
+    +f"<a href='{PREFIX}/best/after-christmas-cologne-deals/'>After-Christmas cologne deals</a>"
+    +f"<a href='{PREFIX}/best/after-christmas-perfume-deals/'>After-Christmas perfume deals</a>"
+    +f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>"
+    +f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>"
+    +f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>"
+    +"</p>"
+    +proven_deal_links_html()
+    +"</details>"
 )
 page("index.html",_home_title,
  _home_desc,
@@ -3411,7 +3402,6 @@ page("index.html",_home_title,
  +commission_fold_html(deals, _home_skip)
  +todays_drops_html()
  +selling_now_html()
- +proven_deal_links_html()
  +fs_fold_html(deals, (
     {"sku":"FS1191490"}, {"sku":"FS190074"}, "ultra male",
     "le male elixir", "le male le parfum", _LUCKY_PIN,
@@ -10625,7 +10615,7 @@ def _splice_after_link(rel, href, label):
 def link_after_christmas():
     href="/best/after-christmas-cologne-deals/"
     label="After-Christmas cologne deals"
-    rels=["index.html","men/index.html","women/index.html","best-sellers/index.html",
+    rels=["men/index.html","women/index.html","best-sellers/index.html",
           "brands/jean-paul-gaultier/index.html","brands/azzaro/index.html",
           "brands/carolina-herrera/index.html","brands/lancome/index.html",
           "brands/montblanc/index.html","brands/paco-rabanne/index.html",
@@ -10646,13 +10636,13 @@ def link_after_christmas():
         _splice_after_link(rel, href, label)
     hub_href="/after-christmas-fragrance-deals/"
     hub_label="After-Christmas fragrance deals"
-    for rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html",
+    for rel in ("men/index.html","women/index.html","best-sellers/index.html",
                 "best/after-christmas-cologne-deals/index.html",
                 "best/after-christmas-perfume-deals/index.html"):
         _splice_after_link(rel, hub_href, hub_label)
     perfume_href="/best/after-christmas-perfume-deals/"
     perfume_label="After-Christmas perfume deals"
-    perfume_rels=["index.html","women/index.html","best-sellers/index.html",
+    perfume_rels=["women/index.html","best-sellers/index.html",
                   "best/after-christmas-cologne-deals/index.html",
                   "lancome-la-vie-est-belle-deals/index.html",
                   "carolina-herrera-good-girl-deals/index.html"]
@@ -10724,7 +10714,7 @@ def link_after_christmas():
     )
     for rel, href, label in bottle_links:
         _splice_after_link(rel, href, label)
-    for rel in ("gifts/christmas-cologne-gift-sets/index.html","gifts/holiday-gift-sets/index.html","index.html"):
+    for rel in ("gifts/christmas-cologne-gift-sets/index.html","gifts/holiday-gift-sets/index.html"):
         path=f"{OUT}/{rel}"
         if not os.path.isfile(path):
             continue
@@ -10913,29 +10903,35 @@ def apply_money_chips():
     open(fp, "w", encoding="utf-8").write(home_text[:chips_m.start()]+chips+home_text[chips_m.end():])
     print("homepage chips: current sale links include the checked from-price")
     home_text=open(fp, encoding="utf-8").read()
-    deal_row=proven_deal_links_html()
-    if deal_row:
-        home_text=re.sub(r"<p class='proven-picks' id='sold-deal-pages'>.*?</p>", "", home_text, count=1)
+    # Keep the short chip row directly under the hero.
+    chips_m=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", home_text, re.S)
+    lead=re.search(r"<div class='lead-offer'>.*?</div>", home_text, flags=re.S)
+    if chips_m and lead and chips_m.start()>lead.end():
+        chip_html=chips_m.group(0)
+        home_text=home_text[:chips_m.start()]+home_text[chips_m.end():]
         lead=re.search(r"<div class='lead-offer'>.*?</div>", home_text, flags=re.S)
-        if not lead:
-            raise SystemExit("homepage lead is missing before the deal-page links")
-        home_text=home_text[:lead.end()]+deal_row+home_text[lead.end():]
-        chips_m=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", home_text, re.S)
-        if chips_m:
-            chip_html=chips_m.group(0)
-            home_text=home_text[:chips_m.start()]+home_text[chips_m.end():]
-            lead=re.search(r"<div class='lead-offer'>.*?</div>", home_text, flags=re.S)
-            insert_at=lead.end() if lead else 0
-            home_text=home_text[:insert_at]+chip_html+home_text[insert_at:]
-            # Deal-page links stay above the first product photo, after the short chip row.
-            home_text=re.sub(r"<p class='proven-picks' id='sold-deal-pages'>.*?</p>", "", home_text, count=1)
-            chips_m=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", home_text, re.S)
-            insert_at=chips_m.end() if chips_m else insert_at
-            home_text=home_text[:insert_at]+deal_row+home_text[insert_at:]
+        home_text=home_text[:lead.end()]+chip_html+home_text[lead.end():]
         open(fp, "w", encoding="utf-8").write(home_text)
-        print("homepage deal-page links sit under the lead Buy")
+        print("homepage chips sit directly under the lead Buy")
 apply_money_chips()
 link_after_christmas()
+def tidy_homepage():
+    """Drop duplicate homepage link rows. The chip row and collapsed guides keep the URLs."""
+    fp=f"{OUT}/index.html"
+    text=open(fp, encoding="utf-8").read()
+    text=re.sub(r"<p id='post-christmas-crosslink'>.*?</p>", "", text, count=1)
+    text=re.sub(r"<p class='chips'><a href='[^']*/best/after-christmas-(?:perfume|cologne)-deals/'>After-Christmas (?:perfume|cologne) deals</a></p>", "", text)
+    # Notes chips belong under the hero, after the short seasonal row.
+    notes=re.search(r"<p class='chips'><a href='[^']*/notes/vanilla/'>.*?</p>", text, re.S)
+    chips=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", text, re.S)
+    if notes and chips and notes.start()<chips.start():
+        block=notes.group(0)
+        text=text[:notes.start()]+text[notes.end():]
+        chips=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", text, re.S)
+        text=text[:chips.end()]+block+text[chips.end():]
+    open(fp, "w", encoding="utf-8").write(text)
+    print("homepage tidy: notes sit under the hero; duplicate after-Christmas link rows removed")
+tidy_homepage()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def _merchant_offers(d):
     """Approved prices for one bottle. A missing or stale price is skipped."""
@@ -14523,9 +14519,9 @@ def audit_nov23_pages():
         if row<0:
             print(f"{rel}: sold-deal links omitted, fewer than five of those bottles are in the check")
             continue
-        if img_at>=0 and img_at<row:
+        if rel!="index.html" and img_at>=0 and img_at<row:
             raise SystemExit(f"{rel}: deal-page links are not above the first photo")
-        head=text[row:img_at if img_at>=0 else None]
+        head=text[row:] if rel=="index.html" else text[row:img_at if img_at>=0 else None]
         for deal_id in _SOLD_DEAL_IDS:
             d=by_id.get(deal_id)
             if not d:
