@@ -572,7 +572,7 @@ def _price_drops(ns):
             continue
         rows.append(deal)
     rows.sort(key=lambda d: (-(d["was"] - d["price"]), d["price"], d.get("id") or ""))
-    shown = rows[:8]
+    shown = rows[:6]
     if not shown:
         return ""
     bits = []
@@ -591,7 +591,7 @@ def _price_drops(ns):
         )
     return (
         "<section class='box' id='price-drops'><h2 style='margin-top:0'>Biggest price drops today</h2>"
-        f"<p>The largest gap between today's checked price and the compare-at price stored by the daily refresh. Checked {ns['e'](ns['upd_h'])}.</p>"
+        "<p>The largest gap between today's checked price and the compare-at price stored by the daily refresh.</p>"
         + "".join(bits) + "</section>"
     )
 
@@ -2090,12 +2090,13 @@ def build_pages(ns):
         "<section class='box'><h2 style='margin-top:0'>Best sellers</h2>"
         + f"<ol>{''.join(best_bits)}</ol>"
         + f"<p><a href='{ns['PREFIX']}{BEST_HREF}'>All best sellers</a></p></section>"
-        + _price_drops(ns)
+        + (("<details class='home-more'><summary>Biggest price drops today</summary>" + _price_drops(ns) + "</details>") if _price_drops(ns) else "")
     )
+    line_bits = []
     if family:
         orders = ns.get("_deal_orders")
         lead = max(family, key=lambda d: ((orders(d) if callable(orders) else 0), -d["price"]))
-        block += (
+        line_bits.append(
             "<section class='box'><h2 style='margin-top:0'>Jean Paul Gaultier Le Male</h2>"
             f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>{ns['e'](ns['fullname'](lead))}</a> is "
             f"${lead['price']:.2f} for {ns['e'](ns['sz'](lead.get('size') or ''))} at {ns['e'](lead['retailer'])}. "
@@ -2110,12 +2111,14 @@ def build_pages(ns):
         orders = ns.get("_deal_orders")
         lead = max(priced, key=lambda d: ((orders(d) if callable(orders) else 0), -d["price"]))
         href = f"/{hub['slug']}/"
-        block += (
+        line_bits.append(
             f"<section class='box'><h2 style='margin-top:0'>{ns['e'](hub['product'])}</h2>"
             f"<p><a href='{ns['PREFIX']}{href}'>{ns['e'](ns['fullname'](lead))}</a> is "
             f"${lead['price']:.2f} for {ns['e'](ns['sz'](lead.get('size') or ''))} at {ns['e'](lead['retailer'])}. "
             f"<a href='{ns['PREFIX']}{href}'>Compare the {ns['e'](hub['short'])} line</a>.</p></section>"
         )
+    if line_bits:
+        block += "<details class='home-more'><summary>Brand lines</summary>" + "".join(line_bits) + "</details>"
     fresh_sets = [r for r in sets if ns["price_is_current"](r.get("checked")) and _money(r.get("price")) is not None]
     if sets:
         price = _money(fresh_sets[0].get("price")) if fresh_sets else None
@@ -2616,14 +2619,22 @@ def _notes_rail(ns, rel, hubs):
         for hub in hubs
     )
     block = f"<p class='chips'>{anchors}</p>"
-    match = re.search(r"<p class='sub'>.*?</p>", text, re.S)
-    if match:
-        text = text[:match.end()] + block + text[match.end():]
-    else:
-        h1 = re.search(r"</h1>", text)
-        if not h1:
+    if rel == "index.html":
+        chips = re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", text, re.S)
+        lead = re.search(r"<div class='lead-offer'>.*?</div>", text, flags=re.S)
+        anchor = chips or lead
+        if not anchor:
             return
-        text = text[:h1.end()] + block + text[h1.end():]
+        text = text[:anchor.end()] + block + text[anchor.end():]
+    else:
+        match = re.search(r"<p class='sub'>.*?</p>", text, re.S)
+        if match:
+            text = text[:match.end()] + block + text[match.end():]
+        else:
+            h1 = re.search(r"</h1>", text)
+            if not h1:
+                return
+            text = text[:h1.end()] + block + text[h1.end():]
     open(path, "w", encoding="utf-8").write(text)
 
 
