@@ -701,7 +701,7 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative}.nav-scroll::after{content:"";position:absolute;right:0;top:0;bottom:0;width:36px;pointer-events:none;background:linear-gradient(90deg,rgba(29,27,32,0),#1d1b20)}nav{flex-wrap:nowrap;overflow-x:auto;margin-top:1px;gap:10px;font-size:13px;line-height:1.2;scrollbar-width:thin}nav::-webkit-scrollbar{height:4px}nav::-webkit-scrollbar-thumb{background:#e7b75f;border-radius:4px}nav a{flex:0 0 auto}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
@@ -1109,16 +1109,22 @@ def _og_kind(path, price):
     if "/" not in stem and stem.endswith("-deals") and not stem.startswith(("black-friday","cyber-monday")):
         return "article"
     return "website"
-def _disclosure_line():
+def _disclosure_line(path=None):
+    """Homepage hero already stamps the check time, so that disclosure stays a commission line."""
+    rel=(path or "").replace("\\","/").lstrip("/")
+    details=f"<a href='{PREFIX}/disclosure/'>Details</a>."
+    if rel=="index.html":
+        return ("<p class='top-disclosure'>We may earn a commission when you buy through our links. "
+                f"{details}</p>")
     day=f"{upd:%b %-d, %Y}"
     return ("<p class='top-disclosure'>We may earn a commission when you buy through our links. "
-            f"Prices checked {e(day)}. <a href='{PREFIX}/disclosure/'>Details</a>.</p>")
+            f"Prices checked {e(day)}. {details}</p>")
 _BUY_BTN=re.compile(r"""<a\b[^>]*\bclass=["']btn["' ]""")
 def _place_disclosure(path, body):
     """One short line directly above the first Buy button. No button: leave it at the top of the body."""
     if not _top_disclosure(path):
         return body
-    line=_disclosure_line()
+    line=_disclosure_line(path)
     match=_BUY_BTN.search(body or "")
     if not match:
         return line+(body or "")
@@ -3108,9 +3114,13 @@ def home_christmas_gift_links_on(now=None):
     now=now or _promo_now()
     return now.date()<=datetime.date(2026, 12, 26)
 def home_boxing_after_links_on(now=None):
-    """Boxing Day and After-Christmas chips stay through Jan 10, 2027."""
+    """After-Christmas chips stay through Jan 10, 2027."""
     now=now or _promo_now()
     return now.date()<=datetime.date(2027, 1, 10)
+def home_boxing_day_links_on(now=None):
+    """Boxing Day chips and banner stay through Dec 27, 2026."""
+    now=now or _promo_now()
+    return now.date()<=datetime.date(2026, 12, 27)
 def home_nye_links_on(now=None):
     """New Year's Eve chips stay through Jan 2, 2027."""
     now=now or _promo_now()
@@ -3125,6 +3135,7 @@ def homepage_season_chips():
         add("/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
     if home_boxing_after_links_on():
         add("/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
+    if home_boxing_day_links_on():
         add("/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
     if home_christmas_gift_links_on():
         add("/gifts/christmas-fragrance-gifts-for-her/", "Christmas gifts for her")
@@ -3245,20 +3256,30 @@ def fs_sale_banner():
     """Slim sitewide link.
 
     Cyber Monday through Dec 1. Christmas and December gift wording from Dec 2
-    through Jan 6, except Dec 25 through Jan 1 ET, when the banner points at the
-    live Boxing Day and New Year's Eve deal hubs. Before November 29 it stays
+    through Dec 24. From Dec 25 the banner uses the same Eastern Time season
+    windows as the homepage chips: Boxing Day through Dec 27, New Year's Eve
+    through Jan 2, After-Christmas through Jan 10. The HottPerfume code line
+    stays only while that coupon is still valid. Before November 29 it stays
     the Black Friday picks link.
     """
-    if post_christmas_on():
-        extra=""
+    now=_promo_now()
+    if now.date()>=datetime.date(2026, 12, 25) and (
+            home_boxing_day_links_on(now) or home_nye_links_on(now) or home_boxing_after_links_on(now)):
+        bits=[]
+        if home_boxing_day_links_on(now):
+            bits.append(f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>")
+        if home_nye_links_on(now):
+            bits.append(f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>")
+        if home_boxing_after_links_on(now):
+            bits.append(f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>")
         coupon=_hott_coupon()
         if coupon:
-            extra=f" · HottPerfume code {e(coupon['code'])}: extra 10% off $50+"
-        return (f"<p class='bf-banner'><a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>"
-                f" · <a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>{extra}</p>")
+            bits.append(f"HottPerfume code {e(coupon['code'])}: extra 10% off $50+")
+        if bits:
+            return "<p class='bf-banner'>"+" · ".join(bits)+"</p>"
     if holiday_gift_on():
         return f"<p class='bf-banner'><a href='{PREFIX}/gifts/'>Christmas fragrance gifts for December 2026</a></p>"
-    if _promo_now()>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
+    if now>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
     if cm_title_on():
         return f"<p class='bf-banner'><a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a></p>"
     return f"<p class='bf-banner'><a href='{PREFIX}/black-friday-fragrance-deals/'>FragranceShop Black Friday picks</a></p>"
@@ -12658,8 +12679,11 @@ def audit_conversion_order():
     home_need=["/fragrance-gift-sets/"]
     if home_bf_cm_links_on():
         home_need.extend(["/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/"])
-    elif home_boxing_after_links_on():
-        home_need.extend(["/after-christmas-fragrance-deals/","/boxing-day-fragrance-deals/"])
+    else:
+        if home_boxing_after_links_on():
+            home_need.append("/after-christmas-fragrance-deals/")
+        if home_boxing_day_links_on():
+            home_need.append("/boxing-day-fragrance-deals/")
     for href in home_need:
         at=home.find(f"href='{PREFIX}{href}'")
         if at<0:
@@ -12947,16 +12971,35 @@ def audit_holiday_hub_links():
     home_footer=home.split("</main>",1)[-1]
     if not has(home_footer, f"{PREFIX}/sponsor/"):
         raise SystemExit("footer does not link /sponsor/")
-    if post_christmas_on():
-        banner=re.search(r"<p class='bf-banner'>.*?</p>", home.split("<main>",1)[0])
-        banner_html=banner.group(0) if banner else ""
+    banner=re.search(r"<p class='bf-banner'>.*?</p>", home.split("<main>",1)[0])
+    banner_html=banner.group(0) if banner else ""
+    if home_boxing_day_links_on():
         if (not has(banner_html, f"{PREFIX}/boxing-day-fragrance-deals/")
-                or ">Boxing Day fragrance deals</a>" not in banner_html
-                or not has(banner_html, f"{PREFIX}/new-years-eve-fragrance-deals/")
+                or ">Boxing Day fragrance deals</a>" not in banner_html):
+            raise SystemExit("site banner does not promote Boxing Day deals")
+    elif "Boxing Day fragrance deals" in banner_html:
+        raise SystemExit("site banner still promotes Boxing Day after Dec 27")
+    if home_nye_links_on() and _promo_now().date()>=datetime.date(2026, 12, 25):
+        if (not has(banner_html, f"{PREFIX}/new-years-eve-fragrance-deals/")
                 or ">New Year's Eve fragrance deals</a>" not in banner_html):
-            raise SystemExit("site banner does not promote Boxing Day and New Year's Eve deals")
-        if "Christmas fragrance gifts for December 2026" in banner_html:
-            raise SystemExit("site banner still promotes Christmas gifts during the post-Christmas window")
+            raise SystemExit("site banner does not promote New Year's Eve deals")
+    elif "New Year's Eve fragrance deals" in banner_html:
+        raise SystemExit("site banner still promotes New Year's Eve after Jan 2")
+    if home_boxing_after_links_on() and _promo_now().date()>=datetime.date(2026, 12, 25):
+        if (not has(banner_html, f"{PREFIX}/after-christmas-fragrance-deals/")
+                or ">After-Christmas fragrance deals</a>" not in banner_html):
+            raise SystemExit("site banner does not promote After-Christmas deals")
+    elif "After-Christmas fragrance deals" in banner_html:
+        raise SystemExit("site banner still promotes After-Christmas after Jan 10")
+    coupon=_hott_coupon()
+    if coupon and _promo_now().date()>=datetime.date(2026, 12, 25) and (
+            home_boxing_day_links_on() or home_nye_links_on() or home_boxing_after_links_on()):
+        if f"HottPerfume code {coupon['code']}" not in banner_html:
+            raise SystemExit("site banner is missing the live HottPerfume code")
+    elif (not coupon) and "HottPerfume code" in banner_html:
+        raise SystemExit("site banner still shows a HottPerfume code after the offer ended")
+    if post_christmas_on() and "Christmas fragrance gifts for December 2026" in banner_html:
+        raise SystemExit("site banner still promotes Christmas gifts during the post-Christmas window")
     hero=re.search(r"<p class='chips home-chips' id='home-chips'>(.*?)</p>", home, re.S)
     if not hero:
         raise SystemExit("homepage season chips are missing")
@@ -12969,6 +13012,12 @@ def audit_holiday_hub_links():
         raise SystemExit("homepage chips still promote Black Friday or Cyber Monday after Dec 5")
     if not home_christmas_gift_links_on() and "Christmas gifts" in html.unescape(hero.group(1)):
         raise SystemExit("homepage chips still promote Christmas gifts after Dec 26")
+    if not home_boxing_day_links_on() and "Boxing Day" in html.unescape(hero.group(1)):
+        raise SystemExit("homepage chips still promote Boxing Day after Dec 27")
+    if not home_nye_links_on() and "New Year's Eve" in html.unescape(hero.group(1)):
+        raise SystemExit("homepage chips still promote New Year's Eve after Jan 2")
+    if not home_boxing_after_links_on() and "After-Christmas" in html.unescape(hero.group(1)):
+        raise SystemExit("homepage chips still promote After-Christmas after Jan 10")
     if cm_title_on():
         if "/cyber-monday-fragrance-deals/" not in hero.group(1):
             raise SystemExit("homepage hero does not link Cyber Monday during the window")
@@ -13174,8 +13223,8 @@ def audit_nov11_pages():
             raise SystemExit(f"{rel}: meta is missing Prices checked ({desc})")
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)}")
     css=open(f"{OUT}/style.css", encoding="utf-8").read()
-    if "flex-wrap:nowrap" not in css:
-        raise SystemExit("mobile header nav still wraps, which pushes the Buy button down")
+    if "flex-wrap:wrap" not in css or "white-space:nowrap" not in css:
+        raise SystemExit("mobile header nav does not wrap whole labels onto a second line")
     slugs=(
         "christmas-gift-sets-for-her-under-50",
         "christmas-gift-sets-for-men-under-100",
@@ -14005,8 +14054,8 @@ def audit_layout_fixes():
     css=open(f"{OUT}/style.css", encoding="utf-8").read()
     if ".fold-deals>.meta{grid-column:1/-1}" not in css:
         raise SystemExit("fold label does not span the row")
-    if "nav-scroll::after" not in css:
-        raise SystemExit("mobile nav is missing the fade cue")
+    if "nav{flex-wrap:wrap" not in css:
+        raise SystemExit("mobile nav does not wrap, so a label can clip at the right edge")
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
     chips=re.search(r"id='home-chips'>(.*?)</p>", home, re.S)
     if not chips:
@@ -15518,8 +15567,10 @@ def _buy_disclosure(rel, text):
     at=main.find(sentence)
     if at<0:
         raise SystemExit(f"{rel}: disclosure is not in the page body")
-    if f"Prices checked {day}." not in main[at:at+280]:
+    if rel!="index.html" and f"Prices checked {day}." not in main[at:at+280]:
         raise SystemExit(f"{rel}: disclosure is missing the checked date")
+    if rel=="index.html" and "Prices checked" in main[at:at+280]:
+        raise SystemExit("homepage disclosure still repeats the price-check date")
     btn=_BUY_BTN.search(main)
     if not btn or not (at < btn.start() < at+320):
         raise SystemExit(f"{rel}: disclosure is not directly above the first Buy button")
