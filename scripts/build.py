@@ -4080,7 +4080,15 @@ use_sid("llms")
 def plain_url(url):
     """Retailer or citation URL safe to publish where a bot will fetch every link."""
     return links.retailer_url(url) or url
-llms=[f"# {NAME}",f"> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated {D['updated']}.","",
+def llms_updated_stamp():
+    """Last updated for llms.txt: the later of the data stamp and this build."""
+    data_raw=str(D.get("updated") or "")
+    data_dt=None
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", data_raw):
+        data_dt=datetime.datetime.strptime(data_raw, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=datetime.timezone.utc)
+    stamp=_FRESH_NOW if data_dt is None or _FRESH_NOW>=data_dt else data_dt
+    return stamp.strftime("%Y-%m-%dT%H:%M:%SZ")
+llms=[f"# {NAME}",f"> Daily-checked discounts on authentic designer fragrances at reputable retailers, plus a cited dupes directory. Last updated {llms_updated_stamp()}.","",
  "## Late December hubs",
  f"- New Year's Eve fragrance deals: {BASE}{PREFIX}/new-years-eve-fragrance-deals/",
  f"- After-Christmas fragrance deals: {BASE}{PREFIX}/after-christmas-fragrance-deals/",
@@ -11552,6 +11560,85 @@ open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/notes/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Christmas shipping and coupons\n"+"\n".join(u for u in PAGES if "/christmas-shipping-deadlines-2026/" in u or "/coupons/" in u)+"\n")
+_LLMS_EXCLUDED=re.compile(
+    r"bright\s+crystal|heavenscent|heaven\s+scent|\bgucci\b|ray-?ban|oakley|"
+    r"amazon|ebay|walmart|perfumesamerica|nordstrom\s*rack|sephora",
+    re.I,
+)
+_LLMS_BANNED_HOSTS=("amazon.","ebay.","walmart.","perfumesamerica.","nordstromrack.","sephora.")
+_LLMS_TOP_HUBS=(
+    ("/women/", "Women's perfume deals", "women/index.html"),
+    ("/men/", "Men's cologne deals", "men/index.html"),
+)
+_LLMS_TOP_PRODUCTS=(
+    ("Jean Paul Gaultier Le Male Le Parfum", "jean paul gaultier", "le male le parfum"),
+    ("Valentino Uomo Born in Roma Intense", "valentino", "uomo born in roma intense"),
+    ("Burberry London perfume", "burberry", "london perfume"),
+)
+def _llms_text_excluded(text):
+    return bool(_LLMS_EXCLUDED.search(text or ""))
+def _llms_host_excluded(url):
+    host=(urllib.parse.urlparse(url or "").hostname or "").lower()
+    return any(bad in host for bad in _LLMS_BANNED_HOSTS)
+def _llms_built_url(path, rel):
+    """Indexed built page URL, or None when that page was not published."""
+    url=f"{BASE}{PREFIX}{path}"
+    if url not in PAGES: return None
+    if not os.path.isfile(f"{OUT}/{rel}"): return None
+    head=open(f"{OUT}/{rel}", encoding="utf-8").read().split("</head>", 1)[0]
+    if 'content="noindex' in head or "content='noindex" in head: return None
+    if _llms_text_excluded(path) or _llms_text_excluded(url): return None
+    return url
+def _llms_top_product_url(brand, name_need):
+    """Canonical generated /fragrance/ URL for one named bottle, if that page exists."""
+    hits=[]
+    for d in deals:
+        if not isinstance(d, dict): continue
+        if brand not in (d.get("brand") or "").lower(): continue
+        if name_need not in (d.get("name") or "").lower(): continue
+        if _llms_text_excluded(" ".join(str(d.get(k) or "") for k in ("brand","name","retailer","url"))): continue
+        if _llms_host_excluded(d.get("url")): continue
+        hits.append(d)
+    slugs=[]
+    for d in hits:
+        slug_s=frag_slug(d)
+        if slug_s and slug_s not in slugs: slugs.append(slug_s)
+    if not slugs:
+        # A kept page can outlive the price row. Match the published slug only.
+        kept=_load_published_fragrances()
+        for spec in kept.get("pages") or []:
+            slug_s=spec.get("slug") or ""
+            blob=f"{slug_s} {spec.get('brand') or ''} {spec.get('name') or ''}".lower().replace("-", " ")
+            if brand in blob and name_need in blob and slug_s not in slugs:
+                slugs.append(slug_s)
+    for slug_s in slugs:
+        if _llms_text_excluded(slug_s.replace("-", " ")): continue
+        url=_llms_built_url(f"/fragrance/{slug_s}/", f"fragrance/{slug_s}/index.html")
+        if url: return url
+    return None
+def write_llms_top_pages():
+    """Put the AI-assistant landing pages near the top of llms.txt."""
+    rows=[]
+    for path, label, rel in _LLMS_TOP_HUBS:
+        url=_llms_built_url(path, rel)
+        if url: rows.append(f"- {label}: {url}")
+    for label, brand, name_need in _LLMS_TOP_PRODUCTS:
+        url=_llms_top_product_url(brand, name_need)
+        if url: rows.append(f"- {label}: {url}")
+    if not rows: return
+    path=f"{OUT}/llms.txt"
+    text=open(path, encoding="utf-8").read()
+    block="## Top pages\n"+"\n".join(rows)+"\n\n"
+    marker="## Late December hubs\n"
+    if marker not in text:
+        raise SystemExit("llms.txt is missing the Late December hubs section")
+    if "## Top pages\n" in text:
+        text=re.sub(r"## Top pages\n.*?(?=\n## )", block, text, count=1, flags=re.S)
+    else:
+        text=text.replace(marker, block+marker, 1)
+    open(path, "w", encoding="utf-8").write(text)
+    print(f"llms.txt Top pages: {len(rows)} urls")
+write_llms_top_pages()
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
 if _media_tmp:
