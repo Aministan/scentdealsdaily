@@ -5347,6 +5347,7 @@ def write_kept_fragrance_pages():
             title=fit([label, f"{label} page"])
             page(rel, title, desc, body, index=False, feed=False, canonical=canon, robots="noindex,follow", refresh=canon)
         else:
+            use_sid("deal", alias["slug"])
             row=live[src] if src in live else _kept_row(next(p for p in doc["pages"] if p["slug"]==src))
             _title, desc, h1, note, lead, faqs=kept_fragrance_parts(row)
             title=fit([h1 or "Fragrance"])
@@ -15332,6 +15333,12 @@ def audit_published_fragrance_pages():
                 raise SystemExit(f"{cologne}: a current price did not publish an Offer")
         elif amount or "Stock was not confirmed in the latest check" not in text:
             raise SystemExit(f"{cologne}: an unconfirmed price published current-price meta or lost its stock note")
+    elif "Buy at HottPerfume" in text and "Checked price:" in text:
+        # FragranceShop is out of stock, so the kept page is filled with a checked HottPerfume price.
+        if "Check current price at FragranceShop" not in text:
+            raise SystemExit(f"{cologne}: missing the tracked FragranceShop CTA")
+        if re.search(r"""href=['"]https://www\.fragranceshop\.com/product/""", text):
+            raise SystemExit(f"{cologne}: plain FragranceShop product link")
     else:
         if "did not list a price" not in text and "more than 72 hours old" not in text:
             raise SystemExit(f"{cologne}: missing the no-price line")
