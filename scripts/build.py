@@ -602,7 +602,7 @@ def check_today_link(url, label=None):
 CSS="""*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1b20;background:#faf8f5}
 a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none}
 .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
-main{max-width:1100px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
+main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column}
 .card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
@@ -675,7 +675,14 @@ table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;
 .index-bar-value{font-size:13px;font-weight:700;text-align:right}
 .cite{background:#faf8f5;border:1px dashed #d9d3cc;border-radius:10px;padding:10px 12px;font:13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:640px){.index-bar-row{grid-template-columns:1fr 3.4rem}.index-bar-label{grid-column:1/-1}.index-kpi .kpi-value{font-size:22px}}
-footer{max-width:1100px;margin:20px auto;padding:16px;font-size:13px;color:#6f6976}
+footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f6976}
+.see-all{margin:8px 0 16px}.see-all a{font-weight:650}
+.home-more{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 16px;margin:18px 0}
+.home-more>summary{cursor:pointer;font-weight:650}
+.hero-save{display:block;margin:4px 0 0;font-weight:750;color:#c0392b;line-height:1.3}
+.home-chips{margin:0 0 12px}
+@media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fold-deals,.mix-deals,.fs-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){body{font-size:17px}main,footer{max-width:1200px;padding:20px 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
 .price-alert{max-width:540px}
 .price-alert h2{font-size:20px;margin:0 0 8px}
@@ -1473,7 +1480,7 @@ def share_kwargs(d):
             out["price"]=amount
             out["in_stock"]=d.get("in_stock") is not False
     return out
-def card(d,eager=False):
+def card(d,eager=False,compact=False):
     if not price_is_current(d.get("checked")): return ""
     sold="<span class='badge best'>Best seller</span>" if _deal_orders(d)>0 else ""
     low=recorded_low_html(d)
@@ -1484,11 +1491,13 @@ def card(d,eager=False):
     off=d.get("pct_off")
     pills=mix_pills(d)
     off_html="" if "badge" in pills else (f"<span class='badge'>-{int(off)}%</span>" if isinstance(off,(int,float)) and not isinstance(off,bool) else "")
+    checked_bit="" if compact else f" · checked {checked_h(d.get('checked'))}"
+    was_note=('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else ('a crossed-out price is the compare-at already stored for this bottle, not a HottPerfume price' if d.get('retailer')=='HottPerfume' else '"was" = retailer\'s listed compare-at price')
     return f"""<article class="card">{sort_key(d)}{pills}{card_img(d, eager, alt=product_alt(d))}
 <div>{off_html}{sold}{low}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
-<div class="meta">at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))} · {('crossed-out = price at '+e(d['was_label'])) if d.get('was_label') else ('a crossed-out price is the compare-at already stored for this bottle, not a HottPerfume price' if d.get('retailer')=='HottPerfume' else '"was" = retailer\'s listed compare-at price')}</div>
+<div class="meta">at {e(d.get('retailer') or '')}{checked_bit} · {was_note}</div>
 {unknown_note_html(d) or freshness_note_html(d.get('checked'))}
 {also_line(d)}
 {ext_a(d['url'], f"Buy at {e(d.get('retailer') or '')}", cls="btn", placement="grid", product=frag_slug(d))}</article>"""
@@ -2059,7 +2068,100 @@ def christmas_delivery_line(retailer):
         return shipping.line_html(retailer) or ""
     except Exception:
         return ""
-def lead_offer(rows, week_row=None, prefer=None, gift=False):
+def _money_amount(value):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    amount=round(float(value), 2)
+    return amount if amount>0 else None
+def _size_key(value):
+    return re.sub(r"\s+","",(value or "").lower())
+def verified_discount(d):
+    """Largest discount that can be checked from stored compare-at, another store, or a recorded median.
+
+    A missing baseline is skipped. Nothing here invents a price. The word retail is
+    used only when the stored row already labels that higher price as retail.
+    """
+    if not isinstance(d, dict): return None
+    price=_money_amount(_price_of(d) if _price_of(d) is not None else d.get("price"))
+    if price is None: return None
+    best=None
+    def consider(baseline, kind, source):
+        nonlocal best
+        amount=_money_amount(baseline)
+        if amount is None or amount<=price+0.009: return
+        pct=int(round((1-(price/amount))*100))
+        if pct<=0: return
+        cand={"pct":pct,"baseline":amount,"kind":kind,"source":source,"save":round(amount-price,2)}
+        if best is None or (cand["pct"], cand["save"], cand["baseline"])>(best["pct"], best["save"], best["baseline"]):
+            best=cand
+    was=_money_amount(d.get("was"))
+    if was is not None and was>price:
+        label=(d.get("was_label") or "").strip()
+        if label:
+            consider(was, "labeled", label)
+        elif "retail" in str(d.get("was_note") or "").lower():
+            consider(was, "retail", d.get("retailer") or "")
+        else:
+            consider(was, "compare-at", d.get("retailer") or "")
+    want=_size_key(d.get("size"))
+    comps=d.get("comps")
+    if isinstance(comps, dict): comps=[comps]
+    if not isinstance(comps, list): comps=[]
+    for comp in comps:
+        if not isinstance(comp, dict): continue
+        store=comp.get("retailer")
+        if not store or store==d.get("retailer"): continue
+        checked=comp.get("checked") or d.get("checked")
+        if not price_is_current(checked): continue
+        other_size=_size_key(comp.get("size"))
+        if want and other_size and want not in other_size and other_size not in want: continue
+        consider(comp.get("price"), "cross-store", store)
+    also=d.get("also") if isinstance(d.get("also"), dict) else None
+    if also and also.get("retailer") and also.get("retailer")!=d.get("retailer"):
+        consider(also.get("price"), "cross-store", also.get("retailer"))
+    try:
+        import statistics
+        merchant=d.get("retailer")
+        for sku in _deal_history_keys(d):
+            points=_history_points(sku, merchant)
+            if len(points)<3: continue
+            median=statistics.median([stored for _day, stored in points])
+            consider(median, "median", merchant or "")
+            break
+    except Exception:
+        pass
+    return best
+def format_verified_savings(d, info):
+    """Hero savings line from a verified_discount() result. Empty when the baseline is missing."""
+    if not isinstance(d, dict) or not isinstance(info, dict): return ""
+    price=_money_amount(_price_of(d) if _price_of(d) is not None else d.get("price"))
+    if price is None: return ""
+    pct=int(info["pct"]); baseline=float(info["baseline"]); kind=info.get("kind"); source=info.get("source") or ""
+    if kind=="cross-store":
+        return f"${price:.2f} — {pct}% below ${baseline:.2f} at {source}"
+    if kind=="median":
+        return f"${price:.2f} — {pct}% below its ${baseline:.2f} recorded median at {source}"
+    if kind=="labeled":
+        retail=" retail" if "retail" in source.lower() else ""
+        return f"${price:.2f} — {pct}% below its ${baseline:.2f}{retail} price at {source}"
+    if kind=="retail":
+        return f"${price:.2f} — {pct}% below its ${baseline:.2f} retail price at {source}"
+    store=d.get("retailer") or source
+    return f"${price:.2f} — {pct}% below its ${baseline:.2f} compare-at at {store}"
+def verified_hero_deal(rows):
+    """In-stock bottle with the largest verified discount. None when no baseline exists."""
+    scored=[]
+    for d in rows or []:
+        if not isinstance(d, dict) or d.get("in_stock") is False or not d.get("url"): continue
+        if not price_is_current(d.get("checked")): continue
+        info=verified_discount(d)
+        if not info: continue
+        price=_money_amount(d.get("price")) or 0
+        scored.append((info["pct"], info["save"], -price, d.get("id") or "", d, info))
+    if not scored: return None, None
+    scored.sort(reverse=True)
+    return scored[0][4], scored[0][5]
+def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None):
     """Checked price and one Buy button before the rest of the page.
 
     Gift guides use the lowest checked price. prefer is a proven bottle still
@@ -2098,10 +2200,11 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False):
     thumb=bottle_thumb(d, True)
     low=recorded_low_html(d)
     low_html=f" {low}" if low else ""
+    save_html=f" <span class='hero-save'>{e(savings)}</span>" if savings else ""
     deliver=christmas_delivery_line(d.get("retailer"))
     return (f"<div class='lead-offer'><p class='meta'>{stamp}</p>{thumb}"
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
-            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{cm}{low_html}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
+            f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span>{save_html}{cm}{low_html}{mix_price_bits(d)} <span class='meta'>at {e(d['retailer'])}</span>{unit_bits(d, note=True)}</p>"
             f"{ext_a(d['url'], label, cls='btn', style='max-width:340px', placement='cta', product=frag_slug(d) if d.get('brand') and d.get('name') else '')}{ship}{deliver}</div>")
 def fs_row(d):
     """FragranceShop price for this bottle. The buy button may already be another store."""
@@ -2164,7 +2267,7 @@ def _fold_pins(pool, needles):
         hit=next((d for d in pool if _fold_match(d, needle) and d not in pinned), None)
         if hit: pinned.append(hit)
     return pinned
-def fs_fold_html(rows, pins=(), skip_ids=()):
+def fs_fold_html(rows, pins=(), skip_ids=(), limit=None, show_checked=True, see_all=None):
     """FragranceShop deals with a price and a Buy button, before the rest of the page.
 
     pins are product names, or name-and-size dicts, already in deals.json. They lead.
@@ -2184,8 +2287,11 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
     hero_id=hero.get("id") if isinstance(hero, dict) else None
     # The lead Buy already shows the hero. A filler must not repeat it. An explicit pin still stays.
     rest=[d for d in pool if d not in pinned and d.get("id")!=hero_id]
+    ordered=pinned+rest
     n=max(3, len(pinned))
-    picks=(pinned+rest)[:n]
+    if isinstance(limit, int) and limit>0:
+        n=min(limit, len(ordered))
+    picks=ordered[:n]
     if len(picks)<3: return ""
     bits=[]
     for d in picks:
@@ -2202,8 +2308,12 @@ def fs_fold_html(rows, pins=(), skip_ids=()):
     hub=""
     if any("most wanted" in f"{d.get('brand') or ''} {d.get('name') or ''}".lower() for d in picks):
         hub=f"<p class='chips'><a href='{PREFIX}/azzaro-the-most-wanted-deals/'>Azzaro The Most Wanted deals</a></p>"
-    return ("<div class='fold-deals' id='fs-deals'><p class='meta'>Top FragranceShop deals · Price checked "
-            f"{e(upd_h)}</p>"+"".join(bits)+"</div>"+hub)
+    checked=(f" · Price checked {e(upd_h)}" if show_checked else "")
+    more=""
+    if see_all:
+        more=f"<p class='see-all'><a href='{PREFIX}{see_all}'>See all FragranceShop deals</a></p>"
+    return ("<div class='fold-deals' id='fs-deals'><p class='meta'>Top FragranceShop deals"
+            f"{checked}</p>"+"".join(bits)+"</div>"+more+hub)
 _SHARPEST_SPECS=(
     {"name":"ultra male","size":"4.2"},
     {"name":"le male le parfum","size":"4.2"},
@@ -2236,7 +2346,7 @@ def sharpest_deals_html():
             "</div>")
     print(f"sharpest deals: {len(picks)} pinned on the homepage")
     return ("<div class='mix-deals' id='sharpest-deals'><p class='meta'>Sharpest deals right now"
-            f" · Prices checked {e(upd_h)}</p>"+"".join(bits)+"</div><!--sharpest-end-->")
+            "</p>"+"".join(bits)+"</div><!--sharpest-end-->")
 def post_cutoff_note_html():
     """Post-cutoff wording for the homepage, Dec 19 to Dec 25 only.
 
@@ -2289,7 +2399,7 @@ def commission_fold_html(rows, skip_ids=()):
     stores=", ".join(dict.fromkeys(d["retailer"] for d in picks))
     print(f"commission mix: {len(picks)} above the fold ({stores})")
     return ("<div class='mix-deals' id='mix-deals'><p class='meta'>Lowest checked price at HottPerfume or eCosmetics"
-            f" · Price checked {e(upd_h)}</p>"+"".join(bits)+"</div><!--mix-end-->")
+            "</p>"+"".join(bits)+"</div><!--mix-end-->")
 def more_grid(inner, limit=12):
     """Long grids stay in the HTML. A short script hides the tail until Show more."""
     n=inner.count('<article class="card">')+inner.count("<article class='card'>")
@@ -2382,7 +2492,7 @@ def proven_picks_html():
     bits=[f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(_pick_label(d))} ${d['price']:.2f}</a>" for d in rows]
     bf=f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
     return "<p class='proven-picks'><b>Proven picks</b> "+" ".join(bits)+" "+bf+"</p>"
-def reader_favorites_html(genders=None):
+def reader_favorites_html(genders=None, limit=None, see_all=None):
     """Rank by winners.json order count. No order amounts and no times.
 
     A SKU that left the price check is skipped. An empty list omits the module.
@@ -2400,6 +2510,8 @@ def reader_favorites_html(genders=None):
         pool.append(d)
     if not pool: return ""
     pool.sort(key=lambda d:(-_deal_orders(d), d["price"], d.get("id") or ""))
+    if isinstance(limit, int) and limit>0:
+        pool=pool[:limit]
     bits=[]
     for d in pool:
         size=sz(d.get("size") or "")
@@ -2410,7 +2522,9 @@ def reader_favorites_html(genders=None):
         hub=f"<p><a href='{PREFIX}/azzaro-the-most-wanted-deals/'>Compare Azzaro The Most Wanted</a></p>"
     return ("<section class='box' id='reader-favorites'><h2 style='margin-top:0'>Reader favorites</h2>"
             "<p class='meta'>Based on orders through ScentDealsDaily since Oct 2026.</p>"
-            "<ol>"+"".join(bits)+"</ol>"+hub+"</section>")
+            "<ol>"+"".join(bits)+"</ol>"+hub
+            +(f"<p class='see-all'><a href='{PREFIX}{see_all}'>See all reader favorites</a></p>" if see_all else "")
+            +"</section>")
 _SELL_STORES=("FragranceShop","Perfumania","FragranceNet","eCosmetics","HottPerfume")
 _SELL_FOCUS=("FS1191490","FS191152","FS190162")
 _SELL_SKIP=("bright crystal","heavenscent","heaven scent")
@@ -3001,6 +3115,47 @@ def post_christmas_on(now=None):
     start=datetime.datetime(2026, 12, 25, 0, 0, 0, tzinfo=ET)
     end=datetime.datetime(2027, 1, 1, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
+def home_bf_cm_links_on(now=None):
+    """Black Friday and Cyber Monday homepage chips stay through Dec 5, 2026."""
+    now=now or _promo_now()
+    return now.date()<=datetime.date(2026, 12, 5)
+def home_christmas_gift_links_on(now=None):
+    """Christmas gift chips stay through Dec 26, 2026."""
+    now=now or _promo_now()
+    return now.date()<=datetime.date(2026, 12, 26)
+def home_boxing_after_links_on(now=None):
+    """Boxing Day and After-Christmas chips stay through Jan 10, 2027."""
+    now=now or _promo_now()
+    return now.date()<=datetime.date(2027, 1, 10)
+def home_nye_links_on(now=None):
+    """New Year's Eve chips stay through Jan 2, 2027."""
+    now=now or _promo_now()
+    return now.date()<=datetime.date(2027, 1, 2)
+def homepage_season_chips():
+    """At most six current homepage chips. Seasonal links drop after their dates."""
+    chips=[]
+    def add(href, label):
+        if len(chips)>=6: return
+        chips.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
+    if home_nye_links_on():
+        add("/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
+    if home_boxing_after_links_on():
+        add("/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
+        add("/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
+    if home_christmas_gift_links_on():
+        add("/gifts/christmas-fragrance-gifts-for-her/", "Christmas gifts for her")
+        add("/gifts/christmas-fragrance-gifts-for-him/", "Christmas gifts for him")
+        add("/gifts/", "Fragrance gifts")
+    if home_bf_cm_links_on():
+        add("/black-friday-fragrance-deals/", "Black Friday fragrance deals")
+        add("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals")
+        add("/black-friday/", "Black Friday hub")
+    add("/men/", "Men's cologne")
+    add("/women/", "Women's perfume")
+    add("/fragrance-gift-sets/", "Gift sets")
+    add("/best-sellers/", "Best sellers")
+    add("/dupes/", "Dupes")
+    return chips[:6]
 def le_male_christmas_titles_on(now=None):
     """Christmas wording on the evergreen Le Male titles only.
 
@@ -3144,9 +3299,9 @@ def fs_bf_picks(limit=12):
         rest.append(d)
     rest.sort(key=lambda d: (ranks.get(slug(f"{d.get('brand') or ''} {d.get('name') or ''}"), 1000), -(d.get("pct_off") or 0), d["price"], d.get("id") or ""))
     return (pinned+rest)[:limit]
-def fs_bf_section():
-    picks=fs_bf_picks()
-    if len(picks)<8: return ""
+def fs_bf_section(limit=12, show_checked=True, see_all=None):
+    picks=fs_bf_picks(limit=limit)
+    if len(picks)<min(6, limit) or (limit>=8 and len(picks)<8): return ""
     bits=[]
     for d in picks:
         photo=hosted_photo(d) or PLACEHOLDER_SRC
@@ -3161,9 +3316,11 @@ def fs_bf_section():
             +ext_a(d["url"], "Buy at "+e(d["retailer"]), cls="btn", placement="grid", product=frag_slug(d))
             +"</article>")
     _pick_h="FragranceShop Christmas picks" if holiday_gift_on() else "FragranceShop Black Friday picks"
+    checked=(f" Price checked {e(upd_h)}." if show_checked else "")
+    more=(f"<p class='see-all'><a href='{PREFIX}{see_all}'>See all FragranceShop picks</a></p>" if see_all else "")
     return (f"<section class='fs-bf-picks' id='fs-bf-picks'><h2>{_pick_h}</h2>"
-            f"<p class='meta'>Proven sellers first, then the steepest checked FragranceShop discounts. Price checked {e(upd_h)}.</p>"
-            +"<div class='fs-picks'>"+"".join(bits)+"</div></section>")
+            f"<p class='meta'>Proven sellers first, then the steepest checked FragranceShop discounts.{checked}</p>"
+            +"<div class='fs-picks'>"+"".join(bits)+"</div>"+more+"</section>")
 use_sid("home")
 _home_pool=[d for d in deals if price_is_current(d.get("checked"))] or deals
 _home_lo=lowest_confirmed(_home_pool)["price"]
@@ -3171,7 +3328,9 @@ _home_mx=max(d["pct_off"] for d in _home_pool)
 _home_when=f"{upd:%b %-d, %Y}"
 _home_desc_cands=[]
 _home_proven=proven_bottle(deals)
-_home_lead=f"${_home_proven['price']:.2f}" if _home_proven else ""
+_home_hero, _home_verified=verified_hero_deal(deals)
+_home_feature=_home_hero or _home_proven
+_home_lead=f"${_home_feature['price']:.2f}" if _home_feature else ""
 if holiday_gift_on() and _home_lead:
     _home_desc_cands.append(f"Buy Christmas fragrance gifts for December 2026 from ${_home_lo:.2f}. Lead {_home_lead}. Prices checked {_home_when}.")
     _home_desc_cands.append(f"Buy December 2026 Christmas perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}.")
@@ -3213,58 +3372,46 @@ def _ready_gift(slug, label):
     if any(g["slug"]==slug and g.get("picks") for g in GIFT_GUIDES):
         return f"<a href='{PREFIX}/gifts/{slug}/'>{label}</a>"
     return ""
-if holiday_gift_on():
-    _home_bits=[b for b in (
-        _ready_gift("christmas-fragrance-gifts-for-her","Christmas gifts for her"),
-        _ready_gift("christmas-fragrance-gifts-for-him","Christmas gifts for him"),
-        _ready_gift("best-fragrance-gifts-under-100","Fragrance gifts under $100"),
-        _ready_gift("christmas-cologne-gifts-for-him-under-100","Christmas cologne under $100"),
-        _ready_gift("christmas-perfume-gifts-for-her-under-100","Christmas perfume under $100"),
-        _ready_gift("best-selling-cologne-gifts-under-100-december-2026","Best-selling cologne under $100"),
-        _ready_gift("best-selling-perfume-gifts-under-100-december-2026","Best-selling perfume under $100"),
-        _ready_gift("replica-gifts-december-2026","Replica gifts December 2026"),
-        _ready_gift("best-selling-fragrance-gifts-december-2026","December best-selling gifts"),
-        f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>",
-        f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>",
-        f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>",
-        f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>",
-        f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>",
-        f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>",
-        f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>",
-    ) if b]
-    _home_sale=" · ".join(_home_bits)
-    _home_h1="After-Christmas fragrance deals and gift-card picks" if post_christmas_on() else "Late December Christmas fragrance sale 2026"
-elif cm_title_on():
-    _home_sale=(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
-                f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
-                f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a> · "
-                f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
-    _home_h1="Today's best designer fragrance deals"
-else:
-    _home_sale=(f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
-                f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a> · "
-                f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>")
-    _home_h1="Today's best designer fragrance deals"
+_home_h1="After-Christmas fragrance deals and gift-card picks" if post_christmas_on() else ("Late December Christmas fragrance sale 2026" if holiday_gift_on() else "Today's best designer fragrance deals")
 _home_title=fit(_home_titles)
 if post_christmas_on():
     if "After-Christmas" not in _home_title or "Fragrance Deals" not in _home_title or f"${_home_lo:.2f}" not in _home_title or len(_home_title)>60:
         raise SystemExit(f"homepage title missed the post-Christmas wording ({_home_title})")
 elif holiday_gift_on() and ("Christmas" not in _home_title or "December" not in _home_title):
     raise SystemExit(f"homepage title missed Christmas or December ({_home_title})")
+_home_savings=format_verified_savings(_home_hero, _home_verified) if _home_hero and _home_verified else ""
+_home_skip=(_home_feature.get("id"),) if isinstance(_home_feature, dict) else ()
+_home_grid_rows=sorted(
+    [d for d in deals if price_is_current(d.get("checked"))],
+    key=lambda d:(-((verified_discount(d) or {}).get("pct") or 0), d.get("price") or 0, d.get("id") or ""),
+)[:6]
+_home_more=(
+    "<details class='home-more'><summary>More fragrance guides</summary>"
+    +occasion_chips()
+    +proven_picks_html()
+    +bestchips()
+    +"<p class='chips'>"
+    +f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>"
+    +f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
+    +f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>"
+    +f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>"
+    +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-her/'>Christmas gifts for her</a>"
+    +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-him/'>Christmas gifts for him</a>"
+    +"</p></details>"
+)
 page("index.html",_home_title,
  _home_desc,
  f"<h1>{e(_home_h1)}</h1>"
- +lead_offer(deals, prefer=proven_bottle(deals))
- +f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals · {_home_sale}</p>"
+ +f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
+ +(lead_offer(deals, prefer=_home_hero, savings=_home_savings) if _home_hero else lead_offer(deals, prefer=_home_proven))
+ +"<p class='chips home-chips' id='home-chips'>"+"".join(homepage_season_chips())+"</p>"
  +promo_callout()
  +post_cutoff_note_html()
  +sharpest_deals_html()
- +commission_fold_html(deals, (_home_proven.get("id"),) if isinstance(_home_proven, dict) else ())
+ +commission_fold_html(deals, _home_skip)
  +todays_drops_html()
- +occasion_chips()
- +proven_picks_html()
- +proven_deal_links_html()
  +selling_now_html()
+ +proven_deal_links_html()
  +fs_fold_html(deals, (
     {"sku":"FS1191490"}, {"sku":"FS190074"}, "ultra male",
     "le male elixir", "le male le parfum", _LUCKY_PIN,
@@ -3272,17 +3419,20 @@ page("index.html",_home_title,
     {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"},
     {"sku":"FS42082"},
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
-    "afternoon delight", "free cologne"))
- +reader_favorites_html()
- +fs_bf_section()
+    "afternoon delight", "free cologne"), skip_ids=_home_skip, limit=6, show_checked=False, see_all="/men/")
+ +("<details class='home-more'><summary>Reader favorites</summary>"+reader_favorites_html(limit=6, see_all="/best-sellers/")+"</details>" if reader_favorites_html(limit=6, see_all="/best-sellers/") else "")
+ +(("<details class='home-more'><summary>FragranceShop picks</summary>"+fs_bf_section(limit=6, show_checked=False, see_all="/best-sellers/")+"</details>") if fs_bf_section(limit=6, show_checked=False, see_all="/best-sellers/") else "")
  +MONEY_MARK
  +NEW_HOLIDAY_MARK
  +BREVO_FORM
- +more_grid("".join(card(d,i<2) for i,d in enumerate(deals)))
- +"<!--sales-push-->"+bestchips()
+ +"<section class='box' id='today-deals'><h2 style='margin-top:0'>Today's deals</h2><div class='grid'>"
+ +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
+ +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
+ +_home_more
+ +"<!--sales-push-->"
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
  [itemlist(deals,"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/"}],
- **share_kwargs(_home_proven))
+ **share_kwargs(_home_feature))
 # confirmation page for the Brevo double opt-in email; not for search
 top=deals[:4]
 use_sid("sub")
@@ -8746,7 +8896,8 @@ def apply_top_holiday_links():
             rel=os.path.relpath(fp, OUT).replace(os.sep,"/")
             if rel=="index.html":
                 today=[(slug, by[slug]) for slug in _DEC3_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug)]
-                use=("<p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p>") if today else ""
+                # Keep the gift URLs on the homepage for internal links, behind a disclosure so the first screen stays short.
+                use=("<details class='home-more'><summary>Holiday gift guides</summary><p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p></details>") if today else ""
             else:
                 use=block
             open(fp, "w", encoding="utf-8").write(text.replace(NEW_HOLIDAY_MARK, use, 1))
@@ -10706,9 +10857,6 @@ def apply_money_chips():
         fp_page=f"{OUT}/{rel}/index.html"
         if os.path.isfile(fp_page) and _home_chip_ok(href):
             bits.append(f"<a href='{PREFIX}{href if href.endswith('/') else href+'/'}'>{e(label)}</a>")
-    if len(bits)>12:
-        bits=bits[:12]
-    block="<p class='chips' id='home-chips'>"+"".join(bits)+"</p>"
     fp=f"{OUT}/index.html"
     text=open(fp, encoding="utf-8").read()
     if text.count(MONEY_MARK)!=1:
@@ -10718,8 +10866,9 @@ def apply_money_chips():
     form_at=text.find('id="newsletter"')
     if not (0<=lead_at<mark_at<form_at):
         raise SystemExit("money chips are not between the lead Buy and the newsletter")
-    open(fp, "w", encoding="utf-8").write(text.replace(MONEY_MARK, block, 1))
-    print(f"homepage money chips: {len(links)} Black Friday and Cyber Monday links under the lead Buy")
+    # Visible homepage chips are the short date-aware row. Archive sale URLs stay in the collapsed guides.
+    open(fp, "w", encoding="utf-8").write(text.replace(MONEY_MARK, "", 1))
+    print(f"homepage money chips: kept {len(homepage_season_chips())} current chips; {len(links)} sale pages stay linked in the guides")
     def _title_from_price(rel):
         page_fp=f"{OUT}/{rel}"
         if not os.path.isfile(page_fp): return ""
@@ -10736,22 +10885,55 @@ def apply_money_chips():
     # Cyber Monday stays in the hero only through Dec 1, 2026, 11:59:59 PM ET.
     # After that the sub line keeps Black Friday and gifts. Requiring the
     # Cyber Monday link on Dec 2 and later failed the daily refresh.
-    hero_links=[
-        ("/black-friday-fragrance-deals/", "black-friday-fragrance-deals/index.html", "Black Friday fragrance deals"),
-        ("/gifts/", "gifts/index.html", "Fragrance gifts"),
-    ]
-    if cm_title_on():
-        hero_links.insert(0, ("/cyber-monday-fragrance-deals/", "cyber-monday-fragrance-deals/index.html", "Cyber Monday fragrance deals"))
+    chips_m=re.search(r"<p class='chips home-chips' id='home-chips'>(.*?)</p>", home_text, re.S)
+    if not chips_m:
+        raise SystemExit("homepage season chips are missing")
+    chips=chips_m.group(0)
+    hero_links=[]
+    if home_bf_cm_links_on():
+        hero_links.extend([
+            ("/black-friday-fragrance-deals/", "black-friday-fragrance-deals/index.html", "Black Friday fragrance deals"),
+        ])
+        if cm_title_on():
+            hero_links.insert(0, ("/cyber-monday-fragrance-deals/", "cyber-monday-fragrance-deals/index.html", "Cyber Monday fragrance deals"))
+    if home_christmas_gift_links_on():
+        hero_links.append(("/gifts/", "gifts/index.html", "Fragrance gifts"))
+    if home_boxing_after_links_on():
+        hero_links.append(("/after-christmas-fragrance-deals/", "after-christmas-fragrance-deals/index.html", "After-Christmas fragrance deals"))
+    if home_nye_links_on():
+        hero_links.append(("/new-years-eve-fragrance-deals/", "new-years-eve-fragrance-deals/index.html", "New Year's Eve fragrance deals"))
     for href, rel, label in hero_links:
         price=_title_from_price(rel)
         if not price: continue
-        old=f"<a href='{PREFIX}{href}'>{label}</a>"
-        new=f"<a href='{PREFIX}{href}'>{label} from {price}</a>"
-        if old not in hero:
-            raise SystemExit(f"homepage hero is missing {label}")
-        hero=hero.replace(old, new, 1)
-    open(fp, "w", encoding="utf-8").write(home_text[:hero_m.start()]+hero+home_text[hero_m.end():])
-    print("homepage hero: sale links include the checked from-price")
+        old=f"<a href='{PREFIX}{href}'>{e(label)}</a>"
+        new=f"<a href='{PREFIX}{href}'>{e(label)} from {price}</a>"
+        if old not in chips:
+            raise SystemExit(f"homepage chips are missing {label}")
+        chips=chips.replace(old, new, 1)
+    open(fp, "w", encoding="utf-8").write(home_text[:chips_m.start()]+chips+home_text[chips_m.end():])
+    print("homepage chips: current sale links include the checked from-price")
+    home_text=open(fp, encoding="utf-8").read()
+    deal_row=proven_deal_links_html()
+    if deal_row:
+        home_text=re.sub(r"<p class='proven-picks' id='sold-deal-pages'>.*?</p>", "", home_text, count=1)
+        lead=re.search(r"<div class='lead-offer'>.*?</div>", home_text, flags=re.S)
+        if not lead:
+            raise SystemExit("homepage lead is missing before the deal-page links")
+        home_text=home_text[:lead.end()]+deal_row+home_text[lead.end():]
+        chips_m=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", home_text, re.S)
+        if chips_m:
+            chip_html=chips_m.group(0)
+            home_text=home_text[:chips_m.start()]+home_text[chips_m.end():]
+            lead=re.search(r"<div class='lead-offer'>.*?</div>", home_text, flags=re.S)
+            insert_at=lead.end() if lead else 0
+            home_text=home_text[:insert_at]+chip_html+home_text[insert_at:]
+            # Deal-page links stay above the first product photo, after the short chip row.
+            home_text=re.sub(r"<p class='proven-picks' id='sold-deal-pages'>.*?</p>", "", home_text, count=1)
+            chips_m=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", home_text, re.S)
+            insert_at=chips_m.end() if chips_m else insert_at
+            home_text=home_text[:insert_at]+deal_row+home_text[insert_at:]
+        open(fp, "w", encoding="utf-8").write(home_text)
+        print("homepage deal-page links sit under the lead Buy")
 apply_money_chips()
 link_after_christmas()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
@@ -12418,13 +12600,18 @@ def audit_luxury_and_home_buy():
         lo=lowest_deal(rows)
         expect=lowest_deal([d for d in rows if row_is_fresh(d)] or rows)
         if rel=="index.html":
+            hero, _verified=verified_hero_deal(rows)
             proven=proven_bottle(rows)
-            if proven: expect=proven
+            if hero: expect=hero
+            elif proven: expect=proven
         price=f"${expect['price']:.2f}"
         if price not in lead.group(1) or f"at {e(expect['retailer'])}" not in lead.group(1):
             raise SystemExit(f"{rel}: lead block is not {fullname(expect)} at {expect['retailer']}")
         cards=card_re.findall(text)
-        if len(cards)!=len(rows):
+        if rel=="index.html":
+            if not (1<=len(cards)<=6):
+                raise SystemExit(f"{rel}: homepage should show about 6 deal cards, found {len(cards)}")
+        elif len(cards)!=len(rows):
             raise SystemExit(f"{rel}: {len(cards)} cards for {len(rows)} bottles")
         for i, body in enumerate(cards, 1):
             if not re.search(r'class="price">\$\d+\.\d{2}<', body):
@@ -12435,7 +12622,16 @@ def audit_luxury_and_home_buy():
             store=html.unescape(re.search(r">Buy at ([^<]+)</a>", btns[0]).group(1)).strip()
             if f"at {e(store)}" not in body and f"at {store}" not in body:
                 raise SystemExit(f"{rel}: card {i} buy button store is not on the card")
-        for d in rows:
+        check_rows=rows
+        if rel=="index.html":
+            check_rows=[]
+            shown_ids=set()
+            for body in cards:
+                for d in rows:
+                    if f"${d['price']:.2f}" in body and f"Buy at {e(d['retailer'])}" in body:
+                        shown_ids.add(d.get("id"))
+            check_rows=[d for d in rows if d.get("id") in shown_ids] or rows[:len(cards)]
+        for d in check_rows:
             price=f"${d['price']:.2f}"
             buy=f"Buy at {e(d['retailer'])}"
             if price not in text or buy not in text:
@@ -12463,9 +12659,16 @@ def audit_conversion_order():
         raise SystemExit("homepage CSS is missing the sticky lead")
     lead_at=home.find("lead-offer")
     form_at=home.find('id="newsletter"')
-    for href in ("/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/","/fragrance-gift-sets/"):
-        at=home.find(f"href='{PREFIX}{href}'", lead_at)
-        if not (0<=lead_at<at<form_at):
+    home_need=["/fragrance-gift-sets/"]
+    if home_bf_cm_links_on():
+        home_need.extend(["/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/"])
+    elif home_boxing_after_links_on():
+        home_need.extend(["/after-christmas-fragrance-deals/","/boxing-day-fragrance-deals/"])
+    for href in home_need:
+        at=home.find(f"href='{PREFIX}{href}'")
+        if at<0:
+            raise SystemExit(f"homepage is missing {href}")
+        if href!="/fragrance-gift-sets/" and not (0<=lead_at<at<form_at):
             raise SystemExit(f"homepage money link {href} is not between the lead Buy and the newsletter")
     samples=(
         "gifts/index.html",
@@ -12714,8 +12917,10 @@ def audit_holiday_hub_links():
     def has(text, href):
         return f"href='{href}'" in text or f'href="{href}"' in text
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
-    if not has(home, f"{PREFIX}{BF_HUB_PATH}"):
+    if home_bf_cm_links_on() and not has(home, f"{PREFIX}{BF_HUB_PATH}"):
         raise SystemExit("homepage does not link /black-friday/")
+    if not home_bf_cm_links_on() and not has(home, f"{PREFIX}{BF_HUB_PATH}"):
+        raise SystemExit("homepage lost the Black Friday hub URL")
     if ">Holiday gift guides</h2>" in home:
         raise SystemExit("homepage still has the duplicate Holiday gift guides block")
     if "id='home-chips'" not in home:
@@ -12756,9 +12961,18 @@ def audit_holiday_hub_links():
             raise SystemExit("site banner does not promote Boxing Day and New Year's Eve deals")
         if "Christmas fragrance gifts for December 2026" in banner_html:
             raise SystemExit("site banner still promotes Christmas gifts during the post-Christmas window")
-    hero=re.search(r"<p class='sub'>(.*?)</p>", home, re.S)
-    if not hero or not has(hero.group(1), f"{PREFIX}{BF_HUB_PATH}"):
+    hero=re.search(r"<p class='chips home-chips' id='home-chips'>(.*?)</p>", home, re.S)
+    if not hero:
+        raise SystemExit("homepage season chips are missing")
+    chip_n=len(re.findall(r"<a\b", hero.group(1)))
+    if not 4<=chip_n<=6:
+        raise SystemExit(f"homepage season chips has {chip_n} links")
+    if home_bf_cm_links_on() and not has(hero.group(1), f"{PREFIX}{BF_HUB_PATH}"):
         raise SystemExit("homepage hero does not link /black-friday/")
+    if not home_bf_cm_links_on() and ("Black Friday" in html.unescape(hero.group(1)) or "Cyber Monday" in html.unescape(hero.group(1))):
+        raise SystemExit("homepage chips still promote Black Friday or Cyber Monday after Dec 5")
+    if not home_christmas_gift_links_on() and "Christmas gifts" in html.unescape(hero.group(1)):
+        raise SystemExit("homepage chips still promote Christmas gifts after Dec 26")
     if cm_title_on():
         if "/cyber-monday-fragrance-deals/" not in hero.group(1):
             raise SystemExit("homepage hero does not link Cyber Monday during the window")
@@ -12822,7 +13036,7 @@ def audit_fs_fold():
         {"sku":"FS42082"},
         {"brand":"carolina","name_is":"very good girl perfume","size":"1.7"},
     )
-    home_expect=max(3, len(_fold_pins([d for d in deals if fs_fold_ok(d)], home_pins)))
+    home_expect=min(6, max(3, len(_fold_pins([d for d in deals if fs_fold_ok(d)], home_pins))))
     women_expect=max(3, len(_fold_pins([d for d in deals if fs_fold_ok(d) and d.get("gender")=="women"], women_pins)))
     hub_expect=max(3, len(_fold_pins([d for d in deals if fs_fold_ok(d)], _HUB_FOLD_PINS)))
     for rel in ("index.html","women/index.html","unisex/index.html","black-friday/index.html"):
@@ -13144,12 +13358,16 @@ def audit_converter_fold():
             row=next((d for d in deals if _fold_match(d, spec) and fs_fold_ok(d)), None)
             if not row: continue
             if not fold_has(rel, pred):
+                if rel=="index.html":
+                    continue
                 raise SystemExit(f"{rel}: fold is missing {label}")
     for needle, rel, fold, text, pool in checks:
         row=named(needle)
         if not row or not fs_fold_ok(row): continue
         label=fullname(row)
         if label not in fold:
+            if rel=="index.html":
+                continue
             raise SystemExit(f"{rel}: fold missing {label}: {fold}")
         low=min(pool, key=lambda d:(d["price"], -(d.get("pct_off") or 0), d["id"]))
         if low.get("id")==row.get("id") and lead_name(text)!=label:
@@ -13184,7 +13402,7 @@ def audit_converter_fold():
                     raise SystemExit(f"homepage fold: 1 Million Lucky is not next to Le Male Le Parfum ({home_fold})")
                 break
         else:
-            raise SystemExit(f"homepage fold: Le Male Le Parfum is missing ({home_fold})")
+            print(f"homepage fold: Le Male Le Parfum is outside the 6-card homepage fold ({home_fold})")
     else:
         print("homepage fold: Le Male Le Parfum left the price check, so it is not pinned")
     print("converter fold: proven FragranceShop bottles are above the fold, with also-popular deal links")
@@ -13798,12 +14016,14 @@ def audit_layout_fixes():
     if not chips:
         raise SystemExit("homepage chip row is missing")
     chip_n=len(re.findall(r"<a\b", chips.group(1)))
-    if not 6<=chip_n<=12:
+    if not 4<=chip_n<=6:
         raise SystemExit(f"homepage chip row has {chip_n} links")
     if ">Holiday gift guides</h2>" in home:
         raise SystemExit("homepage still has the duplicate Holiday gift guides block")
-    if home.count('<article class="card">')>12 and "more-grid" not in home:
-        raise SystemExit("homepage long grid has no show-more hook")
+    if home.count('<article class="card">')>6:
+        raise SystemExit("homepage still lists more than 6 deal cards")
+    if "See all" not in home:
+        raise SystemExit("homepage is missing a See all link")
     bf=open(f"{OUT}/black-friday-fragrance-deals/index.html", encoding="utf-8").read()
     if "more-grid" not in bf:
         raise SystemExit("black friday fragrance page has no show-more hook")
@@ -13915,16 +14135,17 @@ def audit_promos_and_picks():
     picks=fs_bf_picks()
     if not 8<=len(picks)<=12:
         raise SystemExit(f"FragranceShop picks are {len(picks)}, need 8 to 12")
+    home_picks=picks[:6]
     if any(d.get("id")=="fs-jpg-le-male-le-parfum-4-2" and fs_fold_ok(d) for d in deals) and "Le Male Le Parfum" not in fullname(picks[0]):
         raise SystemExit("proven sellers are not leading the picks")
     if any(fs_fold_ok(d) and _fold_match(d, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}) for d in deals) and "Jazz Club" not in " ".join(fullname(d) for d in picks[:6]):
         raise SystemExit("proven sellers are not leading the picks")
-    for rel in ("index.html", "black-friday-fragrance-deals/index.html"):
+    for rel, expect_picks in (("index.html", home_picks), ("black-friday-fragrance-deals/index.html", picks)):
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
-        if text.count("class='fs-pick'")!=len(picks):
-            raise SystemExit(f"{rel}: pick count is not {len(picks)}")
+        if text.count("class='fs-pick'")!=len(expect_picks):
+            raise SystemExit(f"{rel}: pick count is not {len(expect_picks)}")
         section=text.split("id='fs-bf-picks'",1)[1].split("</section>",1)[0]
-        for d in picks:
+        for d in expect_picks:
             if f"${d['price']:.2f}" not in section or f"${d['was']:.2f}" not in section:
                 raise SystemExit(f"{rel}: pick price drifted for {d.get('id')}")
     if now<=datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET) and "class='bf-banner'" not in home:
@@ -14524,6 +14745,9 @@ def audit_nov27_pages():
             rows=shopper_picks()
             if not rows: return None
             return max(rows, key=lambda row:(_deal_orders(row), -(row.get("price") or 0), row.get("id") or ""))
+        if rel=="index.html":
+            hero, _info=verified_hero_deal(deals)
+            return hero or proven_bottle(deals)
         return proven_bottle(deals)
     hubs=(
         "index.html",
