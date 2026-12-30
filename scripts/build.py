@@ -45,6 +45,37 @@ if _sku_n:
     print(f"image sku: {_sku_n} rows tagged from an fs###### photo")
 CFG=json.load(open(f"{ROOT}/data/config.json"))
 BRAND_GUIDES=json.load(open(f"{ROOT}/data/brand_guides.json"))
+def _load_bottle_guides():
+    """Buyer guides for selected /fragrance/ pages. A missing file is a build error."""
+    raw=json.load(open(f"{ROOT}/data/bottle_guides.json"))
+    guides=raw.get("guides") if isinstance(raw, dict) else None
+    if not isinstance(guides, dict) or not guides:
+        raise SystemExit("data/bottle_guides.json needs a guides object keyed by fragrance slug")
+    banned=("gucci", "bright-crystal", "bright crystal")
+    for slug, guide in guides.items():
+        if not isinstance(slug, str) or not slug or "/" in slug:
+            raise SystemExit(f"bottle guide slug is not a page slug: {slug!r}")
+        blob=slug.lower()
+        if any(bit in blob for bit in banned):
+            raise SystemExit(f"{slug}: Gucci and Versace Bright Crystal stay off the buyer guides")
+        if not isinstance(guide, dict):
+            raise SystemExit(f"{slug}: bottle guide is not an object")
+        for key in ("short", "title_name", "notes_source", "smell", "suits", "compare", "sibling_slug", "sibling_label", "faqs"):
+            if not str(guide.get(key) or "").strip() and key!="faqs":
+                raise SystemExit(f"{slug}: bottle guide is missing {key}")
+        src=str(guide.get("notes_source") or "")
+        if not src.startswith("https://") or any(host in src for host in ("anrdoezrs.net","jdoqocy.com","tkqlhce.com","dpbolvw.net","kqzyfj.com","emjcd.com","awin1.com","click.linksynergy.com")):
+            raise SystemExit(f"{slug}: notes_source must be a brand or retailer page, not an affiliate link")
+        faqs=guide.get("faqs")
+        if not isinstance(faqs, list) or not (2<=len(faqs)<=3):
+            raise SystemExit(f"{slug}: bottle guide needs 2 or 3 FAQ entries")
+        for faq in faqs:
+            if not isinstance(faq, dict) or not str(faq.get("q") or "").strip() or not str(faq.get("a") or "").strip():
+                raise SystemExit(f"{slug}: bottle guide FAQ is missing a question or answer")
+        if guide.get("sibling_slug")==slug:
+            raise SystemExit(f"{slug}: sibling_slug points at the same page")
+    return guides
+BOTTLE_GUIDES=_load_bottle_guides()
 def _load_gift_noindex():
     """Slugs that stay live but are too thin to index. A missing file is a build error."""
     raw=json.load(open(f"{ROOT}/data/noindex_gifts.json"))
@@ -5336,6 +5367,7 @@ def write_hottperfume_kept(spec, offer):
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
           +price_alert_form(row, priced=True)
+          +bottle_guide_html(spec["slug"], row)
           +christmas_delivery_line("HottPerfume")
           +(out_of_stock_note(spec.get("url"))+check_today_link(spec.get("url")) if is_fragranceshop(spec.get("url")) else "")
           +also_popular(row)
@@ -5343,7 +5375,7 @@ def write_hottperfume_kept(spec, offer):
           +f"<p>{e(full)} is {P} at HottPerfume. This page does not show a suggested retail price.</p>"
           +price_tracking_html(row)
           +FRAGRANCE_GIFT_MARK
-          +faqhtml(faqs))
+          +faqhtml(faqs+bottle_guide_faqs(spec["slug"], row)))
     product_ld={"@context":"https://schema.org","@type":"Product","name":f"{full} {Z}".strip(),
                 "description":product_description(row),
                 "brand":{"@type":"Brand","name":canon(row["brand"]) if row["brand"] else ""},
@@ -5363,6 +5395,8 @@ def write_hottperfume_kept(spec, offer):
     if row_is_fresh(row):
         kwargs["price"]=row["price"]
         kwargs["in_stock"]=True
+    faqs=faqs+bottle_guide_faqs(spec["slug"], row)
+    title, desc=apply_bottle_guide_seo(spec["slug"], row, title, desc)
     page(rel, title, desc, body, [itemlist([row], f"{full} {Z}".strip()), product_ld, faqld(faqs)], **kwargs)
     FRAGRANCE_PAGES.append((rel, row))
     print(f"hottperfume kept /fragrance/{spec['slug']}/ at {P}")
@@ -5392,10 +5426,12 @@ def write_kept_fragrance_pages():
         title, desc, h1, note, lead, faqs=kept_fragrance_parts(row)
         rel=f"fragrance/{slug_s}/index.html"
         use_sid("deal", slug_s)
+        faqs=faqs+bottle_guide_faqs(slug_s, row)
         body=(f"<h1>{e(h1)}</h1>{note}{lead}"
               +missing_price_links(row)
               +price_tracking_html(row)
               +price_alert_form(row, priced=False)
+              +bottle_guide_html(slug_s, row)
               +also_popular(row)
               +FRAGRANCE_GIFT_MARK
               +faqhtml(faqs))
@@ -5432,6 +5468,126 @@ def write_kept_fragrance_pages():
             page(rel, title, desc, body, [faqld(faqs)], index=False, feed=False, canonical=canon, robots="noindex,follow", refresh=canon)
         print(f"fragrance alias: /fragrance/{alias['slug']}/ -> /fragrance/{src}/")
     print(f"kept fragrance pages: {kept} previously published URLs had no price row")
+def _guide_norm(value):
+    return re.sub(r"[^a-z0-9]+"," ", (value or "").lower()).strip()
+def bottle_guide(slug):
+    return BOTTLE_GUIDES.get(slug)
+def _same_bottle_rows(d):
+    """Priced rows in deals.json for this brand and bottle name, one row per size."""
+    brand=_guide_norm(d.get("brand"))
+    name=_guide_norm(d.get("name"))
+    if not brand or not name:
+        return []
+    found=[]
+    seen=set()
+    for row in deals:
+        if _guide_norm(row.get("brand"))!=brand or _guide_norm(row.get("name"))!=name:
+            continue
+        if row.get("in_stock") is False:
+            continue
+        price=_price_of(row)
+        size=sz(row.get("size") or "")
+        unit=per_oz(row)
+        if price is None or not size or unit is None:
+            continue
+        key=(size, round(float(price),2), row.get("id"))
+        if key in seen:
+            continue
+        seen.add(key)
+        found.append(row)
+    found.sort(key=lambda row: (oz(row.get("size") or "") or 0, row.get("id") or ""))
+    return found
+def bottle_size_value_text(d):
+    """Best-value size from today's deals.json prices. No stored dollar amounts."""
+    rows=_same_bottle_rows(d)
+    name=fullname(d)
+    if not rows:
+        size=sz(d.get("size") or "")
+        price=_price_of(d)
+        unit=per_oz(d) if price is not None else None
+        if price is not None and unit is not None and size:
+            return (f"Today's check lists one priced size of {name}: {size} at {money(price)}, "
+                    f"which is {money(unit)} per ounce. No other size of this bottle is in the current price list.")
+        return f"Today's price list does not have a second size of {name} to compare, so this page cannot name a lower price per ounce."
+    bits=[]
+    ranked=[]
+    for row in rows:
+        size=sz(row.get("size") or "")
+        price=_price_of(row)
+        unit=per_oz(row)
+        bits.append(f"{size} at {money(price)} ({money(unit)} per ounce)")
+        ranked.append((unit, size, price, row))
+    ranked.sort(key=lambda item: (item[0], item[1]))
+    best=ranked[0]
+    listed="; ".join(bits)
+    if len(ranked)==1:
+        return (f"Today's check lists one priced size of {name}: {listed}. "
+                "No other size of this bottle is in the current price list, so that is the size to compare.")
+    tie=[item for item in ranked if abs(item[0]-best[0])<0.005]
+    if len(tie)>1:
+        sizes=" and ".join(item[1] for item in tie)
+        return (f"Today's checked prices for {name} are {listed}. "
+                f"The lowest price per ounce is a tie between {sizes}, at {money(best[0])} per ounce.")
+    return (f"Today's checked prices for {name} are {listed}. "
+            f"The best value on price per ounce is the {best[1]} at {money(best[2])}, or {money(best[0])} per ounce.")
+def bottle_guide_html(slug, d):
+    guide=bottle_guide(slug)
+    if not guide:
+        return ""
+    sib=guide["sibling_slug"]
+    sib_href=f"{PREFIX}/fragrance/{sib}/"
+    size_p=bottle_size_value_text(d)
+    return (f"<section class='box buyer-guide'><h2 style='margin-top:0'>Buyer's guide</h2>"
+            f"<p>{e(guide['smell'])}</p>"
+            f"<p>{e(guide['suits'])}</p>"
+            f"<p>{e(guide['compare'])} See <a href='{sib_href}'>{e(guide['sibling_label'])}</a>.</p>"
+            f"<p>{e(size_p)}</p></section>")
+def bottle_guide_faqs(slug, d):
+    guide=bottle_guide(slug)
+    if not guide:
+        return []
+    faqs=[(faq["q"].strip(), faq["a"].strip()) for faq in guide["faqs"]]
+    faqs.append((f"Which size of {guide['short']} is the best value?", bottle_size_value_text(d)))
+    return faqs[:3]
+def apply_bottle_guide_seo(slug, d, title, desc):
+    """Guided pages name the bottle, the size, and a deal or price, inside the usual title and meta limits."""
+    guide=bottle_guide(slug)
+    if not guide:
+        return title, desc
+    price=_price_of(d)
+    if price is None:
+        return title, desc
+    name=guide["title_name"]
+    size=sz(d.get("size") or "")
+    P=f"${price:.2f}"
+    when=checked_date(d.get("checked")) if d.get("checked") else f"{upd:%b %-d, %Y}"
+    retailer=d.get("retailer") or "the retailer"
+    def title_ok(text):
+        low=(text or "").lower()
+        return (len(text)<=60 and text.startswith("Buy ") and name.lower() in low and size.lower() in low
+                and re.search(r"\b(deal|price)\b", low) and P in text)
+    def desc_ok(text):
+        low=(text or "").lower()
+        return (70<=len(text)<=160 and text.startswith("Buy ") and name.lower() in low and size.lower() in low
+                and re.search(r"\b(deal|price)\b", low) and P in text and "Prices checked" in text)
+    if not title_ok(title):
+        cands=[
+            f"Buy {name} {size} Deal: {P}",
+            f"Buy {name} {size} Price: {P}",
+        ]
+        title=next((c for c in cands if title_ok(c)), None)
+        if not title:
+            raise SystemExit(f"{slug}: guided title does not fit ({name} {size} {P})")
+    if not desc_ok(desc):
+        cands=[
+            f"Buy the {name} {size} deal for {P} at {retailer}. Prices checked {when}.",
+            f"Buy {name} {size} for {P}. Deal price at {retailer}. Prices checked {when}.",
+            f"Buy {name} {size} deal at {P}. Prices checked {when}.",
+        ]
+        desc=next((c for c in cands if desc_ok(c)), None)
+        if not desc:
+            raise SystemExit(f"{slug}: guided meta does not fit ({[len(c) for c in cands]})")
+    return title, desc
 for d in deals:
     full=fullname(d); s=frag_slug(d); use_sid("deal", s)
     frag_rel=f"fragrance/{s}/index.html"
@@ -5445,12 +5601,14 @@ for d in deals:
         ],160)
         stale_faqs=[(f"Why is there no price for {full}?",
             f"The last check was {when_day}, more than 72 hours ago. This page does not keep that price. The store page has today's price.")]
+        stale_faqs=stale_faqs+bottle_guide_faqs(s, d)
         stale_body=(f"<h1>{e(full)} {e(sz(d.get('size') or ''))}</h1>"
             f"<p class='meta fresh-note'>last checked {e(when_day)}</p>"
             "<p>This checked price is more than 72 hours old, so it is not listed here.</p>"
             +missing_price_links(d)
             +price_tracking_html(d)
             +price_alert_form(d, priced=False)
+            +bottle_guide_html(s, d)
             +FRAGRANCE_GIFT_MARK
             +faqhtml(stale_faqs))
         page(frag_rel, stale_title, stale_desc, stale_body, [faqld(stale_faqs)], feed=False, **share_kwargs(d))
@@ -5516,6 +5674,7 @@ for d in deals:
           else f"At ${d['price']:.2f} the size on this deal does not parse to a per-ounce price. {CHECKOUT_NOTE}"))]
     help_html, help_qs=proven_help(d)
     qs=qs+help_qs
+    qs=qs+bottle_guide_faqs(s, d)
     rus=roundups_of(d)
     line=seller_line(d)
     _hero=False
@@ -5534,7 +5693,7 @@ for d in deals:
         if search_h1:
             priced_h1=search_h1.format(P=f"${d['price']:.2f}")
         head=(f"<h1>{e(priced_h1)}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
-          +seller_lead(d)+price_alert_form(d, priced=True)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
+          +seller_lead(d)+price_alert_form(d, priced=True)+bottle_guide_html(s, d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
         was=d.get("was")
         was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
@@ -5550,7 +5709,7 @@ for d in deals:
         h1_text=search_h1.format(P=price_html) if search_h1 and price_html else f"{full} {sz(d.get('size') or '')}: {price_html}"
         _hero=True
         head=(f"<h1>{e(h1_text)}</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
-          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+price_alert_form(d, priced=True)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
+          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+price_alert_form(d, priced=True)+bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
       +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'>{bottle_photo_html(hosted_photo(d) or PLACEHOLDER_SRC, full, eager=_hero)}<div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
@@ -5610,6 +5769,7 @@ for d in deals:
             cand=search_meta.format(P=P, retailer=d["retailer"], pct=d.get("pct_off") or 0, when=checked_date(d.get("checked")))
             if 70<=len(cand)<=160 and P in cand:
                 frag_desc=cand
+    frag_title, frag_desc=apply_bottle_guide_seo(s, d, frag_title, frag_desc)
     video_ld=youtube_short_ld(d)
     frag_ld=[itemlist([d], f"{full} {sz(d['size'])}"), prod_ld(d, name=f"{full} {d['size']}", brand=d['brand']), faqld(qs)]
     if video_ld:
@@ -16250,6 +16410,80 @@ def audit_noindex_listings_guard():
         raise SystemExit(f"{len(bad)} noindex pages are in a listing file")
     print(f"noindex guard: {checked} noindex pages, none in sitemap.xml, llms.txt, or feed.xml")
 audit_noindex_listings_guard()
+def audit_bottle_guides():
+    """Guided bottle pages keep a 150-250 word buyer guide, sibling link, and matching FAQ."""
+    if not BOTTLE_GUIDES:
+        raise SystemExit("bottle guides: none loaded")
+    checked=0
+    for slug, guide in BOTTLE_GUIDES.items():
+        rel=f"fragrance/{slug}/index.html"
+        path=f"{OUT}/{rel}"
+        if not os.path.isfile(path):
+            raise SystemExit(f"{rel}: guided fragrance page was not built")
+        text=open(path, encoding="utf-8").read()
+        if text.count("Buyer's guide")!=1 or "class='box buyer-guide'" not in text:
+            raise SystemExit(f"{rel}: missing one Buyer's guide section")
+        section=text.split("class='box buyer-guide'>",1)[1].split("</section>",1)[0]
+        plain=html.unescape(re.sub(r"<[^>]+>"," ", section))
+        words=re.findall(r"[A-Za-z0-9']+", plain)
+        # Drop the heading words so the count is the guide copy.
+        if words[:2]==["Buyer","s"] or (words and words[0].lower().startswith("buyer")):
+            body_words=words[2:] if len(words)>2 and words[1].lower() in ("s","guide") else words[1:]
+        else:
+            body_words=words
+        # The heading is "Buyer's guide". Count everything after it.
+        marker=plain.lower().find("buyer's guide")
+        copy=plain[marker+len("buyer's guide"):] if marker>=0 else plain
+        n=len(re.findall(r"[A-Za-z0-9']+", copy))
+        if not 150<=n<=250:
+            raise SystemExit(f"{rel}: buyer guide is {n} words, expected 150 to 250")
+        sib=guide["sibling_slug"]
+        href=f"{PREFIX}/fragrance/{sib}/"
+        if href not in section and f'href="{href}"' not in section and f"href='{href}'" not in section:
+            raise SystemExit(f"{rel}: buyer guide does not link {href}")
+        if not os.path.isfile(f"{OUT}/fragrance/{sib}/index.html"):
+            raise SystemExit(f"{rel}: sibling page /fragrance/{sib}/ was not built")
+        if guide["notes_source"] and "anrdoezrs" in guide["notes_source"]:
+            raise SystemExit(f"{rel}: notes_source is an affiliate link")
+        title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
+        desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
+        priced="product:price:amount" in text
+        if priced:
+            size_bits=[]
+            # Size may be written as 4.2 oz or 125ml. Require the bottle name and a deal or price word.
+            if guide["title_name"].lower() not in title.lower():
+                raise SystemExit(f"{rel}: title misses the bottle name ({title})")
+            if not re.search(r"\b(deal|price)\b", title, re.I):
+                raise SystemExit(f"{rel}: title misses deal or price ({title})")
+            if not re.search(r"\d", title):
+                raise SystemExit(f"{rel}: title misses the size ({title})")
+            if len(title)>60:
+                raise SystemExit(f"{rel}: title is {len(title)} chars ({title})")
+            if guide["title_name"].lower() not in desc.lower() or not re.search(r"\b(deal|price)\b", desc, re.I):
+                raise SystemExit(f"{rel}: meta misses the bottle name or deal/price ({desc})")
+            if not (70<=len(desc)<=160):
+                raise SystemExit(f"{rel}: meta is {len(desc)} chars ({desc})")
+        faq_blocks=re.findall(r'<script type="application/ld\+json">(.*?)</script>', text)
+        faq_nodes=[]
+        for blob in faq_blocks:
+            try:
+                node=json.loads(blob)
+            except json.JSONDecodeError:
+                continue
+            if isinstance(node, dict) and node.get("@type")=="FAQPage":
+                faq_nodes.append(node)
+        if len(faq_nodes)!=1:
+            raise SystemExit(f"{rel}: expected one FAQPage, found {len(faq_nodes)}")
+        names=[q.get("name") for q in faq_nodes[0].get("mainEntity") or []]
+        for faq in guide["faqs"]:
+            if faq["q"] not in names:
+                raise SystemExit(f"{rel}: FAQPage is missing {faq['q']!r}")
+            if faq["q"] not in text:
+                raise SystemExit(f"{rel}: visible FAQ is missing {faq['q']!r}")
+        checked+=1
+        print(f"{rel}: buyer guide {n} words, title {len(title)} chars")
+    print(f"bottle guides: {checked} pages")
+audit_bottle_guides()
 audit_no_empty_sections()
 import redirects as _redirects
 _redirects.write_redirects(OUT, BASE, PREFIX)
