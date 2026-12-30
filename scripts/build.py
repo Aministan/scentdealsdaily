@@ -605,7 +605,7 @@ a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{
 main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
+.card img,.card picture,.card picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7a7480;margin-top:6px}.nm{font-weight:650;margin:2px 0}
 .price{font-size:22px;font-weight:800}.was{color:#8d8791;text-decoration:line-through;margin-left:6px}.meta{font-size:12px;color:#7a7480}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:12px;color:#7a7480;margin:6px 0 8px}
 .unit{font-size:13px;color:#5f5a66}.sort-key{display:none}
@@ -619,7 +619,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .home-deals h2{font-size:18px;margin:0 0 8px}
 .home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .home-deals .card{padding:8px}
-.home-deals .card img{width:100%;max-height:112px;aspect-ratio:1;object-fit:contain}
+.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{width:100%;max-height:112px;aspect-ratio:1;object-fit:contain}
 .home-deals .card .price{font-size:18px}
 .home-deals .card .btn{background:#b42318;color:#fff;font-weight:800;padding:10px 8px}
 .home-deals .card .also,.home-deals .card .unit,.home-deals .card .fresh-note,.home-deals .card .badge.recorded,.home-deals .card .badge.best,.home-deals .card .meta,.home-deals .card .was{display:none}
@@ -629,10 +629,11 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .fold-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
 .fold-deal .lead-name,.fold-deal .lead-price{margin:2px 0}.fold-deal .price{font-size:20px}.fold-deal .btn{margin-top:6px;padding:8px 10px}
 .bottle-thumb{width:88px;height:88px;object-fit:contain;background:#faf8f5;border-radius:10px;display:block}
-.lead-offer:has(>.bottle-thumb),.fold-deal:has(>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
-.lead-offer:has(>.bottle-thumb)>.meta,.lead-offer:has(>.bottle-thumb)>.btn,.fold-deal:has(>.bottle-thumb)>.btn{grid-column:1/-1}
-.lead-offer:has(>.bottle-thumb)>.bottle-thumb,.fold-deal:has(>.bottle-thumb)>.bottle-thumb{grid-column:1;grid-row:auto/span 2;align-self:center}
-.lead-offer:has(>.bottle-thumb)>.lead-name,.lead-offer:has(>.bottle-thumb)>.lead-price,.fold-deal:has(>.bottle-thumb)>.lead-name,.fold-deal:has(>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
+.lead-offer>picture,.fold-deal>picture,.mix-deal>picture{display:block;width:88px;height:88px}
+.lead-offer:has(>.bottle-thumb),.fold-deal:has(>.bottle-thumb),.lead-offer:has(>picture>.bottle-thumb),.fold-deal:has(>picture>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
+.lead-offer:has(>.bottle-thumb)>.meta,.lead-offer:has(>.bottle-thumb)>.btn,.fold-deal:has(>.bottle-thumb)>.btn,.lead-offer:has(>picture>.bottle-thumb)>.meta,.lead-offer:has(>picture>.bottle-thumb)>.btn,.fold-deal:has(>picture>.bottle-thumb)>.btn{grid-column:1/-1}
+.lead-offer:has(>.bottle-thumb)>.bottle-thumb,.fold-deal:has(>.bottle-thumb)>.bottle-thumb,.lead-offer:has(>picture>.bottle-thumb)>picture,.fold-deal:has(>picture>.bottle-thumb)>picture{grid-column:1;grid-row:auto/span 2;align-self:center}
+.lead-offer:has(>.bottle-thumb)>.lead-name,.lead-offer:has(>.bottle-thumb)>.lead-price,.fold-deal:has(>.bottle-thumb)>.lead-name,.fold-deal:has(>.bottle-thumb)>.lead-price,.lead-offer:has(>picture>.bottle-thumb)>.lead-name,.lead-offer:has(>picture>.bottle-thumb)>.lead-price,.fold-deal:has(>picture>.bottle-thumb)>.lead-name,.fold-deal:has(>picture>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
 .bf-banner{background:#1d1b20;color:#fff;text-align:center;margin:0;padding:6px 12px;font-size:14px;line-height:1.45}.bf-banner a{color:#e7b75f;font-weight:700;text-decoration:none}
 .proven-picks{margin:0 0 8px;font-size:14px;line-height:1.4}.proven-picks a{display:inline-block;margin:0 8px 4px 0}
 .selling-now{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px}
@@ -652,10 +653,10 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .mix-deals>.meta{grid-column:1/-1}
 .mix-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
 .mix-deal .lead-name,.mix-deal .lead-price{margin:2px 0}.mix-deal .price{font-size:20px}.mix-deal .btn{margin-top:6px;padding:8px 10px}
-.mix-deal:has(>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
-.mix-deal:has(>.bottle-thumb)>.card-pills,.mix-deal:has(>.bottle-thumb)>.btn,.mix-deal:has(>.bottle-thumb)>.hp-code{grid-column:1/-1}
-.mix-deal:has(>.bottle-thumb)>.bottle-thumb{grid-column:1;grid-row:2 / span 2;align-self:center}
-.mix-deal:has(>.bottle-thumb)>.lead-name,.mix-deal:has(>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
+.mix-deal:has(>.bottle-thumb),.mix-deal:has(>picture>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
+.mix-deal:has(>.bottle-thumb)>.card-pills,.mix-deal:has(>.bottle-thumb)>.btn,.mix-deal:has(>.bottle-thumb)>.hp-code,.mix-deal:has(>picture>.bottle-thumb)>.card-pills,.mix-deal:has(>picture>.bottle-thumb)>.btn,.mix-deal:has(>picture>.bottle-thumb)>.hp-code{grid-column:1/-1}
+.mix-deal:has(>.bottle-thumb)>.bottle-thumb,.mix-deal:has(>picture>.bottle-thumb)>picture{grid-column:1;grid-row:2 / span 2;align-self:center}
+.mix-deal:has(>.bottle-thumb)>.lead-name,.mix-deal:has(>.bottle-thumb)>.lead-price,.mix-deal:has(>picture>.bottle-thumb)>.lead-name,.mix-deal:has(>picture>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
 @media(max-width:640px){.top-disclosure{margin:0}.mix-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.mix-deal{padding:6px 8px}.mix-deal .btn{padding:8px}}
 .badge.best{background:#1d1b20}
 .badge.recorded{background:#3d3a40;font-weight:650;font-size:12px;line-height:1.3}
@@ -664,7 +665,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .price-history h2{font-size:16px;margin:0 0 6px}.spark{display:block;margin:2px 0 6px}
 .fs-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:0 0 14px}
 .fs-pick{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px;display:flex;flex-direction:column}
-.fs-pick img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.fs-pick img,.fs-pick picture,.fs-pick picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
 .fs-pick .pick-name,.fs-pick .pick-price{margin:2px 0}.fs-pick .price{font-size:18px}
 .box{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:16px;margin:18px 0}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
@@ -694,13 +695,17 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 @media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fold-deals,.mix-deals,.fs-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){body{font-size:17px}main,footer{max-width:1200px;padding:20px 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
-.price-alert{max-width:540px}
-.price-alert h2{font-size:20px;margin:0 0 8px}
-.price-alert .sub{margin:0 0 10px}
-.price-alert label{display:block;font-weight:600;font-size:14px;color:#5f5a66;margin:10px 0 4px}
-.price-alert input[type=email],.price-alert input[type=number]{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #d9d3cc;border-radius:10px;font:16px/1.4 inherit;color:#1d1b20;background:#fff}
-.price-alert button{display:inline-block;margin-top:12px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:11px 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-width:140px}
+.price-alert{max-width:420px;margin:10px 0 12px;padding:10px 12px}
+main:has(#price-alert) .lead-offer{position:static;top:auto}
+.price-alert-lead{margin:0 0 8px;font-size:15px;font-weight:650;line-height:1.35;color:#1d1b20}
+.price-alert-lead input[type=number]{width:4.8em;display:inline-block;vertical-align:baseline;padding:6px 8px;margin:0 1px;border:1px solid #d9d3cc;border-radius:8px;font:16px/1.3 inherit;font-weight:700;color:#1d1b20;background:#fff}
+.price-alert-row{display:flex;gap:8px;align-items:stretch}
+.price-alert input[type=email]{flex:1;min-width:0;width:auto;box-sizing:border-box;padding:11px 12px;border:1px solid #d9d3cc;border-radius:10px;font:16px/1.4 inherit;color:#1d1b20;background:#fff}
+.price-alert button{display:inline-block;margin:0;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:11px 14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-width:108px;white-space:nowrap}
+.price-alert .meta{margin:8px 0 0}
 .price-alert-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:420px){.price-alert-row{flex-direction:column}.price-alert button{width:100%}}
 .crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}nav a[aria-current=page]{text-decoration:underline}
 .nav-scroll{min-width:0;max-width:100%}
 .more-btn{display:inline-block;margin:8px 0 16px;background:#fff;color:#6b2d5c;border:1px solid #e3ddd6;border-radius:10px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
@@ -711,14 +716,15 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-deal-grid{gap:6px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img{order:2;width:180px;height:auto}.price-alert{padding:12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-deal-grid{gap:6px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
-BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css">
+BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css"></noscript>
 <style>
-  @font-face {font-display:block;font-family:Roboto;src:url(https://assets.brevo.com/font/Roboto/Latin/normal/normal/7529907e9eaf8ebb5220c5f9850e3811.woff2) format("woff2"),url(https://assets.brevo.com/font/Roboto/Latin/normal/normal/25c678feafdc175a70922a116c9be3e7.woff) format("woff")}
-  @font-face {font-display:fallback;font-family:Roboto;font-weight:600;src:url(https://assets.brevo.com/font/Roboto/Latin/medium/normal/6e9caeeafb1f3491be3e32744bc30440.woff2) format("woff2"),url(https://assets.brevo.com/font/Roboto/Latin/medium/normal/71501f0d8d5aa95960f6475d5487d4c2.woff) format("woff")}
-  @font-face {font-display:fallback;font-family:Roboto;font-weight:700;src:url(https://assets.brevo.com/font/Roboto/Latin/bold/normal/3ef7cf158f310cf752d5ad08cd0e7e60.woff2) format("woff2"),url(https://assets.brevo.com/font/Roboto/Latin/bold/normal/ece3a1d82f18b60bcce0211725c476aa.woff) format("woff")}
+  @font-face {font-display:swap;font-family:Roboto;src:url(https://assets.brevo.com/font/Roboto/Latin/normal/normal/7529907e9eaf8ebb5220c5f9850e3811.woff2) format("woff2"),url(https://assets.brevo.com/font/Roboto/Latin/normal/normal/25c678feafdc175a70922a116c9be3e7.woff) format("woff")}
+  @font-face {font-display:swap;font-family:Roboto;font-weight:600;src:url(https://assets.brevo.com/font/Roboto/Latin/medium/normal/6e9caeeafb1f3491be3e32744bc30440.woff2) format("woff2"),url(https://assets.brevo.com/font/Roboto/Latin/medium/normal/71501f0d8d5aa95960f6475d5487d4c2.woff) format("woff")}
+  @font-face {font-display:swap;font-family:Roboto;font-weight:700;src:url(https://assets.brevo.com/font/Roboto/Latin/bold/normal/3ef7cf158f310cf752d5ad08cd0e7e60.woff2) format("woff2"),url(https://assets.brevo.com/font/Roboto/Latin/bold/normal/ece3a1d82f18b60bcce0211725c476aa.woff) format("woff")}
   :where(.sib-form-message-panel){display:none}
   :where(.sib-form-message-panel .sib-notification__icon){width:20px;height:20px}
   #sib-container input:-ms-input-placeholder{text-align:left;color:#8d8791}
@@ -778,30 +784,34 @@ def alert_target_default(price):
         return None
     return max(1, int(float(price)*0.9))
 def price_alert_form(row, priced=True):
-    """Self-contained price-drop alert card. Standard POST; no Brevo embed ids."""
+    """Compact price-drop alert under the Buy button. Standard POST; no Brevo embed ids."""
     bottle=alert_bottle_key(row)
     if not bottle: return ""
     price=_price_of(row) if priced else None
     target=alert_target_default(price)
     target_val=f' value="{target}"' if target is not None else ""
-    hint=("The default is about 10% below the checked price, rounded down to the nearest dollar. You can type a different target."
-          if target is not None else
-          "Enter the price you want. We will email you when this bottle is at or below that amount.")
+    if target is not None:
+        lead=(f'<p class="price-alert-lead">Email me if this drops below $'
+              f'<label class="visually-hidden" for="price-alert-target">Alert price in dollars</label>'
+              f'<input type="number" name="ALERT_TARGET" id="price-alert-target" min="1" step="1" inputmode="numeric" required{target_val}></p>')
+    else:
+        lead=(f'<p class="price-alert-lead">Email me if this drops below $'
+              f'<label class="visually-hidden" for="price-alert-target">Alert price in dollars</label>'
+              f'<input type="number" name="ALERT_TARGET" id="price-alert-target" min="1" step="1" inputmode="numeric" required></p>')
     return (
         f'<section class="box price-alert" id="price-alert" aria-label="Price-drop alert for this bottle">'
-        f'<h2>Get a price-drop alert for this bottle</h2>'
-        f'<p class="sub">Free double opt-in alert. Confirm from the email we send, then we write when this bottle drops to or below your target price. {hint}</p>'
         f'<form id="price-alert-form" method="POST" action="{ALERT_BREVO_URL}">'
         f'<input type="hidden" name="ALERT_BOTTLE" id="price-alert-bottle" value="{e(bottle)}">'
-        f'<label for="price-alert-email">Email</label>'
+        f'{lead}'
+        f'<div class="price-alert-row">'
+        f'<label class="visually-hidden" for="price-alert-email">Email</label>'
         f'<input type="email" name="EMAIL" id="price-alert-email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com" required>'
-        f'<label for="price-alert-target">Alert me at or below ($)</label>'
-        f'<input type="number" name="ALERT_TARGET" id="price-alert-target" min="1" step="1" inputmode="numeric" required{target_val}>'
+        f'<button type="submit">Notify me</button>'
+        f'</div>'
         f'<input type="text" name="email_address_check" value="" class="price-alert-hp" tabindex="-1" autocomplete="off" aria-hidden="true">'
         f'<input type="hidden" name="locale" value="en">'
-        f'<button type="submit">Get the alert</button>'
         f'</form>'
-        f'<p class="meta">This alert is only for this bottle. The Friday newsletter is a separate signup. Unsubscribe anytime.</p>'
+        f'<p class="meta">This alert is only for this bottle. We send your email, the bottle, and the target price to Brevo. Confirm from the email we send. <a href="{PREFIX}/privacy/">Privacy</a>. Unsubscribe anytime.</p>'
         f'</section>'
     )
 SORT_JS="""<script defer>
@@ -1250,7 +1260,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
     TITLES.add(title); desc=clip(desc)
     url=f"{BASE}{PREFIX}/{path}".replace("/index.html","/")
     canon_url=canonical or url
-    ld="".join(f'<script type="application/ld+json">{json.dumps(j,ensure_ascii=False)}</script>' for j in (jsonld or []))
+    ld="".join(f'<script type="application/ld+json">{json.dumps(j,ensure_ascii=False,separators=(",", ":"))}</script>' for j in (jsonld or []))
     p=PREFIX
     has_form='id="sib-form"' in body
     brevo_head=BREVO_HEAD if has_form else ""
@@ -1313,13 +1323,13 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
 {refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
-{social}<link rel="preconnect" href="https://cdn.shopify.com"><style>{CSS}</style>{brevo_head}{ld}</head><body>
+{social}<style>{CSS}</style>{brevo_head}{ld}</head><body>
 <header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a><div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
-<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" width="88" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -1444,6 +1454,23 @@ def hosted_photo_slug(slug, remote=""):
 def hosted_photo(d):
     slug=frag_slug(d) if d.get("brand") and d.get("name") else ""
     return hosted_photo_slug(slug, retailer_image(d))
+# Display copies live beside the original jpg. Originals stay byte-for-byte for pins and og:image.
+DISPLAY_EDGES=(176, 440, 800)
+def display_photo(src, edge):
+    """Path of a resized local jpg. Falls back to the original when the file is not a product jpg."""
+    if not isinstance(src, str) or not src.startswith("/media/products/") or not src.endswith(".jpg"):
+        return src
+    name=src.rsplit("/", 1)[-1]
+    if not name or "/" in name or name.startswith("."):
+        return src
+    return f"/media/products/d{int(edge)}/{name}"
+def display_picture(src, edge, img_html):
+    """Wrap an img in a WebP source. The img keeps the jpg fallback and the audited attributes."""
+    jpg=display_photo(src, edge)
+    if jpg==src or not isinstance(src, str) or not src.endswith(".jpg"):
+        return img_html
+    webp=jpg[:-4]+".webp"
+    return f"<picture><source type='image/webp' srcset='{e(webp)}'>{img_html}</picture>"
 def card_img(d, eager=False, alt=None):
     """Same img markup as the roundup cards: dimensions, lazy (unless the LCP slot), async decode."""
     src=hosted_photo(d)
@@ -1454,7 +1481,9 @@ def card_img(d, eager=False, alt=None):
             MISSING_PHOTOS.append({"key":key,"label":product_alt(d),"brand":d.get("brand") or "","name":d.get("name") or d.get("dupe") or "","size":sz(d.get("size") or "")})
     ld='fetchpriority="high"' if eager else 'loading="lazy"'
     alt=product_alt(d) if alt is None else alt
-    return f'<img {ld} decoding="async" src="{e(src)}" alt="{e(alt)}" width="400" height="400">'
+    shown=display_photo(src, 800) if src.startswith("/") else src
+    img=f'<img {ld} decoding="async" src="{e(shown)}" alt="{e(alt)}" width="400" height="400">'
+    return display_picture(src, 800, img) if src.startswith("/") else img
 THUMB_PX=88
 def _safe_photo(d):
     """Local product photo already stored for this deal. Never a tracking or remote URL."""
@@ -1468,8 +1497,20 @@ def bottle_thumb(d, eager=False):
     src=_safe_photo(d)
     if not src: return ""
     loading="eager" if eager else "lazy"
-    return (f"<img class='bottle-thumb' loading='{loading}' decoding='async' src='{e(src)}' "
-            f"alt='{e(product_alt(d))}' width='{THUMB_PX}' height='{THUMB_PX}'>")
+    shown=display_photo(src, 176)
+    extra=" fetchpriority='high'" if eager else ""
+    img=(f"<img class='bottle-thumb' loading='{loading}'{extra} decoding='async' src='{e(shown)}' "
+         f"alt='{e(product_alt(d))}' width='{THUMB_PX}' height='{THUMB_PX}'>")
+    return display_picture(src, 176, img)
+def bottle_photo_html(src, alt, eager=False):
+    """220px bottle photo for a fragrance page. Hero shots stay eager; lower shots lazy-load."""
+    if not src:
+        src=PLACEHOLDER_SRC
+    shown=display_photo(src, 440) if isinstance(src, str) and src.startswith("/") else src
+    load="fetchpriority='high'" if eager else "loading='lazy'"
+    img=(f"<img src='{e(shown)}' alt='{e(alt)}' width='220' height='220' "
+         f"{load} decoding='async' style='object-fit:contain'>")
+    return display_picture(src, 440, img) if isinstance(src, str) and src.startswith("/") else img
 def _price_card_open(kind, thumb=""):
     return f"<div class='{kind}'>{thumb}"
 def _is_thumb_tag(tag):
@@ -3338,12 +3379,16 @@ def fs_bf_section(limit=12, show_checked=True, see_all=None):
     bits=[]
     for d in picks:
         photo=hosted_photo(d) or PLACEHOLDER_SRC
+        shown=display_photo(photo, 800) if isinstance(photo, str) and photo.startswith("/") else photo
+        pick_img=f"<img loading='lazy' decoding='async' src='{e(shown)}' alt='{e(product_alt(d))}' width='400' height='400'>"
+        if isinstance(photo, str) and photo.startswith("/"):
+            pick_img=display_picture(photo, 800, pick_img)
         size=sz(d.get("size") or "")
         size_bit=f" · {e(size)}" if size else ""
         href=f"{PREFIX}/fragrance/{frag_slug(d)}/"
         bits.append(
             "<article class='fs-pick'>"
-            +f"<img loading='lazy' decoding='async' src='{e(photo)}' alt='{e(product_alt(d))}' width='400' height='400'>"
+            +pick_img
             +f"<p class='pick-name'><a href='{href}'>{e(fullname(d))}</a>{size_bit}</p>"
             +f"<p class='pick-price'><span class='price'>${d['price']:.2f}</span> <span class='was'>${d['was']:.2f}</span>{unit_bits(d)}</p>"
             +ext_a(d["url"], "Buy at "+e(d["retailer"]), cls="btn", placement="grid", product=frag_slug(d))
@@ -5282,21 +5327,20 @@ def write_hottperfume_kept(spec, offer):
     photo_html=""
     src=hosted_photo(row)
     if src:
-        photo_html=(f"<img src='{e(src)}' alt='{e(product_alt(row))}' width='220' height='220' "
-                    "fetchpriority='high' decoding='async' style='object-fit:contain'>")
+        photo_html=bottle_photo_html(src, product_alt(row), eager=True)
     use_sid("deal", spec["slug"])
     body=(f"<h1>{e(h1)}</h1>"
           f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
           +unknown_note_html(row)
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
+          +price_alert_form(row, priced=True)
           +christmas_delivery_line("HottPerfume")
           +(out_of_stock_note(spec.get("url"))+check_today_link(spec.get("url")) if is_fragranceshop(spec.get("url")) else "")
           +also_popular(row)
           +photo_html
           +f"<p>{e(full)} is {P} at HottPerfume. This page does not show a suggested retail price.</p>"
           +price_tracking_html(row)
-          +price_alert_form(row, priced=True)
           +FRAGRANCE_GIFT_MARK
           +faqhtml(faqs))
     product_ld={"@context":"https://schema.org","@type":"Product","name":f"{full} {Z}".strip(),
@@ -5349,8 +5393,8 @@ def write_kept_fragrance_pages():
         use_sid("deal", slug_s)
         body=(f"<h1>{e(h1)}</h1>{note}{lead}"
               +missing_price_links(row)
-              +also_popular(row)
               +price_alert_form(row, priced=False)
+              +also_popular(row)
               +FRAGRANCE_GIFT_MARK
               +faqhtml(faqs))
         kwargs=share_kwargs(row)
@@ -5471,12 +5515,13 @@ for d in deals:
     qs=qs+help_qs
     rus=roundups_of(d)
     line=seller_line(d)
+    _hero=False
     if d.get("id")=="stronger-with-you-intensely-cologne-for-men":
         when_row=checked_h(d.get("checked"))
         day=re.match(r"(.+?\d{4})", when_row)
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
         head=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1><p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
-          +seller_lead(d)+shopper_row+also_line(d))
+          +seller_lead(d)+price_alert_form(d, priced=True)+shopper_row+also_line(d))
     elif line or _deal_orders(d)>0:
         when_row=checked_h(d.get("checked"))
         # Same figure as seller_lead's Buy button. A sold bottle outside a seller
@@ -5486,7 +5531,7 @@ for d in deals:
         if search_h1:
             priced_h1=search_h1.format(P=f"${d['price']:.2f}")
         head=(f"<h1>{e(priced_h1)}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
-          +seller_lead(d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
+          +seller_lead(d)+price_alert_form(d, priced=True)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
         was=d.get("was")
         was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
@@ -5500,12 +5545,12 @@ for d in deals:
         _low_html=f" {_low}" if _low else ""
         search_h1=_SEARCH_H1.get(d.get("id"))
         h1_text=search_h1.format(P=price_html) if search_h1 and price_html else f"{full} {sz(d.get('size') or '')}: {price_html}"
+        _hero=True
         head=(f"<h1>{e(h1_text)}</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
-          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
+          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+price_alert_form(d, priced=True)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
-      +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'><img src='{e(hosted_photo(d) or PLACEHOLDER_SRC)}' alt='{e(full)}' width=220 height=220 fetchpriority=high decoding=async style='object-fit:contain'><div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
-      +price_alert_form(d, priced=True)
+      +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'>{bottle_photo_html(hosted_photo(d) or PLACEHOLDER_SRC, full, eager=_hero)}<div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
       +BREVO_FORM
       +(f"<p>{e(full)} is ${d['price']:.2f} at HottPerfume"
         +(f". {e(_hp_other['retailer'])} is ${float(_hp_other['price']):.2f} for this size" if _hp_other else "")
@@ -10663,7 +10708,14 @@ def _splice_after_link(rel, href, label):
     anchor=f"<a href='{PREFIX}{href}'>{e(label)}</a>"
     lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", text, flags=re.S)
     if lead:
-        text=text[:lead.end()]+f"<p class='chips'>{anchor}</p>"+text[lead.end():]
+        insert_at=lead.end()
+        rest=text[insert_at:]
+        # Keep a bottle-page alert directly under the Buy card.
+        if rest.startswith('<section class="box price-alert"'):
+            end=rest.find("</section>")
+            if end>=0:
+                insert_at+=end+len("</section>")
+        text=text[:insert_at]+f"<p class='chips'>{anchor}</p>"+text[insert_at:]
     else:
         h1=re.search(r"</h1>", text)
         if not h1:
@@ -11752,7 +11804,7 @@ if _media_tmp:
     print("copied site/media ->", OUT)
 if _MEDIA_BEFORE:
     # Gift pins are rewritten every build. Everything else in site/media stays byte-for-byte.
-    changed=[rel for rel,digest in _MEDIA_BEFORE.items() if rel not in _GIFT_PINS_WRITTEN and (not os.path.isfile(f"{OUT}/media/{rel}") or _sha256_file(f"{OUT}/media/{rel}")!=digest)]
+    changed=[rel for rel,digest in _MEDIA_BEFORE.items() if rel not in _GIFT_PINS_WRITTEN and not re.match(r"products/d\d+/", rel) and (not os.path.isfile(f"{OUT}/media/{rel}") or _sha256_file(f"{OUT}/media/{rel}")!=digest)]
     if changed:
         raise SystemExit("existing media changed or deleted: "+", ".join(changed[:12]))
     print(f"media preserved: {len(_MEDIA_BEFORE)-len(_GIFT_PINS_WRITTEN & set(_MEDIA_BEFORE))} existing files unchanged")
@@ -11780,6 +11832,37 @@ if os.path.isfile(f"{ROOT}/data/sales.json"):
     product_images.cache(_sales_rows, f"{OUT}/media/products", _sales_photo_slug, _sales_photo_url)
 import deal_pins
 deal_pins.generate(f"{OUT}/media/pins/deals", f"{OUT}/media/products", site_url=BASE)
+def write_display_images():
+    """Write small jpg/webp copies for on-page photos. Originals stay untouched."""
+    try:
+        from PIL import Image
+    except ImportError as exc:
+        raise SystemExit("display images need Pillow") from exc
+    root=f"{OUT}/media/products"
+    if not os.path.isdir(root):
+        print("display images: no product photos")
+        return
+    written=0
+    for fn in sorted(os.listdir(root)):
+        if not fn.lower().endswith(".jpg"): continue
+        src=os.path.join(root, fn)
+        if not os.path.isfile(src): continue
+        try:
+            with Image.open(src) as raw:
+                im=raw.convert("RGB")
+        except Exception as exc:
+            print(f"display image skip {fn}: {exc}")
+            continue
+        for edge in DISPLAY_EDGES:
+            dest_dir=os.path.join(root, f"d{edge}")
+            os.makedirs(dest_dir, exist_ok=True)
+            copy=im.copy()
+            copy.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+            copy.save(os.path.join(dest_dir, fn), "JPEG", quality=72, optimize=True, progressive=True)
+            copy.save(os.path.join(dest_dir, fn[:-4]+".webp"), "WEBP", quality=70, method=4)
+            written+=1
+    print(f"display images: {written} resized jpg/webp copies")
+write_display_images()
 
 # Parent crumb labels. The current page uses its own h1. A section missing from
 # the built files is not linked, so /fragrance/, /dupe/, /best/, and /vs/ stay
@@ -11879,7 +11962,7 @@ def _crumb_nav(crumbs):
 def _crumb_ld(crumbs):
     ld={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[
         {"@type":"ListItem","position":i+1,"name":name,"item":url} for i,(name,url,_href) in enumerate(crumbs)]}
-    payload=json.dumps(ld, ensure_ascii=False).replace("<","\\u003c")
+    payload=json.dumps(ld, ensure_ascii=False, separators=(",", ":")).replace("<","\\u003c")
     return f'<script type="application/ld+json">{payload}</script>'
 def apply_breadcrumbs():
     """Insert the trail and its JSON-LD after every page exists, so a hub counts only if it was built."""
@@ -13695,7 +13778,14 @@ def audit_seller_pages():
         if not table or e(d["retailer"]) not in table.group(1)[:400]:
             raise SystemExit(f"{rel}: price table does not lead with {d.get('retailer')}")
         sibs=[x for x in deals if x.get("id")!=d.get("id") and seller_line(x)==line]
-        block=text.split("<div class='lead-offer'>", 1)[1][:4000]
+        rest=text.split("<div class='lead-offer'>", 1)[1]
+        # The compact alert sits under the Buy button. Sibling links stay after it.
+        alert_at=rest.find('<section class="box price-alert"')
+        if 0<=alert_at<2500:
+            rest=rest[alert_at:]
+            end=rest.find("</section>")
+            if end>=0: rest=rest[end+len("</section>"):]
+        block=rest[:4000]
         for sib in sibs:
             href=f"{PREFIX}/fragrance/{frag_slug(sib)}/"
             if href not in block or f"${sib['price']:.2f}" not in block:
@@ -15533,6 +15623,16 @@ def audit_price_alert_forms():
             raise SystemExit(f"{rel}: alert target field is missing")
         if 'name="email_address_check"' not in text or 'name="locale" value="en"' not in text:
             raise SystemExit(f"{rel}: alert honeypot or locale is missing")
+        if "Email me if this drops below $" not in text:
+            raise SystemExit(f"{rel}: compact alert copy is missing")
+        if f'href="{PREFIX}/privacy/"' not in text.split('id="price-alert"',1)[-1][:1800]:
+            raise SystemExit(f"{rel}: alert is missing the privacy line")
+        buy_at=text.find("Buy at ")
+        check_at=text.find("Check current price")
+        alert_at=text.find('id="price-alert-form"')
+        anchor=buy_at if buy_at>=0 else check_at
+        if anchor>=0 and (alert_at<0 or alert_at<anchor):
+            raise SystemExit(f"{rel}: alert form is not under the Buy button")
         priced=("more than 72 hours old, so it is not listed" not in text
                 and "did not list a price" not in text
                 and _price_of(d) is not None)
