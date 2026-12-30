@@ -1,6 +1,6 @@
 {
-  "updated": "2026-12-29T18:54:35Z",
-  "feed_updated": "2026-12-29T18:49:47Z",
+  "updated": "2026-12-30T23:15:04Z",
+  "feed_updated": "2026-12-30T23:10:20Z",
   "max_age_hours": 48,
   "rerender": "ran",
   "stale": [
@@ -185,6 +185,18 @@
       "reason": "price not confirmed in the latest check"
     },
     {
+      "file": "paco-rabanne-invictus-cologne-newformat.mp4",
+      "path": "site/media/videos/paco-rabanne-invictus-cologne-newformat.mp4",
+      "sku": "FS36327",
+      "deal_id": "fs-paco-invictus-edt-3-4",
+      "store": "HottPerfume",
+      "baked_price": 54.99,
+      "feed_price": null,
+      "feed_store": null,
+      "feed_checked": null,
+      "reason": "price not confirmed in the latest check"
+    },
+    {
       "file": "billie-eilish-eilish-no-2-perfume-newformat.mp4",
       "path": "site/media/videos/billie-eilish-eilish-no-2-perfume-newformat.mp4",
       "sku": "FS190082",
@@ -243,6 +255,42 @@
       "feed_store": null,
       "feed_checked": null,
       "reason": "price not confirmed in the latest check"
+    },
+    {
+      "file": "montblanc-legend-cologne-v2.mp4",
+      "path": "site/media/videos/montblanc-legend-cologne-v2.mp4",
+      "sku": "FS90750",
+      "deal_id": "fs-montblanc-legend-edt-6-7",
+      "store": "FragranceShop",
+      "baked_price": 52.95,
+      "feed_price": null,
+      "feed_store": null,
+      "feed_checked": null,
+      "reason": "need two fresh same-size store prices"
+    },
+    {
+      "file": "versace-eros-flame-cologne-v2.mp4",
+      "path": "site/media/videos/versace-eros-flame-cologne-v2.mp4",
+      "sku": "FS89324",
+      "deal_id": "versace-eros-flame-eau-de-parfum-for-men",
+      "store": "HottPerfume",
+      "baked_price": 44.99,
+      "feed_price": null,
+      "feed_store": null,
+      "feed_checked": null,
+      "reason": "need two fresh same-size store prices"
+    },
+    {
+      "file": "giorgio-armani-code-cologne-v2.mp4",
+      "path": "site/media/videos/giorgio-armani-code-cologne-v2.mp4",
+      "sku": "FS16013",
+      "deal_id": "fs-armani-code-edt-4-2",
+      "store": "HottPerfume",
+      "baked_price": 59.99,
+      "feed_price": null,
+      "feed_store": null,
+      "feed_checked": null,
+      "reason": "need two fresh same-size store prices"
     }
   ]
 }
