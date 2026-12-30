@@ -196,11 +196,72 @@ def today_drop(points, price, today=None):
     return {"median": round(median, 2), "drop_amt": drop_amt, "drop_pct": drop_pct, "days": len(window)}
 
 
+HISTORY_WINDOW_DAYS = 60
+HISTORY_MIN_POINTS = 3
+
+
+def best_daily_points(rows, keys, days=HISTORY_WINDOW_DAYS, as_of=None):
+    """Best recorded price per day for this bottle, oldest first.
+
+    keys are the SKU and deal id already stored on history rows. Each day keeps
+    the lowest merchant price. Days outside the window, or a missing series,
+    are left off. This does not invent a price.
+    """
+    wanted = []
+    for key in keys or []:
+        if isinstance(key, str) and key.strip() and key.strip() not in wanted:
+            wanted.append(key.strip())
+    if not wanted:
+        return []
+    by_day = {}
+    latest = None
+    for row in rows or []:
+        if not isinstance(row, dict) or row.get("sku") not in wanted:
+            continue
+        if row.get("merchant") not in MERCHANTS:
+            continue
+        day = _day(row.get("date"))
+        price = _price(row.get("price"))
+        merchant = row.get("merchant")
+        if not day or price is None or not isinstance(merchant, str):
+            continue
+        prev = by_day.get(day)
+        if prev is None or price < prev[0] - 1e-9 or (abs(price - prev[0]) <= 1e-9 and merchant < prev[1]):
+            by_day[day] = (price, merchant)
+        if latest is None or day > latest:
+            latest = day
+    if not by_day:
+        return []
+    end = _day(as_of) or latest
+    try:
+        end_date = datetime.date.fromisoformat(end)
+        start = (end_date - datetime.timedelta(days=max(int(days), 1) - 1)).isoformat()
+    except (TypeError, ValueError):
+        start = None
+    points = []
+    for day in sorted(by_day):
+        if start and day < start:
+            continue
+        if end and day > end:
+            continue
+        price, merchant = by_day[day]
+        points.append((day, price, merchant))
+    return points
+
+
+def lowest_checked(points):
+    """Lowest recorded best-price day. A tie keeps the earliest date. Empty is None."""
+    if not points:
+        return None
+    day, price, merchant = min(points, key=lambda row: (row[1], row[0], row[2]))
+    return {"date": day, "price": price, "merchant": merchant}
+
+
 def sparkline_svg(points, width=120, height=28):
     """Inline SVG of stored prices. Fewer than two days is an empty string. No script and no remote URL."""
     if not points or len(points) < 2:
         return ""
-    values = [price for _day, price in points]
+    values = [row[1] for row in points]
     low, high = min(values), max(values)
     span = high - low or 1.0
     coords = []
@@ -383,6 +444,24 @@ def _self_check():
         raise SystemExit("the sparkline is not a plain inline chart")
     if not sparkline_svg(drop_days).startswith("<svg"):
         raise SystemExit("two stored days did not draw a sparkline")
+    series = [
+        {"sku": "FS9", "merchant": "FragranceShop", "price": 40.0, "date": "2026-11-01"},
+        {"sku": "FS9", "merchant": "Perfumania", "price": 38.5, "date": "2026-11-02"},
+        {"sku": "FS9", "merchant": "FragranceShop", "price": 39.0, "date": "2026-11-02"},
+        {"sku": "FS9", "merchant": "FragranceShop", "price": 37.0, "date": "2026-12-20"},
+        {"sku": "OTHER", "merchant": "FragranceShop", "price": 10.0, "date": "2026-12-20"},
+    ]
+    best = best_daily_points(series, ["FS9"], days=60, as_of="2026-12-20")
+    if [row[0] for row in best] != ["2026-11-01", "2026-11-02", "2026-12-20"]:
+        raise SystemExit(f"best daily points missed a recorded day ({best})")
+    if best[1] != ("2026-11-02", 38.5, "Perfumania"):
+        raise SystemExit(f"best daily price was not the lower store ({best[1]})")
+    low = lowest_checked(best)
+    if not low or low["price"] != 37.0 or low["merchant"] != "FragranceShop" or low["date"] != "2026-12-20":
+        raise SystemExit(f"lowest checked did not match the series ({low})")
+    short = best_daily_points(series[:1], ["FS9"], days=60, as_of="2026-12-20")
+    if len(short) >= HISTORY_MIN_POINTS:
+        raise SystemExit("a one-day series was treated as a chart")
     print("price history ok")
 
 

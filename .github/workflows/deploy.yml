@@ -30,6 +30,12 @@ jobs:
         env:
           SITE_URL: https://scentdealsdaily.com
           PATH_PREFIX: ""
+      # Mutates a copy of deals.json, rebuilds, then restores and rebuilds.
+      # A normal build is about a minute, so this stays inside the deploy.
+      - run: python3 scripts/test_build_data_churn.py
+        env:
+          SITE_URL: https://scentdealsdaily.com
+          PATH_PREFIX: ""
       - run: python3 scripts/test_channel_pages.py
       - run: python3 scripts/check_links.py
       - run: python3 scripts/indexnow.py || true
