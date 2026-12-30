@@ -545,6 +545,38 @@
    "price_kept": "blocked"
   },
   {
+   "id": "calvin-klein-obsession-cologne-eau-de-toilette-2-5-oz",
+   "brand": "Calvin Klein",
+   "name": "Obsession Cologne",
+   "size": "2.5 oz",
+   "type": "Eau de Toilette",
+   "gender": "men",
+   "price": 28.99,
+   "was": 80.0,
+   "pct_off": 64,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/124248.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 28.99,
+    "was": 80.0,
+    "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+    "size": "2.5 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 28.99,
+     "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "2.5 oz"
+    }
+   ],
+   "url_size": true
+  },
+  {
    "id": "calvin-klein-eternity-womens-eau-de-parfum-spray",
    "brand": "Calvin Klein",
    "name": "Eternity Perfume",
@@ -734,6 +766,38 @@
    "price_kept": "blocked"
   },
   {
+   "id": "calvin-klein-obsession-cologne-eau-de-toilette-4-2-oz",
+   "brand": "Calvin Klein",
+   "name": "Obsession Cologne",
+   "size": "4.2 oz",
+   "type": "Eau de Toilette",
+   "gender": "men",
+   "price": 36.99,
+   "was": 95.0,
+   "pct_off": 61,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/115979.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 36.99,
+    "was": 95.0,
+    "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+    "size": "4.2 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 36.99,
+     "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "4.2 oz"
+    }
+   ],
+   "url_size": true
+  },
+  {
    "id": "calvin-klein-obsession-eau-de-parfum",
    "brand": "Calvin Klein",
    "name": "Obsession Perfume",
@@ -848,6 +912,99 @@
    "price_kept": "blocked"
   },
   {
+   "id": "calvin-klein-eternity-aqua-cologne-eau-de-toilette",
+   "brand": "Calvin Klein",
+   "name": "Eternity Aqua Cologne",
+   "size": "3.3 oz",
+   "type": "Eau de Toilette",
+   "gender": "men",
+   "price": 43.99,
+   "was": 105.0,
+   "pct_off": 58,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/cologne/calvin-klein/eternity-aqua/edt",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/194588.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 43.99,
+    "was": 105.0,
+    "url": "https://www.fragrancenet.com/cologne/calvin-klein/eternity-aqua/edt",
+    "size": "3.3 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 43.99,
+     "url": "https://www.fragrancenet.com/cologne/calvin-klein/eternity-aqua/edt",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "3.3 oz"
+    }
+   ]
+  },
+  {
+   "id": "montblanc-legend-red-eau-de-parfum",
+   "brand": "Montblanc",
+   "name": "Legend Red",
+   "size": "3.3 oz",
+   "type": "Eau de Parfum",
+   "gender": "men",
+   "price": 51.99,
+   "was": 120.0,
+   "pct_off": 57,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/cologne/mont-blanc/mont-blanc-legend-red/eau-de-parfum",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/426963.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 51.99,
+    "was": 120.0,
+    "url": "https://www.fragrancenet.com/cologne/mont-blanc/mont-blanc-legend-red/eau-de-parfum",
+    "size": "3.3 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 51.99,
+     "url": "https://www.fragrancenet.com/cologne/mont-blanc/mont-blanc-legend-red/eau-de-parfum",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "3.3 oz"
+    }
+   ]
+  },
+  {
+   "id": "burberry-weekend-perfume-eau-de-parfum",
+   "brand": "Burberry",
+   "name": "Weekend Perfume",
+   "size": "3.3 oz",
+   "type": "Eau de Parfum",
+   "gender": "women",
+   "price": 63.99,
+   "was": 145.0,
+   "pct_off": 56,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/perfume/burberry/weekend/eau-de-parfum",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/348503.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 63.99,
+    "was": 145.0,
+    "url": "https://www.fragrancenet.com/perfume/burberry/weekend/eau-de-parfum",
+    "size": "3.3 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 63.99,
+     "url": "https://www.fragrancenet.com/perfume/burberry/weekend/eau-de-parfum",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "3.3 oz"
+    }
+   ]
+  },
+  {
    "id": "azzaro-azzaro-mens-eau-de-toilette-spray",
    "brand": "Azzaro",
    "name": "Azzaro Cologne",
@@ -927,6 +1084,38 @@
    "price_kept": "blocked"
   },
   {
+   "id": "davidoff-cool-water-woman-eau-de-toilette",
+   "brand": "Davidoff",
+   "name": "Cool Water Perfume",
+   "size": "3.4 oz",
+   "type": "Eau de Toilette",
+   "gender": "women",
+   "price": 37.99,
+   "was": 84.0,
+   "pct_off": 55,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/perfume/davidoff/cool-water/edt",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/118706.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 37.99,
+    "was": 84.0,
+    "url": "https://www.fragrancenet.com/perfume/davidoff/cool-water/edt",
+    "size": "3.4 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 37.99,
+     "url": "https://www.fragrancenet.com/perfume/davidoff/cool-water/edt",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "3.4 oz"
+    }
+   ],
+   "url_size": true
+  },
+  {
    "id": "fs-lattafa-yara-edp-3-4",
    "brand": "Lattafa",
    "name": "Yara Perfume",
@@ -966,6 +1155,38 @@
    "sku": "FS90297",
    "stock_state": "unknown",
    "price_kept": "blocked"
+  },
+  {
+   "id": "burberry-touch-perfume-eau-de-parfum-3-3-oz",
+   "brand": "Burberry",
+   "name": "Touch Perfume",
+   "size": "3.3 oz",
+   "type": "Eau de Parfum",
+   "gender": "women",
+   "price": 59.99,
+   "was": 129.0,
+   "pct_off": 53,
+   "retailer": "FragranceNet",
+   "url": "https://www.fragrancenet.com/perfume/burberry/burberry-touch/eau-de-parfum",
+   "image": "https://cdn.fragrancenet.com/images/photos/250x250/309765.png",
+   "checked": "2026-12-30T00:45:42Z",
+   "in_stock": true,
+   "fn": {
+    "price": 59.99,
+    "was": 129.0,
+    "url": "https://www.fragrancenet.com/perfume/burberry/burberry-touch/eau-de-parfum",
+    "size": "3.3 oz"
+   },
+   "comps": [
+    {
+     "retailer": "FragranceNet",
+     "price": 59.99,
+     "url": "https://www.fragrancenet.com/perfume/burberry/burberry-touch/eau-de-parfum",
+     "checked": "2026-12-30T00:45:42Z",
+     "size": "3.3 oz"
+    }
+   ],
+   "url_size": true
   },
   {
    "id": "woman-eau-de-parfum-spray-for-women-by-hugo-boss",

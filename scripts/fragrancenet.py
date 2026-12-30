@@ -119,6 +119,63 @@ def challenged(text):
     ))
 
 
+def _next_skus(raw):
+    """Sealed and blocked sizes from the product page's own JSON. Empty when absent."""
+    match = re.search(
+        r'<script[^>]*id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>',
+        raw or "",
+        re.S | re.I,
+    )
+    if not match:
+        return []
+    try:
+        data = json.loads(match.group(1))
+    except json.JSONDecodeError:
+        return []
+    page = (((data.get("props") or {}).get("pageProps") or {}).get("pageData") or {})
+    rows = []
+    for group in page.get("skuList") or []:
+        sizes = group.get("SIZE") if isinstance(group, dict) else None
+        if not isinstance(sizes, list):
+            continue
+        for sku in sizes:
+            if isinstance(sku, dict):
+                rows.append(sku)
+    return rows
+
+
+def _sku_blocked(sku):
+    blob = " ".join(
+        str(sku.get(key) or "")
+        for key in ("value", "imperialValue", "name", "variantDescription")
+    )
+    return bool(
+        sku.get("isTester")
+        or sku.get("isUnboxed")
+        or sku.get("isTravelSpray")
+        or sku.get("isRefill")
+        or _BLOCK.search(blob)
+    )
+
+
+def _sku_for_size(page, want):
+    """The sealed in-stock SKU for this ounce size, or None."""
+    found = []
+    for sku in page.get("skus") or []:
+        try:
+            qty = float(sku.get("size"))
+        except (TypeError, ValueError):
+            qty = oz_of(sku.get("imperialValue") or sku.get("value") or "")
+        if qty is None or abs(qty - want) >= 0.02:
+            continue
+        if _sku_blocked(sku):
+            continue
+        found.append(sku)
+    plain = [sku for sku in found if not sku.get("isNewPackaging")]
+    pool = plain or found
+    return pool[0] if pool else None
+
+
 def parse_page(raw, url):
     """Sizes, our-price, and retail from a product page. None when it is not a product."""
     text = plain_text(raw)
@@ -158,6 +215,7 @@ def parse_page(raw, url):
         "conc": conc,
         "variants": variants,
         "in_stock": stock,
+        "skus": _next_skus(raw),
     }
 
 
@@ -179,9 +237,20 @@ def pick(page, size):
         if same:
             pool = same
     chosen = sorted(pool, key=lambda v: (0 if not v["extra"] else 1, v["price"]))[0]
+    sku = _sku_for_size(page, want)
+    if sku and sku.get("isOutOfStock"):
+        return None
     was = None
     if page.get("retail") and abs(page["heading_oz"] - want) < 0.02 and page["retail"] > chosen["price"]:
         was = round(page["retail"], 2)
+    # A size that is not the heading still has its own retail on the product JSON.
+    if was is None and sku and sku.get("showRetailPrice"):
+        try:
+            retail = float(sku.get("retailPrice"))
+        except (TypeError, ValueError):
+            retail = None
+        if retail and retail > chosen["price"]:
+            was = round(retail, 2)
     label = _size_label(chosen["oz"])
     return {
         "retailer": RETAILER,
@@ -746,6 +815,32 @@ def self_check():
     if product_image("https://www.anrdoezrs.net/click-1-2") != "":
         bad += 1
         _log("FAIL product image accepted a tracking URL")
+    # Heading retail belongs to the selected size. Another size uses that size's own retail.
+    sized = """
+## Eau De Toilette Spray 6.7 oz
+retail price: $120.00
+our price: $55.99
+2.5 oz$28.99
+4.2 oz$36.99
+4.2 oz Tester$31.99
+6.7 oz$55.99
+<script id="__NEXT_DATA__" type="application/json">{"props":{"pageProps":{"pageData":{"skuList":[{"SIZE":[
+{"size":2.5,"imperialValue":"2.5 oz","ourPrice":28.99,"retailPrice":80,"showRetailPrice":true,"isTester":false,"isUnboxed":false,"isTravelSpray":false,"isRefill":false,"isOutOfStock":false,"isNewPackaging":false},
+{"size":4.2,"imperialValue":"4.2 oz","ourPrice":36.99,"retailPrice":95,"showRetailPrice":true,"isTester":false,"isUnboxed":false,"isTravelSpray":false,"isRefill":false,"isOutOfStock":false,"isNewPackaging":false},
+{"size":4.2,"imperialValue":"4.2 oz tester","ourPrice":31.99,"retailPrice":82,"showRetailPrice":true,"isTester":true,"isUnboxed":false,"isTravelSpray":false,"isRefill":false,"isOutOfStock":false,"isNewPackaging":false},
+{"size":6.7,"imperialValue":"6.7 oz","ourPrice":55.99,"retailPrice":120,"showRetailPrice":true,"isTester":false,"isUnboxed":false,"isTravelSpray":false,"isRefill":false,"isOutOfStock":false,"isNewPackaging":false}
+]}]}}}}</script>
+"""
+    sized_page = parse_page(sized, "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt")
+    for size, price, was in (("2.5 oz", 28.99, 80.0), ("4.2 oz", 36.99, 95.0), ("6.7 oz", 55.99, 120.0)):
+        offer = pick(sized_page, size)
+        if not offer or offer["price"] != price or offer.get("was") != was:
+            bad += 1
+            _log(f"FAIL sized retail {size} -> {offer} expected {price} was {was}")
+    tester = pick(sized_page, "4.2 oz")
+    if tester and tester["price"] == 31.99:
+        bad += 1
+        _log("FAIL tester won the 4.2 oz size")
     if bad:
         raise SystemExit(f"fragrancenet parser check failed ({bad})")
     print(f"fragrancenet parser ok ({len(expect)} sizes)")
@@ -789,6 +884,27 @@ TARGETS = [
  {"url":"https://www.fragrancenet.com/perfume/calvin-klein/euphoria/eau-de-parfum","size":"3.3 oz","standalone":{
     "id":"calvin-klein-euphoria-eau-de-parfum","brand":"Calvin Klein","name":"Euphoria Perfume","gender":"women","type":"Eau de Parfum",
     "image":"https://cdn.fragrancenet.com/images/photos/250x250/139842.png"}},
+ {"url":"https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt","size":"4.2 oz","standalone":{
+    "id":"calvin-klein-obsession-cologne-eau-de-toilette-4-2-oz","brand":"Calvin Klein","name":"Obsession Cologne","gender":"men","type":"Eau de Toilette",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/115979.png","url_size":True}},
+ {"url":"https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt","size":"2.5 oz","standalone":{
+    "id":"calvin-klein-obsession-cologne-eau-de-toilette-2-5-oz","brand":"Calvin Klein","name":"Obsession Cologne","gender":"men","type":"Eau de Toilette",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/124248.png","url_size":True}},
+ {"url":"https://www.fragrancenet.com/cologne/mont-blanc/mont-blanc-legend-red/eau-de-parfum","size":"3.3 oz","standalone":{
+    "id":"montblanc-legend-red-eau-de-parfum","brand":"Montblanc","name":"Legend Red","gender":"men","type":"Eau de Parfum",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/426963.png"}},
+ {"url":"https://www.fragrancenet.com/cologne/calvin-klein/eternity-aqua/edt","size":"3.3 oz","standalone":{
+    "id":"calvin-klein-eternity-aqua-cologne-eau-de-toilette","brand":"Calvin Klein","name":"Eternity Aqua Cologne","gender":"men","type":"Eau de Toilette",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/194588.png"}},
+ {"url":"https://www.fragrancenet.com/perfume/davidoff/cool-water/edt","size":"3.4 oz","standalone":{
+    "id":"davidoff-cool-water-woman-eau-de-toilette","brand":"Davidoff","name":"Cool Water Perfume","gender":"women","type":"Eau de Toilette",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/118706.png","url_size":True}},
+ {"url":"https://www.fragrancenet.com/perfume/burberry/weekend/eau-de-parfum","size":"3.3 oz","standalone":{
+    "id":"burberry-weekend-perfume-eau-de-parfum","brand":"Burberry","name":"Weekend Perfume","gender":"women","type":"Eau de Parfum",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/348503.png"}},
+ {"url":"https://www.fragrancenet.com/perfume/burberry/burberry-touch/eau-de-parfum","size":"3.3 oz","standalone":{
+    "id":"burberry-touch-perfume-eau-de-parfum-3-3-oz","brand":"Burberry","name":"Touch Perfume","gender":"women","type":"Eau de Parfum",
+    "image":"https://cdn.fragrancenet.com/images/photos/250x250/309765.png","url_size":True}},
 ]
 
 

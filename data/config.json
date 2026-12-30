@@ -11196,6 +11196,94 @@
     "type": "Eau de Parfum",
     "image": "https://cdn.fragrancenet.com/images/photos/250x250/139842.png"
    }
+  },
+  {
+   "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+   "size": "4.2 oz",
+   "standalone": {
+    "id": "calvin-klein-obsession-cologne-eau-de-toilette-4-2-oz",
+    "brand": "Calvin Klein",
+    "name": "Obsession Cologne",
+    "gender": "men",
+    "type": "Eau de Toilette",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/115979.png",
+    "url_size": true
+   }
+  },
+  {
+   "url": "https://www.fragrancenet.com/cologne/calvin-klein/obsession/edt",
+   "size": "2.5 oz",
+   "standalone": {
+    "id": "calvin-klein-obsession-cologne-eau-de-toilette-2-5-oz",
+    "brand": "Calvin Klein",
+    "name": "Obsession Cologne",
+    "gender": "men",
+    "type": "Eau de Toilette",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/124248.png",
+    "url_size": true
+   }
+  },
+  {
+   "url": "https://www.fragrancenet.com/cologne/mont-blanc/mont-blanc-legend-red/eau-de-parfum",
+   "size": "3.3 oz",
+   "standalone": {
+    "id": "montblanc-legend-red-eau-de-parfum",
+    "brand": "Montblanc",
+    "name": "Legend Red",
+    "gender": "men",
+    "type": "Eau de Parfum",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/426963.png"
+   }
+  },
+  {
+   "url": "https://www.fragrancenet.com/cologne/calvin-klein/eternity-aqua/edt",
+   "size": "3.3 oz",
+   "standalone": {
+    "id": "calvin-klein-eternity-aqua-cologne-eau-de-toilette",
+    "brand": "Calvin Klein",
+    "name": "Eternity Aqua Cologne",
+    "gender": "men",
+    "type": "Eau de Toilette",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/194588.png"
+   }
+  },
+  {
+   "url": "https://www.fragrancenet.com/perfume/davidoff/cool-water/edt",
+   "size": "3.4 oz",
+   "standalone": {
+    "id": "davidoff-cool-water-woman-eau-de-toilette",
+    "brand": "Davidoff",
+    "name": "Cool Water Perfume",
+    "gender": "women",
+    "type": "Eau de Toilette",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/118706.png",
+    "url_size": true
+   }
+  },
+  {
+   "url": "https://www.fragrancenet.com/perfume/burberry/weekend/eau-de-parfum",
+   "size": "3.3 oz",
+   "standalone": {
+    "id": "burberry-weekend-perfume-eau-de-parfum",
+    "brand": "Burberry",
+    "name": "Weekend Perfume",
+    "gender": "women",
+    "type": "Eau de Parfum",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/348503.png"
+   }
+  },
+  {
+   "url": "https://www.fragrancenet.com/perfume/burberry/burberry-touch/eau-de-parfum",
+   "size": "3.3 oz",
+   "standalone": {
+    "id": "burberry-touch-perfume-eau-de-parfum-3-3-oz",
+    "brand": "Burberry",
+    "name": "Touch Perfume",
+    "gender": "women",
+    "type": "Eau de Parfum",
+    "image": "https://cdn.fragrancenet.com/images/photos/250x250/309765.png",
+    "url_size": true
+   }
   }
  ]
 }
