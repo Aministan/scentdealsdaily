@@ -2979,6 +2979,8 @@ def apply_people_buying():
     if not block:
         print("people are buying: no priced winners, block skipped")
         return
+    # This block is spliced after page() already annotated coupons.
+    block=_annotate_hott_coupon(block)
     chosen=[]
     for rel in _PEOPLE_BUYING_RELS:
         if os.path.isfile(f"{OUT}/{rel}"):
