@@ -2979,6 +2979,8 @@ def apply_people_buying():
     if not block:
         print("people are buying: no priced winners, block skipped")
         return
+    # This block is spliced after page() already annotated coupons.
+    block=_ensure_hott_deal_callout(_annotate_hott_coupon(block))
     chosen=[]
     for rel in _PEOPLE_BUYING_RELS:
         if os.path.isfile(f"{OUT}/{rel}"):
@@ -9163,7 +9165,7 @@ def render_cm_budget(path, rows, h1, phrase, noun, who, sid):
         item=(el.get("item") if isinstance(el, dict) else None) or {}
         agg=item.get("offers") or {}
         offers+=len(agg.get("offers") or [])
-    if offers<len(rows):
+    if offers<schema_count(rows):
         raise SystemExit(f"{path}: Product JSON-LD is missing an Offer")
     shown=[(html.unescape(q), html.unescape(a)) for q,a in re.findall(r"<h3>(.*?)</h3><p>(.*?)</p>", text, re.S)]
     faqs_ld=[b for b in blocks if isinstance(b, dict) and b.get("@type")=="FAQPage"]
