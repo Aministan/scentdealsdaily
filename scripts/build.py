@@ -646,6 +646,14 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .lead-offer{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(29,27,32,.08)}
 .lead-offer .lead-name,.lead-offer .lead-price{margin:4px 0}.lead-offer .btn{margin-top:8px}
 .lead-offer a#home-buy{max-width:none;width:100%;background:#b42318;color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;letter-spacing:.01em}
+.deal-top-cta{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px;margin:6px 0 8px}
+.deal-top-cta .deal-top-price{margin:0 0 6px;line-height:1.3}
+.deal-top-cta .price{font-size:22px}
+.deal-top-cta .deal-top-store{display:inline-block;margin-left:4px;white-space:nowrap}
+.deal-top-cta .btn{max-width:none;width:100%;margin-top:0;padding:12px;font-size:17px;font-weight:800}
+.deal-top-save{font-weight:750;color:#c0392b}
+.nl-arrival{display:none;margin:0 0 6px;font-size:12px;line-height:1.3;color:#5f5a66}
+html.from-email .nl-arrival{display:block}
 .home-deals{margin:0 0 14px}
 .home-deals h2{font-size:18px;margin:0 0 8px}
 .home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -748,7 +756,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-deal-grid{gap:6px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-deal-grid{gap:6px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
@@ -1352,6 +1360,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
   gtag('config', 'G-XKR2Q2MGNY');
 </script>
 <script src="{p}/channel.js" defer></script>
+<script>(function(){{try{{if(/(?:^|[?&])utm_medium=email(?:&|$)/i.test(location.search||""))document.documentElement.classList.add("from-email");}}catch(e){{}}}})();</script>
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
 {refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
@@ -5102,6 +5111,35 @@ def seller_title_meta(d):
     if not meta:
         raise SystemExit(f"{d.get('id')}: seller meta does not fit")
     return title, meta
+def deal_top_cta(d):
+    """Compact priced store button directly under the fragrance-page H1.
+
+    Reuses ext_a so the sid stays deal-<slug>-cta. The lower lead Buy stays.
+    """
+    if not isinstance(d, dict): return ""
+    price=_price_of(d)
+    store=(d.get("retailer") or "").strip()
+    url=d.get("url") or ""
+    if price is None or not store or not url: return ""
+    off=d.get("pct_off")
+    show_off=isinstance(off,(int,float)) and not isinstance(off,bool) and int(off)>0 and (store!="HottPerfume" or mix_deal(d))
+    off_html=f" <span class='badge'>-{int(off)}%</span>" if show_off else ""
+    save_html=""
+    was=d.get("was")
+    if store!="HottPerfume" and isinstance(was,(int,float)) and not isinstance(was,bool) and was>price+0.009:
+        save_html=f" <span class='deal-top-save'>Save ${was-price:.2f} vs list</span>"
+    else:
+        info=verified_discount(d)
+        if info:
+            save_html=f" <span class='deal-top-save'>{e(format_verified_savings(d, info))}</span>"
+    when=checked_date(d.get("checked"))
+    product=frag_slug(d) if d.get("brand") and d.get("name") else ""
+    label=f"${price:.2f} at {e(store)}"
+    nl=f"<p class='nl-arrival'>From this week's newsletter — price checked {e(when)}</p>"
+    btn=ext_a(url, label, cls="btn", placement="cta", product=product)
+    return (f"<div class='deal-top-cta' id='deal-top-cta'>{nl}"
+            f"<p class='deal-top-price'><span class='price'>${price:.2f}</span>{off_html}{save_html}"
+            f" <span class='meta deal-top-store'>{e(store)}</span></p>{btn}</div><!--deal-top-cta-end-->")
 def seller_lead(d):
     """Sticky price and Buy button. The date is this bottle's checked time."""
     size=sz(d.get("size") or "")
@@ -5362,7 +5400,8 @@ def write_hottperfume_kept(spec, offer):
         photo_html=bottle_photo_html(src, product_alt(row), eager=True)
     use_sid("deal", spec["slug"])
     body=(f"<h1>{e(h1)}</h1>"
-          f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
+          +deal_top_cta(row)
+          +f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
           +unknown_note_html(row)
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
@@ -5682,7 +5721,9 @@ for d in deals:
         when_row=checked_h(d.get("checked"))
         day=re.match(r"(.+?\d{4})", when_row)
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
-        head=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1><p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
+        head=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1>"
+          +deal_top_cta(d)
+          +f"<p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
           +seller_lead(d)+price_alert_form(d, priced=True)+shopper_row+also_line(d))
     elif line or _deal_orders(d)>0:
         when_row=checked_h(d.get("checked"))
@@ -5692,7 +5733,9 @@ for d in deals:
         search_h1=_SEARCH_H1.get(d.get("id"))
         if search_h1:
             priced_h1=search_h1.format(P=f"${d['price']:.2f}")
-        head=(f"<h1>{e(priced_h1)}</h1><p class='sub'>Prices checked {e(when_row)}.</p>"
+        head=(f"<h1>{e(priced_h1)}</h1>"
+          +deal_top_cta(d)
+          +f"<p class='sub'>Prices checked {e(when_row)}.</p>"
           +seller_lead(d)+price_alert_form(d, priced=True)+bottle_guide_html(s, d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
         was=d.get("was")
@@ -5708,7 +5751,9 @@ for d in deals:
         search_h1=_SEARCH_H1.get(d.get("id"))
         h1_text=search_h1.format(P=price_html) if search_h1 and price_html else f"{full} {sz(d.get('size') or '')}: {price_html}"
         _hero=True
-        head=(f"<h1>{e(h1_text)}</h1><p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
+        head=(f"<h1>{e(h1_text)}</h1>"
+          +deal_top_cta(d)
+          +f"<p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
           +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+price_alert_form(d, priced=True)+bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
@@ -5729,7 +5774,10 @@ for d in deals:
     if stock_state.state(d, upd, _FRESH_NOW)==stock_state.UNKNOWN:
         kept_note=(f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}. "
                    "Stock was not confirmed in the latest check, so this is the last verified price.</p>")
-        body=body.replace("</h1>", "</h1>"+kept_note, 1)
+        if "<!--deal-top-cta-end-->" in body:
+            body=body.replace("<!--deal-top-cta-end-->", "<!--deal-top-cta-end-->"+kept_note, 1)
+        else:
+            body=body.replace("</h1>", "</h1>"+kept_note, 1)
     short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full); P=f"${d['price']:.2f}"; Z=sz(d['size'])
     if d.get("retailer")=="HottPerfume":
         save=0
@@ -10880,10 +10928,15 @@ def _splice_after_link(rel, href, label):
                 insert_at+=end+len("</section>")
         text=text[:insert_at]+f"<p class='chips'>{anchor}</p>"+text[insert_at:]
     else:
-        h1=re.search(r"</h1>", text)
-        if not h1:
-            return
-        text=text[:h1.end()]+f"<p class='chips'>{anchor}</p>"+text[h1.end():]
+        cta=text.find("<!--deal-top-cta-end-->")
+        if cta>=0:
+            insert_at=cta+len("<!--deal-top-cta-end-->")
+        else:
+            h1=re.search(r"</h1>", text)
+            if not h1:
+                return
+            insert_at=h1.end()
+        text=text[:insert_at]+f"<p class='chips'>{anchor}</p>"+text[insert_at:]
     open(path, "w", encoding="utf-8").write(text)
 def link_after_christmas():
     href="/best/after-christmas-cologne-deals/"
@@ -11009,10 +11062,15 @@ def link_after_christmas():
         if lead:
             text=text[:lead.end()]+note+text[lead.end():]
         else:
-            h1=re.search(r"</h1>", text)
-            if not h1:
-                continue
-            text=text[:h1.end()]+note+text[h1.end():]
+            cta=text.find("<!--deal-top-cta-end-->")
+            if cta>=0:
+                insert_at=cta+len("<!--deal-top-cta-end-->")
+            else:
+                h1=re.search(r"</h1>", text)
+                if not h1:
+                    continue
+                insert_at=h1.end()
+            text=text[:insert_at]+note+text[insert_at:]
         open(path, "w", encoding="utf-8").write(text)
     for rel in ("gifts/perfume-gifts-for-her-under-30/index.html","gifts/perfume-gifts-for-her-under-40/index.html",
                 "gifts/perfume-gifts-for-her-under-50/index.html","gifts/christmas-cologne-gift-sets/index.html",
@@ -16485,6 +16543,75 @@ def audit_bottle_guides():
     print(f"bottle guides: {checked} pages")
 audit_bottle_guides()
 audit_no_empty_sections()
+def audit_deal_top_cta():
+    """Priced /fragrance/ pages keep a compact $XX at Store button under the H1. String check only."""
+    frag=os.path.join(OUT, "fragrance")
+    if not os.path.isdir(frag):
+        raise SystemExit("fragrance pages were not built")
+    checked=0
+    saved=(CTX["type"], CTX["slug"])
+    try:
+        for slug in sorted(os.listdir(frag)):
+            rel=f"fragrance/{slug}/index.html"
+            path=os.path.join(OUT, rel)
+            if not os.path.isfile(path):
+                continue
+            text=open(path, encoding="utf-8").read()
+            main=text.split("<main>",1)[-1]
+            h1=re.search(r"<h1>(.*?)</h1>", main, re.S)
+            if not h1:
+                continue
+            h1_text=html.unescape(re.sub(r"<[^>]+>","", h1.group(1)))
+            priced=bool(re.search(r"\$\d+\.\d{2}", h1_text))
+            if not priced:
+                if "id='deal-top-cta'" in main:
+                    raise SystemExit(f"{rel}: unpriced page has a top CTA")
+                continue
+            h1_at=main.find("</h1>")
+            cta_at=main.find("<div class='deal-top-cta' id='deal-top-cta'>")
+            if h1_at<0 or cta_at<0 or cta_at<h1_at:
+                raise SystemExit(f"{rel}: priced CTA is not under the H1")
+            if main[h1_at+len("</h1>"):cta_at].strip():
+                raise SystemExit(f"{rel}: priced CTA is not directly under the H1")
+            cta=re.search(r"<div class='deal-top-cta' id='deal-top-cta'>(.*?)</div>", main, re.S)
+            if not cta:
+                raise SystemExit(f"{rel}: missing the above-fold priced CTA")
+            block=cta.group(1)
+            if "From this week's newsletter — price checked " not in block or "nl-arrival" not in block:
+                raise SystemExit(f"{rel}: newsletter arrival line missing")
+            btn=re.search(r'<a\b[^>]*class="btn"[^>]*>([^<]+)</a>', block)
+            if not btn:
+                raise SystemExit(f"{rel}: top CTA has no button")
+            label=html.unescape(btn.group(1)).strip()
+            if not re.fullmatch(r"\$\d+\.\d{2} at .+", label):
+                raise SystemExit(f"{rel}: top CTA label is {label!r}")
+            price=re.search(r"\$\d+\.\d{2}", h1_text)
+            if price and not label.startswith(price.group(0)+" at "):
+                raise SystemExit(f"{rel}: top CTA {label!r} does not match h1 price")
+            href_m=re.search(r'href="([^"]+)"', block)
+            if not href_m:
+                raise SystemExit(f"{rel}: top CTA has no href")
+            raw=html.unescape(href_m.group(1))
+            use_sid("deal", slug)
+            if "sid=" in raw:
+                sid_m=re.search(r"[?&]sid=([^&]+)", raw)
+                sid=urllib.parse.unquote(sid_m.group(1)) if sid_m else ""
+                if sid!=make_sid("cta"):
+                    raise SystemExit(f"{rel}: top CTA sid {sid} != {make_sid('cta')}")
+            elif "clickref=" not in raw and "linksynergy.com" not in raw:
+                raise SystemExit(f"{rel}: top CTA is missing sid or clickref")
+            head=text.split("</head>",1)[0]
+            if "utm_medium=email" not in head or "from-email" not in head:
+                raise SystemExit(f"{rel}: newsletter arrival script missing from head")
+            if "G-XKR2Q2MGNY" not in text or 'src="/channel.js"' not in text:
+                raise SystemExit(f"{rel}: GA4 or channel.js missing")
+            checked+=1
+    finally:
+        CTX["type"], CTX["slug"]=saved
+    if checked<1:
+        raise SystemExit("no priced fragrance pages had a top CTA")
+    print(f"deal top cta: {checked} priced fragrance pages")
+audit_deal_top_cta()
 import redirects as _redirects
 _redirects.write_redirects(OUT, BASE, PREFIX)
 audit_channel_js()

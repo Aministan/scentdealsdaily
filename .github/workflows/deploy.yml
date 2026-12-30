@@ -37,6 +37,7 @@ jobs:
           SITE_URL: https://scentdealsdaily.com
           PATH_PREFIX: ""
       - run: python3 scripts/test_channel_pages.py
+      - run: python3 scripts/test_deal_top_cta.py
       - run: python3 scripts/check_links.py
       - run: python3 scripts/indexnow.py || true
         env:
