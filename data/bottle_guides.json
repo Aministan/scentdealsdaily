@@ -1,0 +1,396 @@
+{
+  "note": "Buyer guides for best-selling /fragrance/ pages, plus Montblanc Legend, Versace Eros Flame, and Armani Code. notes_source is the brand or retailer page used for the published notes. Size value is computed from deals.json at build time.",
+  "guides": {
+    "jean-paul-gaultier-le-male-elixir-cologne": {
+      "short": "Le Male Elixir",
+      "title_name": "Le Male Elixir",
+      "notes_source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/le-male-elixir-parfum-000000000065189084",
+      "top": ["mint", "bergamot"],
+      "heart": ["lavender"],
+      "base": ["tonka bean", "benzoin"],
+      "smell": "Jean Paul Gaultier's Le Male Elixir page lists mint and bergamot at the opening, lavender in the heart, and tonka bean with benzoin in the base. The house calls it a woody aromatic amber. Mint and lavender arrive first. Tonka then turns warm, with honey and tobacco facets the brand names, and benzoin adds a balsamic, vanilla-like trail.",
+      "suits": "The same page says Elixir suits cooler weather, especially fall and winter, and evenings such as a date or a night out. It is a warm amber, so it fits cold evenings better than a hot afternoon. Wear it when you want the richer Le Male, not a fresh daytime cologne.",
+      "compare": "Le Male Le Parfum is the closest bottle we also list. Gaultier describes Le Parfum as woodier, powderier, and more elegant, built on cardamom, lavender, iris, and vanilla. Elixir is the richer, sweeter parfum of the two. Ultra Male is the fruitier eau de toilette intense, with pear, black lavender, and woody vanilla.",
+      "sibling_slug": "jean-paul-gaultier-le-male-le-parfum-cologne",
+      "sibling_label": "Le Male Le Parfum",
+      "faqs": [
+        {"q": "What are the published notes for Le Male Elixir?", "a": "Jean Paul Gaultier lists mint and bergamot, then lavender, then tonka bean and benzoin. The house calls the parfum a woody aromatic amber."},
+        {"q": "Is Le Male Elixir better in cold weather?", "a": "The brand page says Elixir is particularly well suited to colder temperatures, especially fall and winter, because tonka bean and benzoin give it a warm trail."}
+      ]
+    },
+    "jean-paul-gaultier-le-male-le-parfum-cologne": {
+      "short": "Le Male Le Parfum",
+      "title_name": "Le Male Le Parfum",
+      "notes_source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/le-male-le-parfum-eau-de-parfum-intense-000000000065156533",
+      "top": ["cardamom"],
+      "heart": ["lavender", "iris"],
+      "base": ["vanilla"],
+      "smell": "Jean Paul Gaultier's Le Male Le Parfum page lists cardamom at the opening, lavender and iris in the heart, and vanilla in the base, on a woody amber trail. Cardamom brings a fresh spice. Lavender and iris add an aromatic, powdery middle. Vanilla then warms the dry-down. The house presents this eau de parfum intense as a more refined take on the Le Male signature.",
+      "suits": "The brand says Le Parfum suits colder temperatures, especially fall and winter, and evenings such as dinners, dates, and celebrations. It is warmer than a fresh citrus cologne. Choose it for cool evenings when you want vanilla and iris rather than a mint-forward opening.",
+      "compare": "Le Male Elixir is the closest sibling we list. Gaultier says Elixir is richer, sweeter, and more intense, with lavender, tonka bean, and benzoin, while Le Parfum is woodier and powderier. Ultra Male is a different bottle: pear, black lavender, and woody vanilla, and the brand places it with warmer summer nights.",
+      "sibling_slug": "jean-paul-gaultier-le-male-elixir-cologne",
+      "sibling_label": "Le Male Elixir",
+      "faqs": [
+        {"q": "What are the published notes for Le Male Le Parfum?", "a": "Jean Paul Gaultier lists cardamom, then lavender and iris, then vanilla, in a woody amber trail. This page is the eau de parfum intense."},
+        {"q": "How is Le Male Le Parfum different from Le Male Elixir?", "a": "The brand describes Le Parfum as woodier, powderier, and more elegant. Elixir is the richer, sweeter parfum, with lavender, tonka bean, and benzoin."}
+      ]
+    },
+    "azzaro-the-most-wanted-parfum-cologne-3-4-oz": {
+      "short": "Most Wanted Parfum",
+      "title_name": "Most Wanted Parfum",
+      "notes_source": "https://www.azzaro.com/en/fragrances/",
+      "top": [],
+      "heart": ["caramel accord", "Bourbon vanilla"],
+      "base": ["woody accord", "spicy cocktail"],
+      "smell": "Azzaro's fragrance page describes The Most Wanted Parfum as a melting caramel accord blended with Bourbon vanilla, lifted by a woody accord and a spicy cocktail. The house does not split that copy into a longer top, heart, and base list on the page we used. The published picture is sweet caramel and vanilla, with woods and spice underneath.",
+      "suits": "This is a warm, sweet evening cologne rather than a fresh daytime scent. Wear it in cooler weather and at night, when caramel and vanilla read clearly. It is the 3.4 oz parfum. A smaller Most Wanted Parfum bottle, when listed, is the same name in another size and keeps its own page.",
+      "compare": "The Most Wanted Intense is the closest bottle we also list. Macy's lists Intense as cardamom, a toffee accord, and amber wood. Parfum is the caramel and Bourbon vanilla version on Azzaro's page. They share a warm sweet trail, but the published notes are not the same, so they are not interchangeable.",
+      "sibling_slug": "azzaro-the-most-wanted-intense-cologne",
+      "sibling_label": "The Most Wanted Intense",
+      "faqs": [
+        {"q": "What does Azzaro say The Most Wanted Parfum smells like?", "a": "Azzaro describes a melting caramel accord with Bourbon vanilla, a woody accord, and a spicy cocktail. That is the published copy for the parfum."},
+        {"q": "Is Most Wanted Parfum the same as Most Wanted Intense?", "a": "No. Intense is listed with cardamom, toffee, and amber wood. Parfum is the caramel and Bourbon vanilla bottle. Each keeps its own page and price."}
+      ]
+    },
+    "jean-paul-gaultier-ultra-male-cologne": {
+      "short": "Ultra Male",
+      "title_name": "Ultra Male",
+      "notes_source": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/ultra-male-eau-de-toilette-intense-000000000065119981",
+      "top": ["pear", "mint"],
+      "heart": ["black lavender"],
+      "base": ["woody vanilla"],
+      "smell": "Jean Paul Gaultier's Ultra Male page lists juicy pear, black lavender, woody vanilla, and mint. Pear opens with a fruity freshness. Black lavender adds an aromatic middle. Woody vanilla and amber facets warm the trail. The house calls it an aromatic amber, and it describes the scent as gourmand because of the pear and vanilla.",
+      "suits": "The brand says Ultra Male suits date nights, parties, and warm summer days and nights, when the pear freshness stands out. It is sweeter and fruitier than a clean office cologne. Wear it when you want that pear and vanilla trail, not a quiet daytime scent.",
+      "compare": "Le Male Elixir is the closest stronger bottle we list. Elixir is lavender, tonka bean, and benzoin, and Gaultier places it in cooler weather. Ultra Male is the fruitier eau de toilette intense. Le Male Le Parfum is the woodier, powderier option, with cardamom, lavender, iris, and vanilla.",
+      "sibling_slug": "jean-paul-gaultier-le-male-elixir-cologne",
+      "sibling_label": "Le Male Elixir",
+      "faqs": [
+        {"q": "What are the published notes for Ultra Male?", "a": "Jean Paul Gaultier lists juicy pear, black lavender, woody vanilla, and mint. The house calls Ultra Male an aromatic amber with a gourmand facet."},
+        {"q": "Is Ultra Male a summer or winter cologne?", "a": "The brand page says Ultra Male is particularly well suited to summer, when the pear and lavender freshness comes through on warm days and nights."}
+      ]
+    },
+    "azzaro-the-most-wanted-intense-cologne": {
+      "short": "Most Wanted Intense",
+      "title_name": "Most Wanted Intense",
+      "notes_source": "https://www.macys.com/shop/product/the-most-wanted-eau-de-parfum-intense-fragrance-collection?ID=12254446",
+      "top": ["cardamom"],
+      "heart": ["toffee accord"],
+      "base": ["amber wood"],
+      "smell": "Macy's lists The Most Wanted Eau de Parfum Intense with cardamom on top, a toffee accord in the middle, and amber wood at the base. The retailer calls it spicy, sweet, and woody. Cardamom is the spice at the start. Toffee brings the sweet middle. Amber wood is the dry trail. This page is that Intense eau de parfum, not the parfum.",
+      "suits": "Intense is a warm sweet-spicy cologne. It fits evenings and cooler weather better than a citrus sport scent. Wear it when you want cardamom and toffee, and when the person asked for Intense by name rather than the caramel parfum.",
+      "compare": "The Most Wanted Parfum is the closest sibling we list. Azzaro describes the parfum as caramel and Bourbon vanilla, with woods and spice. Intense keeps the published cardamom, toffee, and amber wood pyramid. If the gift is Intense, do not substitute the parfum just because both say Most Wanted.",
+      "sibling_slug": "azzaro-the-most-wanted-parfum-cologne-3-4-oz",
+      "sibling_label": "The Most Wanted Parfum",
+      "faqs": [
+        {"q": "What are the published notes for Most Wanted Intense?", "a": "Macy's lists cardamom, a toffee accord, and amber wood for The Most Wanted Eau de Parfum Intense."},
+        {"q": "Should I buy Intense or the Most Wanted Parfum?", "a": "Buy Intense when that is the bottle they named. The parfum is the caramel and Bourbon vanilla version on Azzaro's page, and it has its own listing."}
+      ]
+    },
+    "carolina-herrera-good-girl-blush-perfume": {
+      "short": "Good Girl Blush",
+      "title_name": "Good Girl Blush",
+      "notes_source": "https://www.carolinaherrera.com/us/en/editorial/fragrances-goodgirl-blush",
+      "top": ["bergamot", "bitter almond"],
+      "heart": ["ylang ylang", "peony"],
+      "base": ["vanilla", "tonka bean"],
+      "smell": "Carolina Herrera lists Good Girl Blush with bergamot and bitter almond on top, ylang ylang and peony in the heart, and vanilla and tonka bean at the base. The house calls it an ambery floral fruity eau de parfum. Bergamot opens bright. Peony and ylang ylang make a powdery floral heart. Vanilla is the warm trail.",
+      "suits": "Blush is lighter and more floral than the original Good Girl. It works for daytime and evening when the wearer wants vanilla and peony rather than cocoa. It is a women's eau de parfum. Give it when they named Blush, not when they asked for the original stiletto bottle.",
+      "compare": "Good Girl is the closest sibling we list. The brand lists the original with almond, jasmine sambac, tuberose, tonka bean, and cocoa. Blush swaps that darker cocoa trail for peony, ylang ylang, and vanilla. Very Good Girl is a third bottle and is not Blush.",
+      "sibling_slug": "carolina-herrera-good-girl-perfume",
+      "sibling_label": "Good Girl",
+      "faqs": [
+        {"q": "What are the published notes for Good Girl Blush?", "a": "Carolina Herrera lists bergamot and bitter almond, then ylang ylang and peony, then vanilla and tonka bean."},
+        {"q": "Is Good Girl Blush the same as Good Girl?", "a": "No. Blush is the peony and vanilla flanker. Good Girl is the original, with jasmine, tuberose, tonka, and cocoa."}
+      ]
+    },
+    "carolina-herrera-good-girl-perfume-5-1-oz": {
+      "short": "Good Girl",
+      "title_name": "Good Girl",
+      "notes_source": "https://www.carolinaherrera.com/us/en/editorial/fragrances-good-girl",
+      "top": ["almond"],
+      "heart": ["jasmine sambac", "tuberose"],
+      "base": ["tonka bean", "cocoa"],
+      "smell": "Carolina Herrera lists the original Good Girl with almond on top, jasmine sambac and tuberose in the heart, and tonka bean and cocoa at the base. The house calls it an ambery floral eau de parfum. Almond opens the scent. Jasmine and tuberose are the floral heart. Tonka and cocoa make the darker trail the line is known for.",
+      "suits": "Good Girl is a sweet, warm women's perfume for evening and cooler weather, when cocoa and tonka sit well. It also works as a dressed daytime scent if the wearer already likes that trail. This page is the 5.1 oz bottle of the original, not Blush and not Very Good Girl.",
+      "compare": "Good Girl Blush is the closest flanker we list. Blush is bergamot, bitter almond, ylang ylang, peony, vanilla, and tonka, and the brand presents it as lighter and more floral. Very Good Girl is the red-bottle flanker and a separate purchase. Buy this 5.1 oz when they want the original Good Girl.",
+      "sibling_slug": "carolina-herrera-good-girl-blush-perfume",
+      "sibling_label": "Good Girl Blush",
+      "faqs": [
+        {"q": "What are the published notes for Good Girl?", "a": "Carolina Herrera lists almond, then jasmine sambac and tuberose, then tonka bean and cocoa for the original Good Girl eau de parfum."},
+        {"q": "Is the 5.1 oz Good Girl the same scent as the 2.7 oz?", "a": "Yes. Both sizes are the original Good Girl eau de parfum. The size and the checked price are what change. Blush is a different scent."}
+      ]
+    },
+    "giorgio-armani-acqua-di-gio-cologne": {
+      "short": "Acqua di Gio",
+      "title_name": "Acqua di Gio",
+      "notes_source": "https://www.giorgioarmanibeauty-usa.com/fragrances/mens-cologne/acqua-di-gio/acqua-di-gio-eau-de-toilette/A005.html",
+      "top": ["marine notes", "Calabrian bergamot", "neroli", "green tangerine"],
+      "heart": ["rosemary", "persimmon"],
+      "base": ["Indonesian patchouli"],
+      "smell": "Armani Beauty's U.S. page for Acqua di Gio Eau de Toilette lists marine notes with Calabrian bergamot, neroli, and green tangerine, then rosemary, persimmon, and Indonesian patchouli. The house calls it a fresh aquatic cologne. Citrus and sea notes open it. Rosemary and persimmon sit in the middle. Patchouli is the dry base.",
+      "suits": "This is a fresh daytime cologne. It suits warm weather, work, and casual wear, when a clean citrus-marine scent is the point. It is the original Acqua di Gio eau de toilette, not Profondo and not the eau de parfum.",
+      "compare": "Acqua di Gio Profondo is the closest sibling we list. Armani describes Profondo Eau de Parfum as salty marine notes with cypress, lavender, and rosemary, then patchouli and musk, aimed at a deeper sea accord. Acqua di Gio stays the lighter citrus-marine original. Code is a warmer Armani and a different line.",
+      "sibling_slug": "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz",
+      "sibling_label": "Acqua di Gio Profondo",
+      "faqs": [
+        {"q": "What are the published notes for Acqua di Gio?", "a": "Armani Beauty lists marine notes, Calabrian bergamot, neroli, and green tangerine, then rosemary, persimmon, and Indonesian patchouli for the eau de toilette."},
+        {"q": "Is Acqua di Gio the same as Profondo?", "a": "No. Profondo is the deeper marine flanker, with cypress, lavender, and rosemary on Armani's page. Acqua di Gio is the original fresh eau de toilette."}
+      ]
+    },
+    "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz": {
+      "short": "Acqua di Gio Profondo",
+      "title_name": "Acqua di Gio Profondo",
+      "notes_source": "https://www.giorgioarmanibeauty-usa.com/fragrances/mens-cologne/acqua-di-gio/acqua-di-gio-profondo-eau-de-parfum/A2267.html",
+      "top": ["marine notes"],
+      "heart": ["cypress", "lavender", "rosemary"],
+      "base": ["patchouli", "musk"],
+      "smell": "Armani Beauty's Profondo Eau de Parfum page lists salty marine notes with cypress, lavender, and rosemary, then patchouli and musk. The house calls it an aquatic fresh cologne and places it in an earthy, woody family with a citrus and woods scent type. Key notes named on the page are marine notes, cypress, and musk.",
+      "suits": "Profondo is still fresh, but denser than the original Acqua di Gio. It suits daytime and evening, and it holds up better in cooler weather than a light citrus splash. This page is the 6.7 oz eau de parfum. The 3.3 oz, when listed, is the same scent in a smaller bottle.",
+      "compare": "Acqua di Gio Eau de Toilette is the closest sibling we list. Armani's page for that bottle is marine notes, bergamot, neroli, green tangerine, rosemary, persimmon, and patchouli. Profondo adds cypress, lavender, and musk and is sold as the eau de parfum. Choose Profondo when they want the deeper sea scent.",
+      "sibling_slug": "giorgio-armani-acqua-di-gio-cologne",
+      "sibling_label": "Acqua di Gio",
+      "faqs": [
+        {"q": "What are the published notes for Acqua di Gio Profondo?", "a": "Armani Beauty lists salty marine notes, cypress, lavender, rosemary, patchouli, and musk for Profondo Eau de Parfum."},
+        {"q": "Is the 6.7 oz Profondo a different scent from the 3.3 oz?", "a": "No. Both sizes are Acqua di Gio Profondo Eau de Parfum. Compare the checked price per ounce if both sizes are in today's list."}
+      ]
+    },
+    "lanc-me-la-vie-est-belle-perfume-3-4-oz": {
+      "short": "La Vie Est Belle",
+      "title_name": "La Vie Est Belle",
+      "notes_source": "https://www.lancome-usa.com/fragrance/fragrance-by-collection/la-vie-est-belle/la-vie-est-belle-eau-de-parfum/100606.html",
+      "top": ["iris accord"],
+      "heart": ["patchouli"],
+      "base": ["vanilla", "spun sugar"],
+      "smell": "Lancôme's La Vie Est Belle Eau de Parfum page lists a precious iris accord, vibrant patchouli, warm vanilla, and spun sugar. The house calls it a floral gourmand. Iris is the floral signature. Patchouli adds an earthy note. Vanilla and spun sugar make the sweet trail. This page is the 3.4 oz eau de parfum.",
+      "suits": "La Vie Est Belle is a sweet floral for daytime or evening, and it suits cooler months when vanilla and sugar feel right. It is a familiar gift when the wearer already likes sweet perfume. The 1.0 oz, when listed, is the same eau de parfum in a smaller bottle.",
+      "compare": "Idôle is the closest other Lancôme we list. The house presents Idôle as a cleaner modern floral, lighter and less sweet than La Vie Est Belle. Poême is the fuller classic floral. If they asked for La Vie Est Belle, Idôle is not a substitute.",
+      "sibling_slug": "lanc-me-id-le-perfume",
+      "sibling_label": "Idôle",
+      "faqs": [
+        {"q": "What are the published notes for La Vie Est Belle?", "a": "Lancôme lists an iris accord, patchouli, warm vanilla, and spun sugar for the eau de parfum."},
+        {"q": "Is La Vie Est Belle the same as Idôle?", "a": "No. La Vie Est Belle is the sweet iris and vanilla gourmand. Idôle is a separate Lancôme floral and has its own page."}
+      ]
+    },
+    "maison-margiela-replica-jazz-club": {
+      "short": "Jazz Club",
+      "title_name": "Replica Jazz Club",
+      "notes_source": "https://www.maisonmargiela-fragrances.us/fragrances/replica-eau-de-toilette/replica-jazz-club/MM008.html",
+      "top": ["pink pepper", "Primofiore lemon", "neroli"],
+      "heart": ["rum absolute", "clary sage", "Java vetiver"],
+      "base": ["styrax", "tobacco leaf", "vanilla bean"],
+      "smell": "Maison Margiela's Jazz Club page lists pink pepper, Primofiore lemon, and neroli on top; rum absolute, clary sage, and Java vetiver in the middle; and styrax, tobacco leaf, and vanilla bean at the base. The house calls it a warm and spicy eau de toilette. Tobacco and rum are the notes the brand uses to describe a private jazz club.",
+      "suits": "The brand says the warmer notes make Jazz Club a fit for autumn or winter, and a date-night scent. It is unisex eau de toilette. Wear it in the evening and in cooler weather, not as a clean daytime citrus.",
+      "compare": "Replica Afternoon Delight is the closest other Replica we list. That bottle is a different scent, built around madeleine, sandalwood, and vanilla on Margiela's Afternoon Delight page. Bubble Bath is the clean, soapy Replica. Jazz Club is the tobacco, rum, and vanilla one.",
+      "sibling_slug": "maison-margiela-replica-afternoon-delight",
+      "sibling_label": "Replica Afternoon Delight",
+      "faqs": [
+        {"q": "What are the published notes for Replica Jazz Club?", "a": "Maison Margiela lists pink pepper, lemon, and neroli; rum, clary sage, and vetiver; then styrax, tobacco leaf, and vanilla."},
+        {"q": "Is Jazz Club a fall or winter scent?", "a": "The brand page says the warmer notes make Jazz Club an ideal fragrance for autumn or winter, and a date-night fragrance."}
+      ]
+    },
+    "paco-rabanne-1-million-lucky-cologne": {
+      "short": "1 Million Lucky",
+      "title_name": "1 Million Lucky",
+      "notes_source": "https://www.rabanne.com/us/en_US/fragrance/p/1-million-lucky--000000000065131403",
+      "top": ["plum", "grapefruit", "bergamot"],
+      "heart": ["toasted hazelnut", "honey"],
+      "base": ["white cedarwood", "patchouli", "amber wood"],
+      "smell": "Rabanne's 1 Million Lucky page lists tangy plum, grapefruit, and bergamot on top, a toasted hazelnut accord and honey in the heart, and white cedarwood, patchouli, and amber wood at the base. The house calls it a woody-aromatic gourmand eau de toilette. Plum and citrus open it. Hazelnut is the signature middle. Cedar and patchouli close it.",
+      "suits": "The brand says Lucky works for day or night, with a particular fit for fall and winter evenings. It is sweeter and nuttier than a fresh sport cologne. This page is the 3.4 oz. The 6.7 oz, when listed, is the same eau de toilette in a larger bottle.",
+      "compare": "1 Million is the closest sibling we list. The original gold-bar cologne is a separate sweet woody scent, and Lucky is the hazelnut flanker. Invictus is the fresh sporty Paco Rabanne and a different request. 1 Million Royal is the parfum flanker when it is in the check.",
+      "sibling_slug": "paco-rabanne-one-million-cologne",
+      "sibling_label": "1 Million",
+      "faqs": [
+        {"q": "What are the published notes for 1 Million Lucky?", "a": "Rabanne lists plum, grapefruit, and bergamot, then toasted hazelnut and honey, then white cedarwood, patchouli, and amber wood."},
+        {"q": "Is 1 Million Lucky the same as 1 Million?", "a": "No. Lucky is the hazelnut flanker. 1 Million is the original cologne. Both can be listed, and each keeps its own price."}
+      ]
+    },
+    "yves-saint-laurent-black-opium-perfume-3-0-oz": {
+      "short": "Black Opium",
+      "title_name": "Black Opium",
+      "notes_source": "https://www.yslbeautyus.com/fragrance/womens-fragrances/black-opium/black-opium-eau-de-parfum/252YSL.html",
+      "top": ["coffee"],
+      "heart": ["white flowers"],
+      "base": ["vanilla"],
+      "smell": "YSL Beauty's Black Opium Eau de Parfum page lists coffee at the opening, white flowers in the heart, and vanilla at the base. The house calls it a warm and spicy gourmand. Coffee is the bitter-sweet start. White flowers soften the middle. Vanilla is the sweet trail. This page is the 3.0 oz eau de parfum.",
+      "suits": "Black Opium is a warm evening perfume. Coffee and vanilla suit cooler weather and nights out more than a light daytime floral. The 1.6 oz, when listed, is the same eau de parfum in a smaller bottle.",
+      "compare": "Libre is the closest other YSL we list. Libre is a different perfume, built around lavender, orange blossom, and vanilla on the house line, and it is not Black Opium. If they asked for the coffee and vanilla scent, Libre is the wrong bottle.",
+      "sibling_slug": "yves-saint-laurent-libre-perfume",
+      "sibling_label": "Libre",
+      "faqs": [
+        {"q": "What are the published notes for Black Opium?", "a": "YSL Beauty lists coffee, white flowers, and vanilla for Black Opium Eau de Parfum."},
+        {"q": "Is Black Opium the same as Libre?", "a": "No. Black Opium is the coffee, white flower, and vanilla perfume. Libre is a separate YSL fragrance with its own page."}
+      ]
+    },
+    "abercrombie-fitch-fierce-cologne-6-7-oz": {
+      "short": "Fierce",
+      "title_name": "Fierce",
+      "notes_source": "https://www.abercrombie.com/shop/us/p/fierce-cologne-5217071",
+      "top": ["marine breeze"],
+      "heart": ["sandalwood"],
+      "base": ["musk wood"],
+      "smell": "Abercrombie & Fitch lists Fierce as marine breeze, sandalwood, and sensual musk wood. The brand does not publish a longer pyramid on that page. Marine breeze is the fresh opening the store names. Sandalwood and musk wood are the warmer woods underneath. This page is the 6.7 oz cologne.",
+      "suits": "Fierce is an everyday men's cologne. The marine opening suits daytime and casual wear, and the woods keep it from reading as only a summer splash. The 3.4 oz, when listed, is the same Fierce in a smaller bottle.",
+      "compare": "The 3.4 oz Fierce page is the closest sibling we list, because it is the same cologne in another size. There is no separate Fierce flanker in this check. Buy the size whose price per ounce is lower if both sizes are listed.",
+      "sibling_slug": "abercrombie-fitch-fierce-cologne",
+      "sibling_label": "Fierce 3.4 oz",
+      "faqs": [
+        {"q": "What notes does Abercrombie list for Fierce?", "a": "Abercrombie & Fitch lists marine breeze, sandalwood, and sensual musk wood for Fierce cologne."},
+        {"q": "Is the 6.7 oz Fierce a different scent from the 3.4 oz?", "a": "No. Both sizes are Fierce. The larger bottle is the same cologne. Compare price per ounce when both sizes are in the check."}
+      ]
+    },
+    "billie-eilish-eilish-no-2-perfume": {
+      "short": "Eilish No. 2",
+      "title_name": "Eilish No. 2",
+      "notes_source": "https://store.billieeilish.com/products/eilish-no-2-eau-de-parfum",
+      "top": ["Italian bergamot", "apple blossom", "incense"],
+      "heart": ["papyrus", "black pepper", "wild wet poppy"],
+      "base": ["palo santo", "ebony", "skin musk"],
+      "smell": "The official Eilish store lists No. 2 with Italian bergamot, apple blossom, and incense on top; papyrus, black pepper, and wild wet poppy in the middle; and palo santo, ebony, and skin musk at the base. The brand calls it a woody floral. Bergamot and apple blossom open it. Pepper and papyrus add a dry spice. Palo santo and musk are the wood trail.",
+      "suits": "No. 2 is less sugary than a vanilla gourmand. It suits daytime or evening when the wearer wants wood, pepper, and a quiet musk. It is a women's eau de parfum. Choose it when they asked for No. 2, not the original Eilish.",
+      "compare": "Eilish, the original, is the closest sibling we list. That bottle is the warmer vanilla scent. No. 2 is the woody floral follow-up. Your Turn is a third Billie Eilish perfume and a separate listing.",
+      "sibling_slug": "billie-eilish-eilish-perfume",
+      "sibling_label": "Eilish",
+      "faqs": [
+        {"q": "What are the published notes for Eilish No. 2?", "a": "The official store lists Italian bergamot, apple blossom, and incense; papyrus, black pepper, and wild wet poppy; then palo santo, ebony, and skin musk."},
+        {"q": "Is Eilish No. 2 the same as the original Eilish?", "a": "No. No. 2 is the woody floral. The original Eilish is the warmer vanilla perfume, and it has its own page."}
+      ]
+    },
+    "burberry-london-perfume": {
+      "short": "Burberry London",
+      "title_name": "Burberry London",
+      "notes_source": "https://us.burberry.com/burberry-london-eau-de-parfum-50ml-p34547271",
+      "top": ["rose", "honeysuckle"],
+      "heart": ["tiare flower", "jasmine", "peony", "clementine zest"],
+      "base": ["sandalwood", "musk", "patchouli"],
+      "smell": "Burberry's London Eau de Parfum page lists rose and honeysuckle on top; tiare flower, jasmine, peony, and a hint of clementine zest in the heart; and sandalwood, musk, and patchouli at the base. The house calls it a floral-fresh scent. Rose and honeysuckle open it. Jasmine and peony fill the heart. Sandalwood and musk warm the dry-down.",
+      "suits": "London is a women's floral for daytime or evening. It is fuller than a sheer citrus perfume, and the sandalwood keeps it warm enough for cooler months. This page is the size in today's check. A larger London bottle is a different size and is not priced here unless it is listed.",
+      "compare": "Burberry Touch for women is the closest sibling we list. Touch is the softer floral. London is the fuller rose, honeysuckle, and jasmine bottle. If they asked for London, Touch is a different perfume.",
+      "sibling_slug": "burberry-touch-perfume",
+      "sibling_label": "Burberry Touch",
+      "faqs": [
+        {"q": "What are the published notes for Burberry London?", "a": "Burberry lists rose and honeysuckle, then tiare, jasmine, peony, and clementine zest, then sandalwood, musk, and patchouli."},
+        {"q": "Is Burberry London the same as Burberry Touch?", "a": "No. London is the fuller floral. Touch is the softer women's perfume, and each has its own page."}
+      ]
+    },
+    "calvin-klein-beauty-perfume": {
+      "short": "CK Beauty",
+      "title_name": "CK Beauty",
+      "notes_source": "https://www.samsclub.com/ip/calvin-klein-ck-beauty-eau-de-toilette-spray/13884564837",
+      "top": ["ambrette seed"],
+      "heart": ["jasmine"],
+      "base": ["cedar"],
+      "smell": "Sam's Club lists Calvin Klein Beauty with ambrette seed on top, jasmine in the heart, and cedar at the base. The retailer files it as a women's eau de parfum. Ambrette is the musky opening. Jasmine is the floral heart. Cedar is the woody dry-down. The official Calvin Klein site no longer carries a Beauty product page, so this retailer list is the source used here.",
+      "suits": "CK Beauty is a quiet floral musk. It suits daytime and office wear, and it is lighter than a sweet gourmand. It is a women's perfume. Give it when they want a soft jasmine and cedar scent rather than a loud evening bottle.",
+      "compare": "Eternity for women is the closest Calvin Klein we list. Calvin Klein lists Eternity with freesia, mandarin, sage, lily, and sandalwood. Beauty is the shorter ambrette, jasmine, and cedar list. CK Free is the men's woody cologne and is not a substitute.",
+      "sibling_slug": "calvin-klein-eternity-perfume",
+      "sibling_label": "Eternity",
+      "faqs": [
+        {"q": "What notes are listed for CK Beauty?", "a": "Sam's Club lists ambrette seed, jasmine, and cedar for Calvin Klein Beauty Eau de Parfum."},
+        {"q": "Is CK Beauty the same as Eternity?", "a": "No. Beauty is the ambrette, jasmine, and cedar perfume. Eternity is the fuller floral, with freesia, lily, and sandalwood on Calvin Klein's page."}
+      ]
+    },
+    "calvin-klein-eternity-air-cologne": {
+      "short": "Eternity Air",
+      "title_name": "Eternity Air",
+      "notes_source": "https://www.walmart.com/ip/Eternity-Air-by-Calvin-Klein-for-Men-3-4-oz-Eau-de-Toilette-Spray/641197473",
+      "top": ["sea notes", "ozonic notes", "juniper", "mandarin"],
+      "heart": ["lavender", "green apple", "violet leaf"],
+      "base": ["seaweed", "ambergris", "patchouli"],
+      "smell": "Walmart's listing for Eternity Air for Men names sea notes, ozonic notes, juniper, mandarin, lavender, green apple, violet leaf, seaweed, ambergris, and patchouli. The launch notes for this cologne match that list: mandarin, juniper, and an ozonic accord; lavender, green apple, and violet leaf; then patchouli, sea moss, and ambergris. It is a fresh aromatic aquatic.",
+      "suits": "Eternity Air is a light daytime cologne. It suits warm weather, work, and casual wear. This page is the men's 3.4 oz eau de toilette, not the women's Eternity Air perfume.",
+      "compare": "Eternity for Men is the closest sibling we list. That cologne is the classic lavender and sandalwood Eternity, fuller than Air. Eternity Air for women is a different bottle. Buy the men's Air when they want the lighter fresh flanker.",
+      "sibling_slug": "calvin-klein-eternity-cologne",
+      "sibling_label": "Eternity for Men",
+      "faqs": [
+        {"q": "What notes are listed for Eternity Air for Men?", "a": "The retailer listing names sea notes, ozonic notes, juniper, mandarin, lavender, green apple, violet leaf, seaweed, ambergris, and patchouli."},
+        {"q": "Is Eternity Air the same as Eternity for Men?", "a": "No. Air is the lighter fresh flanker. Eternity for Men is the classic cologne, and it has its own page."}
+      ]
+    },
+    "calvin-klein-eternity-perfume": {
+      "short": "Eternity",
+      "title_name": "Eternity",
+      "notes_source": "https://www.calvinklein.us/en/eternity-eau-de-parfum-for-women/LX000100.html",
+      "top": ["freesia", "mandarin", "sage"],
+      "heart": ["muguet", "white lily", "marigold", "narcissus"],
+      "base": ["patchouli", "sandalwood", "amber"],
+      "smell": "Calvin Klein lists Eternity Eau de Parfum for Women with freesia, mandarin, and sage on top; muguet, white lily, marigold, and narcissus in the middle; and patchouli, sandalwood, and amber at the base. The house calls it a floral scent. Freesia and mandarin open it. Lily and muguet are the heart. Sandalwood and amber warm the dry-down.",
+      "suits": "Eternity is a classic women's floral for daytime or evening. It suits someone who wants a familiar floral rather than a sweet gourmand. This page is the 3.4 oz eau de parfum.",
+      "compare": "Eternity Air for women is the closest flanker we list. That perfume is the lighter Air version. CK Beauty is the quieter jasmine and cedar scent. If they asked for Eternity, Air and Beauty are different bottles.",
+      "sibling_slug": "calvin-klein-eternity-air-perfume",
+      "sibling_label": "Eternity Air",
+      "faqs": [
+        {"q": "What are the published notes for Eternity for women?", "a": "Calvin Klein lists freesia, mandarin, and sage; muguet, white lily, marigold, and narcissus; then patchouli, sandalwood, and amber."},
+        {"q": "Is Eternity the same as Eternity Air?", "a": "No. Eternity is the classic floral eau de parfum. Eternity Air is the lighter flanker and has its own page."}
+      ]
+    },
+    "calvin-klein-free-cologne": {
+      "short": "CK Free",
+      "title_name": "CK Free",
+      "notes_source": "https://www.target.com/p/calvin-klein-ck-free-for-men-eau-de-toilette-3-4-oz/-/A-1014406660",
+      "top": ["juniper", "star anise", "wormwood", "jackfruit"],
+      "heart": ["suede", "tobacco", "coffee", "buchu"],
+      "base": ["cedar", "oak", "patchouli"],
+      "smell": "Target lists CK Free with juniper, star anise, wormwood, and jackfruit at the opening, and cedar, oak, and patchouli in the dry-down. Nordstrom Rack's listing adds the heart: suede, tobacco, coffee, and buchu. Together those retailer lists describe a woody aromatic men's eau de toilette. The opening is spicy and slightly fruity. Coffee and tobacco sit in the middle. Woods close it.",
+      "suits": "CK Free is a darker daytime or evening cologne. Coffee, tobacco, and woods suit cooler weather better than a marine sport scent. It is a men's 3.4 oz eau de toilette.",
+      "compare": "CK Defy is the closest other Calvin Klein cologne we list. Defy is the cleaner everyday bottle. CK Free is the coffee and wood one. CK One is the shared citrus and is not a substitute for Free.",
+      "sibling_slug": "calvin-klein-defy-spray-cologne",
+      "sibling_label": "CK Defy",
+      "faqs": [
+        {"q": "What notes are listed for CK Free?", "a": "Target lists juniper, star anise, wormwood, and jackfruit, then cedar, oak, and patchouli. Nordstrom Rack also lists suede, tobacco, coffee, and buchu in the heart."},
+        {"q": "Is CK Free the same as CK Defy?", "a": "No. Free is the woody coffee cologne. Defy is a different Calvin Klein bottle with its own page."}
+      ]
+    },
+    "montblanc-legend-cologne": {
+      "short": "Montblanc Legend",
+      "title_name": "Montblanc Legend",
+      "notes_source": "https://www.montblanc.com/en-ie/montblanc-legend-eau-de-toilette-30-ml-MB107458VG.html",
+      "top": ["lavender", "citrus", "bergamot"],
+      "heart": ["white cedar", "rose", "jasmine"],
+      "base": ["oak accord", "sandalwood", "tonka bean"],
+      "smell": "Montblanc's Legend Eau de Toilette page lists lavender, citrus, and bergamot on top; white cedar, rose, and jasmine in the heart; and an oak accord, sandalwood, and tonka bean at the base. The house calls it a fresh fougère. Lavender and bergamot open it. Cedar, rose, and jasmine are the heart. Sandalwood and tonka warm the dry-down.",
+      "suits": "Legend is an everyday men's cologne. The fresh opening works for daytime, and the tonka and sandalwood keep it wearable in cooler months. This page is the 6.7 oz eau de toilette.",
+      "compare": "Legend Spirit is the closest sibling we list. Montblanc presents Spirit as the lighter, fresher take, with grapefruit and bergamot. Legend Blue is the fresher blue flanker. Legend Red is a separate eau de parfum. Buy Legend when they asked for the original.",
+      "sibling_slug": "mont-blanc-mont-blanc-legend-spirit-cologne",
+      "sibling_label": "Legend Spirit",
+      "faqs": [
+        {"q": "What are the published notes for Montblanc Legend?", "a": "Montblanc lists lavender, citrus, and bergamot; white cedar, rose, and jasmine; then oak accord, sandalwood, and tonka bean."},
+        {"q": "Is Montblanc Legend the same as Legend Spirit?", "a": "No. Legend is the original fougère. Legend Spirit is the lighter flanker and has its own page."}
+      ]
+    },
+    "versace-eros-flame-cologne": {
+      "short": "Eros Flame",
+      "title_name": "Eros Flame",
+      "notes_source": "https://www.versace.com/us/en/men/accessories/fragrances-body-care/eros-flame/SET_Fragrances_ErosFlame.html",
+      "top": ["chinotto", "black pepper", "lemon", "tangerine", "bitter orange"],
+      "heart": ["wild rosemary", "pepperwood", "geranium", "rose"],
+      "base": ["Texas cedar", "patchouli", "vetiver", "oak moss", "sandalwood", "tonka bean", "vanilla"],
+      "smell": "Versace's Eros Flame page lists chinotto and Madagascar black pepper, with Italian lemon, tangerine, and bitter orange in the opening; wild rosemary, pepperwood, geranium, and rose in the heart; and Texas cedar, patchouli, Haitian vetiver, oak moss, sandalwood, tonka bean, and vanilla at the base. The house calls it citrus, amber, and woody. Citrus and pepper open it. Rosemary and rose sit in the middle. Vanilla and tonka warm the trail.",
+      "suits": "Eros Flame is a warm spicy-sweet cologne for evening and cooler weather. The citrus opening keeps it brighter than a heavy amber, but the vanilla and tonka make it more of a night scent than a gym cologne.",
+      "compare": "Versace Eros is the closest sibling we list. Eros is the mint, apple, and vanilla cologne. Flame is the spicier citrus and pepper flanker. Pour Homme is the cleaner citrus Versace and a different request.",
+      "sibling_slug": "versace-eros-cologne",
+      "sibling_label": "Versace Eros",
+      "faqs": [
+        {"q": "What are the published notes for Eros Flame?", "a": "Versace lists citrus and black pepper, then rosemary, pepperwood, geranium, and rose, then woods, tonka bean, and vanilla."},
+        {"q": "Is Eros Flame the same as Versace Eros?", "a": "No. Flame is the spicier citrus flanker. Eros is the mint and vanilla cologne, and it has its own page."}
+      ]
+    },
+    "giorgio-armani-code-cologne": {
+      "short": "Armani Code",
+      "title_name": "Armani Code",
+      "notes_source": "https://www.giorgioarmanibeauty-usa.com/fragrances/mens-cologne/armani-code/armani-code-eau-de-toilette/A020.html",
+      "top": ["green mandarin"],
+      "heart": ["lavandin"],
+      "base": ["tonka bean", "cedarwood"],
+      "smell": "Armani Beauty's Code Eau de Toilette page lists green mandarin at the opening, lavandin in the heart, and tonka bean absolute with cedarwood at the base. The house calls it an ambery woody cologne. Mandarin is the bright start. Lavandin is the aromatic middle. Tonka and cedar are the warm trail. Key notes named on the page are green mandarin, tonka bean, and cedarwood.",
+      "suits": "Code is a warmer evening cologne than Acqua di Gio. It suits nights out and cooler weather, when tonka and cedar read clearly. The brand describes the eau de toilette as the lighter everyday option next to Code Parfum. This page is the 4.2 oz eau de toilette.",
+      "compare": "Acqua di Gio is the closest other Armani we list. Acqua di Gio is the fresh marine cologne. Code is the warmer tonka scent. Stronger With You Intensely is the sweet toffee Armani and a different line. If they asked for Code, do not substitute Acqua di Gio.",
+      "sibling_slug": "giorgio-armani-acqua-di-gio-cologne",
+      "sibling_label": "Acqua di Gio",
+      "faqs": [
+        {"q": "What are the published notes for Armani Code?", "a": "Armani Beauty lists green mandarin, lavandin, tonka bean, and cedarwood for Code Eau de Toilette."},
+        {"q": "Is Armani Code a fresh cologne like Acqua di Gio?", "a": "No. Code is the warmer tonka and cedar cologne. Acqua di Gio is the fresh marine Armani, and it has its own page."}
+      ]
+    }
+  }
+}
