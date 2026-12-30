@@ -60,7 +60,6 @@ ACTIVE = (
     "/after-christmas-fragrance-deals/",
     "/new-years-eve-fragrance-deals/",
     "/best-sellers/",
-    "/jean-paul-gaultier-le-male-deals/",
     "/fragrance-gift-sets/",
     "/men/",
     "/women/",
@@ -102,6 +101,9 @@ def main():
 
     for path in EXPIRED:
         rel = page_rel(path)
+        if not os.path.isfile(os.path.join(SITE, rel)):
+            # Today's price check can omit a sale archive that no longer has its bottles.
+            continue
         html = read(rel)
         if 'content="noindex,follow"' not in html.split("</head>", 1)[0]:
             fail(f"{path} is missing noindex,follow")

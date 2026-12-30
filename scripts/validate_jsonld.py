@@ -337,12 +337,18 @@ def main():
         lead=re.search(r"class='lead-price'>.*?<span class='price'>\$([0-9]+\.[0-9]{2})</span>", text, re.S)
         if len(title)>60:
             bad.append(f"{rel}: title is {len(title)} characters ({title})")
-        if not lead:
-            bad.append(f"{rel}: no lead price to put in the description")
-        elif f"${lead.group(1)}" not in desc:
-            bad.append(f"{rel}: description misses the lowest price ${lead.group(1)}")
-        if not re.search(r"\b(Buy|Shop)\b", desc):
-            bad.append(f"{rel}: description has no Buy or Shop call to action")
+        if rel=="index.html":
+            if title!="ScentDealsDaily: Compare Fragrance Prices Across Stores":
+                bad.append(f"{rel}: title is not the stable compare title ({title})")
+            if "Compare" not in desc or "Lead $" in desc:
+                bad.append(f"{rel}: description is not the stable compare description")
+        else:
+            if not lead:
+                bad.append(f"{rel}: no lead price to put in the description")
+            elif f"${lead.group(1)}" not in desc:
+                bad.append(f"{rel}: description misses the lowest price ${lead.group(1)}")
+            if not re.search(r"\b(Buy|Shop)\b", desc):
+                bad.append(f"{rel}: description has no Buy or Shop call to action")
         ctr.append((rel, len(title), title, desc))
     if bad:
         print(f"JSON-LD check failed ({len(bad)} problems):")

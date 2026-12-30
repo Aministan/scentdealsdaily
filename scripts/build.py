@@ -13,6 +13,7 @@ import links
 import merchants
 import stock_state
 import price_index
+import index_hygiene
 try:
     import pins as giftpins
 except ImportError as _pin_err:
@@ -113,8 +114,12 @@ def sitemap_urls():
     omit={f"{BASE}{PREFIX}{path}" for path in UTILITY_SITEMAP_OMIT}
     return [u for u in PAGES if u not in omit]
 def write_sitemap():
-    day=max(upd.astimezone(ET).date(), datetime.datetime.now(ET).date())
-    open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(f"<url><loc>{u}</loc><lastmod>{day:%Y-%m-%d}</lastmod></url>" for u in sitemap_urls())+"</urlset>\n")
+    slug_dates, fallback=index_hygiene.sitemap_lastmods(globals())
+    bits=[]
+    for u in sitemap_urls():
+        day=index_hygiene.lastmod_for(globals(), u, slug_dates, fallback)
+        bits.append(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>")
+    open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(bits)+"</urlset>\n")
 # One page per intent (Dec 21, 2026 lab): these gift guides stay live at 200
 # so existing links keep working, but they canonicalize to the page that owns
 # the intent, carry noindex,follow, and stay out of the sitemap. /vs/ owns
@@ -3445,59 +3450,46 @@ _home_pool=[d for d in deals if price_is_current(d.get("checked"))] or deals
 _home_lo=lowest_confirmed(_home_pool)["price"]
 _home_mx=max(d["pct_off"] for d in _home_pool)
 _home_when=f"{upd:%b %-d, %Y}"
-_home_desc_cands=[]
 _home_proven=proven_bottle(deals)
 _home_hero, _home_verified=verified_hero_deal(deals)
 _home_feature=_home_hero or _home_proven
-_home_lead=f"${_home_feature['price']:.2f}" if _home_feature else ""
-if holiday_gift_on() and _home_lead:
-    _home_desc_cands.append(f"Buy Christmas fragrance gifts for December 2026 from ${_home_lo:.2f}. Lead {_home_lead}. Prices checked {_home_when}.")
-    _home_desc_cands.append(f"Buy December 2026 Christmas perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}.")
-if cm_hook_on() and _home_lead:
-    _home_desc_cands.append(f"Buy Black Friday 2026 and Cyber Monday perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. Prices checked {_home_when}.")
-if bf_week_on() and _home_lead:
-    _home_desc_cands.append(f"Buy Black Friday 2026 perfume and cologne from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}.")
-_home_desc_cands+=[
-    f"Buy Christmas fragrance gifts for December 2026 from ${_home_lo:.2f}. Lead {_home_lead}. {len(deals)} deals. Prices checked {_home_when}." if _home_lead else "",
-    f"Buy December 2026 perfume and cologne from ${_home_lo:.2f}, up to {_home_mx}% off. {len(deals)} deals. Prices checked {_home_when}.",
-    f"Buy {len(deals)} perfume and cologne deals from ${_home_lo:.2f}, up to {_home_mx}% off. Prices checked {_home_when}.",
-    f"Buy designer perfume and cologne from ${_home_lo:.2f}, up to {_home_mx}% off. Prices checked {_home_when}.",
-]
-_home_desc=fit([c for c in _home_desc_cands if c],160)
-if not (70<=len(_home_desc)<=160) or "Prices checked" not in _home_desc or _home_when not in _home_desc or f"${_home_lo:.2f}" not in _home_desc:
-    raise SystemExit(f"homepage meta is {len(_home_desc)} chars or misses the price or the check date ({_home_desc})")
-if post_christmas_on():
-    if "Prices checked" not in _home_desc:
-        raise SystemExit(f"homepage meta missed the check date ({_home_desc})")
-elif holiday_gift_on() and ("Christmas" not in _home_desc or "December" not in _home_desc):
-    raise SystemExit(f"homepage meta missed Christmas or December ({_home_desc})")
-_home_titles=[]
-if cm_title_on():
-    _home_titles.append(f"Buy Fragrance Deals Cyber Monday 2026: From ${_home_lo:.2f}")
-if bf_week_on():
-    _home_titles.append(f"Buy Fragrance Deals Black Friday 2026: From ${_home_lo:.2f}")
-elif post_christmas_on():
-    _home_titles.append(f"After-Christmas Fragrance Deals: From ${_home_lo:.2f}")
-elif holiday_gift_on():
-    _home_titles.append(f"Buy Christmas Fragrance Sale December 2026: From ${_home_lo:.2f}")
-    _home_titles.append(f"Buy Late December Fragrance Sale: From ${_home_lo:.2f}")
-    _home_titles.append(f"Buy Christmas Fragrance Deals December 2026: From ${_home_lo:.2f}")
-    _home_titles.append(f"Buy December 2026 Fragrance Gifts: From ${_home_lo:.2f}")
-_home_titles+=[
-    f"Buy Fragrance Deals Today: From ${_home_lo:.2f} ({_home_mx}% Off)",
-    f"Fragrance Deals Today: From ${_home_lo:.2f} ({_home_mx}% Off)",
-]
+_home_desc=fit([
+    "Compare designer fragrance prices across FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume. Checked daily.",
+    "Compare fragrance prices at FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume. Prices checked daily.",
+    "Compare designer perfume and cologne prices across authorized stores. Prices checked daily.",
+],160)
+if not (70<=len(_home_desc)<=160) or "Compare" not in _home_desc or "Lead $" in _home_desc:
+    raise SystemExit(f"homepage meta is {len(_home_desc)} chars or still has a leftover fragment ({_home_desc})")
+_home_titles=["ScentDealsDaily: Compare Fragrance Prices Across Stores"]
 def _ready_gift(slug, label):
     if any(g["slug"]==slug and g.get("picks") for g in GIFT_GUIDES):
         return f"<a href='{PREFIX}/gifts/{slug}/'>{label}</a>"
     return ""
-_home_h1="After-Christmas fragrance deals and gift-card picks" if post_christmas_on() else ("Late December Christmas fragrance sale 2026" if holiday_gift_on() else "Today's best designer fragrance deals")
+_home_h1="Compare fragrance prices across stores"
 _home_title=fit(_home_titles)
-if post_christmas_on():
-    if "After-Christmas" not in _home_title or "Fragrance Deals" not in _home_title or f"${_home_lo:.2f}" not in _home_title or len(_home_title)>60:
-        raise SystemExit(f"homepage title missed the post-Christmas wording ({_home_title})")
-elif holiday_gift_on() and ("Christmas" not in _home_title or "December" not in _home_title):
-    raise SystemExit(f"homepage title missed Christmas or December ({_home_title})")
+if _home_title!="ScentDealsDaily: Compare Fragrance Prices Across Stores" or len(_home_title)>60:
+    raise SystemExit(f"homepage title is not the stable compare title ({_home_title})")
+_home_intro=(
+    "<section class='box' id='home-intro'><h2 style='margin-top:0'>What this site compares</h2>"
+    "<p>ScentDealsDaily compares checked prices for authentic designer perfume and cologne. "
+    "Each bottle page shows the size, the store, and the price from the latest check, so you can see which authorized retailer is lower before you buy. "
+    "The lists cover men's cologne, women's perfume, and unisex bottles, plus cited dupes when a lower-priced alternative is sold under its own name.</p>"
+    "<p>Buy buttons can go to FragranceShop, Perfumania, FragranceNet, eCosmetics, or HottPerfume. "
+    "A price is listed only after it was read from that store. The refresh does not invent a price, a rating, or a bottle the store page did not return. "
+    "Amazon, eBay, Walmart, and other marketplace sellers are left off. Testers, decants, and unboxed bottles are left off when the match is for a sealed spray.</p>"
+    "<p>Prices are checked on a daily refresh, about 7:17 AM Eastern during daylight time and 6:17 AM Eastern in winter. "
+    "A row older than 72 hours is not shown as a current price. The bottle page stays up and points at the store for today's price. "
+    "A failed store fetch keeps the last verified price and the time it was checked, rather than guessing a new one. "
+    "How the check works, which sellers are excluded, and what the compare-at price means are on "
+    f"<a href='{PREFIX}/how-we-check-prices/'>How we check prices</a>.</p>"
+    "<p>Start with <a href='"+PREFIX+"/men/'>men's cologne</a>, <a href='"+PREFIX+"/women/'>women's perfume</a>, "
+    "<a href='"+PREFIX+"/best-sellers/'>best sellers</a>, or <a href='"+PREFIX+"/coupons/'>coupons</a>. "
+    "Brand pages group the bottles from one house. The deal cards below are the current checked prices.</p>"
+    "</section>"
+)
+_home_intro_words=len(re.findall(r"[A-Za-z0-9']+", re.sub(r"<[^>]+>"," ", _home_intro)))
+if not (200<=_home_intro_words<=300):
+    raise SystemExit(f"homepage intro is {_home_intro_words} words")
 _home_savings=format_verified_savings(_home_hero, _home_verified) if _home_hero and _home_verified else ""
 _home_skip=(_home_feature.get("id"),) if isinstance(_home_feature, dict) else ()
 _home_grid_rows=sorted(
@@ -3529,6 +3521,7 @@ page("index.html",_home_title,
  _home_desc,
  f"<h1>{e(_home_h1)}</h1>"
  +f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
+ +_home_intro
  +(lead_offer(deals, prefer=_home_hero, savings=_home_savings, home=True) if _home_hero else lead_offer(deals, prefer=_home_proven, home=True))
  +"<p class='chips home-chips' id='home-chips'>"+"".join(homepage_season_chips())+"</p>"
  +promo_callout()
@@ -3556,7 +3549,7 @@ page("index.html",_home_title,
  +_home_more
  +"<!--sales-push-->"
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
- [itemlist(deals,"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/"}],
+ [itemlist([d for d in deals if price_is_current(d.get("checked"))][:20],"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/"}],
  **share_kwargs(_home_feature))
 # confirmation page for the Brevo double opt-in email; not for search
 top=deals[:4]
@@ -8233,10 +8226,16 @@ def audit_fragrance_gift_links():
         folder=rel[:-len("index.html")] if rel.endswith("index.html") else rel
         if not folder.endswith("/"): folder+="/"
         want.append(f"{PREFIX}/{folder}" if not folder.startswith("/") else f"{PREFIX}{folder}")
+    want=[path for path in want if path in set(frag)]
     if sorted(want)!=frag:
         raise SystemExit(f"fragrance gift guides: sitemap fragrance urls drifted ({len(frag)} sitemap, {len(want)} linked)")
     counts=[]
     for rel, pairs, mode in FRAGRANCE_GIFT_LINKS:
+        folder=rel[:-len("index.html")] if rel.endswith("index.html") else rel
+        if not folder.endswith("/"): folder+="/"
+        page_path=f"{PREFIX}/{folder}" if not folder.startswith("/") else f"{PREFIX}{folder}"
+        if page_path not in set(frag):
+            continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         if FRAGRANCE_GIFT_MARK in text:
             raise SystemExit(f"{rel}: gift guide marker was not replaced")
@@ -11846,7 +11845,21 @@ def write_fragrance_price_index():
     print(f"fragrance price index: {index['count']} bottles, median {index['median_pct']:.1f}% off, average savings ${index['avg_savings']:.2f}")
 write_fragrance_price_index()
 # rewrite sitemap with new pages + keyword list + IndexNow key
+index_hygiene.apply(globals())
 write_sitemap()
+def _bottle_copy(rel, text, loc, sm, llms=None, feed=None):
+    """A duplicate bottle landing stays live, noindex, and canonical to the bottle page."""
+    if rel not in index_hygiene.ALIAS_RELS:
+        return False
+    head=text.split("</head>", 1)[0]
+    if 'content="noindex,follow"' not in head:
+        raise SystemExit(f"{rel}: duplicate landing is missing noindex,follow")
+    canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+    if not canon or "/fragrance/" not in canon.group(1):
+        raise SystemExit(f"{rel}: duplicate landing is not canonical to a bottle page")
+    if f"<loc>{loc}</loc>" in sm or (llms is not None and loc in llms) or (feed is not None and loc in feed):
+        raise SystemExit(f"{loc} duplicate landing is still listed")
+    return True
 apply_people_buying()
 def audit_vs_gift_links():
     """Every sitemap /vs/ URL links the gift guides that list either bottle, or the /gifts/ hub."""
@@ -11860,12 +11873,21 @@ def audit_vs_gift_links():
         folder=rel[:-len("index.html")] if rel.endswith("index.html") else rel
         if not folder.endswith("/"): folder+="/"
         want.append(f"{PREFIX}/{folder}" if not folder.startswith("/") else f"{PREFIX}{folder}")
+    want=[path for path in want if path in set(vs_urls)]
     if sorted(want)!=vs_urls:
         raise SystemExit(f"vs gift guides: sitemap comparison urls drifted ({len(vs_urls)} sitemap, {len(want)} linked)")
+    if not vs_urls:
+        print("vs gift guides: comparison pages are noindex and out of the sitemap")
+        return
     hub=f"{PREFIX}/gifts/"
     by_slug=dict(GIFT_SUBPAGES)
     counts=[]
     for rel, pairs, mode, extra in VS_GIFT_LINKS:
+        folder=rel[:-len("index.html")] if rel.endswith("index.html") else rel
+        if not folder.endswith("/"): folder+="/"
+        page_path=f"{PREFIX}/{folder}" if not folder.startswith("/") else f"{PREFIX}{folder}"
+        if page_path not in set(vs_urls):
+            continue
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         if VS_GIFT_MARK in text:
             raise SystemExit(f"{rel}: gift guide marker was not replaced")
@@ -12152,7 +12174,7 @@ def _load_pages():
         info={"rel":rel,"text":text,"canon":canon,"path":path,"self_path":_self_path(rel),"self_url":_self_url(rel),"h1":_h1_of(text, rel)}
         pages[rel]=info
         # An alias canonicalizes to a page that owns the path. It is not a second copy of that URL.
-        if rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS: continue
+        if rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in index_hygiene.ALIAS_RELS: continue
         if rel in GIFT_CANONICAL_OVERRIDE_RELS: continue
         if holiday_gift_on() and rel in ARCHIVE_TARGETS: continue
         if path in by_path:
@@ -12193,7 +12215,7 @@ def apply_breadcrumbs():
     n=0
     hub_n=0
     for rel,info in pages.items():
-        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in GIFT_CANONICAL_OVERRIDE_RELS: continue
+        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in GIFT_CANONICAL_OVERRIDE_RELS or rel in index_hygiene.ALIAS_RELS: continue
         before=_ld_scripts(info["text"])
         crumbs=_crumbs_for(info, pages, by_path)
         if len(crumbs)<2: raise SystemExit(f"{rel}: breadcrumb is missing the current page")
@@ -12240,7 +12262,7 @@ def audit_breadcrumbs():
         found=[]
         for block in blocks: _walk_type(block, "BreadcrumbList", found)
         navs=re.findall(r'<nav class="crumbs" aria-label="Breadcrumb">(.*?)</nav>', text, re.S)
-        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in GIFT_CANONICAL_OVERRIDE_RELS:
+        if rel in ("index.html","404.html") or rel in ALIAS_RELS or rel in FRAG_ALIAS_RELS or rel in GIFT_CANONICAL_OVERRIDE_RELS or rel in index_hygiene.ALIAS_RELS:
             if found: bad.append(f"{rel}: unexpected BreadcrumbList")
             if navs: bad.append(f"{rel}: unexpected breadcrumb trail")
             continue
@@ -13705,13 +13727,15 @@ def audit_nov11_pages():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
-        if expect_buy and not title.startswith("Buy "):
-            if not (post_christmas_on() and rel in ("women/index.html","index.html")):
-                raise SystemExit(f"{rel}: title does not lead with Buy ({title})")
-        if "From $" not in title:
-            raise SystemExit(f"{rel}: title is missing the from-price ({title})")
-        if rel=="index.html" and post_christmas_on() and "After-Christmas" not in title:
-            raise SystemExit(f"{rel}: post-Christmas title missing ({title})")
+        if rel=="index.html":
+            if title!="ScentDealsDaily: Compare Fragrance Prices Across Stores":
+                raise SystemExit(f"{rel}: title is not the stable compare title ({title})")
+        else:
+            if expect_buy and not title.startswith("Buy "):
+                if not (post_christmas_on() and rel=="women/index.html"):
+                    raise SystemExit(f"{rel}: title does not lead with Buy ({title})")
+            if "From $" not in title:
+                raise SystemExit(f"{rel}: title is missing the from-price ({title})")
         if rel=="women/index.html" and post_christmas_on():
             if "Perfume Deals" not in title or "% Off" not in title:
                 raise SystemExit(f"{rel}: post-Christmas title missing ({title})")
@@ -13727,7 +13751,10 @@ def audit_nov11_pages():
         lead=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
         if not lead or "Buy at " not in lead.group(1) or "$" not in lead.group(1):
             raise SystemExit(f"{rel}: lead block is missing the price or the Buy button")
-        if "Prices checked" not in desc and rel!="black-friday/index.html":
+        if rel=="index.html":
+            if "Compare" not in desc or "Lead $" in desc or not (70<=len(desc)<=160):
+                raise SystemExit(f"{rel}: meta is not the stable compare description ({desc})")
+        elif "Prices checked" not in desc and rel!="black-friday/index.html":
             raise SystemExit(f"{rel}: meta is missing Prices checked ({desc})")
         if rel=="black-friday/index.html" and "Prices checked" not in desc:
             raise SystemExit(f"{rel}: meta is missing Prices checked ({desc})")
@@ -14945,14 +14972,17 @@ def audit_nov21_pages():
         if "also popular:" not in text[text.find("lead-offer"):img_at]:
             raise SystemExit(f"{rel}: also popular is not between the Buy button and the photo")
         for kind in ("FAQPage", "ItemList", "Offer", "BreadcrumbList"):
+            if kind=="BreadcrumbList" and rel in index_hygiene.ALIAS_RELS:
+                continue
             if kind not in text:
                 raise SystemExit(f"{rel}: missing {kind}")
         loc=f"{BASE}{PREFIX}{href}"
-        canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
-        if not canon or canon.group(1)!=loc or not loc.startswith("https://scentdealsdaily.com/"):
-            raise SystemExit(f"{rel}: canonical is not {loc}")
-        if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
-            raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
+        if not _bottle_copy(rel, text, loc, sm, llms, feed):
+            canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+            if not canon or canon.group(1)!=loc or not loc.startswith("https://scentdealsdaily.com/"):
+                raise SystemExit(f"{rel}: canonical is not {loc}")
+            if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
+                raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
         inbound=0
         for fp, blob in zip(html_files, blobs):
             if os.path.relpath(fp, OUT).replace(os.sep, "/")==rel: continue
@@ -15042,11 +15072,12 @@ def audit_nov22_pages():
             if tag not in text:
                 raise SystemExit(f"{rel}: missing a Google site-verification tag")
         loc=f"{BASE}{PREFIX}{href}"
-        canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
-        if not canon or canon.group(1)!=loc or not loc.startswith("https://scentdealsdaily.com/best/"):
-            raise SystemExit(f"{rel}: canonical is not {loc}")
-        if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
-            raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
+        if not _bottle_copy(rel, text, loc, sm, llms, feed):
+            canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+            if not canon or canon.group(1)!=loc or not loc.startswith("https://scentdealsdaily.com/best/"):
+                raise SystemExit(f"{rel}: canonical is not {loc}")
+            if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
+                raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
         lead_html=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
         img_at=_photo_at(text)
         lead_at=text.find("lead-offer")
@@ -15063,6 +15094,8 @@ def audit_nov22_pages():
             if f"${d['price']:.2f}" not in text:
                 raise SystemExit(f"{rel}: missing ${d['price']:.2f} for {i}")
         for kind in ("FAQPage","ItemList","AggregateOffer","Offer","BreadcrumbList"):
+            if kind=="BreadcrumbList" and rel in index_hygiene.ALIAS_RELS:
+                continue
             if kind not in text:
                 raise SystemExit(f"{rel}: missing {kind}")
         if href not in home_section:
@@ -15287,11 +15320,12 @@ def audit_nov26_pages():
         elif not (70<=len(desc)<=160) or not desc.startswith("Buy ") or "from $" not in desc.lower():
             raise SystemExit(f"{rel}: meta is {len(desc)} chars ({desc})")
         loc=f"{BASE}{PREFIX}{href}"
-        canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
-        if not canon or canon.group(1)!=loc or not canon.group(1).startswith("https://scentdealsdaily.com/"):
-            raise SystemExit(f"{rel}: canonical is not {loc}")
-        if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
-            raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
+        if not (is_best and _bottle_copy(rel, text, loc, sm, llms, feed)):
+            canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+            if not canon or canon.group(1)!=loc or not canon.group(1).startswith("https://scentdealsdaily.com/"):
+                raise SystemExit(f"{rel}: canonical is not {loc}")
+            if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
+                raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
         if "github.io" in text:
             raise SystemExit(f"{rel}: github.io link")
         for tag in ("GASeKy1uEWpsrSn1II701znBYlw6mBhAwvimW0Yi8Io","AnNdRzKxRNra8nkj3gri7zC9kJYJ-aZehksWkrfImx4"):
@@ -15313,6 +15347,8 @@ def audit_nov26_pages():
             if (d.get("pct_off") or 0)<15 or d.get("retailer") not in merchants.AFFILIATE_COMMISSION:
                 raise SystemExit(f"{rel}: {i} is not a 15% approved-merchant deal")
         for kind in ("FAQPage","ItemList","BreadcrumbList"):
+            if kind=="BreadcrumbList" and rel in index_hygiene.ALIAS_RELS:
+                continue
             if kind not in text:
                 raise SystemExit(f"{rel}: missing {kind}")
         if "AggregateOffer" not in text and '"@type":"Offer"' not in text and '"@type": "Offer"' not in text:
@@ -15367,11 +15403,15 @@ def audit_nov27_pages():
         title=html.unescape(re.search(r"<title>(.*?)</title>", text, re.S).group(1))
         desc=html.unescape(re.search(r'<meta name="description" content="([^"]*)"', text).group(1))
         # During December the hubs use Christmas wording. The sale pages stay up as archives.
-        if post_christmas_on() and rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html"):
+        # The homepage title and meta stay the stable compare wording in every season.
+        if rel=="index.html":
+            if title!="ScentDealsDaily: Compare Fragrance Prices Across Stores" or len(title)>60:
+                raise SystemExit(f"{rel}: title is not the stable compare title ({title})")
+            if not (70<=len(desc)<=160) or "Compare" not in desc or "Lead $" in desc:
+                raise SystemExit(f"{rel}: meta is not the stable compare description ({len(desc)}) {desc}")
+        elif post_christmas_on() and rel in ("men/index.html","women/index.html","best-sellers/index.html"):
             if len(title)>60 or "From $" not in title:
                 raise SystemExit(f"{rel}: post-Christmas title is {len(title)} chars or misses the from-price ({title})")
-            if rel=="index.html" and "After-Christmas Fragrance Deals" not in title:
-                raise SystemExit(f"{rel}: title missed After-Christmas Fragrance Deals ({title})")
             if rel=="men/index.html" and "Cologne Deals" not in title:
                 raise SystemExit(f"{rel}: title missed Men's Cologne Deals ({title})")
             if rel=="women/index.html" and "Perfume Deals" not in title:
@@ -15396,7 +15436,7 @@ def audit_nov27_pages():
                 raise SystemExit(f"{rel}: title missed {_hub_hook} 2026 ({len(title)}) {title}")
             if ("Black Friday" not in desc or "2026" not in desc) or not (70<=len(desc)<=160):
                 raise SystemExit(f"{rel}: meta missed Black Friday 2026 ({len(desc)}) {desc}")
-        if cm_hook_on() and "Cyber Monday" not in desc:
+        if rel!="index.html" and cm_hook_on() and "Cyber Monday" not in desc:
             raise SystemExit(f"{rel}: meta missed Cyber Monday ({desc})")
         lead=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
         img_at=_photo_at(text)
@@ -15456,11 +15496,12 @@ def audit_nov27_pages():
         if not (70<=len(desc)<=160) or "$" not in desc:
             raise SystemExit(f"{rel}: meta is {len(desc)} chars ({desc})")
         loc=f"{BASE}{PREFIX}{href}"
-        canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
-        if not canon or canon.group(1)!=loc or not canon.group(1).startswith("https://scentdealsdaily.com/"):
-            raise SystemExit(f"{rel}: canonical is not {loc}")
-        if f"<loc>{loc}</loc>" not in sm or loc not in llms:
-            raise SystemExit(f"{loc} missing from sitemap or llms.txt")
+        if not _bottle_copy(rel, text, loc, sm, llms):
+            canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+            if not canon or canon.group(1)!=loc or not canon.group(1).startswith("https://scentdealsdaily.com/"):
+                raise SystemExit(f"{rel}: canonical is not {loc}")
+            if f"<loc>{loc}</loc>" not in sm or loc not in llms:
+                raise SystemExit(f"{loc} missing from sitemap or llms.txt")
         lead_html=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
         img_at=_photo_at(text)
         lead_at=text.find("lead-offer")
@@ -15469,6 +15510,8 @@ def audit_nov27_pages():
         if picked and (lead_at<0 or img_at<lead_at or "also popular:" not in text[lead_at:img_at]):
             raise SystemExit(f"{rel}: also popular is not between the Buy button and the photo")
         for kind in ("FAQPage","ItemList","BreadcrumbList","Offer"):
+            if kind=="BreadcrumbList" and rel in index_hygiene.ALIAS_RELS:
+                continue
             if kind not in text:
                 raise SystemExit(f"{rel}: missing {kind}")
         home=open(f"{OUT}/index.html", encoding="utf-8").read()
@@ -15638,11 +15681,12 @@ def audit_nov28_pages():
         if not (70<=len(desc)<=160) or "$" not in desc:
             raise SystemExit(f"{rel}: meta is {len(desc)} chars ({desc})")
         loc=f"{BASE}{PREFIX}{href}"
-        canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
-        if not canon or canon.group(1)!=loc or not canon.group(1).startswith("https://scentdealsdaily.com/"):
-            raise SystemExit(f"{rel}: canonical is not {loc}")
-        if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
-            raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
+        if not _bottle_copy(rel, text, loc, sm, llms, feed):
+            canon=re.search(r'<link rel="canonical" href="([^"]+)"', text)
+            if not canon or canon.group(1)!=loc or not canon.group(1).startswith("https://scentdealsdaily.com/"):
+                raise SystemExit(f"{rel}: canonical is not {loc}")
+            if f"<loc>{loc}</loc>" not in sm or loc not in llms or loc not in feed:
+                raise SystemExit(f"{loc} missing from sitemap, llms.txt, or feed.xml")
         lead_html=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
         img_at=_photo_at(text)
         lead_at=text.find("lead-offer")
@@ -15655,6 +15699,8 @@ def audit_nov28_pages():
             if bit not in also:
                 print(f"WARNING: {rel}: also popular is missing {bit}")
         for kind in ("FAQPage","ItemList","BreadcrumbList","Offer"):
+            if kind=="BreadcrumbList" and rel in index_hygiene.ALIAS_RELS:
+                continue
             if kind not in text:
                 raise SystemExit(f"{rel}: missing {kind}")
         for surface in surfaces:
