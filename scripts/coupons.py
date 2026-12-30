@@ -70,7 +70,12 @@ def live(now=None, path=PATH):
         code = str(row.get("code") or "").strip()
         terms = str(row.get("terms") or "").strip()
         merchant = str(row.get("merchant") or "").strip()
-        if not code or not terms or not merchant:
+        no_code = bool(row.get("no_code"))
+        if not terms or not merchant:
+            continue
+        if not code and not no_code:
+            continue
+        if code and no_code:
             continue
         if _expired(row, now) or _config_blocks(row):
             continue
@@ -93,15 +98,31 @@ if __name__ == "__main__":
     rows = live()
     import hott_coupon
     coupon = hott_coupon.load()
+    hott = [row for row in rows if row.get("merchant") == "HottPerfume"]
+    fragrance_net = [row for row in rows if row.get("merchant") == "FragranceNet"]
     if coupon:
-        if len(rows) != 1 or rows[0].get("code") != coupon.get("code"):
+        if len(hott) != 1 or hott[0].get("code") != coupon.get("code"):
             raise SystemExit(f"expected the HottPerfume code, got {rows}")
-        if rows[0].get("terms") != "Extra 10% off orders of $50 or more":
+        if hott[0].get("terms") != "Extra 10% off orders of $50 or more":
             raise SystemExit("terms drifted")
-        if rows[0].get("expires"):
+        if hott[0].get("expires"):
             raise SystemExit("the seed code has no expiry; do not invent one")
-    elif rows:
-        raise SystemExit(f"ended HottPerfume coupon still listed: {rows}")
+    elif hott:
+        raise SystemExit(f"ended HottPerfume coupon still listed: {hott}")
+    live_fn = datetime.datetime(2027, 1, 13, 12, tzinfo=ET)
+    hidden_fn = datetime.datetime(2027, 1, 14, 0, 0, tzinfo=ET)
+    fn_live = [row for row in live(live_fn) if row.get("merchant") == "FragranceNet"]
+    fn_hidden = [row for row in live(hidden_fn) if row.get("merchant") == "FragranceNet"]
+    if len(fn_live) != 1 or fn_live[0].get("terms") != "$25 OFF your purchase of $100 or more":
+        raise SystemExit(f"expected the FragranceNet $25 coupon through Jan 13, got {fn_live}")
+    if fn_live[0].get("code"):
+        raise SystemExit("FragranceNet coupon must not invent a code")
+    if fn_live[0].get("expires") != "2027-01-13":
+        raise SystemExit("FragranceNet coupon expiry drifted")
+    if fn_hidden:
+        raise SystemExit("FragranceNet coupon stayed up after Jan 13, 2027")
+    if fragrance_net and fragrance_net[0].get("terms") != "$25 OFF your purchase of $100 or more":
+        raise SystemExit("FragranceNet terms drifted")
     past = datetime.datetime(2026, 12, 31, 12, tzinfo=ET)
     sample = {"merchant": "HottPerfume", "code": "OLD", "terms": "A real code", "expires": "2026-12-01"}
     if not _expired(sample, past):

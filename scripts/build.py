@@ -11479,17 +11479,25 @@ def write_coupons_page():
         source=str(row.get("source") or "").strip()
         verified=_ship_checked_label(row.get("last_verified"))
         expires=str(row.get("expires") or "").strip()
-        expiry="No expiry date was included with this code." if not expires else f"Expires {e(_ship_checked_label(expires))}."
-        chip=(f"<button type='button' class='code-chip' data-code='{e(code)}' aria-label='Copy code {e(code)}'>{e(code)}</button>")
+        if code:
+            expiry="No expiry date was included with this code." if not expires else f"Expires {e(_ship_checked_label(expires))}."
+            chip=(f"<button type='button' class='code-chip' data-code='{e(code)}' aria-label='Copy code {e(code)}'>{e(code)}</button>")
+            offer=f"<p>Code {chip}. {e(terms)}.</p>"
+            hold="This page does not subtract the code from a bottle price."
+        else:
+            expiry="No expiry date was included with this coupon." if not expires else f"Expires {e(_ship_checked_label(expires))}."
+            offer=f"<p>{e(terms)}.</p>"
+            hold="This page does not subtract the coupon from a bottle price."
         blocks.append(
             f"<h2>{e(merchant)}</h2>"
-            f"<p>Code {chip}. {e(terms)}.</p>"
+            +offer
             +(f"<p>{e(detail)}</p>" if detail else "")
             +f"<p>{e(source)} Last verified {e(verified)}. {expiry}</p>"
-            "<p>This page does not subtract the code from a bottle price.</p>"
+            +f"<p>{hold}</p>"
             +(_hott_code_examples_html(_hott_coupon()) if merchant=="HottPerfume" else "")
         )
-    first=rows[0]
+    coded=[row for row in rows if str(row.get("code") or "").strip()]
+    first=coded[0] if coded else rows[0]
     code=str(first.get("code") or "").strip()
     merchant=str(first.get("merchant") or "").strip()
     title=fit([
@@ -11517,7 +11525,7 @@ def write_coupons_page():
          f"Yes. {code} is extra 10% off orders of $50 or more, including HottPerfume sale prices. A live cart check showed 10.00% off each item ({code})."),
     ]
     body=("<h1>Coupon codes</h1>"
-          "<p class='sub'>Only codes this site was sent. A code past its expiry date is left off. Nothing here is invented.</p>"
+          "<p class='sub'>Only coupons this site verified. A coupon past its expiry date is left off. Nothing here is invented.</p>"
           +"".join(blocks)
           +f"<p><a href='{PREFIX}/christmas-shipping-deadlines-2026/'>Christmas shipping deadlines</a></p>"
           +faqhtml(faqs))
