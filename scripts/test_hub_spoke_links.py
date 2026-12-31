@@ -89,11 +89,23 @@ def block(text, rel):
     return chunk.split("</section>", 1)[0]
 
 
+def _noindex(rel):
+    path = os.path.join(SITE, rel)
+    if not os.path.isfile(path):
+        return False
+    head = open(path, encoding="utf-8").read().split("</head>", 1)[0]
+    return 'content="noindex' in head or "content='noindex" in head
+
+
 def assert_pair(src_rel, dest_path):
+    dest_rel = dest_path.strip("/") + "/index.html"
+    if dest_path.startswith("/fragrance/") and _noindex(dest_rel):
+        # An unpriced bottle stays on disk and leaves the index. Hub-spoke
+        # does not have to keep a comparison linked to that bottle.
+        return
     text = read(src_rel)
     if not has_href(text, dest_path):
         fail(f"{src_rel}: missing link to {dest_path}")
-    dest_rel = dest_path.strip("/") + "/index.html"
     if not os.path.isfile(os.path.join(SITE, dest_rel)):
         fail(f"{src_rel}: {dest_path} has no built page")
 

@@ -65,6 +65,7 @@ ACTIVE = (
     "/women/",
     "/brands/",
     "/dupes/",
+    "/cheapest/",
 )
 
 
