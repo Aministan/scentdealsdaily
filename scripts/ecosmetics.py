@@ -117,7 +117,7 @@ def _residue(text):
 
 def _bright_crystal(text):
     folded = _fold(text)
-    return "bright crystal" in folded and "absolu" not in folded
+    return "bright crystal" in folded
 
 
 def _brands_related(deal_brand, eco_brand):

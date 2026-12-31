@@ -917,6 +917,10 @@ def generate(deals, photo_dir, out_dir, history=None, feed_updated=None, now=Non
     rendered = skipped = reused = 0
 
     for deal in deals or []:
+        blob = f"{deal.get('brand') or ''} {deal.get('name') or ''}".lower()
+        if "bright crystal" in blob:
+            skipped += 1
+            continue
         offer = featured_offer(deal, now)
         if not offer:
             continue

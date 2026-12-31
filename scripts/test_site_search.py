@@ -47,6 +47,12 @@ def main():
         fail("men hub is missing budget or retailer filters")
     if "hub-empty" not in men:
         fail("men hub is missing the empty-state message")
+    blob = " ".join(f"{row.get('title') or ''} {row.get('name') or ''}" for row in bottles).lower()
+    if "bright crystal" in blob:
+        fail("search index still lists Versace Bright Crystal")
+    search_html = search.lower()
+    if "bright crystal" in search_html:
+        fail("search page still lists Versace Bright Crystal")
     print(f"site search: {len(bottles)} bottles, header form, hub filters")
     return 0
 
