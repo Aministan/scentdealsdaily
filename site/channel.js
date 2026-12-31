@@ -192,7 +192,7 @@
     if (token.indexOf("sib-form") >= 0 || token.indexOf("newsletter") >= 0) return "newsletter";
     if (closestFormHost(form, "#newsletter, .nl")) return "newsletter";
     path = String(path || pagePath() || "");
-    if (path.indexOf("/fragrance/") === 0) return "price_alert";
+    if (path.indexOf("/fragrance/") === 0 || path.indexOf("/cheapest/") === 0) return "price_alert";
     return "newsletter";
   }
 

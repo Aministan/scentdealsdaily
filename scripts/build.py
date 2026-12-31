@@ -740,6 +740,7 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 @media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fold-deals,.mix-deals,.fs-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){body{font-size:17px}main,footer{max-width:1200px;padding:20px 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
+.cheapest-answer{font-size:18px;line-height:1.4;margin:8px 0 10px}
 .price-alert{max-width:420px;margin:10px 0 12px;padding:10px 12px}
 main:has(#price-alert) .lead-offer{position:static;top:auto}
 .price-alert-lead{margin:0 0 8px;font-size:15px;font-weight:650;line-height:1.35;color:#1d1b20}
@@ -828,6 +829,16 @@ def alert_target_default(price):
     if isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0:
         return None
     return max(1, int(float(price)*0.9))
+def alert_display_name(row):
+    """Short bottle name for the alert lead. Falls back to a generic phrase."""
+    if not isinstance(row, dict):
+        return "this bottle"
+    if row.get("brand") and row.get("name"):
+        try:
+            return seller_short(row)
+        except Exception:
+            return fullname(row)
+    return (row.get("name") or row.get("slug") or "this bottle")
 def price_alert_form(row, priced=True):
     """Compact price-drop alert under the Buy button. Standard POST; no Brevo embed ids."""
     bottle=alert_bottle_key(row)
@@ -835,12 +846,17 @@ def price_alert_form(row, priced=True):
     price=_price_of(row) if priced else None
     target=alert_target_default(price)
     target_val=f' value="{target}"' if target is not None else ""
+    label=e(alert_display_name(row))
+    if price is not None:
+        lead_text=f"Get an email when {label} drops below $"
+    else:
+        lead_text="Get an email when this bottle drops below $"
     if target is not None:
-        lead=(f'<p class="price-alert-lead">Email me if this drops below $'
+        lead=(f'<p class="price-alert-lead">{lead_text}'
               f'<label class="visually-hidden" for="price-alert-target">Alert price in dollars</label>'
               f'<input type="number" name="ALERT_TARGET" id="price-alert-target" min="1" step="1" inputmode="numeric" required{target_val}></p>')
     else:
-        lead=(f'<p class="price-alert-lead">Email me if this drops below $'
+        lead=(f'<p class="price-alert-lead">{lead_text}'
               f'<label class="visually-hidden" for="price-alert-target">Alert price in dollars</label>'
               f'<input type="number" name="ALERT_TARGET" id="price-alert-target" min="1" step="1" inputmode="numeric" required></p>')
     return (
@@ -5396,11 +5412,11 @@ def write_hottperfume_kept(spec, offer):
     use_sid("deal", spec["slug"])
     body=(f"<h1>{e(h1)}</h1>"
           +deal_top_cta(row)
+          +price_alert_form(row, priced=True)
           +f"<p class='sub'>Checked price: <b class='price'>{P}</b> at HottPerfume · checked {e(when)}</p>"
           +unknown_note_html(row)
           +price_unit_note(row)
           +buy(row["url"], "HottPerfume", spec["slug"])
-          +price_alert_form(row, priced=True)
           +bottle_guide_html(spec["slug"], row)
           +christmas_delivery_line("HottPerfume")
           +(out_of_stock_note(spec.get("url"))+check_today_link(spec.get("url")) if is_fragranceshop(spec.get("url")) else "")
@@ -5718,8 +5734,9 @@ for d in deals:
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
         head=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1>"
           +deal_top_cta(d)
+          +price_alert_form(d, priced=True)
           +f"<p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
-          +seller_lead(d)+price_alert_form(d, priced=True)+shopper_row+also_line(d))
+          +seller_lead(d)+shopper_row+also_line(d))
     elif line or _deal_orders(d)>0:
         when_row=checked_h(d.get("checked"))
         # Same figure as seller_lead's Buy button. A sold bottle outside a seller
@@ -5730,8 +5747,9 @@ for d in deals:
             priced_h1=search_h1.format(P=f"${d['price']:.2f}")
         head=(f"<h1>{e(priced_h1)}</h1>"
           +deal_top_cta(d)
+          +price_alert_form(d, priced=True)
           +f"<p class='sub'>Prices checked {e(when_row)}.</p>"
-          +seller_lead(d)+price_alert_form(d, priced=True)+bottle_guide_html(s, d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
+          +seller_lead(d)+bottle_guide_html(s, d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
     else:
         was=d.get("was")
         was_html=f" <span class='was'>${was:.2f}</span>" if isinstance(was,(int,float)) and not isinstance(was,bool) and d.get("retailer")!="HottPerfume" else ""
@@ -5748,8 +5766,9 @@ for d in deals:
         _hero=True
         head=(f"<h1>{e(h1_text)}</h1>"
           +deal_top_cta(d)
+          +price_alert_form(d, priced=True)
           +f"<p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
-          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+price_alert_form(d, priced=True)+bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
+          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d))+bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
     body=(head
       +price_tracking_html(d)
       +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'>{bottle_photo_html(hosted_photo(d) or PLACEHOLDER_SRC, full, eager=_hero)}<div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
@@ -5770,7 +5789,14 @@ for d in deals:
         kept_note=(f"<p class='meta fresh-note'>last checked {e(checked_date(d.get('checked')))}. "
                    "Stock was not confirmed in the latest check, so this is the last verified price.</p>")
         if "<!--deal-top-cta-end-->" in body:
-            body=body.replace("<!--deal-top-cta-end-->", "<!--deal-top-cta-end-->"+kept_note, 1)
+            marker="<!--deal-top-cta-end-->"
+            insert_at=body.find(marker)+len(marker)
+            rest=body[insert_at:]
+            if rest.startswith('<section class="box price-alert"'):
+                end=rest.find("</section>")
+                if end>=0:
+                    insert_at+=end+len("</section>")
+            body=body[:insert_at]+kept_note+body[insert_at:]
         else:
             body=body.replace("</h1>", "</h1>"+kept_note, 1)
     short=re.sub(r"( Spray)? (Cologne|Perfume|Unisex Fragrance)$","",full); P=f"${d['price']:.2f}"; Z=sz(d['size'])
@@ -10932,6 +10958,11 @@ def _splice_after_link(rel, href, label):
         cta=text.find("<!--deal-top-cta-end-->")
         if cta>=0:
             insert_at=cta+len("<!--deal-top-cta-end-->")
+            rest=text[insert_at:]
+            if rest.startswith('<section class="box price-alert"'):
+                end=rest.find("</section>")
+                if end>=0:
+                    insert_at+=end+len("</section>")
         else:
             h1=re.search(r"</h1>", text)
             if not h1:
@@ -11066,6 +11097,11 @@ def link_after_christmas():
             cta=text.find("<!--deal-top-cta-end-->")
             if cta>=0:
                 insert_at=cta+len("<!--deal-top-cta-end-->")
+                rest=text[insert_at:]
+                if rest.startswith('<section class="box price-alert"'):
+                    end=rest.find("</section>")
+                    if end>=0:
+                        insert_at+=end+len("</section>")
             else:
                 h1=re.search(r"</h1>", text)
                 if not h1:
@@ -11844,6 +11880,9 @@ def write_fragrance_price_index():
     KW.append("fragrance discount index")
     print(f"fragrance price index: {index['count']} bottles, median {index['median_pct']:.1f}% off, average savings ${index['avg_savings']:.2f}")
 write_fragrance_price_index()
+import cheapest_pages
+CHEAPEST_PAGES=[]
+cheapest_pages.write(globals())
 # rewrite sitemap with new pages + keyword list + IndexNow key
 index_hygiene.apply(globals())
 write_sitemap()
@@ -11962,6 +12001,7 @@ open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/notes/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Christmas shipping and coupons\n"+"\n".join(u for u in PAGES if "/christmas-shipping-deadlines-2026/" in u or "/coupons/" in u)+"\n")
+cheapest_pages.append_llms(globals())
 _LLMS_EXCLUDED=re.compile(
     r"bright\s+crystal|heavenscent|heaven\s+scent|\bgucci\b|ray-?ban|oakley|"
     r"amazon|ebay|walmart|perfumesamerica|nordstrom\s*rack|sephora",
@@ -12119,6 +12159,7 @@ SECTION_LABELS={
     "men":"Men's cologne",
     "women":"Women's perfume",
     "unisex":"Unisex fragrance",
+    "cheapest":"Cheapest place",
 }
 def _html_rels():
     found=[]
@@ -15958,16 +15999,21 @@ def audit_price_alert_forms():
             raise SystemExit(f"{rel}: alert target field is missing")
         if 'name="email_address_check"' not in text or 'name="locale" value="en"' not in text:
             raise SystemExit(f"{rel}: alert honeypot or locale is missing")
-        if "Email me if this drops below $" not in text:
+        if "Get an email when " not in text or " drops below $" not in text:
             raise SystemExit(f"{rel}: compact alert copy is missing")
         if f'href="{PREFIX}/privacy/"' not in text.split('id="price-alert"',1)[-1][:1800]:
             raise SystemExit(f"{rel}: alert is missing the privacy line")
+        cta_at=text.find("<!--deal-top-cta-end-->")
         buy_at=text.find("Buy at ")
         check_at=text.find("Check current price")
         alert_at=text.find('id="price-alert-form"')
-        anchor=buy_at if buy_at>=0 else check_at
-        if anchor>=0 and (alert_at<0 or alert_at<anchor):
-            raise SystemExit(f"{rel}: alert form is not under the Buy button")
+        if cta_at>=0:
+            if alert_at<0 or alert_at<cta_at:
+                raise SystemExit(f"{rel}: alert form is not under the deal-top Buy button")
+        else:
+            anchor=buy_at if buy_at>=0 else check_at
+            if anchor>=0 and (alert_at<0 or alert_at<anchor):
+                raise SystemExit(f"{rel}: alert form is not under the Buy button")
         priced=("more than 72 hours old, so it is not listed" not in text
                 and "did not list a price" not in text
                 and _price_of(d) is not None)
