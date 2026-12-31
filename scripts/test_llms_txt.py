@@ -151,6 +151,17 @@ def main():
         if BASE + path not in late:
             fail(f"Late December hubs is missing {path}")
 
+    answers_at = llms.find("## Cheapest store answers\n")
+    if answers_at < 0:
+        fail("llms.txt is missing ## Cheapest store answers")
+    if not (top_at < answers_at < late_at):
+        fail("## Cheapest store answers is not right under Top pages")
+    answers = section(llms, "Cheapest store answers")
+    if BASE + "/cheapest/" not in answers:
+        fail("Cheapest store answers is missing the /cheapest/ hub")
+    if BANNED.search(answers):
+        fail("Cheapest store answers lists an excluded retailer or product")
+
     print(
         f"llms.txt: Top pages lists {listed} requested urls; "
         f"Last updated {stamp_match.group(1)}"

@@ -12001,7 +12001,6 @@ open(f"{ROOT}/docs/keywords.txt","w").write("\n".join(KW)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Per-product & per-dupe pages\n"+"\n".join(u for u in PAGES if "/fragrance/" in u or "/dupe/" in u)+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Buying guides & dupe comparisons\n"+"\n".join(u for u in PAGES if "/best/" in u or "/vs/" in u or "/gifts/" in u or "/notes/" in u or "/black-friday" in u or "/cyber-monday" in u or any(f"/{hub}/" in u for hub in _COMPARE_HUBS) or "/how-we-check-prices/" in u or any(f"/dupes/{h['slug']}/" in u for h in HUBS))+"\n")
 with open(f"{OUT}/llms.txt","a") as f: f.write("\n## Christmas shipping and coupons\n"+"\n".join(u for u in PAGES if "/christmas-shipping-deadlines-2026/" in u or "/coupons/" in u)+"\n")
-cheapest_pages.append_llms(globals())
 _LLMS_EXCLUDED=re.compile(
     r"bright\s+crystal|heavenscent|heaven\s+scent|\bgucci\b|ray-?ban|oakley|"
     r"amazon|ebay|walmart|perfumesamerica|nordstrom\s*rack|sephora",
@@ -12081,6 +12080,7 @@ def write_llms_top_pages():
     open(path, "w", encoding="utf-8").write(text)
     print(f"llms.txt Top pages: {len(rows)} urls")
 write_llms_top_pages()
+cheapest_pages.append_llms(globals())
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
 if _media_tmp:

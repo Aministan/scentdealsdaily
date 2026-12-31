@@ -523,6 +523,62 @@ def _faqs(ns, info):
     return faqs
 
 
+def _offer_node(ns, offer, row):
+    builder = ns.get("offer_node")
+    if callable(builder):
+        return builder(offer, row)
+    return {
+        "@type": "Offer",
+        "price": f"{offer['price']:.2f}",
+        "priceCurrency": "USD",
+        "availability": "https://schema.org/InStock",
+        "url": offer["url"],
+        "seller": {"@type": "Organization", "name": offer["retailer"]},
+    }
+
+
+def _product_ld(ns, info):
+    """Product JSON-LD for one cheapest page.
+
+    The AggregateOffer is built from the same current store/size offers the
+    visible table prints, so lowPrice, highPrice, and offerCount always match
+    the prices on the page. No current verified price means no schema:
+    _collect already skips those bottles, and an empty offer list returns
+    None here as a second guard.
+    """
+    nodes = []
+    for item in info["sizes"]:
+        for offer in item["offers"]:
+            nodes.append(_offer_node(ns, offer, item["row"]))
+    if not nodes:
+        return None
+    prices = [float(node["price"]) for node in nodes]
+    spec = info["spec"]
+    product = {
+        "@context": "https://schema.org",
+        "@type": "Product",
+        "name": spec["label"],
+        "offers": {
+            "@type": "AggregateOffer",
+            "lowPrice": f"{min(prices):.2f}",
+            "highPrice": f"{max(prices):.2f}",
+            "offerCount": len(nodes),
+            "priceCurrency": "USD",
+            "offers": nodes,
+        },
+    }
+    brand = (info["primary_row"].get("brand") or spec["brand"] or "").strip()
+    canon = ns.get("canon")
+    if callable(canon) and brand:
+        try:
+            brand = canon(brand)
+        except Exception:
+            pass
+    if brand:
+        product["brand"] = {"@type": "Brand", "name": brand}
+    return product
+
+
 def _write_bottle(ns, info):
     spec = info["spec"]
     e = ns["e"]
@@ -583,7 +639,11 @@ def _write_bottle(ns, info):
         + f"<p><a href='{PREFIX}/cheapest/'>More cheapest-place pages</a></p>"
     )
     rel = f"cheapest/{spec['slug']}/index.html"
-    ns["page"](rel, title, desc, body, [ns["faqld"](faqs)], price=win["price"])
+    lds = [ns["faqld"](faqs)]
+    product = _product_ld(ns, info)
+    if product:
+        lds.insert(0, product)
+    ns["page"](rel, title, desc, body, lds, price=win["price"])
     info["answer"] = answer
     info["title"] = title
     info["rel"] = rel
@@ -679,7 +739,13 @@ def write(ns):
 
 
 def append_llms(ns):
-    """List the hub and each answer page in llms.txt."""
+    """Put the "Cheapest store answers" section in llms.txt, right under Top pages.
+
+    build.py calls this after its Top pages splice, and Top pages sits
+    immediately before Late December hubs, so the section is inserted before
+    that marker. The list is the same built list the hub page uses: the
+    /cheapest/ hub plus each answer page.
+    """
     built = ns.get("CHEAPEST_PAGES") or BUILT
     path = os.path.join(ns["OUT"], "llms.txt")
     if not os.path.isfile(path) or not built:
@@ -687,13 +753,21 @@ def append_llms(ns):
     BASE = ns["BASE"]
     PREFIX = ns["PREFIX"]
     lines = [
-        "",
-        "## Cheapest place pages",
+        "## Cheapest store answers",
         f"- Cheapest place hub: {BASE}{PREFIX}/cheapest/",
     ]
     for info in built:
         spec = info["spec"]
         lines.append(f"- {info['title']}: {BASE}{PREFIX}/cheapest/{spec['slug']}/")
-    with open(path, "a", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
-    print(f"llms.txt cheapest pages: {len(built) + 1} urls")
+    block = "\n".join(lines) + "\n\n"
+    text = open(path, encoding="utf-8").read()
+    if "## Cheapest store answers" in text:
+        print("llms.txt cheapest store answers: already listed")
+        return
+    marker = "## Late December hubs\n"
+    if marker in text:
+        text = text.replace(marker, block + marker, 1)
+    else:
+        text = text.rstrip("\n") + "\n\n" + block
+    open(path, "w", encoding="utf-8").write(text)
+    print(f"llms.txt cheapest store answers: {len(built) + 1} urls")
