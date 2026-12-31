@@ -6,6 +6,7 @@ Reads the built site only. Does not request any URL, including affiliate click U
 from __future__ import annotations
 
 import html
+import json
 import os
 import re
 import sys
@@ -38,7 +39,44 @@ def read(rel):
     return open(path, encoding="utf-8").read()
 
 
+def unit_product_ld():
+    """_product_ld aggregates exactly the offers it is given, or returns None."""
+    spec = {"slug": "x", "label": "Brand X", "brand": "brand"}
+    row = {"brand": "Brand", "name": "X"}
+    offers = [
+        {"retailer": "Perfumania", "price": 42.50, "url": "https://example.com/a", "checked": "", "size": "3.4 oz"},
+        {"retailer": "FragranceShop", "price": 39.95, "url": "https://example.com/b", "checked": "", "size": "3.4 oz"},
+        {"retailer": "FragranceNet", "price": 55.00, "url": "https://example.com/c", "checked": "", "size": "1.7 oz"},
+    ]
+    info = {"spec": spec, "primary_row": row, "sizes": [{"rel": "r", "slug": "s", "row": row, "offers": offers}]}
+    product = cheapest_pages._product_ld({}, info)
+    if not product or product.get("@type") != "Product":
+        fail("unit: _product_ld did not return a Product")
+    agg = product.get("offers") or {}
+    if agg.get("@type") != "AggregateOffer" or agg.get("priceCurrency") != "USD":
+        fail("unit: AggregateOffer shape is wrong")
+    if agg.get("lowPrice") != "39.95" or agg.get("highPrice") != "55.00" or agg.get("offerCount") != 3:
+        fail(f"unit: AggregateOffer does not match its offers ({agg.get('lowPrice')}/{agg.get('highPrice')}/{agg.get('offerCount')})")
+    nested = [node.get("price") for node in agg.get("offers") or []]
+    if nested != ["42.50", "39.95", "55.00"]:
+        fail(f"unit: nested Offer prices changed ({nested})")
+    empty = {"spec": spec, "primary_row": row, "sizes": [{"rel": "r", "slug": "s", "row": row, "offers": []}]}
+    if cheapest_pages._product_ld({}, empty) is not None:
+        fail("unit: _product_ld must return None when a page has no current verified price")
+
+
+def jsonld_blocks(text):
+    out = []
+    for raw in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, re.S):
+        try:
+            out.append(json.loads(raw))
+        except ValueError:
+            continue
+    return out
+
+
 def main():
+    unit_product_ld()
     hub_rel = "cheapest/index.html"
     if not os.path.isfile(os.path.join(SITE, hub_rel)):
         fail("cheapest hub was not built")
@@ -116,6 +154,31 @@ def main():
             fail(f"{rel}: missing the link to the main bottle page")
         if '"@type":"FAQPage"' not in text and '"@type": "FAQPage"' not in text:
             fail(f"{rel}: missing FAQPage JSON-LD")
+        products = [b for b in jsonld_blocks(text) if isinstance(b, dict) and b.get("@type") == "Product"]
+        if len(products) != 1:
+            fail(f"{rel}: expected exactly one Product JSON-LD, found {len(products)}")
+        agg = products[0].get("offers") or {}
+        if agg.get("@type") != "AggregateOffer":
+            fail(f"{rel}: Product offers is not an AggregateOffer")
+        if agg.get("priceCurrency") != "USD":
+            fail(f"{rel}: AggregateOffer priceCurrency is not USD")
+        table_at = text.find("Current prices by store and size")
+        table = text[table_at:text.find("</table>", table_at)] if table_at >= 0 else ""
+        table_prices = [float(p) for p in re.findall(r"<td><b>\$(\d+\.\d{2})</b></td>", table)]
+        if not table_prices:
+            fail(f"{rel}: no visible table prices to check the schema against")
+        nested = agg.get("offers") or []
+        if agg.get("offerCount") != len(nested) or len(nested) != len(table_prices):
+            fail(f"{rel}: offerCount {agg.get('offerCount')} / {len(nested)} nested vs {len(table_prices)} table rows")
+        nested_prices = sorted(float(node.get("price")) for node in nested)
+        if nested_prices != sorted(table_prices):
+            fail(f"{rel}: schema prices {nested_prices} do not match visible table prices {sorted(table_prices)}")
+        if agg.get("lowPrice") != f"{min(table_prices):.2f}" or agg.get("highPrice") != f"{max(table_prices):.2f}":
+            fail(f"{rel}: lowPrice/highPrice {agg.get('lowPrice')}/{agg.get('highPrice')} do not match the table")
+        for node in nested:
+            seller = (node.get("seller") or {}).get("name") if isinstance(node.get("seller"), dict) else ""
+            if not seller or node.get("priceCurrency") != "USD" or not node.get("availability"):
+                fail(f"{rel}: nested Offer is missing seller, USD, or availability")
         if f"Where is {spec['label']} cheapest?" not in text:
             fail(f"{rel}: missing the cheapest-store FAQ")
         if f"Does {spec['label']} go on sale?" not in text:
@@ -141,6 +204,22 @@ def main():
 
     if len(built) < 8:
         fail(f"only {len(built)} cheapest pages were built: {built}")
+
+    if "## Cheapest place pages" in llms:
+        fail("llms.txt still has the old end-of-file Cheapest place pages section")
+    answers_at = llms.find("## Cheapest store answers\n")
+    top_at = llms.find("## Top pages\n")
+    late_at = llms.find("## Late December hubs\n")
+    if answers_at < 0:
+        fail("llms.txt is missing the Cheapest store answers section")
+    if not (0 <= top_at < answers_at < late_at):
+        fail("Cheapest store answers is not right under Top pages")
+    answers_block = llms[answers_at:late_at]
+    if f"- Cheapest place hub: {BASE}/cheapest/" not in answers_block:
+        fail("Cheapest store answers does not list the /cheapest/ hub first")
+    for slug in built:
+        if f"{BASE}/cheapest/{slug}/" not in answers_block:
+            fail(f"Cheapest store answers is missing /cheapest/{slug}/")
 
     # Bottle pages keep one alert, now directly under the deal-top Buy button.
     frag_root = os.path.join(SITE, "fragrance")
