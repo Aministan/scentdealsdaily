@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Header search index, search page, and hub filters are in the built site.
+
+Reads built files only. Does not request any URL.
+"""
+from __future__ import annotations
+
+import json
+import os
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = os.path.join(ROOT, "site")
+
+
+def fail(message):
+    print(message, file=sys.stderr)
+    raise SystemExit(1)
+
+
+def main():
+    index_path = os.path.join(SITE, "search-index.json")
+    js_path = os.path.join(SITE, "search.js")
+    if not os.path.isfile(index_path) or not os.path.isfile(js_path):
+        fail("search index or search.js is missing")
+    data = json.load(open(index_path, encoding="utf-8"))
+    bottles = data.get("bottles") if isinstance(data, dict) else data
+    if not isinstance(bottles, list) or len(bottles) < 10:
+        fail("search index has too few bottles")
+    for row in bottles[:5]:
+        if not row.get("title") or not row.get("url") or not str(row.get("url")).startswith("/fragrance/"):
+            fail(f"search row is incomplete: {row}")
+    home = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
+    if 'id="site-search"' not in home and "id='site-search'" not in home:
+        fail("homepage header is missing the search form")
+    if 'action="/search/"' not in home and "action='/search/'" not in home:
+        fail("homepage header is missing the search form")
+    if 'src="/search.js"' not in home:
+        fail("homepage does not load search.js")
+    search = open(os.path.join(SITE, "search", "index.html"), encoding="utf-8").read()
+    if ('id="search-results"' not in search and "id='search-results'" not in search) or "/fragrance/" not in search:
+        fail("search page does not list bottle links without JavaScript")
+    men = open(os.path.join(SITE, "men", "index.html"), encoding="utf-8").read()
+    if ('id="hub-filters"' not in men and "id='hub-filters'" not in men) or "Under $25" not in men or "All retailers" not in men:
+        fail("men hub is missing budget or retailer filters")
+    print(f"site search: {len(bottles)} bottles, header form, hub filters")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
