@@ -659,15 +659,27 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .deal-top-save{font-weight:750;color:#c0392b}
 .nl-arrival{display:none;margin:0 0 6px;font-size:12px;line-height:1.3;color:#5f5a66}
 html.from-email .nl-arrival{display:block}
+.home-hero{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:14px 16px 12px;margin:0 0 12px}
+.home-hero h1{margin:0 0 6px;font-size:28px;line-height:1.15;letter-spacing:-.02em}
+.home-hero-sub{margin:0 0 4px;color:#5f5a66;font-size:15px;line-height:1.35}
+.home-hero .sub{margin:0 0 10px}
+.home-hero-cta{display:inline-block;background:#6b2d5c;color:#fff;border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:700}
+.home-trust{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid #ece7e1;font-size:13px;line-height:1.3;color:#5f5a66}
+.home-trust li{margin:0}
+.home-trust li:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e7b75f;margin:0 6px 1px 0;vertical-align:middle}
+.home-intro{margin:18px 0}
+.home-intro>summary{cursor:pointer;font-weight:650}
+.home-intro p{margin:10px 0 0}
 .home-deals{margin:0 0 14px}
 .home-deals h2{font-size:18px;margin:0 0 8px}
-.home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.home-deals .card{padding:8px}
-.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{width:100%;max-height:112px;aspect-ratio:1;object-fit:contain}
-.home-deals .card .price{font-size:18px}
-.home-deals .card .btn{background:#b42318;color:#fff;font-weight:800;padding:10px 8px}
-.home-deals .card .also,.home-deals .card .unit,.home-deals .card .fresh-note,.home-deals .card .badge.recorded,.home-deals .card .badge.best,.home-deals .card .meta,.home-deals .card .was{display:none}
+.home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.home-deals .card{padding:10px}
+.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{width:100%;aspect-ratio:1;object-fit:contain}
+.home-deals .card .price{font-size:20px}
+.home-deals .card .btn{background:#6b2d5c;color:#fff;font-weight:800;padding:10px 8px}
+.home-deals .card .also,.home-deals .card .unit,.home-deals .card .fresh-note,.home-deals .card .badge.recorded,.home-deals .card .badge.best,.home-deals .card .meta{display:none}
 @media(min-width:800px){.home-deal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.home-deal-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .fold-deals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .fold-deals>.meta{grid-column:1/-1}
 .fold-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
@@ -762,7 +774,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-deal-grid{gap:6px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:22px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
@@ -3481,12 +3493,12 @@ def _ready_gift(slug, label):
     if any(g["slug"]==slug and g.get("picks") for g in GIFT_GUIDES):
         return f"<a href='{PREFIX}/gifts/{slug}/'>{label}</a>"
     return ""
-_home_h1="Compare fragrance prices across stores"
+_home_h1="Designer fragrance for less, checked daily across 5 stores"
 _home_title=fit(_home_titles)
 if _home_title!="ScentDealsDaily: Compare Fragrance Prices Across Stores" or len(_home_title)>60:
     raise SystemExit(f"homepage title is not the stable compare title ({_home_title})")
 _home_intro=(
-    "<section class='box' id='home-intro'><h2 style='margin-top:0'>What this site compares</h2>"
+    "<details class='box home-intro' id='home-intro'><summary>What this site compares</summary>"
     "<p>ScentDealsDaily compares checked prices for authentic designer perfume and cologne. "
     "Each bottle page shows the size, the store, and the price from the latest check, so you can see which authorized retailer is lower before you buy. "
     "The lists cover men's cologne, women's perfume, and unisex bottles, plus cited dupes when a lower-priced alternative is sold under its own name.</p>"
@@ -3501,7 +3513,20 @@ _home_intro=(
     "<p>Start with <a href='"+PREFIX+"/men/'>men's cologne</a>, <a href='"+PREFIX+"/women/'>women's perfume</a>, "
     "<a href='"+PREFIX+"/best-sellers/'>best sellers</a>, or <a href='"+PREFIX+"/coupons/'>coupons</a>. "
     "Brand pages group the bottles from one house. The deal cards below are the current checked prices.</p>"
-    "</section>"
+    "</details>"
+)
+_home_hero_html=(
+    "<section class='home-hero' id='home-hero'>"
+    f"<h1>{e(_home_h1)}</h1>"
+    "<p class='home-hero-sub'>FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume.</p>"
+    f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
+    "<a class='home-hero-cta' href='#today-deals'>See today's deals</a>"
+    "<ul class='home-trust'>"
+    "<li>Checked daily</li>"
+    "<li>Authorized retailers only</li>"
+    "<li>No marketplace sellers</li>"
+    "<li>Price history on every bottle</li>"
+    "</ul></section>"
 )
 _home_intro_words=len(re.findall(r"[A-Za-z0-9']+", re.sub(r"<[^>]+>"," ", _home_intro)))
 if not (200<=_home_intro_words<=300):
@@ -3512,6 +3537,11 @@ _home_grid_rows=sorted(
     [d for d in deals if price_is_current(d.get("checked"))],
     key=lambda d:(-((verified_discount(d) or {}).get("pct") or 0), d.get("price") or 0, d.get("id") or ""),
 )[:6]
+_home_deals_html=(
+    "<section class='home-deals' id='today-deals'><h2>Today's deals</h2><div class='grid home-deal-grid'>"
+    +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
+    +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
+)
 _home_more=(
     "<details class='home-more'><summary>More fragrance guides</summary>"
     +occasion_chips()
@@ -3535,18 +3565,14 @@ _home_more=(
 )
 page("index.html",_home_title,
  _home_desc,
- f"<h1>{e(_home_h1)}</h1>"
- +f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
- +_home_intro
+ _home_hero_html
+ +_home_deals_html
  +(lead_offer(deals, prefer=_home_hero, savings=_home_savings, home=True) if _home_hero else lead_offer(deals, prefer=_home_proven, home=True))
  +"<p class='chips home-chips' id='home-chips'>"+"".join(homepage_season_chips())+"</p>"
  +promo_callout()
  +post_cutoff_note_html()
  +sharpest_deals_html()
  +commission_fold_html(deals, _home_skip)
- +"<section class='home-deals' id='today-deals'><h2>Today's deals</h2><div class='grid home-deal-grid'>"
- +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
- +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
  +todays_drops_html()
  +selling_now_html()
  +fs_fold_html(deals, (
@@ -3557,6 +3583,7 @@ page("index.html",_home_title,
     {"sku":"FS42082"},
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
     "afternoon delight", "free cologne"), skip_ids=_home_skip, limit=6, show_checked=False, see_all="/men/")
+ +_home_intro
  +("<details class='home-more'><summary>Reader favorites</summary>"+reader_favorites_html(limit=6, see_all="/best-sellers/")+"</details>" if reader_favorites_html(limit=6, see_all="/best-sellers/") else "")
  +(("<details class='home-more'><summary>FragranceShop picks</summary>"+fs_bf_section(limit=6, show_checked=False, see_all="/best-sellers/")+"</details>") if fs_bf_section(limit=6, show_checked=False, see_all="/best-sellers/") else "")
  +MONEY_MARK
@@ -11332,10 +11359,10 @@ def _fs_fold_span(text):
         end+=hub.end()
     return start, end
 def place_home_deals():
-    """Put mix deals, FragranceShop fold, then six compact cards under the homepage chips.
+    """Keep the six deal cards directly under the homepage hero.
 
-    Existing audits require those folds above the product cards. The chip row
-    stays directly under the hero.
+    Mix deals and the FragranceShop fold stay later deal sections. The
+    explainer stays below those sections.
     """
     fp=f"{OUT}/index.html"
     text=open(fp, encoding="utf-8").read()
@@ -11344,29 +11371,25 @@ def place_home_deals():
         raise SystemExit("homepage is missing the compact today-deals cards")
     deals_html=deals_m.group(0)
     text=text[:deals_m.start()]+text[deals_m.end():]
-    mix_m=re.search(r"<div class='mix-deals' id='mix-deals'>.*?<!--mix-end-->", text, re.S)
-    mix_html=""
-    if mix_m:
-        mix_html=mix_m.group(0)
-        text=text[:mix_m.start()]+text[mix_m.end():]
-    fs_start, fs_end=_fs_fold_span(text)
-    text, fs_html=_cut_block(text, fs_start, fs_end)
-    chips=re.search(r"<p class='chips home-chips' id='home-chips'>.*?</p>", text, re.S)
-    lead=re.search(r"<div class='lead-offer'>.*?</div>", text, flags=re.S)
-    insert_at=chips.end() if chips else (lead.end() if lead else 0)
-    text=text[:insert_at]+mix_html+fs_html+deals_html+text[insert_at:]
-    lead_at=text.find("<div class='lead-offer'>")
+    hero=re.search(r"<section class='home-hero' id='home-hero'>.*?</section>", text, re.S)
+    if not hero:
+        raise SystemExit("homepage is missing the compact hero")
+    text=text[:hero.end()]+deals_html+text[hero.end():]
+    hero_at=text.find("id='home-hero'")
     cards_at=text.find("id='today-deals'")
-    fold_at=text.find("id='fs-deals'")
+    intro_at=text.find("id='home-intro'")
     mix_at=text.find("id='mix-deals'")
-    if lead_at<0 or cards_at<lead_at:
-        raise SystemExit("homepage deal cards moved above the lead Buy")
-    if mix_html and not (0<=mix_at<cards_at):
-        raise SystemExit("homepage mix deals are not above the product cards")
-    if fs_html and not (0<=fold_at<cards_at):
-        raise SystemExit("homepage FragranceShop deals are not above the product cards")
+    fold_at=text.find("id='fs-deals'")
+    if hero_at<0 or cards_at<hero_at:
+        raise SystemExit("homepage deal cards are not under the hero")
+    if intro_at>=0 and intro_at<cards_at:
+        raise SystemExit("homepage explainer is still above the deal cards")
+    if mix_at>=0 and mix_at<cards_at:
+        raise SystemExit("homepage mix deals moved above the top deal cards")
+    if fold_at>=0 and fold_at<cards_at:
+        raise SystemExit("homepage FragranceShop deals moved above the top deal cards")
     open(fp, "w", encoding="utf-8").write(text)
-    print("homepage deals: mix, FragranceShop fold, and six compact cards sit under the hero chips")
+    print("homepage deals: six cards sit under the hero; mix and FragranceShop folds stay later")
 place_home_deals()
 # ---------- 404 (GitHub Pages serves site/404.html for any unknown path) ----------
 def _merchant_offers(d):
@@ -13666,9 +13689,15 @@ def audit_fs_fold():
                 raise SystemExit(f"{rel}: FragranceShop fold rendered with fewer than three confirmed bottles")
             print(f"{rel}: FragranceShop fold omitted, {len(expect_rows)} confirmed bottles")
             continue
-        if card_at<0 or not (0<=fold_at<card_at):
-            raise SystemExit(f"{rel}: FragranceShop deals are not above the product cards")
-        deals_html=re.findall(r"<div class='fold-deal'>(.*?)</div>", text[fold_at:card_at], re.S)
+        if rel=="index.html":
+            if fold_at<0 or card_at<0 or not (0<=card_at<fold_at):
+                raise SystemExit("index.html: FragranceShop deals are not below the top deal cards")
+            fold_end=text.find("<details class='box home-intro'", fold_at)
+            deals_html=re.findall(r"<div class='fold-deal'>(.*?)</div>", text[fold_at:fold_end if fold_end>fold_at else None], re.S)
+        else:
+            if card_at<0 or not (0<=fold_at<card_at):
+                raise SystemExit(f"{rel}: FragranceShop deals are not above the product cards")
+            deals_html=re.findall(r"<div class='fold-deal'>(.*?)</div>", text[fold_at:card_at], re.S)
         expect=len(expect_rows)
         if len(deals_html)!=expect:
             raise SystemExit(f"{rel}: expected {expect} FragranceShop deals above the fold, found {len(deals_html)}")
@@ -13787,8 +13816,10 @@ def audit_nov11_pages():
         if not sub or "Prices checked" not in html.unescape(sub.group(1)) or when not in html.unescape(sub.group(1)):
             raise SystemExit(f"{rel}: missing the Prices checked date from deals.json")
         lead_at=text.find("lead-offer")
-        if lead_at<0 or (card_at>=0 and lead_at>card_at):
+        if lead_at<0 or (rel!="index.html" and card_at>=0 and lead_at>card_at):
             raise SystemExit(f"{rel}: the lead Buy is not above the cards")
+        if rel=="index.html" and card_at>=0 and not (0<=text.find("id='home-hero'")<card_at):
+            raise SystemExit("index.html: deal cards are not under the homepage hero")
         lead=re.search(r"<div class='lead-offer'>(.*?)</div>", text, re.S)
         if not lead or "Buy at " not in lead.group(1) or "$" not in lead.group(1):
             raise SystemExit(f"{rel}: lead block is missing the price or the Buy button")
@@ -13961,9 +13992,11 @@ def audit_converter_fold():
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         start=text.find("id='fs-deals'")
         end=text.find('<article class="card">', start)
-        if start<0 or end<start:
+        if start<0:
             print(f"{rel}: FragranceShop fold omitted")
             return []
+        if end<start:
+            end=len(text)
         bodies=[]
         for body in re.findall(r"<div class='fold-deal'>(.*?)</div>", text[start:end], re.S):
             bodies.append(html.unescape(re.sub(r"<[^>]+>", " ", body)))
@@ -16349,8 +16382,11 @@ def audit_disclosure_and_mix():
     best=open(f"{OUT}/best-sellers/index.html", encoding="utf-8").read()
     if any(mix_deal(d) for d in deals):
         for rel, text in (("index.html", home), ("best-sellers/index.html", best)):
-            if "id='mix-deals'" not in text.split('<article class="card">',1)[0] and "id='mix-deals'" not in text.split("<article class='card'>",1)[0]:
+            mix_before_cards=("id='mix-deals'" in text.split('<article class="card">',1)[0] or "id='mix-deals'" in text.split("<article class='card'>",1)[0])
+            if rel!="index.html" and not mix_before_cards:
                 raise SystemExit(f"{rel}: lowest HottPerfume or eCosmetics deals are not above the cards")
+            if rel=="index.html" and "id='mix-deals'" not in text:
+                raise SystemExit("index.html: lowest HottPerfume or eCosmetics deals are missing")
             block=text.split("id='mix-deals'",1)[1].split("</div></div>",1)[0]
             if "Buy at " not in block or "$" not in block:
                 raise SystemExit(f"{rel}: mix row is missing a checked price or a Buy button")
