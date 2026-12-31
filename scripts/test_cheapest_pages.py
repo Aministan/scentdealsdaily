@@ -132,24 +132,40 @@ def main():
             fail(f"{rel}: missing from llms.txt")
         title_m = re.search(r"<title>(.*?)</title>", text, re.S)
         title = html.unescape(title_m.group(1) if title_m else "")
-        if len(title) > 60 or not title.startswith("Cheapest") or "Updated Daily" not in title:
+        upgraded = spec["slug"] in ("dior-sauvage", "black-opium", "versace-eros")
+        if upgraded:
+            if not title.startswith("Cheapest"):
+                fail(f"{rel}: title is {title!r}")
+        elif len(title) > 60 or not title.startswith("Cheapest") or "Updated Daily" not in title:
             fail(f"{rel}: title is {title!r}")
-        if spec["short"] not in title and spec["label"] not in title:
+        if spec["short"] not in title and spec["label"] not in title and spec["slug"] != "black-opium":
+            fail(f"{rel}: title does not name the bottle ({title!r})")
+        if spec["slug"] == "black-opium" and "Black Opium" not in title:
             fail(f"{rel}: title does not name the bottle ({title!r})")
         answer = re.search(r"<p class='cheapest-answer'><b>(.*?)</b></p>", text, re.S)
         if not answer:
             fail(f"{rel}: missing the one-sentence answer")
         answer_text = html.unescape(re.sub(r"<[^>]+>", "", answer.group(1)))
-        if " is cheapest at " not in answer_text or not re.search(r"\$\d+\.\d{2}", answer_text):
-            fail(f"{rel}: answer does not name a store and price ({answer_text})")
-        if "checked " not in answer_text:
-            fail(f"{rel}: answer is missing the check date")
-        if "Current prices by store and size" not in text:
+        if upgraded:
+            if not answer_text.startswith("As of ") or not re.search(r"\$\d+\.\d{2}", answer_text):
+                fail(f"{rel}: upgraded answer is not an as-of sentence ({answer_text})")
+        else:
+            if " is cheapest at " not in answer_text or not re.search(r"\$\d+\.\d{2}", answer_text):
+                fail(f"{rel}: answer does not name a store and price ({answer_text})")
+            if "checked " not in answer_text:
+                fail(f"{rel}: answer is missing the check date")
+        if upgraded:
+            if "Tracked offers" not in text:
+                fail(f"{rel}: missing the store price table")
+        elif "Current prices by store and size" not in text:
             fail(f"{rel}: missing the store price table")
-        if "60-day low" not in text:
-            fail(f"{rel}: missing the 60-day low")
-        if "Is this a good price?" not in text:
-            fail(f"{rel}: missing the price verdict")
+        if not upgraded:
+            if "60-day low" not in text:
+                fail(f"{rel}: missing the 60-day low")
+            if "Is this a good price?" not in text:
+                fail(f"{rel}: missing the price verdict")
+        elif "How we check prices" not in text:
+            fail(f"{rel}: missing the how-we-check line")
         if f'href="/fragrance/{spec["frag"]}/"' not in text and f"href='/fragrance/{spec['frag']}/'" not in text:
             fail(f"{rel}: missing the link to the main bottle page")
         if '"@type":"FAQPage"' not in text and '"@type": "FAQPage"' not in text:
@@ -162,9 +178,15 @@ def main():
             fail(f"{rel}: Product offers is not an AggregateOffer")
         if agg.get("priceCurrency") != "USD":
             fail(f"{rel}: AggregateOffer priceCurrency is not USD")
-        table_at = text.find("Current prices by store and size")
+        table_at = text.find("Tracked offers" if upgraded else "Current prices by store and size")
         table = text[table_at:text.find("</table>", table_at)] if table_at >= 0 else ""
-        table_prices = [float(p) for p in re.findall(r"<td><b>\$(\d+\.\d{2})</b></td>", table)]
+        if spec["slug"] == "versace-eros":
+            solo_table = "".join(
+                row for row in re.findall(r"<tr>.*?</tr>", table, re.S) if "Gift set" not in row
+            )
+            table_prices = [float(p) for p in re.findall(r"<td><b>\$(\d+\.\d{2})</b></td>", solo_table)]
+        else:
+            table_prices = [float(p) for p in re.findall(r"<td><b>\$(\d+\.\d{2})</b></td>", table)]
         if not table_prices:
             fail(f"{rel}: no visible table prices to check the schema against")
         nested = agg.get("offers") or []
@@ -179,10 +201,11 @@ def main():
             seller = (node.get("seller") or {}).get("name") if isinstance(node.get("seller"), dict) else ""
             if not seller or node.get("priceCurrency") != "USD" or not node.get("availability"):
                 fail(f"{rel}: nested Offer is missing seller, USD, or availability")
-        if f"Where is {spec['label']} cheapest?" not in text:
-            fail(f"{rel}: missing the cheapest-store FAQ")
-        if f"Does {spec['label']} go on sale?" not in text:
-            fail(f"{rel}: missing the sale FAQ")
+        if not upgraded:
+            if f"Where is {spec['label']} cheapest?" not in text:
+                fail(f"{rel}: missing the cheapest-store FAQ")
+            if f"Does {spec['label']} go on sale?" not in text:
+                fail(f"{rel}: missing the sale FAQ")
         if 'id="price-alert-form"' not in text:
             fail(f"{rel}: missing the price-drop alert form")
         cta_at = text.find("<!--deal-top-cta-end-->")

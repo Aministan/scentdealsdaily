@@ -713,6 +713,8 @@ def _link_bottle_pages(ns, built):
 
 def write(ns):
     """Write /cheapest/ pages for requested bottles that have a current price."""
+    import answer_pages
+
     saved = None
     ctx = ns.get("CTX")
     if isinstance(ctx, dict):
@@ -720,13 +722,32 @@ def write(ns):
     BUILT.clear()
     built = []
     skipped = []
+    collected = []
     for spec in BOTTLES:
         info = _collect(ns, spec)
         if not info:
             skipped.append(spec["slug"])
             print(f"cheapest: skip {spec['slug']} (no current verified price)")
             continue
-        built.append(_write_bottle(ns, info))
+        collected.append(info)
+    answer_pages.plan(ns, collected)
+    # Requested upgrade order: Sauvage, Black Opium, then the other bottles, then Eros.
+    order = []
+    by_slug = {info["spec"]["slug"]: info for info in collected}
+    for slug in ("dior-sauvage", "black-opium"):
+        if slug in by_slug:
+            order.append(by_slug.pop(slug))
+    eros = by_slug.pop("versace-eros", None)
+    order.extend(by_slug.values())
+    if eros:
+        order.append(eros)
+    for info in order:
+        slug = info["spec"]["slug"]
+        written = answer_pages.write_upgraded(ns, info) if slug in answer_pages.UPGRADED else _write_bottle(ns, info)
+        if not written:
+            skipped.append(slug)
+            continue
+        built.append(written)
     if built:
         _write_hub(ns, built)
         _link_bottle_pages(ns, built)
@@ -758,7 +779,8 @@ def append_llms(ns):
     ]
     for info in built:
         spec = info["spec"]
-        lines.append(f"- {info['title']}: {BASE}{PREFIX}/cheapest/{spec['slug']}/")
+        label = info.get("llms") or info["title"]
+        lines.append(f"- {label}: {BASE}{PREFIX}/cheapest/{spec['slug']}/")
     block = "\n".join(lines) + "\n\n"
     text = open(path, encoding="utf-8").read()
     if "## Cheapest store answers" in text:

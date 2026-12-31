@@ -200,7 +200,9 @@ def offer_errors(offer, prices, where):
 def faq_visible(text):
     blob=re.search(r"<h2 style='margin-top:0'>FAQ</h2>(.*?)</section>", text, re.S)
     if not blob: return None
-    return [(html.unescape(q), html.unescape(a)) for q,a in re.findall(r"<h3>(.*?)</h3><p>(.*?)</p>", blob.group(1), re.S)]
+    def plain(bit):
+        return html.unescape(re.sub(r"<[^>]+>", "", bit or "")).strip()
+    return [(plain(q), plain(a)) for q,a in re.findall(r"<h3>(.*?)</h3><p>(.*?)</p>", blob.group(1), re.S)]
 
 def main():
     if not os.path.isdir(OUT):
