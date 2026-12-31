@@ -113,6 +113,7 @@ def site_button(deal):
         "was": deal.get("was"),
         "pct_off": deal.get("pct_off"),
         "checked": deal.get("checked"),
+        "in_stock": deal.get("in_stock"),
         "comps": deal.get("comps"),
         "also": dict(also) if isinstance(also, dict) else also,
     }

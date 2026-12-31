@@ -1,32 +1,19 @@
-"""Which approved store gets the buy button when one bottle is priced at two stores.
+"""Which approved store gets the buy button for one bottle.
 
-Rates used for the buy button:
-- HottPerfume, Awin, 12.5%.
-- FragranceShop, CJ, 5% in docs/affiliate-programs.md.
-- Perfumania, CJ, 4%. An older listing said ~10%; the button uses 4%.
-- FragranceNet, Rakuten, 0.10%.
-
-When the higher price is within 5% of the lower price, the higher-commission store
-is the buy button. FragranceShop's earned commission is far above Perfumania's,
-so a close price lists FragranceShop first. A wider gap keeps the lower price.
-HottPerfume is the button when its price is equal to or lower than every other
-store. A higher HottPerfume price stays in the comparison and does not take the
-button. eCosmetics is the button only when its price is lower than every other
-store. It does not take the button because two prices are close. Ulta and other
-compare-at rows are not buy buttons. A switch that would put the deal under
-the 15% floor against the stored compare-at is skipped.
+The buy button is the lowest fresh in-stock offer. An unconfirmed offer is
+used only when no confirmed in-stock offer exists. On an exact price tie,
+HottPerfume wins, then FragranceShop, Perfumania, FragranceNet, eCosmetics.
+Commission does not move the button off a lower price.
 """
 AFFILIATE_COMMISSION = {
     "HottPerfume": 12.5,
     "FragranceShop": 5.0,
     "Perfumania": 4.0,
     "FragranceNet": 0.10,
-    # CJ program rate is 8%. Kept at 0 here so a tie or a price within 5%
-    # stays on the lower store. eCosmetics wins only when it is strictly cheaper.
     "eCosmetics": 0.0,
 }
-# Higher price must be <= cheaper * (1 + CLOSE_RATIO).
 CLOSE_RATIO = 0.05
+_TIE = ("HottPerfume", "FragranceShop", "Perfumania", "FragranceNet", "eCosmetics")
 
 
 def commission(retailer):
@@ -43,10 +30,22 @@ def _price(offer):
     return price
 
 
+def _confirmed(offer):
+    if not isinstance(offer, dict):
+        return False
+    if offer.get("in_stock") is False:
+        return False
+    if offer.get("price_kept") or str(offer.get("stock_state") or "").lower() in ("unknown", "blocked", "transient"):
+        return False
+    return offer.get("in_stock") is True or offer.get("in_stock") is None
+
+
 def prefer(offers):
     """Return the offer dict that should be the buy button, or None.
 
     Non-affiliate rows are ignored. The returned object is one of the inputs.
+    Confirmed in-stock offers rank ahead of unconfirmed ones. Among the
+    remaining pool the lowest price wins.
     """
     rows = []
     for offer in offers or []:
@@ -56,90 +55,99 @@ def prefer(offers):
             continue
         if _price(offer) is None:
             continue
+        if offer.get("in_stock") is False:
+            continue
         rows.append(offer)
     if not rows:
         return None
-    hott = [offer for offer in rows if offer.get("retailer") == "HottPerfume"]
-    if hott:
-        rest = [offer for offer in rows if offer.get("retailer") != "HottPerfume"]
-        hott_price = min(round(_price(offer), 2) for offer in hott)
-        rest_min = min(round(_price(offer), 2) for offer in rest) if rest else None
-        if rest_min is None or hott_price <= rest_min + 1e-9:
-            hott.sort(key=lambda offer: (_price(offer), offer.get("url") or ""))
-            return hott[0]
-        rows = rest
-    ecos = [offer for offer in rows if offer.get("retailer") == "eCosmetics"]
-    others = [offer for offer in rows if offer.get("retailer") != "eCosmetics"]
-    if ecos and others:
-        eco_price = min(_price(offer) for offer in ecos)
-        other_min = min(_price(offer) for offer in others)
-        if eco_price < other_min - 0.001:
-            ecos.sort(key=lambda offer: (_price(offer), offer.get("url") or ""))
-            return ecos[0]
-        rows = others
-    elif ecos and not others:
-        ecos.sort(key=lambda offer: (_price(offer), offer.get("url") or ""))
-        return ecos[0]
-    cheapest = min(_price(offer) for offer in rows)
-    # Round the 5% cap to the cent so a $1 gap on a $20 bottle still counts as close.
-    cap = round(cheapest * (1 + CLOSE_RATIO), 2)
-    band = [offer for offer in rows if round(_price(offer), 2) <= cap + 1e-9]
-    band.sort(key=lambda offer: (-commission(offer.get("retailer")), _price(offer), offer.get("retailer") or ""))
-    return band[0]
+    confirmed = [offer for offer in rows if _confirmed(offer) and offer.get("in_stock") is True]
+    pool = confirmed or rows
+
+    def rank(offer):
+        retailer = offer.get("retailer") or ""
+        tie = _TIE.index(retailer) if retailer in _TIE else len(_TIE)
+        return (round(_price(offer), 2), tie, offer.get("url") or "")
+
+    pool.sort(key=rank)
+    return pool[0]
 
 
 def apply_deal(deal):
-    """Point a deal at the preferred affiliate offer.
+    """Point a deal at the lowest confirmed in-stock affiliate offer.
 
-    Returns True when the buy button moves. Uses the compare-at already stored
-    on the deal. Does not invent a price. Skips a move that would leave the
-    deal under 15% off that compare-at.
+    Returns True when the buy button moves. Does not invent a price.
     """
     if not isinstance(deal, dict):
         return False
     offers = []
     seen = set()
 
-    def add(retailer, price, url, checked=None):
+    def add(node):
+        if not isinstance(node, dict):
+            return
+        retailer = node.get("retailer")
+        price = node.get("price")
+        url = node.get("url")
         if retailer not in AFFILIATE_COMMISSION or price is None or not url:
             return
-        if retailer in seen:
+        key = (retailer, url)
+        if key in seen:
+            # The same store can appear once without a stock flag and again confirmed.
+            # Keep the confirmed in-stock copy so a lower price is not dropped.
+            for i, prev in enumerate(offers):
+                if (prev.get("retailer"), prev.get("url")) != key:
+                    continue
+                if prev.get("in_stock") is not True and node.get("in_stock") is True:
+                    offers[i] = node
+                break
             return
-        seen.add(retailer)
-        offers.append({"retailer": retailer, "price": price, "url": url, "checked": checked})
+        seen.add(key)
+        offers.append(node)
 
-    add(deal.get("retailer"), deal.get("price"), deal.get("url"), deal.get("checked"))
+    add(deal)
     for comp in deal.get("comps") or []:
-        if isinstance(comp, dict):
-            add(comp.get("retailer"), comp.get("price"), comp.get("url"), comp.get("checked"))
+        add(comp)
     also = deal.get("also") if isinstance(deal.get("also"), dict) else {}
-    add(also.get("retailer"), also.get("price"), also.get("url"))
+    add(also)
     chosen = prefer(offers)
     if not chosen:
         return False
     current = _price(deal)
-    if chosen.get("retailer") == deal.get("retailer") and current is not None and abs(_price(chosen) - current) < 0.009:
+    same_store = chosen.get("retailer") == deal.get("retailer")
+    same_price = current is not None and abs(_price(chosen) - current) < 0.009
+    if same_store and same_price:
+        if chosen.get("in_stock") is True:
+            deal["in_stock"] = True
+        if chosen.get("checked"):
+            deal["checked"] = chosen["checked"]
         return False
+    previous = {
+        "retailer": deal.get("retailer"),
+        "price": deal.get("price"),
+        "url": deal.get("url"),
+        "checked": deal.get("checked"),
+        "in_stock": deal.get("in_stock"),
+    }
+    deal["retailer"] = chosen["retailer"]
+    deal["price"] = round(_price(chosen), 2)
+    deal["url"] = chosen["url"]
+    if chosen.get("checked"):
+        deal["checked"] = chosen["checked"]
+    if chosen.get("in_stock") is True:
+        deal["in_stock"] = True
+    elif chosen.get("in_stock") is False:
+        deal["in_stock"] = False
     was = deal.get("was")
     new_price = _price(chosen)
     if isinstance(was, (int, float)) and not isinstance(was, bool) and was > new_price:
-        pct = round((1 - new_price / float(was)) * 100)
-    else:
-        pct = 0
-    if pct < 15:
-        return False
-    previous = {"retailer": deal.get("retailer"), "price": deal.get("price"), "url": deal.get("url")}
-    deal["retailer"] = chosen["retailer"]
-    deal["price"] = round(new_price, 2)
-    deal["url"] = chosen["url"]
-    deal["pct_off"] = pct
-    if chosen.get("checked"):
-        deal["checked"] = chosen["checked"]
+        deal["pct_off"] = round((1 - new_price / float(was)) * 100)
     if previous.get("url") and previous.get("retailer") != chosen["retailer"]:
         deal["also"] = {
             "retailer": previous["retailer"],
-            "price": round(float(previous["price"]), 2),
+            "price": round(float(previous["price"]), 2) if previous.get("price") is not None else previous.get("price"),
             "url": previous["url"],
+            "checked": previous.get("checked"),
+            "in_stock": previous.get("in_stock"),
         }
     return True
 
@@ -149,66 +157,30 @@ def apply_rows(rows):
 
 
 if __name__ == "__main__":
-    cheap = {"retailer": "FragranceNet", "price": 40.00, "url": "https://www.fragrancenet.com/a"}
-    close = {"retailer": "FragranceShop", "price": 41.50, "url": "https://www.fragranceshop.com/a"}
-    far = {"retailer": "Perfumania", "price": 55.00, "url": "https://www.perfumania.com/a"}
+    cheap = {"retailer": "FragranceNet", "price": 40.00, "url": "https://www.fragrancenet.com/a", "in_stock": True}
+    close = {"retailer": "FragranceShop", "price": 41.50, "url": "https://www.fragranceshop.com/a", "in_stock": True}
+    far = {"retailer": "Perfumania", "price": 55.00, "url": "https://www.perfumania.com/a", "in_stock": True}
     picked = prefer([cheap, close, far])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit(f"close CJ store should win, got {picked['retailer']}")
-    picked = prefer([cheap, far])
     if picked["retailer"] != "FragranceNet":
-        raise SystemExit(f"wide gap should keep the lower price, got {picked['retailer']}")
-    touch_fs = {"retailer": "FragranceShop", "price": 27.95, "url": "https://www.fragranceshop.com/b"}
-    touch_pm = {"retailer": "Perfumania", "price": 29.99, "url": "https://www.perfumania.com/b"}
-    picked = prefer([touch_fs, touch_pm])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a gap over 5% should stay on the cheaper store")
-    exact = {"retailer": "Perfumania", "price": 19.95, "url": "https://www.perfumania.com/c"}
-    cheap_fs = {"retailer": "FragranceShop", "price": 17.95, "url": "https://www.fragranceshop.com/c"}
-    picked = prefer([cheap_fs, exact])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("an 11% gap should stay on the cheaper FragranceShop price")
-    close_fs = {"retailer": "FragranceShop", "price": 18.80, "url": "https://www.fragranceshop.com/e"}
-    cheap_pm = {"retailer": "Perfumania", "price": 17.95, "url": "https://www.perfumania.com/e"}
-    picked = prefer([close_fs, cheap_pm])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("within 5%, FragranceShop should take the button from Perfumania")
-    over = {"retailer": "Perfumania", "price": 20.00, "url": "https://www.perfumania.com/d"}
-    picked = prefer([cheap_fs, over])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a gap over 5% should keep the lower price")
-    wide_fs = {"retailer": "FragranceShop", "price": 22.00, "url": "https://www.fragranceshop.com/f"}
-    picked = prefer([wide_fs, cheap_pm])
-    if picked["retailer"] != "Perfumania":
-        raise SystemExit("a gap over 5% should keep the lower Perfumania price")
-    ck_pm = {"retailer": "Perfumania", "price": 19.95, "url": "https://www.perfumania.com/ck"}
-    ck_fs = {"retailer": "FragranceShop", "price": 20.95, "url": "https://www.fragranceshop.com/ck"}
+        raise SystemExit(f"lowest in-stock store should win, got {picked['retailer']}")
+    ck_pm = {"retailer": "Perfumania", "price": 19.95, "url": "https://www.perfumania.com/ck", "in_stock": True}
+    ck_fs = {"retailer": "FragranceShop", "price": 20.95, "url": "https://www.fragranceshop.com/ck", "in_stock": True}
     picked = prefer([ck_pm, ck_fs])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a $1 gap on a $20 bottle should list FragranceShop first")
-    eco = {"retailer": "eCosmetics", "price": 19.00, "url": "https://www.ecosmetics.com/a"}
-    close_fs = {"retailer": "FragranceShop", "price": 19.50, "url": "https://www.fragranceshop.com/a"}
-    picked = prefer([eco, close_fs])
-    if picked["retailer"] != "eCosmetics":
-        raise SystemExit("eCosmetics should take the button when it is strictly cheaper")
-    higher = {"retailer": "eCosmetics", "price": 20.00, "url": "https://www.ecosmetics.com/b"}
-    picked = prefer([higher, close_fs])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a higher eCosmetics price should not take the button")
-    tied = {"retailer": "eCosmetics", "price": 19.50, "url": "https://www.ecosmetics.com/c"}
-    picked = prefer([tied, close_fs])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("an equal eCosmetics price should not take the button")
-    hp_eq = {"retailer": "HottPerfume", "price": 19.50, "url": "https://hottperfume.com/a"}
+    if picked["retailer"] != "Perfumania":
+        raise SystemExit("CK Free should use the lower Perfumania price")
+    hp = {"retailer": "HottPerfume", "price": 68.95, "url": "https://hottperfume.com/a", "in_stock": True}
+    fs = {"retailer": "FragranceShop", "price": 99.99, "url": "https://www.fragranceshop.com/a", "in_stock": False}
+    picked = prefer([hp, fs])
+    if picked["retailer"] != "HottPerfume":
+        raise SystemExit("an out-of-stock row should not take the button")
+    confirmed = {"retailer": "HottPerfume", "price": 70.00, "url": "https://hottperfume.com/b", "in_stock": True}
+    unconfirmed = {"retailer": "FragranceShop", "price": 60.00, "url": "https://www.fragranceshop.com/b"}
+    picked = prefer([confirmed, unconfirmed])
+    if picked["retailer"] != "HottPerfume":
+        raise SystemExit("a confirmed in-stock offer should rank ahead of an unconfirmed cheaper one")
+    hp_eq = {"retailer": "HottPerfume", "price": 19.50, "url": "https://hottperfume.com/c", "in_stock": True}
+    close_fs = {"retailer": "FragranceShop", "price": 19.50, "url": "https://www.fragranceshop.com/c", "in_stock": True}
     picked = prefer([hp_eq, close_fs])
     if picked["retailer"] != "HottPerfume":
         raise SystemExit("an equal HottPerfume price should take the button")
-    hp_low = {"retailer": "HottPerfume", "price": 19.00, "url": "https://hottperfume.com/b"}
-    picked = prefer([hp_low, close_fs])
-    if picked["retailer"] != "HottPerfume":
-        raise SystemExit("a lower HottPerfume price should take the button")
-    hp_high = {"retailer": "HottPerfume", "price": 20.00, "url": "https://hottperfume.com/c"}
-    picked = prefer([hp_high, close_fs])
-    if picked["retailer"] != "FragranceShop":
-        raise SystemExit("a higher HottPerfume price should not take the button")
     print("merchants ok")

@@ -98,30 +98,44 @@
     apply();
   }
 
+  function cardPrice(card) {
+    var key = card.querySelector(".sort-key") || card;
+    return parseFloat(key.getAttribute("data-price") || card.getAttribute("data-price") || "");
+  }
+
+  function cardStore(card) {
+    var key = card.querySelector(".sort-key") || card;
+    return key.getAttribute("data-retailer") || card.getAttribute("data-retailer") || "";
+  }
+
   function hubFilters() {
     var form = document.getElementById("hub-filters");
     if (!form) return;
     var grids = document.querySelectorAll("[data-filter-grid], .grid");
+    var empty = document.getElementById("hub-empty");
     function apply() {
       var budget = (form.querySelector("input[name='budget']:checked") || {}).value || "";
       var retailer = (form.querySelector("select[name='retailer']") || {}).value || "";
       var cap = budget ? parseFloat(budget) : 0;
+      var shown = 0;
       for (var g = 0; g < grids.length; g++) {
-        var cards = grids[g].querySelectorAll("article.card");
+        var cards = grids[g].querySelectorAll("article.card, tbody tr");
         for (var i = 0; i < cards.length; i++) {
           var card = cards[i];
-          var key = card.querySelector(".sort-key") || card;
-          var price = parseFloat(key.getAttribute("data-price") || card.getAttribute("data-price") || "");
-          var store = key.getAttribute("data-retailer") || card.getAttribute("data-retailer") || "";
+          var price = cardPrice(card);
+          var store = cardStore(card);
           var ok = true;
           if (cap && !(price > 0 && price < cap)) ok = false;
           if (retailer && store !== retailer) ok = false;
           card.hidden = !ok;
+          if (ok) shown += 1;
         }
       }
+      if (empty) empty.hidden = shown !== 0;
     }
     form.addEventListener("change", apply);
     form.addEventListener("submit", function (ev) { ev.preventDefault(); apply(); });
+    apply();
   }
 
   ready(function () {

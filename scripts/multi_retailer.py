@@ -438,6 +438,7 @@ def _fn_offer(deal, now):
             "url": offer["url"],
             "checked": now,
             "size": offer.get("size") or deal.get("size"),
+            "in_stock": True,
         }
     return None
 

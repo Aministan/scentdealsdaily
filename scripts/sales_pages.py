@@ -55,8 +55,13 @@ def _slug(text):
 def _label(row):
     brand = (row.get("brand") or "").strip()
     name = (row.get("name") or "").strip()
+    if brand == "Gianni Versace":
+        brand = "Versace"
     if brand and name.lower().startswith(brand.lower()):
         return name
+    last = brand.split()[-1] if brand else ""
+    if last and name.lower().startswith(last.lower() + " "):
+        return name if last.lower() == "versace" else f"{brand} {name[len(last):].lstrip()}"
     if brand and name:
         return f"{brand} {name}"
     return name or brand or "Fragrance"
@@ -74,9 +79,15 @@ def _deal_slug(ns, deal):
 
 
 def _listed_hott(deals):
-    """True when this chooser lists a HottPerfume selling price."""
+    """True when this chooser lists a HottPerfume price that meets the code minimum."""
     for deal in deals or []:
-        if isinstance(deal, dict) and (deal.get("retailer") or deal.get("store")) == "HottPerfume":
+        if not isinstance(deal, dict) or (deal.get("retailer") or deal.get("store")) != "HottPerfume":
+            continue
+        try:
+            price = float(deal.get("price"))
+        except (TypeError, ValueError):
+            continue
+        if price + 1e-9 >= 50:
             return True
     return False
 
@@ -417,6 +428,15 @@ def _row_html(ns, row, href):
     deal = byid.get(row.get("_deal_id")) if row.get("_deal_id") else None
     if isinstance(deal, dict) and callable(ns.get("mix_deal")) and ns["mix_deal"](deal):
         pills = ns["mix_pills"](deal)
+    price = _money(row.get("price"))
+    store = row.get("store") or row.get("retailer") or ""
+    if "data-retailer=" not in key:
+        price_bit = f' data-price="{price:.2f}"' if price is not None else ""
+        store_bit = f' data-retailer="{ns["e"](store)}"' if store else ""
+        key = f"<span class='sort-key' hidden{price_bit}{store_bit}></span>" + key
+    elif store and "data-retailer=" not in key:
+        key = key.replace("hidden ", f'hidden data-retailer="{ns["e"](store)}" ', 1)
+    ship = ns["ship_note"](dict(row, retailer=store)) if callable(ns.get("ship_note")) else ""
     return (
         "<article class='card'>"
         + key
@@ -425,8 +445,9 @@ def _row_html(ns, row, href):
         + f"<div class='nm'>{link}{size_bit}</div>"
         + f"<div class='price'>{price_html}</div>{save_bit}"
         + unit
-        + f"<div class='meta'>at {ns['e'](row.get('store') or '')} · checked {ns['e'](ns['checked_h'](row.get('checked')))}</div>"
+        + f"<div class='meta'>at {ns['e'](store)} · checked {ns['e'](ns['checked_h'](row.get('checked')))}</div>"
         + (ns["unknown_note_html"](row) or ns["freshness_note_html"](row.get("checked")))
+        + ship
         + _buy(ns, row)
         + "</article>"
     )
@@ -705,6 +726,12 @@ def _write_best(ns, groups, linked):
     parts.append(ns["reader_favorites_html"]())
     if callable(ns.get("sort_bar")):
         parts.append(ns["sort_bar"]())
+    filter_rows = []
+    for _store, rows in groups:
+        for row, _href, _new in rows:
+            filter_rows.append({"retailer": row.get("store") or row.get("retailer"), "price": row.get("price")})
+    if callable(ns.get("hub_filters_html")):
+        parts.append(ns["hub_filters_html"](filter_rows))
     ld_rows = []
     for store, rows in groups:
         cards = []
@@ -719,7 +746,7 @@ def _write_best(ns, groups, linked):
                 ld_rows.append(item)
         if not cards:
             continue
-        parts.append(f"<h2>{ns['e'](store)}</h2><div class='grid' data-sort-grid>{''.join(cards)}</div>")
+        parts.append(f"<h2>{ns['e'](store)}</h2><div class='grid' data-sort-grid data-filter-grid>{''.join(cards)}</div>")
     parts.append(f"<p><a href='{ns['PREFIX']}{FAMILY_HREF}'>Jean Paul Gaultier Le Male deals</a> · <a href='{ns['PREFIX']}{SETS_HREF}'>Fragrance gift sets</a></p>")
     ns["use_sid"]("best", "sellers")
     ld = _list_ld("Best sellers", ld_rows, ns)
@@ -802,7 +829,7 @@ def _write_family(ns, family, sets):
         href = f"/fragrance/{_deal_slug(ns, deal)}/"
         cite = f"<a href='{ns['e'](spec['source'])}' rel='noopener'>Jean Paul Gaultier</a>"
         rows_html.append(
-            "<tr>"
+            f"<tr data-price='{deal['price']:.2f}' data-retailer='{ns['e'](deal.get('retailer') or '')}'>"
             f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](spec['label'])}</a></td>"
             f"<td>{ns['e'](spec['concentration'])}</td>"
             f"<td>{ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
@@ -843,8 +870,9 @@ def _write_family(ns, family, sets):
         + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
         _hott_deal_callout(ns, family),
-        "<h2>Choose a bottle</h2>"
-        "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Official notes</th></tr></thead><tbody>"
+        (ns["hub_filters_html"](family) if callable(ns.get("hub_filters_html")) else "")
+        + "<h2>Choose a bottle</h2>"
+        "<table data-filter-grid><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>Official notes</th></tr></thead><tbody>"
         + "".join(rows_html)
         + "</tbody></table>",
         missing_bit,
@@ -858,7 +886,7 @@ def _write_family(ns, family, sets):
     # card actually renders, never above an empty grid.
     set_cards = [card for card in (_row_html(ns, row, "") for row in gaultier_sets) if card]
     if set_cards:
-        bits.append("<h2>Gift sets in stock</h2><div class='grid'>" + "".join(set_cards) + "</div>")
+        bits.append("<h2>Gift sets in stock</h2><div class='grid' data-filter-grid>" + "".join(set_cards) + "</div>")
     priced_bits = ", ".join(
         f"{_FAMILY_SPEC[d.get('id')]['label']} ${d['price']:.2f}" for d in family if d.get("id") in _FAMILY_SPEC
     )
@@ -963,7 +991,8 @@ def _write_sets(ns, sets):
     body = (
         "<h1>Fragrance gift sets</h1>"
         f"<p class='sub'>FragranceShop and FragranceNet sets. Checked {ns['e'](when)}.</p>"
-        f"<div class='grid'>{cards}</div>"
+        + (ns["hub_filters_html"](current) if callable(ns.get("hub_filters_html")) else "")
+        + f"<div class='grid' data-filter-grid>{cards}</div>"
         + old_html
         + ns["faqhtml"](faqs)
         + f"<p><a href='{ns['PREFIX']}{BEST_HREF}'>Best sellers</a> · <a href='{ns['PREFIX']}{FAMILY_HREF}'>Le Male deals</a></p>"
@@ -1867,7 +1896,7 @@ def _write_winner_hub(ns, hub, sets):
         else:
             note = "No scent note is listed here."
         rows_html.append(
-            "<tr>"
+            f"<tr data-price='{deal['price']:.2f}' data-retailer='{ns['e'](deal.get('retailer') or '')}'>"
             f"<td><a href='{ns['PREFIX']}{href}'>{ns['e'](label)}</a></td>"
             f"<td>{ns['e'](conc)}</td>"
             f"<td>{ns['e'](ns['sz'](deal.get('size') or ''))}</td>"
@@ -1912,8 +1941,9 @@ def _write_winner_hub(ns, hub, sets):
         + (ns["christmas_delivery_line"](lead.get("retailer")) if callable(ns.get("christmas_delivery_line")) else "")
         + "</div>",
         _hott_deal_callout(ns, family),
-        f"<h2>{ns['e'](table_h)}</h2>"
-        "<table><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>$/oz</th><th>Official notes</th></tr></thead><tbody>"
+        (ns["hub_filters_html"](family) if callable(ns.get("hub_filters_html")) else "")
+        + f"<h2>{ns['e'](table_h)}</h2>"
+        "<table data-filter-grid><thead><tr><th>Bottle</th><th>Concentration</th><th>Size</th><th>Our price</th><th>$/oz</th><th>Official notes</th></tr></thead><tbody>"
         + "".join(rows_html)
         + "</tbody></table>",
         missing_bit,
@@ -1930,7 +1960,7 @@ def _write_winner_hub(ns, hub, sets):
         if card:
             set_cards.append(card)
     if set_cards:
-        bits.append("<h2>Gift sets in stock</h2><div class='grid'>" + "".join(set_cards) + "</div>")
+        bits.append("<h2>Gift sets in stock</h2><div class='grid' data-filter-grid>" + "".join(set_cards) + "</div>")
     faqs = [
         (
             f"Which {hub['short']} bottles are priced here?",

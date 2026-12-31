@@ -50,7 +50,15 @@ def state(row, feed_updated=None, now=None):
     if (now - checked).total_seconds() / 3600.0 > DISPLAY_HIDE_H:
         return UNKNOWN
     feed = parse_checked(feed_updated) if isinstance(feed_updated, str) else feed_updated
-    if feed is not None and (feed - checked).total_seconds() / 3600.0 > FEED_WINDOW_H:
+    behind_feed = feed is not None and (feed - checked).total_seconds() / 3600.0 > FEED_WINDOW_H
+    # A merchant check that recorded in_stock stays confirmed inside the 72-hour
+    # display window. The 24-hour feed window still marks a copied-forward row
+    # with no stock flag as unknown.
+    if behind_feed and row.get("in_stock") is not True:
+        return UNKNOWN
+    if row.get("in_stock") is True:
+        return IN_STOCK
+    if behind_feed:
         return UNKNOWN
     return IN_STOCK
 

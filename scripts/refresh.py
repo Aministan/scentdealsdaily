@@ -499,7 +499,7 @@ def main():
         if not vs: dropped.append(h); continue
         v=vs[0]; pr=float(v["price"]); ref=max(cd["comps"],key=lambda c:c["price"])
         if pr>ref["price"]*0.85: dropped.append(h+" (<15% below "+ref["retailer"]+")"); continue
-        comps=[{"retailer":"Perfumania","price":pr,"url":f"{STORE}/products/{h}?variant={v['id']}","checked":now}]+cd["comps"]
+        comps=[{"retailer":"Perfumania","price":pr,"url":f"{STORE}/products/{h}?variant={v['id']}","checked":now,"in_stock":True}]+cd["comps"]
         deals.append({"id":h,"brand":p["vendor"],"name":p["title"],"size":v["title"].strip(),"type":p.get("product_type",""),
           "gender":gender(p),"price":round(pr,2),"was":ref["price"],"was_label":ref["retailer"],"pct_off":round((1-pr/ref["price"])*100),
           "retailer":"Perfumania","url":comps[0]["url"],"image":(p.get("image") or {}).get("src"),"checked":now,"in_stock":True,"comps":comps})
@@ -534,7 +534,7 @@ def main():
                     _,v,pr,c=b
                     d.update(price=round(pr,2),was=round(c,2) if c>pr else None,size=v["title"].strip(),retailer="Perfumania",
                              url=f"{STORE}/products/{d['handle']}?variant={v['id']}",image=(p.get("image") or {}).get("src"),checked=now)
-        if d.get("comps") and d["price"]: d["comps"]=[{"retailer":"Perfumania","price":d["price"],"url":d["url"],"checked":now}]+d["comps"]
+        if d.get("comps") and d["price"]: d["comps"]=[{"retailer":"Perfumania","price":d["price"],"url":d["url"],"checked":now,"in_stock":True}]+d["comps"]
         if d.get("retailer")=="Perfumania" and d.get("checked")==now and d.get("price") and d.get("dupe"):
             pm_live.add(d["dupe"])
         if not d.get("size") and d.get("seed_size"):
@@ -686,6 +686,23 @@ def main():
     except Exception as exc:
         print(f"price history skipped: {exc}", file=sys.stderr)
     print(f"{len(deals)} live deals, {len(gifts)} gift rows, {len(dropped)} dropped {dropped}, {sum(1 for d in dupes if d['price'])}/{len(dupes)} dupes priced, {FAIL['transient']}/{FAIL['total']} fetch failures")
+    offers=0
+    refreshed=0
+    for row in list(deals)+list(gifts):
+        if not isinstance(row, dict):
+            continue
+        offers+=1
+        if row.get("checked")==now and not row.get("price_kept"):
+            refreshed+=1
+        for comp in row.get("comps") or []:
+            if not isinstance(comp, dict) or not comp.get("retailer"):
+                continue
+            offers+=1
+            if comp.get("checked")==now and not comp.get("price_kept"):
+                refreshed+=1
+    if offers and refreshed/offers<0.5:
+        print(f"REFRESH FAILED: refreshed {refreshed}/{offers} offers, under 50%", file=sys.stderr)
+        raise SystemExit(1)
 def _self_check():
     """Circuit and kept-row behavior. No network."""
     url="https://www.fragranceshop.com/wp-json/wc/store/v1/products?search=test"
