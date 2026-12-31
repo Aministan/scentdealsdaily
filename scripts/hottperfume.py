@@ -364,6 +364,7 @@ def _offer(product, checked, size):
         "url": plain_link(product),
         "checked": stamp,
         "size": size,
+        "in_stock": True,
     }
 
 

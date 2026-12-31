@@ -40,9 +40,13 @@ def main():
     search = open(os.path.join(SITE, "search", "index.html"), encoding="utf-8").read()
     if ('id="search-results"' not in search and "id='search-results'" not in search) or "/fragrance/" not in search:
         fail("search page does not list bottle links without JavaScript")
+    if 'article class="card"' not in search and "article class='card'" not in search:
+        fail("search page does not render product cards")
     men = open(os.path.join(SITE, "men", "index.html"), encoding="utf-8").read()
-    if ('id="hub-filters"' not in men and "id='hub-filters'" not in men) or "Under $25" not in men or "All retailers" not in men:
+    if ('id="hub-filters"' not in men and "id='hub-filters'" not in men) or "Under $25" not in men or "Under $60" not in men or "All retailers" not in men:
         fail("men hub is missing budget or retailer filters")
+    if "hub-empty" not in men:
+        fail("men hub is missing the empty-state message")
     print(f"site search: {len(bottles)} bottles, header form, hub filters")
     return 0
 

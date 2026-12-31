@@ -1,0 +1,35 @@
+{
+  "checked": "2026-12-31",
+  "note": "Quoted from each store's own public shipping page on 2026-12-31. Unknown values are omitted.",
+  "stores": [
+    {
+      "merchant": "FragranceShop",
+      "source": "https://www.fragranceshop.com/shipping-information/",
+      "free_shipping_over": 50,
+      "note": "Free U.S. shipping on orders over $50"
+    },
+    {
+      "merchant": "FragranceNet",
+      "source": "https://www.fragrancenet.com/help/shippinginfo",
+      "free_shipping_over": 59,
+      "note": "Free standard shipping on orders of $59 or more"
+    },
+    {
+      "merchant": "Perfumania",
+      "source": "https://www.perfumania.com/pages/shipping-policy",
+      "free_shipping_over": 59,
+      "note": "Free ground shipping on orders of $59 or more"
+    },
+    {
+      "merchant": "eCosmetics",
+      "source": "https://www.ecosmetics.com/shipping/",
+      "free_shipping_over": 49,
+      "note": "Free standard shipping on orders of $49 or more"
+    },
+    {
+      "merchant": "HottPerfume",
+      "source": "https://hottperfume.com/shipping-returns/",
+      "note": "Ground shipping $5.99 for the first item"
+    }
+  ]
+}

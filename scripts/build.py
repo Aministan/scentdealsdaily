@@ -12,6 +12,7 @@ import json, os, html, re, datetime, urllib.parse, shutil, tempfile
 import links
 import merchants
 import stock_state
+import store_info
 import price_index
 import index_hygiene
 try:
@@ -421,7 +422,7 @@ def youtube_short_ld(d):
         "embedUrl": row["embedUrl"],
     }
 import unicodedata
-BRAND_CANON={"Lancome":"Lancôme","Mont Blanc":"Montblanc","Hermes":"Hermès"}  # retailer spellings -> the brand's own; one brand page
+BRAND_CANON={"Lancome":"Lancôme","Mont Blanc":"Montblanc","Hermes":"Hermès","Gianni Versace":"Versace"}  # retailer spellings -> the brand's own; one brand page
 def canon(b): return BRAND_CANON.get(b,b)
 def bslug(b): return slug(unicodedata.normalize("NFKD",canon(b)).encode("ascii","ignore").decode())
 def sz(size): return re.sub(r"\s+"," ",size or "").strip().rstrip(".")
@@ -431,7 +432,11 @@ def _fullname(d):
     if n.lower().startswith(b.lower()+" "): return cb+n[len(b):]
     if n.lower().startswith(cb.lower()+" "): return n
     last=cb.split()[-1]
-    if " " in cb and n.lower().startswith(last.lower()+" "): return cb+n[len(last):]  # Hugo Boss + "Boss Bottled ..." -> "Hugo Boss Bottled ..."
+    if " " in cb and n.lower().startswith(last.lower()+" "):
+        # Gianni Versace + "Versace Eros" is already the brand name shoppers use.
+        if last.lower() in ("versace",):
+            return n if n.lower().startswith(last.lower()) else f"{last} {n}"
+        return cb+n[len(last):]  # Hugo Boss + "Boss Bottled ..." -> "Hugo Boss Bottled ..."
     def fold(s):
         return re.sub(r"[^a-z0-9]+"," ", s.lower().replace("&"," and ")).strip()
     folded, brand_folded=fold(n), fold(cb)
@@ -519,7 +524,7 @@ def sort_key(d):
     bits=[]
     price=_price_of(d)
     if price is not None: bits.append(f'data-price="{price:.2f}"')
-    off=d.get("pct_off")
+    off=own_pct(d) or d.get("pct_off")
     if isinstance(off, (int, float)) and not isinstance(off, bool): bits.append(f'data-off="{int(off)}"')
     po=per_oz(d)
     if po is not None: bits.append(f'data-oz="{po:.4f}"')
@@ -584,13 +589,18 @@ FRESH_HIDE_H=72
 FRESH_STATS={"noted":[],"hidden":[]}
 NOV15={"replaced":[],"hidden":[]}
 def checked_dt(raw):
-    m=re.match(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z", str(raw or ""))
-    if not m: return None
-    return datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+    text=str(raw or "")
+    m=re.match(r"(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})Z", text)
+    if m:
+        return datetime.datetime.strptime(m.group(1), "%Y-%m-%dT%H:%M:%S").replace(tzinfo=datetime.timezone.utc)
+    day=re.match(r"(\d{4}-\d{2}-\d{2})", text)
+    if day:
+        return datetime.datetime.strptime(day.group(1), "%Y-%m-%d").replace(tzinfo=datetime.timezone.utc)
+    return None
 def row_age_hours(raw):
-    """Hours since this row's checked time. A missing stamp uses the deals file time."""
+    """Hours since this row's checked time. An unreadable stamp is treated as stale."""
     dt=checked_dt(raw)
-    if dt is None: dt=upd
+    if dt is None: return FRESH_HIDE_H+1
     return (_FRESH_NOW-dt).total_seconds()/3600.0
 def row_freshness(raw):
     """fresh, note (not checked this cycle, or older than 48h), or hide (older than 72h)."""
@@ -743,6 +753,8 @@ a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{
 main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+.hub-empty{margin:8px 0 12px;color:#5f5a66}
 .card img,.card picture,.card picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7a7480;margin-top:6px}.nm{font-weight:650;margin:2px 0}
 .price{font-size:22px;font-weight:800}.was{color:#8d8791;text-decoration:line-through;margin-left:6px}.meta{font-size:12px;color:#7a7480}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:12px;color:#7a7480;margin:6px 0 8px}
@@ -1285,13 +1297,33 @@ def savings_badge(d):
 def mix_pills(d):
     """Savings badge and, for HottPerfume, the reader-code pill. Empty for every other store."""
     if not mix_deal(d): return ""
-    bits=[bit for bit in (savings_badge(d), _hott_chip() if d.get("retailer")=="HottPerfume" else "") if bit]
+    chip=_hott_chip() if d.get("retailer")=="HottPerfume" and _hott_price_meets_min(d.get("price")) else ""
+    bits=[bit for bit in (savings_badge(d), chip) if bit]
     if not bits: return ""
     return f"<div class='card-pills'>{''.join(bits)}</div>"
+def _hott_offer_prices(html):
+    """HottPerfume offer prices already printed on the page. Compare-at prices are ignored."""
+    plain=re.sub(r"<[^>]+>", " ", html or "")
+    plain=re.sub(r"\s+", " ", plain)
+    found=[]
+    for match in re.finditer(r"HottPerfume.{0,36}?\$(\d+\.\d{2})", plain):
+        found.append(float(match.group(1)))
+    for match in re.finditer(r"\$(\d+\.\d{2})\s+at HottPerfume", plain):
+        found.append(float(match.group(1)))
+    return found
+def _hott_price_meets_min(price):
+    coupon=_hott_coupon() or {}
+    try:
+        min_order=float(coupon.get("min_order") or 50)
+        price=float(price)
+    except (TypeError, ValueError):
+        return False
+    return price+1e-9>=min_order
 def mix_price_bits(d):
     """Same badge and pill, without a wrapper, so a lead price stays one element."""
     if not mix_deal(d): return ""
-    bits=[bit for bit in (savings_badge(d), _hott_chip() if d.get("retailer")=="HottPerfume" else "") if bit]
+    chip=_hott_chip() if d.get("retailer")=="HottPerfume" and _hott_price_meets_min(d.get("price")) else ""
+    bits=[bit for bit in (savings_badge(d), chip) if bit]
     return (" "+" ".join(bits)) if bits else ""
 def _top_disclosure(path):
     """Homepage, best sellers, fragrance pages, and deal pages. Gift guides stay on the footer line."""
@@ -1345,9 +1377,22 @@ def _annotate_hott_coupon(html):
     """Put the reader code next to every HottPerfume offer. Leave every other store alone."""
     note=_hott_note_html()
     if not note or not html: return html
+    coupon=_hott_coupon() or {}
+    try:
+        min_order=float(coupon.get("min_order") or 50)
+    except (TypeError, ValueError):
+        min_order=50.0
+    def _meets_min(blob):
+        prices=[float(p) for p in re.findall(r"\$(\d+\.\d{2})", blob or "")]
+        if not prices: return False
+        # The offer price is the one on the HottPerfume button or also-at line.
+        # A nearby compare-at price must not make an under-minimum bottle qualify.
+        return prices[-1]+1e-9>=min_order
     def also_repl(m):
         block=m.group(0)
         if not _HP_LINK.search(block): return block
+        if not _meets_min(block):
+            return block
         if "before code" not in block:
             block=block.replace("</div>", " <span class='before-code'>before code</span></div>", 1)
         return block+note
@@ -1356,10 +1401,24 @@ def _annotate_hott_coupon(html):
         if _inside_also(html, m.start()): return m.group(0)
         if "data-mix=" in m.group(0): return m.group(0)
         if html[m.end():m.end()+80].lstrip().startswith("<p class='hp-code'"): return m.group(0)
+        if not _meets_min(m.group(0)):
+            return m.group(0)
         return m.group(0)+note
     html=_HP_LINK.sub(link_repl, html)
-    html=re.sub(r"(<(?:span|div) class=(?:'meta'|\"meta\")>at HottPerfume)(?!, before code)", r"\1, before code", html)
-    html=html.replace(" at HottPerfume ·", " at HottPerfume, before code ·")
+    def _before_code_meta(m):
+        window=html[max(0, m.start()-80):m.end()]
+        prices=[float(p) for p in re.findall(r"\$(\d+\.\d{2})", window)]
+        if prices and not _hott_price_meets_min(prices[-1]):
+            return m.group(0)
+        return m.group(1)+", before code"
+    html=re.sub(r"(<(?:span|div) class=(?:'meta'|\"meta\")>at HottPerfume)(?!, before code)", _before_code_meta, html)
+    def _before_code_plain(m):
+        window=html[max(0, m.start()-80):m.end()]
+        prices=[float(p) for p in re.findall(r"\$(\d+\.\d{2})", window)]
+        if prices and not _hott_price_meets_min(prices[-1]):
+            return m.group(0)
+        return " at HottPerfume, before code ·"
+    html=re.sub(r" at HottPerfume ·", _before_code_plain, html)
     html=re.sub(r" at HottPerfume(?!, before code)(?= vs |</li>)", " at HottPerfume, before code", html)
     return html
 def _body_lists_hott_deal(html):
@@ -1385,6 +1444,8 @@ def _ensure_hott_deal_callout(html):
     if "class='hp-code'" in html or 'class="hp-code"' in html:
         return html
     if not _body_lists_hott_deal(html):
+        return html
+    if not any(_hott_price_meets_min(price) for price in _hott_offer_prices(html)):
         return html
     lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", html, flags=re.S)
     if lead:
@@ -1415,10 +1476,9 @@ def _site_nav(path):
         ("/best-sellers/", "Best sellers"),
         ("/jean-paul-gaultier-le-male-deals/", "Le Male"),
         ("/fragrance-gift-sets/", "Gift sets"),
-        ("/after-christmas-fragrance-deals/", "After Christmas"),
+        ("/gifts/", "Gifts"),
+        ("/gifts/under-50/", "Under $50"),
     ]
-    if cm_title_on():
-        items.append(("/cyber-monday-fragrance-deals/", "Cyber Monday"))
     items.extend((
         ("/dupes/", "Dupes"),
         ("/men/", "Men"),
@@ -1451,12 +1511,14 @@ def hub_filters_html(rows):
             "<label><input type='radio' name='budget' value='' checked> Any price</label>"
             "<label><input type='radio' name='budget' value='25'> Under $25</label>"
             "<label><input type='radio' name='budget' value='50'> Under $50</label>"
+            "<label><input type='radio' name='budget' value='60'> Under $60</label>"
             "<label><input type='radio' name='budget' value='100'> Under $100</label>"
             "</fieldset>"
             "<fieldset><legend>Retailer</legend>"
             "<label class='visually-hidden' for='hub-retailer'>Retailer</label>"
             f"<select id='hub-retailer' name='retailer'><option value=''>All retailers</option>{options}</select>"
-            "</fieldset></form>")
+            "</fieldset></form>"
+            "<p class='hub-empty' id='hub-empty' hidden>No bottles match these filters.</p>")
 def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canonical=None,robots=None,image_alt=None,price=None,refresh=None,in_stock=None):
     global _PAGE_CHECKED_DAY
     body=_ensure_hott_deal_callout(_place_disclosure(path, _annotate_hott_coupon(body)))
@@ -1504,7 +1566,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
     if isinstance(price,(int,float)) and not isinstance(price,bool) and price>0:
         price_meta=(f'<meta property="product:price:amount" content="{price:.2f}">'
                     f'<meta property="product:price:currency" content="USD">')
-    sort_js=SORT_JS if path in ("men/index.html","women/index.html","best-sellers/index.html") else ""
+    sort_js=SORT_JS if path in ("men/index.html","women/index.html","unisex/index.html","best-sellers/index.html") else ""
     og_kind=_og_kind(path, price if isinstance(price,(int,float)) and not isinstance(price,bool) else None)
     rich=""
     if og_kind=="product":
@@ -1546,7 +1608,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
-<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
+<p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/gifts/">Gifts</a> · <a href="{p}/fragrance-gift-sets/">Gift sets</a> · <a href="{p}/gifts/under-50/">Under $50</a> · <a href="{p}/best-sellers/">Best sellers</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p>{" · ".join(f'<a href="{href}" rel="me">{label}</a>' for label, href in PROFILE_FOOTER)}</p>
 <p>Makeup deals: <a href="https://makeupdealsdaily.com/">MakeupDealsDaily</a></p>
 <p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" width="88" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
@@ -1587,6 +1649,13 @@ def feed_kind(path):
     if path.startswith("dupes/") and path!="dupes/index.html": return "hub"
     if path.startswith("dupe/"): return "dupe"
     return None
+def ship_note(d):
+    if not isinstance(d, dict):
+        return ""
+    return store_info.note_html(d.get("retailer"), d.get("price"))
+def indef(phrase):
+    word=(phrase or "").strip().split(" ", 1)[0].lower()
+    return "an" if word[:1] in "aeiou" else "a"
 def also_line(d):
     """Other approved stores for this bottle. A stale or unmatched price is left off."""
     rows=[]
@@ -1618,13 +1687,9 @@ def also_line(d):
         for c in comps:
             add(c)
     if not rows: return ""
-    button=d.get("price") if isinstance(d.get("price"), (int, float)) and not isinstance(d.get("price"), bool) else None
     def rank(a):
-        price=float(a["price"])
-        close=button is not None and round(price, 2)<=round(float(button)*(1+merchants.CLOSE_RATIO), 2)+1e-9
-        if close:
-            return (0, -merchants.commission(a.get("retailer")), price, a.get("retailer") or "")
-        return (1, price, -merchants.commission(a.get("retailer")), a.get("retailer") or "")
+        confirmed=0 if a.get("in_stock") is True else 1
+        return (confirmed, float(a["price"]), a.get("retailer") or "")
     rows.sort(key=rank)
     product=frag_slug(d) if d.get("brand") and d.get("name") else ""
     return "".join(f"<div class='also'>also at {ext_a(a['url'], e(a['retailer']), placement='also', product=product)} · ${float(a['price']):.2f}</div>" for a in rows)
@@ -1783,6 +1848,7 @@ def card(d,eager=False,compact=False):
 <div class="meta">at {e(store)}{checked_bit} · {was_note}</div>
 {unknown_note_html(d) or freshness_note_html(d.get('checked'))}
 {also_line(d)}
+{ship_note(d)}
 {ext_a(d['url'], buy_label(store, price), cls="btn", placement="grid", product=frag_slug(d))}</article>"""
 def conc_name(t):
     """Concentration label from the stored type. Only the values we already record."""
@@ -1886,6 +1952,24 @@ ecosmetics.attach(deals)
 import hottperfume
 _HP_MAIN_BEFORE=sum(1 for _d in deals if isinstance(_d, dict) and _d.get("retailer")=="HottPerfume")
 hottperfume.attach(deals)
+def _stamp_offer_stock(node, fallback_checked=None):
+    """Copy a confirmed in-stock flag onto a current merchant offer."""
+    if not isinstance(node, dict):
+        return
+    if node.get("in_stock") is False or node.get("price_kept"):
+        return
+    checked=node.get("checked") or fallback_checked
+    if node.get("retailer") in merchants.AFFILIATE_COMMISSION and price_is_current(checked):
+        if stock_state.state(dict(node, checked=checked, in_stock=True), upd, _FRESH_NOW)==stock_state.IN_STOCK:
+            node["in_stock"]=True
+for _d in deals:
+    if not isinstance(_d, dict):
+        continue
+    _stamp_offer_stock(_d)
+    for _c in _d.get("comps") or []:
+        _stamp_offer_stock(_c, _d.get("checked"))
+    if isinstance(_d.get("also"), dict):
+        _stamp_offer_stock(_d.get("also"), _d.get("checked"))
 def _offer_is_current(node, fallback):
     """A comparison price older than 72 hours must not replace a current one."""
     if not isinstance(node, dict):
@@ -1923,9 +2007,9 @@ _HP_MAIN_AFTER=sum(1 for _d in deals if isinstance(_d, dict) and _d.get("retaile
 HP_ONLY_PAGES=[]
 print(f"hottperfume buy button: {_HP_MAIN_BEFORE} stored as the retailer, {_HP_MAIN_AFTER} after the tie-or-better rule")
 if _merchant_moves:
-    print(f"merchant order: buy button moved on {_merchant_moves} bottles (within 5%, higher commission)")
+    print(f"merchant order: buy button moved on {_merchant_moves} bottles (lowest fresh in-stock offer)")
 else:
-    print("merchant order: no buy button moved (no two affiliate prices within 5%)")
+    print("merchant order: no buy button moved (already the lowest fresh in-stock offer)")
 BYID={d['id']:d for d in deals}
 def _hydrate_clone_dupes():
     """Fill a clone_deal_id dupe from that live bottle when refresh left it unpriced."""
@@ -2485,7 +2569,7 @@ def lead_offer(rows, week_row=None, prefer=None, gift=False, savings=None, home=
     else:
         label=buy_label(d["retailer"], d["price"])
         buy_cls, buy_style="btn", "max-width:340px"
-    ship="<p class='meta'>Free U.S. shipping on orders over $50</p>" if d.get("retailer")=="FragranceShop" else ""
+    ship=ship_note(d)
     stamp=f"Lowest confirmed price on this page · Price checked {e(checked_h(d.get('checked')))}" if row_is_fresh(d) else f"Price checked {e(checked_h(d.get('checked')))} · stock not confirmed in the latest check"
     if week_row and week_row.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(checked_h(week_row.get('checked')))}"
@@ -2826,7 +2910,8 @@ def reader_favorites_html(genders=None, limit=None, see_all=None):
     for d in pool:
         size=sz(d.get("size") or "")
         size_bit=f" · {e(size)}" if size else ""
-        bits.append(f"<li><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a>{size_bit} · ${d['price']:.2f}</li>")
+        offer=_best_offer(d) or d
+        bits.append(f"<li><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a>{size_bit} · ${float(offer['price']):.2f}</li>")
     hub=""
     if any("most wanted" in f"{d.get('brand') or ''} {d.get('name') or ''}".lower() for d in pool):
         hub=f"<p><a href='{PREFIX}/azzaro-the-most-wanted-deals/'>Compare Azzaro The Most Wanted</a></p>"
@@ -2898,7 +2983,7 @@ def recorded_low_html(d):
             if not info: continue
             if d.get("id"): RM20["lows"].add(d.get("id"))
             label=price_history.since_label(info["since"])
-            return f"<span class='badge recorded'>Lowest price we've recorded at {e(merchant)} since {e(label)}</span>"
+            return f"<span class='badge recorded'>Lowest price we've recorded since {e(label)}</span>"
     except Exception as exc:
         print(f"recorded low skipped: {exc}")
     return ""
@@ -3029,6 +3114,8 @@ def _best_offer(d):
                      "stock_state":c.get("stock_state") or d.get("stock_state")})
     fresh=[row for row in rows if row_is_fresh(row)]
     if fresh: rows=fresh
+    confirmed=[row for row in rows if row.get("in_stock") is True]
+    if confirmed: rows=confirmed
     if not rows and _sellable(d):
         rows.append({"retailer":d["retailer"],"price":round(float(d["price"]), 2),"url":d["url"],
                      "checked":d.get("checked"),"in_stock":d.get("in_stock"),"price_kept":d.get("price_kept"),
@@ -3336,7 +3423,7 @@ def shopper_lead():
     size=sz(d.get("size") or "")
     size_bit=f" · {e(size)}" if size else ""
     label="Buy at "+e(d["retailer"])+" →"
-    ship="<p class='meta'>Free U.S. shipping on orders over $50</p>" if d.get("retailer")=="FragranceShop" else ""
+    ship=ship_note(d)
     if d.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(checked_h(d.get('checked')))}"
     else:
@@ -3731,6 +3818,32 @@ _home_deals_html=(
     +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
     +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
 )
+def _gifts_under_60_html():
+    """Up to 6 fresh in-stock bottles or gift sets under $60, lowest offer first."""
+    rows=[]
+    seen=set()
+    for d in deals:
+        if not isinstance(d, dict) or not row_is_fresh(d) or d.get("in_stock") is not True: continue
+        if not d.get("brand") or not d.get("name"): continue
+        price=_price_of(d)
+        if price is None or price>=60: continue
+        key=d.get("id") or frag_slug(d)
+        if not key or key in seen: continue
+        seen.add(key)
+        rows.append(d)
+    rows.sort(key=lambda d:(_price_of(d) or 0, d.get("id") or ""))
+    cards=[]
+    for d in rows:
+        html_card=card(d, compact=True)
+        if html_card:
+            cards.append(html_card)
+        if len(cards)>=6:
+            break
+    if not cards:
+        return ""
+    return ("<section class='home-deals' id='gifts-under-60'><h2>Gifts under $60</h2>"
+            "<div class='grid home-deal-grid'>"+"".join(cards)+"</div></section>")
+_home_gifts_60=_gifts_under_60_html()
 _home_more=(
     "<details class='home-more'><summary>More fragrance guides</summary>"
     +occasion_chips()
@@ -3756,6 +3869,7 @@ page("index.html",_home_title,
  _home_desc,
  _home_hero_html
  +_home_deals_html
+ +_home_gifts_60
  +(lead_offer(deals, prefer=_home_hero, savings=_home_savings, home=True) if _home_hero else lead_offer(deals, prefer=_home_proven, home=True))
  +"<p class='chips home-chips' id='home-chips'>"+"".join(homepage_season_chips())+"</p>"
  +promo_callout()
@@ -3960,8 +4074,7 @@ _built_gift_slugs={g["slug"] for g in GIFT_GUIDES if g.get("picks")}
 for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","Unisex Fragrance")]:
     ds=[d for d in deals if d["gender"]==g and price_is_current(d.get("checked"))]
     if not ds: continue
-    if g=="men":
-        ds.sort(key=lambda d:(d.get("in_stock") is False, d["price"], -(d.get("pct_off") or 0), d["id"]))
+    ds.sort(key=lambda d:(0 if row_is_fresh(d) else 1, d.get("in_stock") is False, d["price"], -(own_pct(d) or 0), d["id"]))
     use_sid(g)
     _gender_pins={"men":(
         "le male elixir", "le male le parfum", _LUCKY_PIN,
@@ -4141,8 +4254,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     else:
         button_line="The button above is the lowest price on this page."
     order_line=(" The rest of this page is lowest price first." if g=="men" else "")
-    sort_html=sort_bar() if g in ("men","women") else ""
-    grid_attr=" data-sort-grid data-filter-grid" if g in ("men","women") else " data-filter-grid"
+    sort_html=sort_bar() if g in ("men","women","unisex") else ""
+    grid_attr=" data-sort-grid data-filter-grid"
     filter_html=hub_filters_html(ds)
     page(f"{g}/index.html",gtitle,
       gdesc,
@@ -4385,7 +4498,7 @@ page("sponsor/index.html",f"Advertise on {NAME}: Featured Fragrance Deals","Reac
 <p>Contact: <a href="mailto:hello@scentdealsdaily.com">hello@scentdealsdaily.com</a> (pricing on request).</p></div>""")
 page("disclosure/index.html",fit(["Affiliate Disclosure: Commissions at No Extra Cost",f"Affiliate Disclosure | {NAME}"]),"How ScentDealsDaily earns money: retailer affiliate commissions at no extra cost to you and clearly labeled sponsored spots. Deals are always ranked by % off.",
  """<h1>Affiliate disclosure</h1><div class='box'><p>We may earn a commission when you buy through our links, at no extra cost to you.</p>
-<p>Some links on this site are affiliate links, including links to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. If you buy through them, we may earn a commission at no extra cost to you. This never changes which deals we list. When the same sealed bottle is in stock at more than one of FragranceShop, Perfumania, and FragranceNet and the higher price is within 5% of the cheapest, the buy button goes to the higher-commission store. A wider gap keeps the lower price. eCosmetics is the buy button only when its price is lower than every other store on that bottle and size. A higher eCosmetics price is listed beside the others. HottPerfume pays 12.5%. It is the buy button when its price is equal to or lower than the other stores on that bottle and size. A higher HottPerfume price is listed beside the others. HottPerfume's suggested retail price is not shown as a was price. The other stores are noted beside the button.</p>
+<p>Some links on this site are affiliate links, including links to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. If you buy through them, we may earn a commission at no extra cost to you. This never changes which deals we list. The buy button is the lowest fresh in-stock offer for that bottle and size. HottPerfume's suggested retail price is not shown as a was price. The other stores are noted beside the button.</p>
 <p>Men's cologne gift pages may include a sponsored link to Simpletics, a men's hair-styling kit (sea salt spray, texture powder, and hair clay). That link is labeled Sponsored. It does not change the fragrance prices.</p>
 <p>As an Amazon Associate we may earn from qualifying purchases (once enrolled). Sponsored placements are always labeled "Sponsored".</p>
 <p>"Was" prices are the retailer's own listed compare-at / retail price at the time we checked. Prices and stock change; always confirm at checkout.</p></div>""")
@@ -4432,11 +4545,21 @@ def write_search_index():
         })
     bottles.sort(key=lambda row: (row["brand"].lower(), row["name"].lower(), row["size"]))
     open(f"{OUT}/search-index.json","w", encoding="utf-8").write(json.dumps({"bottles": bottles}, indent=1)+"\n")
-    items="".join(
-        f"<li data-search='{e(row['brand']+' '+row['name']+' '+row['size'])}'>"
-        f"<a href='{e(row['url'])}'>{e(row['title'])}</a></li>"
-        for row in bottles
-    )
+    by_slug={}
+    for d in deals:
+        if isinstance(d, dict) and d.get("brand") and d.get("name"):
+            by_slug.setdefault(frag_slug(d), d)
+    cards=[]
+    for row in bottles:
+        deal=by_slug.get((row.get("url") or "").strip("/").split("/")[-1])
+        blob=e(row["title"])
+        if deal:
+            html_card=card(deal)
+            if html_card:
+                html_card=html_card.replace('<article class="card">', f'<article class="card" data-search="{blob}">', 1)
+                cards.append(html_card)
+                continue
+        cards.append(f"<article class='card' data-search='{blob}'><div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div></article>")
     body=(
         "<h1>Search fragrances</h1>"
         "<form class='search-page-form' action='' method='get' role='search'>"
@@ -4444,7 +4567,7 @@ def write_search_index():
         "<input id='search-page-q' name='q' type='search'>"
         "<button type='submit'>Search</button></form>"
         f"<p class='meta' id='search-status'>{len(bottles)} bottles</p>"
-        f"<ul id='search-results' class='search-results'>{items}</ul>"
+        f"<div id='search-results' class='grid search-results'>{''.join(cards)}</div>"
     )
     page("search/index.html", f"Search fragrances | {NAME}",
          "Search ScentDealsDaily bottle pages by fragrance name or brand. Prices stay on each bottle page.",
@@ -4485,9 +4608,8 @@ print(len(PAGES),"pages ->",OUT)
 def comprows(d):
     """Comparison rows. A missing price is skipped.
 
-    When two approved merchants are within 5%, the higher-commission store is
-    first. A wider gap keeps the lower price first. The lowest badge stays on
-    the lowest price.
+    Confirmed in-stock offers come first, then the lowest price. The lowest
+    badge stays on the lowest price.
     """
     raw=d.get("comps") if isinstance(d, dict) else None
     if not raw:
@@ -5409,14 +5531,14 @@ def deal_top_cta(d):
     btn=ext_a(url, label, cls="btn", placement="cta", product=product)
     return (f"<div class='deal-top-cta' id='deal-top-cta'>{nl}"
             f"<p class='deal-top-price'><span class='price'>${price:.2f}</span>{off_html}{save_html}"
-            f" <span class='meta deal-top-store'>{e(store)}</span></p>{btn}</div><!--deal-top-cta-end-->")
+            f" <span class='meta deal-top-store'>{e(store)}</span></p>{btn}{ship_note(d)}</div><!--deal-top-cta-end-->")
 def seller_lead(d):
     """Sticky price and Buy button. The date is this bottle's checked time."""
     size=sz(d.get("size") or "")
     size_bit=f" · {e(size)}" if size else ""
     when=checked_h(d.get("checked"))
     label=buy_label(d["retailer"], d.get("price"))
-    ship="<p class='meta'>Free U.S. shipping on orders over $50</p>" if d.get("retailer")=="FragranceShop" else ""
+    ship=ship_note(d)
     week=""
     if d.get("id") in _SOLD_DEAL_IDS and bf_week_on():
         stamp=f"Black Friday week price, checked {e(when)}"
@@ -5958,7 +6080,7 @@ for d in deals:
             _sale_a=f"HottPerfume has this size at ${d['price']:.2f}. Checked {checked_h(d.get('checked'))}."
     elif _lower:
         _lo=min(_lower, key=lambda c: float(c["price"]))
-        _price_q=(f"As of {checked_h(d.get('checked'))}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}. The two prices are within 5%, so the higher-commission store is the buy button.")
+        _price_q=(f"As of {checked_h(d.get('checked'))}, the buy button is ${d['price']:.2f} for {d['size']} at {d['retailer']}. {_lo['retailer']} is ${float(_lo['price']):.2f}.")
         _sale_a=f"{d['retailer']} has it at ${d['price']:.2f} versus ${d['was']:.2f} {('at '+d['was_label']) if d.get('was_label') else 'listed compare-at'}. We re-check daily and remove it when the deal ends."
     else:
         _price_q=f"As of {checked_h(d.get('checked'))}, the lowest price we verified is ${d['price']:.2f} for {d['size']} at {d['retailer']}, {d['pct_off']}% below {('the $%.2f at %s' % (d['was'],d['was_label'])) if d.get('was_label') else ('its listed $%.2f' % d['was'])}."
@@ -6035,9 +6157,9 @@ for d in deals:
       +BREVO_FORM
       +(f"<p>{e(full)} is ${d['price']:.2f} at HottPerfume"
         +(f". {e(_hp_other['retailer'])} is ${float(_hp_other['price']):.2f} for this size" if _hp_other else "")
-        +f". It is a {e((d.get('type') or 'fragrance').lower())} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>"
+        +f". It is {indef(d.get('type') or 'fragrance')} {e((d.get('type') or 'fragrance').lower())} from {e(canon(d['brand']))} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>"
         if d.get("retailer")=="HottPerfume"
-        else f"<p>{e(full)} is one of today's best {gl} deals: {d['pct_off']}% {('below the '+e(d['was_label'])+' price') if d.get('was_label') else 'off the listed price'}, a {d['type'].lower() or 'fragrance'} from {e(d['brand'])} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>")
+        else f"<p>{e(full)} is one of today's best {gl} deals: {d['pct_off']}% {('below the '+e(d['was_label'])+' price') if d.get('was_label') else 'off the listed price'}, {indef(d.get('type') or 'fragrance')} {e((d.get('type') or 'fragrance').lower())} from {e(canon(d['brand']))} (<a href='{PREFIX}/brands/{bslug(d['brand'])}/'>all {e(canon(d['brand']))} deals</a>{"".join(", <a href='"+PREFIX+"/best/"+ru['slug']+"/'>"+e(ru['title'].lower().replace('best ','more '))+"</a>" for ru in rus)}).</p>")
       +"".join(f"<p><b>Compare</b> <a href='{PREFIX}/vs/{v['slug']}/'>{e(v['title'])}</a></p>" for v in vs_of(d))
       +"".join(f"<p><b>Dupe comparison</b> <a href='{dupe_href(x)}'>{e(x['original'])} vs {e(x['dupe'])}</a> · {e(inspiration_label(x))}</p>" for x in D.get("dupes") or [] if dupe_priced(x) and (x.get("original_id")==d.get("id") or x.get("clone_deal_id")==d.get("id") or dupe_original_deal(x) is d))
       +(f"<h2>{e(_SALE_H2[d.get('id')])}</h2><p>The price on this page is ${d['price']:.2f} at {e(d['retailer'])}, checked {e(checked_h(d.get('checked')))}.</p>" if d.get("id") in _SALE_H2 else "")
@@ -7018,7 +7140,7 @@ def gift_card(d, notes=None):
     badge="" if "badge" in pills else (f'<div><span class="badge">-{own_pct(d)}%</span></div>' if own_pct(d) else "")
     label=""
     note=(f"<div class=meta>{e(notes[d['id']])}</div>" if d.get("id") in notes else "")
-    return f"""<article class="card">{pills}{card_img(d)}
+    return f"""<article class="card"><span class='sort-key' hidden data-price="{d['price']:.2f}" data-retailer="{e(d.get('retailer') or '')}"></span>{pills}{card_img(d)}
 {badge}<div class="brand">{brand_link(d)}</div><div class="nm">{title}{size_bit}</div>
 <div class="meta">{e(gift_detail(d))}</div>{note}
 <div><span class="price">${d['price']:.2f}</span>{was}</div>
@@ -7031,7 +7153,7 @@ def gift_table(ds, notes=None, more=False):
     if not ds: return ""
     inner="".join(gift_card(d, notes) for d in ds)
     if more: return more_grid(inner)
-    return "<div class='grid'>"+inner+"</div>"
+    return "<div class='grid' data-filter-grid>"+inner+"</div>"
 def gift_sections(ds):
     groups={}; order=[]
     for d in sorted(ds, key=lambda d:(canon(d["brand"]).lower(), d["price"], d["id"])):
@@ -7493,6 +7615,8 @@ def render_seo_gift(slug_s, h1, intro, picks, faqs, empty_html, empty_desc, fill
         desc=seo_meta_filled(filled_label, picks, tail) if picks else empty_desc
     if picks:
         listing=(gift_sections(picks) if group_by_brand else gift_table(picks, notes))+brand_chips(picks)
+        if "gift-set" in slug_s or slug_s in ("gift-sets", "holiday-gift-sets"):
+            listing=hub_filters_html(picks)+listing
     else:
         listing=empty_html
     ld=([itemlist(picks, h1)] if picks else [])+[faqld(faqs)]
@@ -11811,7 +11935,7 @@ def write_how_we_check():
         ("What if a bottle leaves the price check?",
          "It is recorded as dropped and is not given an old price. A product page that was already published stays at the same URL without a price. Winner hubs skip that bottle and still publish the hub URL."),
         ("Do commissions change the listed price?",
-         "No. The price is the one read on the store page. When two of FragranceShop, Perfumania, and FragranceNet are within 5%, rounded to the cent, the buy button goes to the higher-commission store. Those rates are HottPerfume 12.5%, FragranceShop 5%, Perfumania 4%, and FragranceNet 0.10%. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. HottPerfume is the button when its price is equal to or lower than the other stores. A higher HottPerfume price does not take the button. A switch that would leave the deal under 15% off the stored compare-at is skipped."),
+         "No. The price is the one read on the store page. The buy button is the lowest fresh in-stock offer. An unconfirmed offer is used only when no confirmed in-stock offer is available. On an exact tie, HottPerfume is listed first."),
     ]
     body=(
         "<h1>How we check prices</h1>"
@@ -11837,7 +11961,7 @@ def write_how_we_check():
         +"<p>A product that 404s, a size that is missing, a tester, or a discount under 15% is recorded as dropped and left out of the live list. The page does not keep the old price as if it were current.</p>"
         +"<p>A product URL that was already published stays up after its row leaves the check. It shows no price. The button says to check the current price at the store and uses that store's tracked link. When FragranceShop is the store, the page says it is currently out of stock there. If another approved store has that bottle in stock, or a close bottle from the same line is in stock, the page shows that price and a tracked Buy button. Winner hubs skip a bottle that is not in the check. The hub URL is still written. If none of that line is priced, the hub says so and is left out of the sitemap.</p></div>"
         +"<div class='box'><h2 style='margin-top:0'>Affiliate disclosure</h2>"
-        +"<p>We may earn a commission when you buy through a link, at no extra cost to you. That commission does not change the price on the store page. Among FragranceShop, Perfumania, and FragranceNet the button uses FragranceShop at 5%, Perfumania at 4%, and FragranceNet at 0.10%. When the higher price is within 5% of the lower price, rounded to the cent, the higher-commission store is the button. A wider gap keeps the lower price. eCosmetics is the button only when its price is lower than every other store on that bottle and size. It is not given the button just because the prices are close. A move that would leave the deal under 15% off the stored compare-at is skipped. The other approved price is noted beside the button when we have one.</p>"
+        +"<p>We may earn a commission when you buy through a link, at no extra cost to you. That commission does not change the price on the store page. The buy button is the lowest fresh in-stock offer among FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume. The other approved price is noted beside the button when we have one.</p>"
         +"<p>Men's cologne gift pages may include a sponsored Simpletics link. It is labeled Sponsored. It is not a fragrance price.</p>"
         +f"<p>More on commissions: <a href='{PREFIX}/disclosure/'>affiliate disclosure</a>. Shipping, returns, and authenticity wording from each store's own pages is on <a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>the store comparison</a>.</p></div>"
         + faqhtml(faqs)
@@ -13466,8 +13590,14 @@ def audit_luxury_and_home_buy():
             raise SystemExit(f"{rel}: lead block is not {fullname(expect)} at {expect['retailer']}")
         cards=card_re.findall(text)
         if rel=="index.html":
+            today=re.search(r"id='today-deals'>(.*?)</section>", text, re.S)
+            cards=card_re.findall(today.group(1) if today else "")
             if not (1<=len(cards)<=6):
                 raise SystemExit(f"{rel}: homepage should show about 6 deal cards, found {len(cards)}")
+            gifts=re.search(r"id='gifts-under-60'>(.*?)</section>", text, re.S)
+            gift_cards=card_re.findall(gifts.group(1) if gifts else "")
+            if gifts and not (1<=len(gift_cards)<=6):
+                raise SystemExit(f"{rel}: gifts under $60 should show up to 6 cards, found {len(gift_cards)}")
         elif len(cards)!=len(rows):
             raise SystemExit(f"{rel}: {len(cards)} cards for {len(rows)} bottles")
         for i, body in enumerate(cards, 1):
@@ -13787,10 +13917,12 @@ def audit_holiday_hub_links():
     if "id='home-chips'" not in home:
         raise SystemExit("homepage is missing the short chip row")
     nav=re.search(r"<nav>(.*?)</nav>", home, re.S)
-    if not nav or not has(nav.group(1), f"{PREFIX}/after-christmas-fragrance-deals/"):
-        raise SystemExit("site nav does not link /after-christmas-fragrance-deals/")
+    if not nav or not has(nav.group(1), f"{PREFIX}/gifts/"):
+        raise SystemExit("site nav does not link /gifts/")
     if has(nav.group(1), f"{PREFIX}{BF_HUB_PATH}"):
         raise SystemExit("site nav still links /black-friday/")
+    if has(nav.group(1), f"{PREFIX}/after-christmas-fragrance-deals/"):
+        raise SystemExit("site nav still links /after-christmas-fragrance-deals/")
     if 'aria-current="page"' not in nav.group(1):
         raise SystemExit("site nav is missing aria-current on the homepage")
     if has(nav.group(1), f"{PREFIX}/sponsor/"):
@@ -13800,7 +13932,8 @@ def audit_holiday_hub_links():
         ("/best-sellers/", "Best sellers"),
         ("/jean-paul-gaultier-le-male-deals/", "Le Male"),
         ("/fragrance-gift-sets/", "Gift sets"),
-        ("/after-christmas-fragrance-deals/", "After Christmas"),
+        ("/gifts/", "Gifts"),
+        ("/gifts/under-50/", "Under $50"),
         ("/dupes/", "Dupes"),
         ("/men/", "Men"),
         ("/women/", "Women"),
@@ -13897,7 +14030,7 @@ def audit_holiday_hub_links():
             raise SystemExit(f"{BF_HUB_PATH}: expected noindex,follow")
     elif f"<loc>{hub}</loc>" not in sm:
         raise SystemExit(f"{BF_HUB_PATH} is not in the sitemap")
-    print(f"holiday hub links: /after-christmas-fragrance-deals/ in the nav, /black-friday/ in the hero, homepage, men, women, unisex, and {gift_n} gift pages")
+    print(f"holiday hub links: /gifts/ in the nav, /black-friday/ in the hero, homepage, men, women, unisex, and {gift_n} gift pages")
 audit_holiday_hub_links()
 def audit_fs_fold():
     """Top traffic pages show FragranceShop prices and Buy buttons before the product grid.
@@ -14976,7 +15109,8 @@ def audit_layout_fixes():
         raise SystemExit(f"homepage chip row has {chip_n} links")
     if ">Holiday gift guides</h2>" in home:
         raise SystemExit("homepage still has the duplicate Holiday gift guides block")
-    if home.count('<article class="card">')>6:
+    today=re.search(r"id='today-deals'>(.*?)</section>", home, re.S)
+    if not today or today.group(1).count('<article class="card">')>6:
         raise SystemExit("homepage still lists more than 6 deal cards")
     if "See all" not in home:
         raise SystemExit("homepage is missing a See all link")
@@ -16553,6 +16687,11 @@ def audit_hott_coupon():
         main=text.split("<main>",1)[-1].split("</main>",1)[0] if "<main>" in text else text
         if not _body_lists_hott_deal(main):
             continue
+        hott_prices=_hott_offer_prices(main)
+        if hott_prices and not any(_hott_price_meets_min(price) for price in hott_prices):
+            if "class='hp-code'" in main:
+                raise SystemExit(f"{rel}: {code} is shown on a HottPerfume price under the order minimum")
+            continue
         if code not in main or "class='hp-code'" not in main:
             raise SystemExit(f"{rel}: HottPerfume deal is missing the {code} callout")
         if "SCENTDEALS" in main:
@@ -16577,7 +16716,8 @@ def audit_hott_coupon():
             raise SystemExit(f"{rel}: expected hub page is missing")
         text=open(path, encoding="utf-8").read()
         main=text.split("<main>",1)[-1].split("</main>",1)[0]
-        if "at HottPerfume" in main and (code not in main or "class='hp-code'" not in main):
+        hub_prices=_hott_offer_prices(main)
+        if "at HottPerfume" in main and any(_hott_price_meets_min(price) for price in hub_prices) and (code not in main or "class='hp-code'" not in main):
             raise SystemExit(f"{rel}: hub lists a HottPerfume deal without the {code} callout")
         if 'rel="nofollow sponsored noopener"' not in text and "Buy at " in main:
             raise SystemExit(f"{rel}: sponsored rel missing")

@@ -282,6 +282,7 @@ def _offer(product, checked, size):
         "url": plain_link(product),
         "checked": checked,
         "size": size,
+        "in_stock": True,
     }
     compare = _money(product.get("compareAt"))
     if compare is not None and compare > row["price"]:

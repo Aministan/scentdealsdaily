@@ -82,6 +82,19 @@ def main_html(text):
     return text
 
 
+def _hott_dollar_prices(html):
+    plain = re.sub(r"<[^>]+>", " ", html or "")
+    plain = re.sub(r"\s+", " ", plain)
+    prices = [float(p) for p in re.findall(r"HottPerfume.{0,36}?\$(\d+\.\d{2})", plain)]
+    prices += [float(p) for p in re.findall(r"\$(\d+\.\d{2})\s+at HottPerfume", plain)]
+    return prices
+
+
+def hott_meets_minimum(html):
+    """GIFT26 applies only when a listed HottPerfume price is at least $50."""
+    return any(price + 1e-9 >= 50 for price in _hott_dollar_prices(html))
+
+
 def lists_hott_deal(html):
     """Deal prices and sponsored HottPerfume buy links. Shipping-policy links do not count."""
     return (
@@ -164,18 +177,26 @@ def check_on():
         text = read(rel)
         if not lists_hott_deal(main_html(text)) and rel in REQUIRED_HUBS:
             fail(f"{rel}: expected a HottPerfume deal on this hub")
-        if lists_hott_deal(main_html(text)):
+        if lists_hott_deal(main_html(text)) and hott_meets_minimum(main_html(text)):
             assert_callout_on(rel, text)
         else:
             assert_tracking(rel, text)
     for rel in WINNER_HUBS + NOTES_HUBS:
         text = read(rel)
-        if lists_hott_deal(main_html(text)):
+        if lists_hott_deal(main_html(text)) and hott_meets_minimum(main_html(text)):
             assert_callout_on(rel, text)
         else:
+            if lists_hott_deal(main_html(text)) and "class='hp-code'" in main_html(text):
+                fail(f"{rel}: GIFT26 callout is on a HottPerfume price under $50")
             assert_tracking(rel, text)
     for rel in pages:
-        assert_callout_on(rel, read(rel))
+        text = read(rel)
+        if hott_meets_minimum(main_html(text)):
+            assert_callout_on(rel, text)
+        elif "class='hp-code'" in main_html(text) and _hott_dollar_prices(main_html(text)):
+            fail(f"{rel}: GIFT26 callout is on a HottPerfume price under $50")
+        else:
+            assert_tracking(rel, text)
     for rel in INFO_PAGES:
         main = main_html(read(rel))
         if lists_hott_deal(main):

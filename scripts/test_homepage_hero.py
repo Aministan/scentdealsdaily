@@ -105,9 +105,17 @@ def main():
         if bit not in main:
             fail("homepage explainer wording changed")
 
-    cards = re.findall(r'<article class="card">(.*?)</article>', main, re.S)
+    today = re.search(r"id='today-deals'>(.*?)</section>", main, re.S)
+    cards = re.findall(r'<article class="card">(.*?)</article>', today.group(1) if today else "", re.S)
     if not (1 <= len(cards) <= 6):
         fail(f"homepage should show about 6 deal cards, found {len(cards)}")
+    gifts_at = main.find("id='gifts-under-60'")
+    if gifts_at < 0 or gifts_at < deals_at:
+        fail("homepage gifts under $60 block is missing or sits above the deal cards")
+    gifts = re.search(r"id='gifts-under-60'>(.*?)</section>", main, re.S)
+    gift_cards = re.findall(r'<article class="card">(.*?)</article>', gifts.group(1) if gifts else "", re.S)
+    if not (1 <= len(gift_cards) <= 6):
+        fail(f"homepage gifts under $60 should show up to 6 cards, found {len(gift_cards)}")
     for i, body in enumerate(cards, 1):
         if "<img" not in body:
             fail(f"homepage card {i} is missing the bottle image")
