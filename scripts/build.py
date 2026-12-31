@@ -2582,8 +2582,9 @@ def fs_fold_picks(rows, pins=(), skip_ids=(), limit=None):
         live=[row for row in rows if row.get("in_stock") is not False]
         hero=min(live or list(rows), key=lambda row:(row["price"], -(row.get("pct_off") or 0), row.get("id") or ""))
     hero_id=hero.get("id") if isinstance(hero, dict) else None
-    # The lead Buy already shows the hero. A filler must not repeat it. An explicit pin still stays.
-    rest=[d for d in pool if d not in pinned and d.get("id")!=hero_id]
+    # The lead Buy already shows that bottle. Skip it even when it is a pinned proven seller.
+    pinned=[d for d in pinned if d.get("id") not in skipped]
+    rest=[d for d in pool if d not in pinned and d.get("id")!=hero_id and d.get("id") not in skipped]
     ordered=pinned+rest
     n=max(3, len(pinned))
     if isinstance(limit, int) and limit>0:
@@ -2598,6 +2599,7 @@ def fs_fold_html(rows, pins=(), skip_ids=(), limit=None, show_checked=True, see_
     A page with no pins still shows the three steepest FragranceShop discounts.
     Extra pins stay, so a bottle that has sold is not cut off to keep the count at three.
     skip_ids drops a bottle that is already the lead Buy, so the fold does not repeat it.
+    A pinned proven seller is skipped the same way when it is the lead.
     """
     picks=fs_fold_picks(rows, pins, skip_ids, limit)
     if not picks: return ""
@@ -3975,6 +3977,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         "afternoon delight",
     )}.get(g, ())
     hub_lead=proven_bottle(ds, g) if g in ("men","women") else None
+    hub_picked,_hub_kept=lead_offer_pick(ds, prefer=hub_lead)
+    hub_skip=(hub_picked.get("id"),) if isinstance(hub_picked, dict) and hub_picked.get("id") else ()
     gchip="".join(f"<a href='{PREFIX}/gifts/{gu['slug']}/'>{e(gu.get('chip') or gu['title'])}</a>" for gu in GIFT_GUIDES if any(d["gender"]==g for d in gu["picks"]) and not gift_noindex(gu["slug"]))
     lo, mx=rendered_floor(ds)
     lo_p=lo["price"]
@@ -4131,7 +4135,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
         h1_text="Christmas perfume gifts for December 2026"
     else:
         h1_text=f"{label} deals"
-    fold_html=fs_fold_html(ds, _gender_pins)
+    fold_html=fs_fold_html(ds, _gender_pins, skip_ids=hub_skip)
     if hub_lead:
         button_line=f"The button above is {fullname(hub_lead)} at ${hub_lead['price']:.2f}, a bottle shoppers have bought here."
     else:
@@ -9020,8 +9024,11 @@ if CM_ROWS:
     cm_back=(f"<p><a href='{PREFIX}{CM_PATH}'>Cyber Monday fragrance deals</a> "
              "lists the checked bottles in one list, largest discount first, for November 30.</p>")
 use_sid("bfcm", "fragrance-deals")
-_bf_lead=(lead_offer(bf_singles, prefer=proven_bottle(bf_singles))+proven_picks_html()
-    +fs_fold_html(bf_singles, ("le male le parfum", "le male elixir", "ultra male", {"sku":"FS1191490"}, {"sku":"FS190074"}, {"brand":"carolina","name_is":"good girl perfume","size":"2.7"}, {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"}, {"sku":"FS42082"}, {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"}, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}))
+_bf_prefer=proven_bottle(bf_singles)
+_bf_picked,_bf_kept=lead_offer_pick(bf_singles, prefer=_bf_prefer)
+_bf_skip=(_bf_picked.get("id"),) if isinstance(_bf_picked, dict) and _bf_picked.get("id") else ()
+_bf_lead=(lead_offer(bf_singles, prefer=_bf_prefer)+proven_picks_html()
+    +fs_fold_html(bf_singles, ("le male le parfum", "le male elixir", "ultra male", {"sku":"FS1191490"}, {"sku":"FS190074"}, {"brand":"carolina","name_is":"good girl perfume","size":"2.7"}, {"brand":"carolina","name_is":"good girl blush perfume","size":"2.7"}, {"sku":"FS42082"}, {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"}, {"brand":"margiela","name_is":"replica jazz club","size":"3.4"}), skip_ids=_bf_skip)
     +fs_bf_section()+promo_upcoming())
 _bf_top, _bf_rest=fold_offer(_bf_lead, bf_intro, "".join(bf_parts))
 _bf_archive=sale_archive_noindex("black-friday-fragrance-deals/index.html")
@@ -10254,7 +10261,9 @@ def render_black_friday_hub():
         raise SystemExit(f"{BF_HUB_PATH}: only {len(related)} seasonal pages to link")
     related_html="<section class='box'><h2 style='margin-top:0'>Holiday and sale guides</h2><div class='chips'>"+"".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href, label in related)+"</div></section>"
     use_sid("bfcm", "hub")
-    top, rest_html=fold_offer(lead_offer(shown)+proven_deal_links_html()+fs_fold_html(deals, _HUB_FOLD_PINS), intro, "".join(parts))
+    _hub_picked,_hub_kept=lead_offer_pick(shown)
+    _hub_skip=(_hub_picked.get("id"),) if isinstance(_hub_picked, dict) and _hub_picked.get("id") else ()
+    top, rest_html=fold_offer(lead_offer(shown)+proven_deal_links_html()+fs_fold_html(deals, _HUB_FOLD_PINS, skip_ids=_hub_skip), intro, "".join(parts))
     _hub_archive=sale_archive_noindex("black-friday/index.html")
     page("black-friday/index.html", title, desc,
      f"{archive_note('bf')}<h1>{e(h1)}</h1><p class='sub'>Prices checked {e(when)}.</p>{top}{gift_nav(skip_hub=True)}{related_html}{rest_html}{GIFT_DISC}{faqhtml(faqs)}{BREVO_FORM}<p class='meta'>Prices and photos come from the deals we already checked. We do not invent a price or a photo, and we do not list testers, decants, or Amazon.</p>",
@@ -13920,11 +13929,26 @@ def audit_fs_fold():
         "afternoon delight",
     )
     home_skip=(_home_feature.get("id"),) if isinstance(_home_feature, dict) else ()
+    women_lead,_women_kept=lead_offer_pick(women_rows, prefer=proven_bottle(women_rows, "women"))
+    unisex_lead,_unisex_kept=lead_offer_pick(unisex_rows)
+    bf_hub_rows=[d for d in deals if gift_ok(d) and retailer_image(d) and not isinstance(d.get("price"), bool)]
+    bf_shown=[]
+    for _anchor, _heading, pred in (
+        ("under-25", "Under $25", lambda d: d["price"]<25),
+        ("25-50", "$25 to $50", lambda d: 25<=d["price"]<50),
+        ("50-100", "$50 to $100", lambda d: 50<=d["price"]<100),
+        ("100-up", "$100 and up", lambda d: d["price"]>=100),
+    ):
+        bf_shown.extend(_band_picks([d for d in bf_hub_rows if pred(d)]))
+    bf_lead,_bf_kept=lead_offer_pick(bf_shown)
+    women_skip=(women_lead.get("id"),) if isinstance(women_lead, dict) and women_lead.get("id") else ()
+    unisex_skip=(unisex_lead.get("id"),) if isinstance(unisex_lead, dict) and unisex_lead.get("id") else ()
+    bf_skip=(bf_lead.get("id"),) if isinstance(bf_lead, dict) and bf_lead.get("id") else ()
     fold_expect={
         "index.html": fs_fold_picks(deals, home_pins, skip_ids=home_skip, limit=6),
-        "women/index.html": fs_fold_picks(women_rows, women_pins),
-        "unisex/index.html": fs_fold_picks(unisex_rows, unisex_pins),
-        "black-friday/index.html": fs_fold_picks(deals, _HUB_FOLD_PINS),
+        "women/index.html": fs_fold_picks(women_rows, women_pins, skip_ids=women_skip),
+        "unisex/index.html": fs_fold_picks(unisex_rows, unisex_pins, skip_ids=unisex_skip),
+        "black-friday/index.html": fs_fold_picks(deals, _HUB_FOLD_PINS, skip_ids=bf_skip),
     }
     for rel in ("index.html","women/index.html","unisex/index.html","black-friday/index.html"):
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
@@ -14219,7 +14243,9 @@ def audit_converter_fold():
             pool=[d for d in deals if price_is_current(d.get("checked")) and (gender is None or d.get("gender")==gender)]
             pins={"unisex/index.html":({"brand":"margiela","name_is":"replica jazz club","size":"3.4"}, "afternoon delight"),
                   "women/index.html":({"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},)}.get(rel, ())
-            if not fs_fold_picks(pool, pins):
+            lead_row,_lead_kept=lead_offer_pick(pool, prefer=proven_bottle(pool, gender) if gender in ("men","women") else None)
+            lead_skip=(lead_row.get("id"),) if isinstance(lead_row, dict) and lead_row.get("id") else ()
+            if not fs_fold_picks(pool, pins, skip_ids=lead_skip):
                 return text, []
             raise SystemExit(f"{rel}: missing the FragranceShop fold")
         return text, [html.unescape(n) for n in re.findall(r"lead-name'><b>(.*?)</b>", fold.group(1))]
@@ -14805,7 +14831,9 @@ def audit_bf_ctr_pages():
         "le male elixir", "le male le parfum", _LUCKY_PIN,
         "ultra male", {"sku":"FS1191490"}, {"sku":"FS190074"},
     )
-    men_picks=fs_fold_picks(men_rows, men_pins)
+    men_lead,_men_kept=lead_offer_pick(men_rows, prefer=proven_bottle(men_rows, "men"))
+    men_skip=(men_lead.get("id"),) if isinstance(men_lead, dict) and men_lead.get("id") else ()
+    men_picks=fs_fold_picks(men_rows, men_pins, skip_ids=men_skip)
     men_fold=re.search(r"id='fs-deals'>(.*?)</div></div>", men, re.S)
     if not men_picks:
         if men_fold:
@@ -14969,7 +14997,9 @@ def audit_layout_fixes():
     if not lead:
         raise SystemExit("women page is missing the lead")
     if not fold:
-        if fs_fold_picks(women_rows_now, women_pins_now):
+        women_lead_now,_women_kept_now=lead_offer_pick(women_rows_now, prefer=proven_bottle(women_rows_now, "women"))
+        women_skip_now=(women_lead_now.get("id"),) if isinstance(women_lead_now, dict) and women_lead_now.get("id") else ()
+        if fs_fold_picks(women_rows_now, women_pins_now, skip_ids=women_skip_now):
             raise SystemExit("women page is missing the fold")
         print("women: FragranceShop fold omitted; fewer than three confirmed bottles")
     women_lead=html.unescape(lead.group(1))
