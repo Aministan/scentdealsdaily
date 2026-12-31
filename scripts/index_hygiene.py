@@ -434,7 +434,10 @@ def ensure_key_links(ns):
         text = _read(path)
         if "id='popular-bottles'" in text:
             continue
-        if "id='home-intro'" in text:
+        deals = re.search(r"<section class='home-deals' id='today-deals'>.*?</section>", text, re.S)
+        if rel == "index.html" and deals:
+            text = text[:deals.end()] + block + text[deals.end():]
+        elif "id='home-intro'" in text:
             text = text.replace("</section>", "</section>" + block, 1)
         elif "</h1>" in text:
             text = text.replace("</h1>", "</h1>" + block, 1)
