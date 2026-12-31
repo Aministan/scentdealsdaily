@@ -246,6 +246,7 @@ def _consider(deal, offer):
             "url": trial.get("url"),
             "checked": trial.get("checked"),
             "size": trial.get("size"),
+            "in_stock": trial.get("in_stock") is not False,
         })
     comps.append({
         "retailer": retailer,
@@ -253,6 +254,7 @@ def _consider(deal, offer):
         "url": url,
         "checked": offer.get("checked"),
         "size": offer.get("size") or trial.get("size"),
+        "in_stock": offer.get("in_stock") is not False,
     })
     trial["comps"] = comps
     offers = [{"retailer": c.get("retailer"), "price": c.get("price"), "url": c.get("url")} for c in comps]

@@ -1970,6 +1970,9 @@ for _d in deals:
         _stamp_offer_stock(_c, _d.get("checked"))
     if isinstance(_d.get("also"), dict):
         _stamp_offer_stock(_d.get("also"), _d.get("checked"))
+# Bright Crystal, including Absolu, stays off listings. The old URL is written later as noindex.
+deals[:]=[d for d in deals if not (isinstance(d, dict) and _excluded_bottle(d))]
+D["deals"]=deals
 def _offer_is_current(node, fallback):
     """A comparison price older than 72 hours must not replace a current one."""
     if not isinstance(node, dict):
@@ -3536,6 +3539,10 @@ def home_boxing_after_links_on(now=None):
     """After-Christmas chips stay through Jan 10, 2027."""
     now=now or _promo_now()
     return now.date()<=datetime.date(2027, 1, 10)
+def banner_after_christmas_on(now=None):
+    """After-Christmas wording on the top strip ends Jan 1, 2027."""
+    now=now or _promo_now()
+    return now.date()<=datetime.date(2027, 1, 1)
 def home_boxing_day_links_on(now=None):
     """Boxing Day chips and banner stay through Dec 27, 2026."""
     now=now or _promo_now()
@@ -3683,13 +3690,13 @@ def fs_sale_banner():
     """
     now=_promo_now()
     if now.date()>=datetime.date(2026, 12, 25) and (
-            home_boxing_day_links_on(now) or home_nye_links_on(now) or home_boxing_after_links_on(now)):
+            home_boxing_day_links_on(now) or home_nye_links_on(now) or banner_after_christmas_on(now)):
         bits=[]
         if home_boxing_day_links_on(now):
             bits.append(f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>")
         if home_nye_links_on(now):
             bits.append(f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>")
-        if home_boxing_after_links_on(now):
+        if banner_after_christmas_on(now):
             bits.append(f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>")
         coupon=_hott_coupon()
         if coupon:
@@ -5851,6 +5858,15 @@ def write_kept_fragrance_pages():
     for spec in doc["pages"]:
         slug_s=spec["slug"]
         if slug_s in live: continue
+        if _excluded_bottle(spec) or "bright-crystal" in slug_s or "bright crystal" in slug_s.replace("-", " "):
+            rel=f"fragrance/{slug_s}/index.html"
+            label=f"{spec.get('brand') or ''} {spec.get('name') or slug_s}".strip()
+            page(rel, fit([label, f"{label} page"]),
+                 f"{label} is not listed. This page does not show a price or a buy button.",
+                 f"<h1>{e(label)}</h1><p>This bottle is not listed.</p>",
+                 feed=False, index=False, robots="noindex,follow")
+            print(f"excluded /fragrance/{slug_s}/ kept noindex")
+            continue
         if slug_s in hp_fills and write_hottperfume_kept(*hp_fills[slug_s]):
             continue
         row=_kept_row(spec)
@@ -7000,6 +7016,10 @@ def _check_vs_template():
     print("vs template: missing price noindexes, FragranceShop leads within $2, notes need a source")
 _check_vs_template()
 for v in VS_ALL:
+    vs_blob=f"{v.get('slug') or ''} {v.get('title') or ''}".lower().replace("-", " ")
+    if "bright crystal" in vs_blob:
+        print(f"vs {v['slug']}: excluded bottle, page not built")
+        continue
     use_sid("cmp", v["slug"])
     built=_vs_page(v)
     rel=f"vs/{v['slug']}/index.html"
@@ -13959,15 +13979,15 @@ def audit_holiday_hub_links():
             raise SystemExit("site banner does not promote New Year's Eve deals")
     elif "New Year's Eve fragrance deals" in banner_html:
         raise SystemExit("site banner still promotes New Year's Eve after Jan 2")
-    if home_boxing_after_links_on() and _promo_now().date()>=datetime.date(2026, 12, 25):
+    if banner_after_christmas_on() and _promo_now().date()>=datetime.date(2026, 12, 25):
         if (not has(banner_html, f"{PREFIX}/after-christmas-fragrance-deals/")
                 or ">After-Christmas fragrance deals</a>" not in banner_html):
             raise SystemExit("site banner does not promote After-Christmas deals")
     elif "After-Christmas fragrance deals" in banner_html:
-        raise SystemExit("site banner still promotes After-Christmas after Jan 10")
+        raise SystemExit("site banner still promotes After-Christmas after Jan 1")
     coupon=_hott_coupon()
     if coupon and _promo_now().date()>=datetime.date(2026, 12, 25) and (
-            home_boxing_day_links_on() or home_nye_links_on() or home_boxing_after_links_on()):
+            home_boxing_day_links_on() or home_nye_links_on() or banner_after_christmas_on()):
         if f"HottPerfume code {coupon['code']}" not in banner_html:
             raise SystemExit("site banner is missing the live HottPerfume code")
     elif (not coupon) and "HottPerfume code" in banner_html:
@@ -14834,7 +14854,7 @@ def audit_keyword_pages():
         loc=f"{BASE}{PREFIX}/{rel[:-len('index.html')]}"
         if f"<loc>{loc}</loc>" not in sm:
             raise SystemExit(f"{loc} is not in the sitemap")
-        if "Bright Crystal" in text and "absolu" not in text.lower():
+        if "Bright Crystal" in text:
             raise SystemExit(f"{rel}: names Bright Crystal")
         if '"@type": "FAQPage"' not in text and '"@type":"FAQPage"' not in text:
             raise SystemExit(f"{rel}: missing FAQPage")
@@ -16879,6 +16899,8 @@ def audit_tracked_product_links():
                     untracked.append(f"{rel}: {label[:60]} -> {href[:140]}")
             if rel.startswith("fragrance/") and rel.endswith("/index.html") and rel.count("/")==2 and rel not in FRAG_ALIAS_RELS:
                 bottles+=1
+                if "bright-crystal" in rel:
+                    continue
                 if not tracked_cta:
                     bare+=1
                     untracked.append(f"{rel}: no tracked Buy or check-price link")

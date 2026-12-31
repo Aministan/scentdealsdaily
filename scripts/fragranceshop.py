@@ -741,6 +741,7 @@ def _apply(d, offer):
             "price": src["price"],
             "url": src["url"],
             "checked": src.get("checked") or d.get("checked"),
+            "in_stock": src.get("in_stock") is not False,
         })
     d["comps"] = base + comps
     d["price"] = round(float(primary["price"]), 2)

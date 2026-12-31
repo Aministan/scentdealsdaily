@@ -138,6 +138,33 @@ def blocked_merchants():
             if links.host_is(host, domain) and name not in found:
                 found.append(name)
     return found
+def stamp_checked_stock(rows):
+    """Record in_stock on merchant rows this refresh actually checked.
+
+    Comparison rows were being saved without the stock flag, so bottle pages
+    treated a checked in-stock offer as unconfirmed.
+    """
+    stamped=0
+    for row in rows or []:
+        if not isinstance(row, dict):
+            continue
+        nodes=[row]
+        nodes.extend(c for c in (row.get("comps") or []) if isinstance(c, dict))
+        if isinstance(row.get("also"), dict):
+            nodes.append(row["also"])
+        for node in nodes:
+            if node.get("in_stock") is False or node.get("price_kept"):
+                continue
+            if node.get("retailer") not in ("FragranceShop", "Perfumania", "FragranceNet", "eCosmetics", "HottPerfume"):
+                continue
+            if not node.get("checked") or not node.get("price") or not node.get("url"):
+                continue
+            if node.get("in_stock") is not True:
+                node["in_stock"]=True
+                stamped+=1
+    if stamped:
+        print(f"stock stamp: {stamped} checked merchant rows marked in stock", file=sys.stderr)
+    return stamped
 def apply_clone_deal_prices(dupes, deals):
     """Keep a clone_deal_id dupe priced from that live bottle.
 
@@ -672,6 +699,7 @@ def main():
         hottperfume.attach(deals)
     except Exception as exc:
         print(f"hottperfume skipped: {exc}", file=sys.stderr)
+    stamp_checked_stock(deals)
     cloned=apply_clone_deal_prices(dupes, deals)
     if cloned:
         print(f"clone deal prices: {cloned} dupes filled from clone_deal_id", file=sys.stderr)
