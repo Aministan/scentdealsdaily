@@ -12140,6 +12140,11 @@ if os.path.isfile(f"{ROOT}/data/sales.json"):
     product_images.cache(_sales_rows, f"{OUT}/media/products", _sales_photo_slug, _sales_photo_url)
 import deal_pins
 deal_pins.generate(f"{OUT}/media/pins/deals", f"{OUT}/media/products", site_url=BASE)
+import social_graphics
+social_graphics.generate(deals, f"{OUT}/media/products", f"{OUT}/media/social",
+                         history=_history_rows(), feed_updated=D.get("updated"),
+                         now=_FRESH_NOW, manifest_path=f"{ROOT}/data/social_graphics.json",
+                         site_url=BASE)
 def write_display_images():
     """Write small jpg/webp copies for on-page photos. Originals stay untouched."""
     try:
