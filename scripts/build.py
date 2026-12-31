@@ -40,6 +40,19 @@ FEED_HREF=f"{BASE}{PREFIX}/feed.xml"
 CUSTOM_DOMAIN=os.environ.get("CUSTOM_DOMAIN","scentdealsdaily.com")  # written to site/CNAME so every rebuild keeps the GitHub Pages custom domain
 NEWSLETTER_ENDPOINT=os.environ.get("NEWSLETTER_ENDPOINT","#newsletter-placeholder")
 NAME="ScentDealsDaily"
+PROFILE_SAME_AS=(
+    "https://x.com/ScentDealsDly",
+    "https://www.pinterest.com/scentdealsdaily/",
+    "https://www.youtube.com/channel/UCMgBCS9zxKDOuRY623kdihg",
+    "https://www.tiktok.com/@scentdealsdaily",
+)
+PROFILE_FOOTER=(
+    ("X", PROFILE_SAME_AS[0]),
+    ("Pinterest", PROFILE_SAME_AS[1]),
+    ("YouTube", PROFILE_SAME_AS[2]),
+    ("TikTok", PROFILE_SAME_AS[3]),
+)
+ORG_LOGO=f"{BASE}{PREFIX}/media/og-default.png"
 D=json.load(open(f"{ROOT}/data/deals.json"))
 _sku_n=links.attach_image_skus(D.get("deals"))+links.attach_image_skus(D.get("gifts"))+links.attach_image_skus(D.get("dupes"))
 if _sku_n:
@@ -1403,6 +1416,8 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/christmas-shipping-deadlines-2026/">Christmas shipping</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/gifts/">Holiday gifts</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
+<p>{" · ".join(f'<a href="{href}" rel="me">{label}</a>' for label, href in PROFILE_FOOTER)}</p>
+<p>Makeup deals: <a href="https://makeupdealsdaily.com/">MakeupDealsDaily</a></p>
 <p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" width="88" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
@@ -3592,7 +3607,7 @@ page("index.html",_home_title,
  +_home_more
  +"<!--sales-push-->"
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
- [itemlist([d for d in deals if price_is_current(d.get("checked"))][:20],"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/"}],
+ [itemlist([d for d in deals if price_is_current(d.get("checked"))][:20],"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/","publisher":{"@type":"Organization","name":"ScentDealsDaily","url":"https://scentdealsdaily.com/","logo":ORG_LOGO,"sameAs":list(PROFILE_SAME_AS)}}],
  **share_kwargs(_home_feature))
 # confirmation page for the Brevo double opt-in email; not for search
 top=deals[:4]
@@ -11906,6 +11921,9 @@ write_fragrance_price_index()
 import cheapest_pages
 CHEAPEST_PAGES=[]
 cheapest_pages.write(globals())
+import answer_pages
+ANSWER_PAGES=[]
+answer_pages.write(globals())
 # rewrite sitemap with new pages + keyword list + IndexNow key
 index_hygiene.apply(globals())
 write_sitemap()
@@ -12104,6 +12122,7 @@ def write_llms_top_pages():
     print(f"llms.txt Top pages: {len(rows)} urls")
 write_llms_top_pages()
 cheapest_pages.append_llms(globals())
+answer_pages.append_llms(globals())
 assert_404_unlisted()
 print(len(PAGES),"pages total;",len(KW),"keywords;",nfeed,"feed items")
 if _media_tmp:
