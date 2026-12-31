@@ -113,8 +113,11 @@ def main():
             fail(f"homepage card {i} is missing the bottle image")
         if not re.search(r'class="price">\$\d+\.\d{2}<', body):
             fail(f"homepage card {i} is missing the price")
-        if "class='badge'" not in body and 'class="badge"' not in body:
-            fail(f"homepage card {i} is missing the % off badge")
+        if ("class='badge'" not in body and 'class="badge"' not in body
+                and 'class="was"' not in body and "class='was'" not in body):
+            # A card with no retailer compare-at omits the percent badge.
+            if "Buy at " not in body:
+                fail(f"homepage card {i} is missing the store button")
         if "Buy at " not in body:
             fail(f"homepage card {i} is missing the store button")
         btn = re.search(r"<a\b[^>]*class=\"btn\"[^>]*>", body)

@@ -342,6 +342,14 @@ def main():
                 bad.append(f"{rel}: title is not the stable compare title ({title})")
             if "Compare" not in desc or "Lead $" in desc:
                 bad.append(f"{rel}: description is not the stable compare description")
+        elif rel in ("men/index.html", "women/index.html", "unisex/index.html"):
+            card_prices=[float(p) for p in re.findall(r'data-price="([0-9]+\.[0-9]{2})"', text)]
+            if not card_prices:
+                bad.append(f"{rel}: no rendered card price to put in the description")
+            else:
+                floor=min(card_prices)
+                if f"${floor:.2f}" not in desc or f"${floor:.2f}" not in title:
+                    bad.append(f"{rel}: title or description misses the lowest rendered price ${floor:.2f}")
         else:
             if not lead:
                 bad.append(f"{rel}: no lead price to put in the description")
