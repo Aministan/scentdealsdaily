@@ -34,6 +34,10 @@ if os.path.isdir(f"{OUT}/media"):
 if os.path.isdir(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT, exist_ok=True)
 shutil.copyfile(os.path.join(ROOT, "scripts", "channel.js"), os.path.join(OUT, "channel.js"))
+shutil.copyfile(os.path.join(ROOT, "assets", "favicon.ico"), os.path.join(OUT, "favicon.ico"))
+shutil.copyfile(os.path.join(ROOT, "assets", "favicon.svg"), os.path.join(OUT, "favicon.svg"))
+shutil.copyfile(os.path.join(ROOT, "assets", "apple-touch-icon.png"), os.path.join(OUT, "apple-touch-icon.png"))
+shutil.copyfile(os.path.join(ROOT, "assets", "og-1200x630.png"), os.path.join(OUT, "og-1200x630.png"))
 shutil.copyfile(os.path.join(ROOT, "scripts", "search.js"), os.path.join(OUT, "search.js"))
 BASE=os.environ.get("SITE_URL","https://scentdealsdaily.com").rstrip("/")
 _b=urllib.parse.urlsplit(BASE); BASE=urllib.parse.urlunsplit((_b.scheme,_b.netloc.lower(),_b.path,"",""))  # CI passes "Aministan.github.io"; canonicals, sitemap and IndexNow need the lowercase host
@@ -753,19 +757,19 @@ a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{
 .logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
-.card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column}
+.card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column;position:relative}
 [hidden]{display:none!important}
 .hub-empty{margin:8px 0 12px;color:#5f5a66}
-.card img,.card picture,.card picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
-.brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#7a7480;margin-top:6px}.nm{font-weight:650;margin:2px 0}
-.price{font-size:22px;font-weight:800}.was{color:#8d8791;text-decoration:line-through;margin-left:6px}.meta{font-size:12px;color:#7a7480}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:12px;color:#7a7480;margin:6px 0 8px}
+.card img,.card picture,.card picture img{width:100%;height:210px;object-fit:contain;background:#fff;padding:8px}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
+.brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#646069;margin-top:6px}.nm{font-weight:650;margin:2px 0}
+.price{font-size:22px;font-weight:800}.was{color:#646069;text-decoration:line-through;margin-left:6px}.meta{font-size:13px;color:#646069}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:13px;color:#646069;margin:6px 0 8px}
 .unit{font-size:13px;color:#5f5a66}.sort-key{display:none}
 .sortbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}
 .sortbar select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid #e3ddd6;border-radius:8px;background:#fff;color:#1d1b20}
 .btn{display:block;text-align:center;background:#6b2d5c;color:#fff;border-radius:10px;padding:10px;margin-top:auto;text-decoration:none;font-weight:650}
-.lead-offer{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px;position:sticky;top:0;z-index:30;box-shadow:0 2px 10px rgba(29,27,32,.08)}
+.lead-offer{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px;position:static;box-shadow:0 2px 10px rgba(29,27,32,.08)}
 .lead-offer .lead-name,.lead-offer .lead-price{margin:4px 0}.lead-offer .btn{margin-top:8px}
-.lead-offer a#home-buy{max-width:none;width:100%;background:#b42318;color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;letter-spacing:.01em}
+.lead-offer a#home-buy{max-width:360px;width:100%;background:#6b2d5c;color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;letter-spacing:.01em}
 .deal-top-cta{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px;margin:6px 0 8px}
 .deal-top-cta .deal-top-price{margin:0 0 6px;line-height:1.3}
 .deal-top-cta .price{font-size:22px}
@@ -789,7 +793,7 @@ html.from-email .nl-arrival{display:block}
 .home-deals h2{font-size:18px;margin:0 0 8px}
 .home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .home-deals .card{padding:10px}
-.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{width:100%;aspect-ratio:1;object-fit:contain}
+.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{width:100%;height:210px;object-fit:contain}
 .home-deals .card .price{font-size:20px}
 .home-deals .card .btn{background:#6b2d5c;color:#fff;font-weight:800;padding:10px 8px}
 .home-deals .card .also,.home-deals .card .unit,.home-deals .card .fresh-note,.home-deals .card .badge.recorded,.home-deals .card .badge.best,.home-deals .card .meta{display:none}
@@ -902,6 +906,9 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .short-video .short-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;border:0;background:rgba(29,27,32,.28);color:#fff;font:inherit;font-weight:750;cursor:pointer}
 .short-video .short-play span{background:#6b2d5c;border-radius:99px;padding:8px 14px}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
+.card-media{position:relative;display:block}
+.card-media .badge{position:absolute;top:8px;left:8px;z-index:2}
+@media(max-width:640px){.card img,.card picture,.card picture img{height:180px}}
 @media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:22px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
@@ -1604,6 +1611,9 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 {robots_tag}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon_url}">
 {refresh_tag}
 <link rel="alternate" type="application/rss+xml" title="ScentDealsDaily" href="{FEED_HREF}">
+<link rel="icon" href="{p}/favicon.ico" sizes="any">
+<link rel="icon" type="image/svg+xml" href="{p}/favicon.svg">
+<link rel="apple-touch-icon" href="{p}/apple-touch-icon.png">
 {social}<style>{CSS}</style>{brevo_head}{ld}</head><body>
 <header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a>{_header_search()}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
@@ -1842,8 +1852,8 @@ def card(d,eager=False,compact=False):
         key=key.replace("hidden ", f"hidden data-retailer=\"{e(store)}\" data-product=\"{e(frag_slug(d))}\" ", 1)
     else:
         key=f"<span class='sort-key' hidden data-retailer=\"{e(store)}\" data-product=\"{e(frag_slug(d))}\"></span>"
-    return f"""<article class="card">{key}{pills}{card_img(d, eager, alt=product_alt(d))}
-<div>{off_html}{sold}{low}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
+    return f"""<article class="card">{key}{pills}<div class="card-media">{card_img(d, eager, alt=product_alt(d))}{off_html}</div>
+<div>{sold}{low}</div><div class="brand">{e(canon(d['brand']))}</div><div class="nm"><a href="{PREFIX}/fragrance/{frag_slug(d)}/">{e(d['name'])}</a> · {e(d.get('size') or '')}</div>
 <div><span class="price">{price_html}</span>{was_html}</div>
 {unit_price_html(d)}
 <div class="meta">at {e(store)}{checked_bit} · {was_note}</div>
@@ -7179,8 +7189,8 @@ def gift_card(d, notes=None):
     badge="" if "badge" in pills else (f'<div><span class="badge">-{own_pct(d)}%</span></div>' if own_pct(d) else "")
     label=""
     note=(f"<div class=meta>{e(notes[d['id']])}</div>" if d.get("id") in notes else "")
-    return f"""<article class="card"><span class='sort-key' hidden data-price="{d['price']:.2f}" data-retailer="{e(d.get('retailer') or '')}"></span>{pills}{card_img(d)}
-{badge}<div class="brand">{brand_link(d)}</div><div class="nm">{title}{size_bit}</div>
+    return f"""<article class="card"><span class='sort-key' hidden data-price="{d['price']:.2f}" data-retailer="{e(d.get('retailer') or '')}"></span>{pills}<div class="card-media">{card_img(d)}
+{badge}</div><div class="brand">{brand_link(d)}</div><div class="nm">{title}{size_bit}</div>
 <div class="meta">{e(gift_detail(d))}</div>{note}
 <div><span class="price">${d['price']:.2f}</span>{was}</div>
 {unit_price_html(d)}
@@ -13658,14 +13668,14 @@ def audit_luxury_and_home_buy():
             print(f"homepage top deals: lead ${expect['price']:.2f} at {expect['retailer']}, {len(cards)} cards with price, store, and one Buy button")
 audit_luxury_and_home_buy()
 def audit_conversion_order():
-    """Product cards come before the gift chip nav. The lead Buy stays sticky. Homepage money links sit under that Buy."""
+    """Product cards come before the gift chip nav. The lead Buy is static (Website Fixer Phase 1). Homepage money links sit under that Buy."""
     css=open(f"{OUT}/style.css", encoding="utf-8").read()
     rule=re.search(r"\.lead-offer\{[^}]*\}", css)
-    if not rule or "position:sticky" not in rule.group(0) or "top:0" not in rule.group(0) or "z-index:30" not in rule.group(0) or "background:#fff" not in rule.group(0):
-        raise SystemExit("lead-offer is missing sticky top, z-index, or a solid background")
+    if not rule or "position:static" not in rule.group(0) or "background:#fff" not in rule.group(0):
+        raise SystemExit("lead-offer is not static or lost its solid background")
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
-    if "position:sticky" not in home or "top:0" not in home:
-        raise SystemExit("homepage CSS is missing the sticky lead")
+    if "position:sticky" in home:
+        raise SystemExit("homepage CSS still has a sticky element")
     lead_at=home.find("lead-offer")
     form_at=home.find('id="newsletter"')
     home_need=["/fragrance-gift-sets/"]
@@ -13719,7 +13729,7 @@ def audit_conversion_order():
         if disc_at>=0 and disc_at<card_at:
             raise SystemExit(f"{rel}: disclosure is still above the product cards")
         checked+=1
-    print(f"conversion order: sticky lead, homepage money chips under the Buy, cards before the chip nav on {checked} pages")
+    print(f"conversion order: static lead, homepage money chips under the Buy, cards before the chip nav on {checked} pages")
 audit_conversion_order()
 def audit_nov7_buys():
     """Christmas, best-seller, new holiday, and clicked brand pages lead with Buy, a from-price, and a checked date."""
