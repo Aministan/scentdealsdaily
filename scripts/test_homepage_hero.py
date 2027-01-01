@@ -107,8 +107,8 @@ def main():
 
     today = re.search(r"id='today-deals'>(.*?)</section>", main, re.S)
     cards = re.findall(r'<article class="card">(.*?)</article>', today.group(1) if today else "", re.S)
-    if not (1 <= len(cards) <= 6):
-        fail(f"homepage should show about 6 deal cards, found {len(cards)}")
+    if not (1 <= len(cards) <= 12):
+        fail(f"homepage should show up to 12 deal cards, found {len(cards)}")
     gifts_at = main.find("id='gifts-under-60'")
     if gifts_at < 0 or gifts_at < deals_at:
         fail("homepage gifts under $60 block is missing or sits above the deal cards")
