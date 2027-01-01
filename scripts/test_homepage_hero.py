@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Homepage hero, deal-card order, and the moved explainer.
 
-Reads the built homepage only. Does not request any URL, including affiliate
-click URLs.
+Reads the built homepage, plus the built /about/ page for the store count
+the build computed. Does not request any URL, including affiliate click
+URLs.
 """
 from __future__ import annotations
 
@@ -16,7 +17,20 @@ SITE = os.path.join(ROOT, "site")
 HOME = os.path.join(SITE, "index.html")
 TITLE = "ScentDealsDaily: Compare Fragrance Prices Across Stores"
 DESC = "Compare designer fragrance prices across FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume. Checked daily."
-H1 = "Designer fragrance for less, checked daily across 5 stores"
+ABOUT = os.path.join(SITE, "about", "index.html")
+
+
+def expected_h1():
+    """The H1's store count is computed by the build from the catalog, the
+    same value the /about/ proof box renders. Derive the expectation from
+    that built proof box instead of hard-coding a number."""
+    if not os.path.isfile(ABOUT):
+        fail("about page is missing from site/ (needed to derive the store count)")
+    about = open(ABOUT, encoding="utf-8").read()
+    m = re.search(r"\d+ bottles across (\d+) authorized stores", about)
+    if not m:
+        fail("about proof box is missing its computed store count")
+    return f"Designer fragrance for less, checked daily across {m.group(1)} stores"
 STORES = ("FragranceShop", "Perfumania", "FragranceNet", "eCosmetics", "HottPerfume")
 TRUST = (
     "Checked daily",
@@ -65,7 +79,7 @@ def main():
     if not hero:
         fail("homepage is missing the compact hero")
     hero_html = hero.group(0)
-    if f"<h1>{H1}</h1>" not in hero_html:
+    if f"<h1>{expected_h1()}</h1>" not in hero_html:
         fail("homepage hero H1 is missing")
     for store in STORES:
         if store not in hero_html:

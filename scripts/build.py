@@ -3823,6 +3823,20 @@ def fs_bf_section(limit=12, show_checked=True, see_all=None):
     return (f"<section class='fs-bf-picks' id='fs-bf-picks'><h2>{_pick_h}</h2>"
             f"<p class='meta'>Proven sellers first, then the steepest checked FragranceShop discounts.{checked}</p>"
             +"<div class='fs-picks'>"+"".join(bits)+"</div>"+more+"</section>")
+# Authorized-store set for the current catalog, computed once and shared by
+# the homepage H1 and the /about/ proof box so the two counts never disagree.
+# A store counts when it sells a currently priced bottle or appears as a
+# currently checked comparison price on one.
+_about_rows=[d for d in deals if isinstance(d, dict) and isinstance(d.get("price"), (int, float)) and not isinstance(d.get("price"), bool) and price_is_current(d.get("checked"))]
+_about_n=len({frag_slug(d) for d in _about_rows})
+_about_store_set=set()
+for _ad in _about_rows:
+    if _ad.get("retailer"): _about_store_set.add(_ad["retailer"])
+    for _ac in (_ad.get("comps") or []):
+        if isinstance(_ac, dict) and _ac.get("retailer") and price_is_current(_ac.get("checked")):
+            _about_store_set.add(_ac["retailer"])
+_about_store_order=("Perfumania", "FragranceShop", "FragranceNet", "eCosmetics", "HottPerfume")
+_about_stores=[s for s in _about_store_order if s in _about_store_set]+sorted(_about_store_set-set(_about_store_order))
 use_sid("home")
 _home_pool=[d for d in deals if price_is_current(d.get("checked"))] or deals
 _home_lo=lowest_confirmed(_home_pool)["price"]
@@ -3843,7 +3857,7 @@ def _ready_gift(slug, label):
     if any(g["slug"]==slug and g.get("picks") for g in GIFT_GUIDES):
         return f"<a href='{PREFIX}/gifts/{slug}/'>{label}</a>"
     return ""
-_home_h1="Designer fragrance for less, checked daily across 5 stores"
+_home_h1=f"Designer fragrance for less, checked daily across {len(_about_stores)} stores"
 _home_title=fit(_home_titles)
 if _home_title!="ScentDealsDaily: Compare Fragrance Prices Across Stores" or len(_home_title)>60:
     raise SystemExit(f"homepage title is not the stable compare title ({_home_title})")
@@ -4650,16 +4664,8 @@ page("disclosure/index.html",fit(["Affiliate Disclosure: Commissions at No Extra
 <p>"Was" prices are the retailer's own listed compare-at / retail price at the time we checked. Prices and stock change; always confirm at checkout.</p></div>""")
 # /about/: founder page. The bottle count, store count and list, and the Today
 # example are computed from the catalog at build time, never hardcoded.
-_about_rows=[d for d in deals if isinstance(d, dict) and isinstance(d.get("price"), (int, float)) and not isinstance(d.get("price"), bool) and price_is_current(d.get("checked"))]
-_about_n=len({frag_slug(d) for d in _about_rows})
-_about_store_set=set()
-for _ad in _about_rows:
-    if _ad.get("retailer"): _about_store_set.add(_ad["retailer"])
-    for _ac in (_ad.get("comps") or []):
-        if isinstance(_ac, dict) and _ac.get("retailer") and price_is_current(_ac.get("checked")):
-            _about_store_set.add(_ac["retailer"])
-_about_store_order=("Perfumania", "FragranceShop", "FragranceNet", "eCosmetics", "HottPerfume")
-_about_stores=[s for s in _about_store_order if s in _about_store_set]+sorted(_about_store_set-set(_about_store_order))
+# (_about_rows, _about_n and _about_stores are computed above the homepage
+# block, where the homepage H1 shares the same store count.)
 _about_cands=[d for d in _about_rows if d.get("in_stock") and d.get("retailer")]
 _about_best=min(_about_cands, key=lambda d: (-(d.get("pct_off") or 0), d["price"], d.get("id") or "")) if _about_cands else None
 _about_today=""
@@ -12869,6 +12875,10 @@ def _load_pages():
     if by_path.get("/")!="index.html":
         raise SystemExit(f"homepage canonical path did not resolve to index.html ({by_path.get('/')})")
     return pages, by_path
+# Pages whose breadcrumb label is shorter than their H1. The override feeds
+# both the visible trail and the BreadcrumbList JSON-LD, which the breadcrumb
+# audit requires to stay identical.
+CRUMB_NAME_OVERRIDES={"about/index.html": "About"}
 def _crumbs_for(info, pages, by_path):
     """Home, then each ancestor that was actually built, then this page."""
     home=pages["index.html"]
@@ -12881,7 +12891,7 @@ def _crumbs_for(info, pages, by_path):
         pinfo=pages[parent]
         crumbs.append((_crumb_name(ap, pinfo["h1"]), pinfo["canon"], pinfo["path"]))
     last=info["self_url"] if holiday_gift_on() and info["rel"] in ARCHIVE_TARGETS else info["canon"]
-    crumbs.append((info["h1"], last, None))
+    crumbs.append((CRUMB_NAME_OVERRIDES.get(info["rel"], info["h1"]), last, None))
     return crumbs
 def _crumb_nav(crumbs):
     bits=[]
