@@ -524,8 +524,9 @@ def sort_key(d):
     bits=[]
     price=_price_of(d)
     if price is not None: bits.append(f'data-price="{price:.2f}"')
-    off=own_pct(d) or d.get("pct_off")
-    if isinstance(off, (int, float)) and not isinstance(off, bool): bits.append(f'data-off="{int(off)}"')
+    # Only a same-store earlier price counts. A missing discount sorts after discounted cards.
+    off=own_pct(d)
+    if isinstance(off, (int, float)) and not isinstance(off, bool) and off>0: bits.append(f'data-off="{int(off)}"')
     po=per_oz(d)
     if po is not None: bits.append(f'data-oz="{po:.4f}"')
     if not bits: return ""
@@ -2701,6 +2702,7 @@ def fs_fold_html(rows, pins=(), skip_ids=(), limit=None, show_checked=True, see_
             f"<p class='lead-name'><b>{e(fullname(d))}</b>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${float(offer['price']):.2f}</span> <span class='meta'>at FragranceShop</span>{unit_bits(dict(d, price=offer['price']))}</p>"
             f"{ext_a(offer['url'], buy_label('FragranceShop', offer['price']), cls='btn', placement='cta', product=frag_slug(d))}"
+            f"{ship_note({'retailer':'FragranceShop','price':offer['price']})}"
             "</div>")
     hub=""
     if any("most wanted" in f"{d.get('brand') or ''} {d.get('name') or ''}".lower() for d in picks):
@@ -2740,6 +2742,7 @@ def sharpest_deals_html():
             f"<p class='lead-price'><span class='price'>${float(d['price']):.2f}</span> "
             f"<span class='meta'>at {e(d['retailer'])}</span></p>"
             f"{ext_a(d['url'], buy_label(d['retailer'], d['price']), cls='btn', placement='cta', product=frag_slug(d))}"
+            f"{ship_note(d)}"
             "</div>")
     print(f"sharpest deals: {len(picks)} pinned on the homepage")
     return ("<div class='mix-deals' id='sharpest-deals'><p class='meta'>Sharpest deals right now"
@@ -2792,6 +2795,7 @@ def commission_fold_html(rows, skip_ids=()):
             f"<p class='lead-price'><span class='price'>${float(d['price']):.2f}</span> "
             f"<span class='meta'>at {e(d['retailer'])}</span></p>"
             f"{ext_a(d['url'], buy_label(d['retailer'], d['price']), cls='btn', placement='cta', product=frag_slug(d)).replace('<a ', '<a data-mix=\"1\" ', 1)}"
+            f"{ship_note(d)}"
             "</div>")
     stores=", ".join(dict.fromkeys(d["retailer"] for d in picks))
     print(f"commission mix: {len(picks)} above the fold ({stores})")
@@ -3232,6 +3236,7 @@ def _selling_lines(rows):
             f"<p class='lead-name'><a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(fullname(d))}</a>{size_bit}</p>"
             f"<p class='lead-price'><span class='price'>${offer['price']:.2f}</span> <span class='meta'>at {e(offer['retailer'])}{stock}</span></p>"
             f"{ext_a(offer['url'], label, cls='btn', placement='cta', product=frag_slug(d))}"
+            f"{ship_note({'retailer': offer['retailer'], 'price': offer['price']})}"
             "</article>")
     return "".join(bits)
 def holiday_ship_note():
@@ -3749,6 +3754,7 @@ def fs_bf_section(limit=12, show_checked=True, see_all=None):
             +f"<p class='pick-name'><a href='{href}'>{e(fullname(d))}</a>{size_bit}</p>"
             +f"<p class='pick-price'><span class='price'>${d['price']:.2f}</span> <span class='was'>${d['was']:.2f}</span>{unit_bits(d)}</p>"
             +ext_a(d["url"], buy_label(d["retailer"], d["price"]), cls="btn", placement="grid", product=frag_slug(d))
+            +ship_note(d)
             +"</article>")
     _pick_h="FragranceShop Christmas picks" if holiday_gift_on() else "FragranceShop Black Friday picks"
     checked=(f" Price checked {e(upd_h)}." if show_checked else "")
@@ -3826,26 +3832,39 @@ _home_deals_html=(
     +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
 )
 def _gifts_under_60_html():
-    """Up to 6 fresh in-stock bottles or gift sets under $60, lowest offer first."""
+    """Up to 6 fresh in-stock bottles from $30 to under $60, spread across that range.
+
+    Sold bottles from winners.json lead each price band. The price is the lowest checked offer.
+    """
     rows=[]
     seen=set()
     for d in deals:
         if not isinstance(d, dict) or not row_is_fresh(d) or d.get("in_stock") is not True: continue
         if not d.get("brand") or not d.get("name"): continue
         price=_price_of(d)
-        if price is None or price>=60: continue
+        if price is None or price<30 or price>=60: continue
         key=d.get("id") or frag_slug(d)
         if not key or key in seen: continue
         seen.add(key)
         rows.append(d)
-    rows.sort(key=lambda d:(_price_of(d) or 0, d.get("id") or ""))
-    cards=[]
+    def rank(d):
+        return (0 if _deal_orders(d)>0 else 1, _price_of(d) or 0, d.get("id") or "")
+    bands=[[], [], []]
     for d in rows:
+        price=_price_of(d) or 0
+        bands[0 if price<40 else 1 if price<50 else 2].append(d)
+    for band in bands:
+        band.sort(key=rank)
+    picked=[]
+    while len(picked)<6 and any(bands):
+        for band in bands:
+            if band and len(picked)<6:
+                picked.append(band.pop(0))
+    cards=[]
+    for d in picked:
         html_card=card(d, compact=True)
         if html_card:
             cards.append(html_card)
-        if len(cards)>=6:
-            break
     if not cards:
         return ""
     return ("<section class='home-deals' id='gifts-under-60'><h2>Gifts under $60</h2>"
@@ -5562,7 +5581,7 @@ def seller_lead(d):
     off=own_pct(d)
     show_off=off>0
     off_html=f" <span class='badge'>-{int(off)}%</span>" if show_off else ""
-    chip=f" {_hott_chip()}" if d.get("retailer")=="HottPerfume" and mix_deal(d) else ""
+    chip=f" {_hott_chip()}" if d.get("retailer")=="HottPerfume" and _hott_price_meets_min(d.get("price")) else ""
     price=_price_of(d)
     price_html=f"${price:.2f}" if price is not None else ""
     low=recorded_low_html(d)
@@ -6154,7 +6173,7 @@ for d in deals:
         off=own_pct(d)
         show_off=off>0
         off_html=f" <span class='badge'>-{int(off)}%</span>" if show_off else ""
-        chip=f" {_hott_chip()}" if d.get("retailer")=="HottPerfume" and mix_deal(d) else ""
+        chip=f" {_hott_chip()}" if d.get("retailer")=="HottPerfume" and _hott_price_meets_min(d.get("price")) else ""
         price=_price_of(d)
         price_html=f"${price:.2f}" if price is not None else ""
         _low=recorded_low_html(d)
@@ -7412,9 +7431,9 @@ def fold_offer(lead, intro, listing):
     rest_html=f"<p>{e(rest)}</p>" if rest else ""
     return top, rest_html
 gift_pages=[
- ("gifts/index.html","","Holiday fragrance gifts","Fragrance gifts from checked deals",
-  "Single bottles on sale now, for November and December. Largest checked discount first.",
-  by_off[:12],"Holiday fragrance gifts"),
+ ("gifts/index.html","","Fragrance Gifts: Today's Best Deals","Fragrance gifts from checked deals",
+  "Single bottles on sale now. Largest checked discount first.",
+  by_off[:12],"Fragrance gifts"),
  ("gifts/for-him/index.html","for-him","Fragrance gifts for him","Men's cologne gifts",
   "Men's colognes from today's checked deals, largest discount first.",
   [d for d in by_off if d["gender"]=="men"][:12],"Fragrance gifts for him"),
@@ -7437,27 +7456,11 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         ld=[itemlist(picks, list_name)]
         titles=fit([f"{title}: From {P} ({upd:%b %Y}) | {NAME}", f"{title}: From {P} | {NAME}", f"{title}: From {P}", title])
         if path=="gifts/index.html":
-            _gift_titles=[]
-            if cm_title_on():
-                _gift_titles+=[
-                    f"Buy Fragrance Gifts Cyber Monday 2026: From {P}",
-                    f"Buy Cyber Monday Fragrance Gifts 2026: From {P}",
-                ]
-            if bf_week_on():
-                _gift_titles+=[
-                    f"Buy Fragrance Gifts Black Friday 2026: From {P}",
-                    f"Buy Black Friday Fragrance Gifts 2026: From {P}",
-                ]
-            elif holiday_gift_on():
-                _gift_titles+=[
-                    f"Buy Christmas Fragrance Gifts December 2026: From {P}",
-                    f"Buy December 2026 Fragrance Gifts: From {P}",
-                ]
-            _gift_titles+=[
-                f"Buy Holiday Fragrance Gifts 2026: From {P}",
+            titles=fit([
+                "Fragrance Gifts: Today's Best Deals",
                 f"{title}: From {P}",
-            ]
-            titles=fit(_gift_titles)
+                title,
+            ])
             _gift_hub=proven_bottle(deals)
             _gift_lead=f" Lead ${_gift_hub['price']:.2f}." if _gift_hub else ""
             _gift_desc=[]
@@ -7476,16 +7479,10 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
                 desc,
             ]
             desc=fit([c for c in _gift_desc if c],160)
-            if holiday_gift_on():
-                _gift_hook="December 2026"
-                if _gift_hook not in titles or "Christmas" not in desc or "December" not in desc:
-                    raise SystemExit(f"gifts hub title or meta missed Christmas/December ({titles} / {desc})")
-            else:
-                _gift_hook="Cyber Monday 2026" if cm_title_on() else "Black Friday 2026"
-                if _gift_hook not in titles or "Black Friday 2026" not in desc:
-                    raise SystemExit(f"gifts hub title or meta missed {_gift_hook} ({titles} / {desc})")
-            if cm_hook_on() and "Cyber Monday" not in desc:
-                raise SystemExit(f"gifts hub meta missed Cyber Monday ({desc})")
+            if "Fragrance Gifts: Today's Best Deals" not in titles:
+                raise SystemExit(f"gifts hub title is not the year-round title ({titles})")
+            if any(word in titles for word in ("Christmas", "December", "Holiday", "Black Friday", "Cyber Monday")):
+                raise SystemExit(f"gifts hub title is still seasonal ({titles})")
         elif sid_slug=="for-him":
             titles=fit([
                 f"2026 Holiday Cologne Gift Deals for Him: From {P}",
@@ -7512,8 +7509,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
             ],160)
         elif sid_slug=="under-50":
             titles=fit([
-                f"Fragrance Gift Deals Under $50 (2026): From {P}",
-                f"Holiday Fragrance Gifts Under $50: From {P}",
+                f"Fragrance Gift Deals Under $50: From {P}",
                 f"{title}: From {P} | {NAME}",
                 f"{title}: From {P}",
             ])
@@ -13618,6 +13614,11 @@ def audit_luxury_and_home_buy():
             gift_cards=card_re.findall(gifts.group(1) if gifts else "")
             if gifts and not (1<=len(gift_cards)<=6):
                 raise SystemExit(f"{rel}: gifts under $60 should show up to 6 cards, found {len(gift_cards)}")
+            for gift_card in gift_cards:
+                price_m=re.search(r'class="price">\$(\d+\.\d{2})<', gift_card)
+                price=float(price_m.group(1)) if price_m else None
+                if price is None or price<30 or price>=60:
+                    raise SystemExit(f"{rel}: gifts under $60 card is outside $30 to $60 ({price})")
         elif len(cards)!=len(rows):
             raise SystemExit(f"{rel}: {len(cards)} cards for {len(rows)} bottles")
         for i, body in enumerate(cards, 1):
@@ -15929,6 +15930,11 @@ def audit_nov27_pages():
                     raise SystemExit(f"{rel}: meta missed the post-Christmas wording ({len(desc)}) {desc}")
             elif ("Christmas" not in desc and "December" not in desc) or "2026" not in desc or not (70<=len(desc)<=160):
                 raise SystemExit(f"{rel}: meta missed Christmas or December 2026 ({len(desc)}) {desc}")
+        elif rel=="gifts/index.html":
+            if title!="Fragrance Gifts: Today's Best Deals" or len(title)>60:
+                raise SystemExit(f"{rel}: title is not the year-round gifts title ({title})")
+            if not (70<=len(desc)<=160):
+                raise SystemExit(f"{rel}: meta is {len(desc)} chars ({desc})")
         elif holiday_gift_on():
             _hub_hook="Christmas" if "Christmas" in title else "December"
             if _hub_hook not in title or "2026" not in title or len(title)>60:
