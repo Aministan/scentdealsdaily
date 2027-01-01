@@ -867,6 +867,7 @@ html.from-email .nl-arrival{display:block}
 .fs-pick picture{display:block;width:100%;aspect-ratio:1;box-sizing:border-box;max-width:100%}.fs-pick img,.fs-pick picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply;box-sizing:border-box;max-width:100%}
 .fs-pick .pick-name,.fs-pick .pick-price{margin:2px 0}.fs-pick .price{font-size:18px}
 .box{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:16px;margin:18px 0}
+.byline{font-size:13px;color:#646069;margin:2px 0 10px}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
 .chips a{display:inline-block;margin:3px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e3ddd6;text-decoration:none;font-size:14px}
 .brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
@@ -3864,6 +3865,7 @@ _home_hero_html=(
     "<li>Authorized retailers only</li>"
     "<li>No marketplace sellers</li>"
     "<li>Price history on every bottle</li>"
+    f"<li><a href='{PREFIX}/about/'>Run by a former department-store fragrance vendor</a></li>"
     "</ul></section>"
 )
 _home_intro_words=len(re.findall(r"[A-Za-z0-9']+", re.sub(r"<[^>]+>"," ", _home_intro)))
@@ -6648,6 +6650,7 @@ def _dupe_photo_url(row):
 _dupe_photo_dir=f"{_media_tmp}/media/products" if _media_tmp else f"{OUT}/media/products"
 product_images.cache(D.get("dupes") or [], _dupe_photo_dir, _dupe_photo_slug, _dupe_photo_url)
 DUPE_PAGES=[]
+_BYLINE=f"<p class='byline'>Prices checked by <a href='{PREFIX}/about/'>Amin Peracha, former Macy's and Dillard's fragrance vendor</a></p>"
 for d in D["dupes"]:
     s=slug(f"{d['original']} dupe {d['dupe']}"); use_sid("dupe", s); o=d['original']
     KW+=[f"{o.lower()} dupe",f"best cheap {o.lower()} dupe {upd.year}",f"{d['dupe'].lower()} vs {o.lower()}"]
@@ -6704,7 +6707,7 @@ for d in D["dupes"]:
                 ("Where is the real Dior Sauvage priced?", "The cheapest tracked Dior Sauvage prices are on the Dior Sauvage price page."),
                 ("Is Lattafa Asad the same bottle as Dior Sauvage?", f"No. {d['dupe']} is sold under its own name. The listed comparison is {d.get('notes') or 'a community comparison'}."),
             ]
-    body=(f"<h1>{h1}</h1>{answer}<p class='sub'>{e(d['notes'])} · {('<b class=price>$%.2f</b> today at %s' % (d['price'],e(d['retailer']))) if priced else 'price not verified yet'}{(' · checked '+e(checked_h(d.get('checked')))) if priced else ''}</p>"
+    body=(f"<h1>{h1}</h1>{_BYLINE}{answer}<p class='sub'>{e(d['notes'])} · {('<b class=price>$%.2f</b> today at %s' % (d['price'],e(d['retailer']))) if priced else 'price not verified yet'}{(' · checked '+e(checked_h(d.get('checked')))) if priced else ''}</p>"
       +lead
       +inspiration_html(d)
       +f"<p>{e(compare_copy)}</p>"

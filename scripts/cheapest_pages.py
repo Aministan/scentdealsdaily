@@ -415,6 +415,13 @@ def _desc(ns, text):
     return text[:160]
 
 
+def _byline(ns):
+    return (
+        f"<p class='byline'>Prices checked by <a href='{ns['PREFIX']}/about/'>"
+        "Amin Peracha, former Macy's and Dillard's fragrance vendor</a></p>"
+    )
+
+
 def _collect(ns, spec):
     rows = _rows_for(ns, spec)
     primary_rel = f"fragrance/{spec['frag']}/index.html"
@@ -626,7 +633,8 @@ def _write_bottle(ns, info):
     ns["use_sid"]("deal", winner_item["slug"])
     body = (
         f"<h1>{e(title)}</h1>"
-        f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
+        + _byline(ns)
+        + f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
         + ns["deal_top_cta"](buy_row)
         + ns["price_alert_form"](buy_row, priced=True)
         + f"<p><a href='{frag_href}'>See the full {e(spec['short'])} price page</a></p>"
@@ -669,7 +677,8 @@ def _write_hub(ns, built):
     )
     body = (
         f"<h1>{e(title)}</h1>"
-        "<p>Each page answers where that bottle is cheapest right now, with the current store prices, "
+        + _byline(ns)
+        + "<p>Each page answers where that bottle is cheapest right now, with the current store prices, "
         "the 60-day low, and a short price verdict.</p>"
         f"<ul>{''.join(items)}</ul>"
     )
