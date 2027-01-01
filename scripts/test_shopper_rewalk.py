@@ -124,6 +124,25 @@ def main():
     if not plain:
         fail("men hub has no card without a real discount, so the sort rule was not checked")
     print(f"percent sort: {len(discounted)} discounted cards, {len(plain)} without a real discount")
+    code = "GIFT26"
+    for rel in ("index.html", "men/index.html", "women/index.html"):
+        path = os.path.join(SITE, rel)
+        if not os.path.isfile(path):
+            continue
+        page = open(path, encoding="utf-8").read()
+        for card in re.findall(r'<article class="card">.*?</article>', page, re.S):
+            if code not in card and "hp-code" not in card:
+                continue
+            hott_prices = [float(p) for p in re.findall(r"HottPerfume[^$]{0,40}\$(\d+\.\d{2})", card)]
+            if "Buy at HottPerfume" in card:
+                buy = re.search(r"Buy at HottPerfume[^$]{0,20}\$(\d+\.\d{2})", card)
+                if buy:
+                    hott_prices.append(float(buy.group(1)))
+            if not hott_prices or max(hott_prices) < 50:
+                fail(f"{rel}: a code note is on a card with no HottPerfume offer of $50 or more")
+            if "Buy at FragranceShop" in card and "Buy at HottPerfume" not in card and not hott_prices:
+                fail(f"{rel}: FragranceShop card shows the HottPerfume code")
+    print("coupon notes stay on HottPerfume offers of $50 or more")
     print("shopper rewalk checks passed")
     return 0
 

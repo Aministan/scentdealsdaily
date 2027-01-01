@@ -110,7 +110,7 @@ def cache(deals, dest, slug_of, image_of) -> dict:
     for deal in deals or []:
         if not isinstance(deal, dict):
             continue
-        if not deal.get("brand") or not deal.get("name"):
+        if not ((deal.get("brand") and deal.get("name")) or deal.get("dupe")):
             stats["skipped"] += 1
             continue
         slug = slug_of(deal)

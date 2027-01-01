@@ -28,7 +28,8 @@ def main():
     if not isinstance(bottles, list) or len(bottles) < 10:
         fail("search index has too few bottles")
     for row in bottles[:5]:
-        if not row.get("title") or not row.get("url") or not str(row.get("url")).startswith("/fragrance/"):
+        url = str(row.get("url") or "")
+        if not row.get("title") or not (url.startswith("/fragrance/") or url.startswith("/dupe/")):
             fail(f"search row is incomplete: {row}")
     home = open(os.path.join(SITE, "index.html"), encoding="utf-8").read()
     if 'id="site-search"' not in home and "id='site-search'" not in home:
@@ -47,6 +48,12 @@ def main():
         fail("men hub is missing budget or retailer filters")
     if "hub-empty" not in men:
         fail("men hub is missing the empty-state message")
+    if "Under $50" not in search or "Under $60" not in search or "Under $100" not in search:
+        fail("search page is missing the budget chips")
+    if "Similar scent for less" not in search or "/dupe/dior-sauvage-elixir-dupe-lattafa-asad/" not in search:
+        fail("search page is missing the Sauvage dupe card")
+    if "sauvage" not in " ".join(str(row.get("title") or "") for row in bottles).lower() or not any("dior-sauvage-eau-de-parfum" in str(row.get("url") or "") for row in bottles):
+        fail("search index does not include Dior Sauvage Eau de Parfum")
     blob = " ".join(f"{row.get('title') or ''} {row.get('name') or ''}" for row in bottles).lower()
     if "bright crystal" in blob:
         fail("search index still lists Versace Bright Crystal")
