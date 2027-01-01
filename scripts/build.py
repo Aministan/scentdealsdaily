@@ -920,7 +920,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .card-media{position:relative;display:block}
 .card-media .badge{position:absolute;top:8px;left:8px;z-index:2}
 @media(max-width:640px){.card img,.card picture,.card picture img{height:180px}.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{height:180px}}
-@media(max-width:640px){header{padding:4px 10px}.logo{font-size:18px;line-height:1.2}.site-search{margin-top:6px}.nav-scroll{position:relative;min-width:0;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}nav{flex-wrap:wrap;overflow:visible;margin-top:0;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:32px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.bf-banner{white-space:normal;overflow:visible;text-overflow:clip}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}
+@media(max-width:640px){header{padding:6px 10px;display:flex;flex-wrap:wrap;align-items:center}.logo{font-size:18px;line-height:1.2;min-height:44px}.site-search{margin:0 0 0 12px;flex:1 1 0;flex-wrap:nowrap;min-width:0}.site-search input[type=search]{min-width:0;flex:1 1 auto;height:44px}.site-search button{height:44px;flex:0 0 auto}.nav-scroll{position:relative;min-width:0;flex:1 1 100%;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}.nav-scroll.at-end{-webkit-mask-image:none;mask-image:none}nav{flex-wrap:wrap;overflow:visible;margin-top:0;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;padding:0 12px}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:32px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.bf-banner{white-space:normal;overflow:visible;text-overflow:clip}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}
 .frag-top{display:grid;grid-template-columns:minmax(360px,400px) minmax(0,1fr);gap:20px;align-items:start;margin:6px 0 14px}
 .frag-media{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:8%;grid-column:1;grid-row:1;box-sizing:border-box;max-width:100%}
 .frag-main{grid-column:2;grid-row:1}
@@ -1124,6 +1124,18 @@ document.addEventListener("click",function(ev){
   wrap.innerHTML="";
   wrap.appendChild(iframe);
 });
+</script>"""
+NAV_JS="""<script>
+(function(){
+  var wrap=document.querySelector(".nav-scroll");
+  if(!wrap) return;
+  var nav=wrap.querySelector("nav");
+  if(!nav) return;
+  function upd(){wrap.classList.toggle("at-end",nav.scrollLeft>=nav.scrollWidth-nav.clientWidth-1);}
+  nav.addEventListener("scroll",upd,{passive:true});
+  window.addEventListener("resize",upd);
+  upd();
+})();
 </script>"""
 TITLES=set()
 # Sitewide share image. Same 1000x1500 navy/gold pin format as site/media/pins/.
@@ -1659,7 +1671,7 @@ We list only authorized or long-established retailers, never gray-market marketp
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/gifts/">Gifts</a> · <a href="{p}/fragrance-gift-sets/">Gift sets</a> · <a href="{p}/gifts/under-50/">Under $50</a> · <a href="{p}/best-sellers/">Best sellers</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p>{" · ".join(f'<a href="{href}" rel="me">{label}</a>' for label, href in PROFILE_FOOTER)}</p>
 <p>Makeup deals: <a href="https://makeupdealsdaily.com/">MakeupDealsDaily</a></p>
-</footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+</footer>{brevo_js}{sort_js}{MORE_JS}{NAV_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -3989,7 +4001,7 @@ page("index.html",_home_title,
  +"<!--sales-push-->"
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
  [itemlist([d for d in deals if price_is_current(d.get("checked"))][:20],"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/","publisher":{"@type":"Organization","name":"ScentDealsDaily","url":"https://scentdealsdaily.com/","logo":ORG_LOGO,"sameAs":list(PROFILE_SAME_AS)}}],
- **share_kwargs(_home_feature))
+ **{**share_kwargs(_home_feature), "image":"/media/og-home-1200x630.png"})
 # confirmation page for the Brevo double opt-in email; not for search
 top=deals[:4]
 use_sid("sub")
@@ -13387,7 +13399,7 @@ def audit_gift_pins():
             elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html","giorgio-armani-stronger-with-you-deals/index.html","notes/vanilla/index.html","notes/lavender/index.html","notes/cardamom/index.html","notes/mint/index.html"):
                 path=urllib.parse.urlparse(og).path
                 product_jpg=path.startswith("/media/products/") and path.endswith(".jpg")
-                if not product_jpg and not og.endswith(DEFAULT_SHARE):
+                if not product_jpg and not og.endswith(DEFAULT_SHARE) and not (rel=="index.html" and path=="/media/og-home-1200x630.png"):
                     bad.append(f"{rel}: share image is not a product jpg or the default ({og})")
             elif not og.endswith(DEFAULT_SHARE):
                 bad.append(f"{rel}: non-gift og:image changed ({og})")
