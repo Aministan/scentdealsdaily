@@ -1202,6 +1202,8 @@ def image_pixel_size(rel):
     """Pixel size of a local share image. The default card is 1000 by 1500."""
     if rel in _IMG_SIZE: return _IMG_SIZE[rel]
     path=local_media_path(rel)
+    if not path and rel=="/media/og-home-1200x630.png":
+        path=os.path.join(ROOT,"assets","og-1200x630.png")
     size=(1000,1500)
     if path:
         try:
@@ -12686,6 +12688,8 @@ if _media_tmp:
     shutil.copytree(f"{_media_tmp}/media", f"{OUT}/media")
     shutil.rmtree(_media_tmp)
     print("copied site/media ->", OUT)
+os.makedirs(f"{OUT}/media",exist_ok=True)
+shutil.copyfile(os.path.join(ROOT,"assets","og-1200x630.png"),f"{OUT}/media/og-home-1200x630.png")
 if _MEDIA_BEFORE:
     # Gift pins are rewritten every build. Everything else in site/media stays byte-for-byte.
     changed=[rel for rel,digest in _MEDIA_BEFORE.items() if rel not in _GIFT_PINS_WRITTEN and not re.match(r"products/d\d+/", rel) and (not os.path.isfile(f"{OUT}/media/{rel}") or _sha256_file(f"{OUT}/media/{rel}")!=digest)]
