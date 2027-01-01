@@ -1521,7 +1521,6 @@ _WINNER_HUBS = (
             ("/fragrance/montblanc-legend-cologne/", "Montblanc Legend 6.7 oz"),
             ("/men/", "Men's cologne deals"),
             ("/brands/montblanc/", "Montblanc deals"),
-            ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
         ),
     },
     {
@@ -1552,7 +1551,6 @@ _WINNER_HUBS = (
             ("/paco-rabanne-1-million-lucky-deals/", "1 Million Lucky deals"),
             ("/men/", "Men's cologne deals"),
             ("/brands/paco-rabanne/", "Paco Rabanne deals"),
-            ("/best/after-christmas-cologne-deals/", "After-Christmas cologne deals"),
         ),
     },
     {

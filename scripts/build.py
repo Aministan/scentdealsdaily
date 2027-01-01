@@ -928,7 +928,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .search-page-form input{font-size:16px;height:44px;padding:0 12px;border:1px solid #d9d3cc;border-radius:10px;flex:1;min-width:200px;background:#fff;color:#1d1b20}
 .search-page-form button{height:44px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
 @media(max-width:640px){.nav-scroll{overflow-x:auto}.nav-scroll nav{flex-wrap:nowrap;overflow-x:auto}.frag-top{grid-template-columns:1fr;gap:10px}.frag-media{max-width:230px;padding:12px;margin:0 auto;grid-column:1;grid-row:1}.frag-main{grid-column:1;grid-row:2}.frag-media img,.frag-media picture img{height:200px;width:100%}}
-@media(max-width:480px){#today-deals .home-deal-grid{gap:6px}#today-deals .card{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px;padding:6px}#today-deals .card>*{flex:0 0 100%}#today-deals .card img,#today-deals .card picture,#today-deals .card picture img{height:120px}#today-deals .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#today-deals .card>div:has(>.price){order:90;flex:0 1 62px}#today-deals .card .btn{order:91;flex:1 1 auto;min-width:0;width:auto;margin-top:0;font-size:11px;padding:8px 4px}}"""
+@media(max-width:480px){#today-deals .home-deal-grid{gap:6px}#today-deals .card{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px;padding:6px}#today-deals .card>*{flex:0 0 100%}#today-deals .card img,#today-deals .card picture,#today-deals .card picture img{height:120px}#today-deals .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#today-deals .card>div:has(>.price){order:90;flex:0 0 auto;min-width:0}#today-deals .card>div:has(>.price) .price{display:block;font-size:18px;line-height:1.15}#today-deals .card>div:has(>.price) .was{display:block;margin-left:0;font-size:12px}#today-deals .card .btn{order:91;flex:1 1 0;min-width:0;width:auto;margin-top:0;font-size:11px;padding:8px 4px}#reader-favorites .home-deal-grid{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}#reader-favorites .home-deal-grid>.card{flex:0 0 70%;min-width:0;scroll-snap-align:start}#fs-deals{display:flex;flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x mandatory;gap:6px}#fs-deals>.meta{flex:0 0 38%;min-width:0;scroll-snap-align:start}#fs-deals>.fold-deal{flex:0 0 70%;min-width:0;scroll-snap-align:start}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
@@ -5025,17 +5025,13 @@ PROVEN_COPY={
             ("/best/le-male-elixir-deal/", "Le Male Elixir deal"),
             ("/gifts/le-male-le-parfum-or-elixir/", "Le Male Le Parfum or Elixir"),
             ("/best/jazz-club-deal/", "Jazz Club deal"),
-            ("/best/cyber-monday-cologne-deal/", "Cyber Monday cologne deal"),
-            ("/gifts/christmas-cologne-gifts-for-dad-under-100/", "Christmas cologne for dad under $100"),
-            ("/gifts/best-selling-mens-cologne-black-friday/", "Best-selling men's cologne for Black Friday"),
+            ("/gifts/cologne-gifts-for-dad/", "Cologne gifts for dad"),
             ("/gifts/cologne-gifts-for-him-under-100/", "Cologne gifts for him under $100"),
             ("/best/ultra-male-deal/", "Ultra Male deal"),
-            ("/gifts/cyber-monday-famous-fragrance-deals/", "Cyber Monday famous fragrance deals"),
-            ("/gifts/le-male-christmas-gifts/", "Le Male cologne gifts"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/gifts/cologne-gifts-for-husband-under-100/", "Cologne gifts for husband under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
             ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
-            ("/black-friday/jean-paul-gaultier/", "Jean Paul Gaultier Black Friday deals"),
         ),
     },
     "fs-jpg-le-male-elixir-parfum-4-2": {
@@ -5053,7 +5049,6 @@ PROVEN_COPY={
             ("/best/ultra-male-deal/", "Ultra Male deal"),
             ("/best/acqua-di-gio-deal/", "Acqua di Gio deal"),
             ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
-            ("/black-friday/jean-paul-gaultier/", "Jean Paul Gaultier Black Friday deals"),
         ),
     },
     "fs-lancome-la-vie-est-belle-edp-3-4": {
@@ -5070,16 +5065,12 @@ PROVEN_COPY={
             ("/vs/la-vie-est-belle-vs-donna-born-in-roma/", "La Vie Est Belle vs Donna Born in Roma"),
             ("/vs/eilish-vs-la-vie-est-belle/", "Eilish vs La Vie Est Belle"),
             ("/best/la-vie-est-belle-deal/", "La Vie Est Belle deal"),
-            ("/gifts/la-vie-est-belle-black-friday-deal/", "La Vie Est Belle Black Friday deal"),
             ("/vs/la-vie-est-belle-vs-good-girl/", "Good Girl vs La Vie Est Belle"),
-            ("/gifts/cyber-monday-womens-perfume-under-100/", "Cyber Monday women's perfume under $100"),
             ("/best/good-girl-deal/", "Good Girl deal"),
             ("/best/black-opium-deal/", "Black Opium deal"),
-            ("/gifts/best-selling-perfume-deals-black-friday/", "Best-selling perfume deals this Black Friday"),
-            ("/gifts/la-vie-est-belle-christmas-gifts/", "La Vie Est Belle Christmas gift deals"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/gifts/perfume-gifts-for-wife-under-100/", "Perfume gifts for wife under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
-            ("/black-friday/lancome/", "Lancôme Black Friday deals"),
         ),
     },
     "fs-ch-good-girl-edp-2-7": {
@@ -5094,17 +5085,13 @@ PROVEN_COPY={
             ("/best/good-girl-deal/", "Good Girl deal"),
             ("/best/good-girl-blush-deal/", "Good Girl Blush deal"),
             ("/vs/la-vie-est-belle-vs-good-girl/", "Good Girl vs La Vie Est Belle"),
-            ("/gifts/cyber-monday-womens-perfume-under-100/", "Cyber Monday women's perfume under $100"),
             ("/best/good-girl-alternatives/", "Good Girl alternatives"),
             ("/best/womens-perfumes-under-100/", "Women's perfumes under $100"),
             ("/best/la-vie-est-belle-alternatives/", "La Vie Est Belle alternatives"),
             ("/best/black-opium-deal/", "Black Opium deal"),
-            ("/gifts/best-selling-perfume-deals-black-friday/", "Best-selling perfume deals this Black Friday"),
-            ("/gifts/good-girl-black-friday-deal/", "Good Girl Black Friday deal"),
             ("/gifts/good-girl-perfume-gift-deals/", "Good Girl perfume sale deals"),
             ("/gifts/perfume-gifts-for-wife-under-100/", "Perfume gifts for wife under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
-            ("/black-friday/carolina-herrera/", "Carolina Herrera Black Friday deals"),
         ),
     },
     "fs-mm-bubble-bath-edt-3-4": {
@@ -5117,9 +5104,8 @@ PROVEN_COPY={
         "links": (
             ("/best/afternoon-delight-deal/", "Afternoon Delight deal"),
             ("/best/maison-margiela-replica-scents/", "Best Replica scents"),
-            ("/gifts/replica-christmas-gifts/", "Replica Christmas fragrance deals"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
-            ("/black-friday/maison-margiela/", "Maison Margiela Black Friday deals"),
         ),
     },
     "fs-mm-afternoon-delight-edt-3-4": {
@@ -5135,9 +5121,8 @@ PROVEN_COPY={
             ("/gifts/afternoon-delight-good-girl-gift/", "Afternoon Delight, Good Girl, and La Vie Est Belle"),
             ("/best/maison-margiela-replica-scents/", "Best Replica scents"),
             ("/best/la-vie-est-belle-alternatives/", "La Vie Est Belle alternatives"),
-            ("/gifts/replica-christmas-gifts/", "Replica Christmas fragrance deals"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
-            ("/black-friday/maison-margiela/", "Maison Margiela Black Friday deals"),
         ),
     },
     "fs-paco-1-million-lucky-edt-3-4": {
@@ -5151,17 +5136,13 @@ PROVEN_COPY={
             ("/paco-rabanne-1-million-lucky-deals/", "All 1 Million Lucky deals"),
             ("/best/1-million-lucky-deal/", "1 Million Lucky deal"),
             ("/best/invictus-deal/", "Invictus deal"),
-            ("/best/cyber-monday-cologne-deal/", "Cyber Monday cologne deal"),
-            ("/gifts/christmas-cologne-gifts-for-dad-under-100/", "Christmas cologne for dad under $100"),
-            ("/gifts/paco-rabanne-christmas-gifts/", "Paco Rabanne Christmas gifts"),
-            ("/gifts/1-million-christmas-cologne-deals/", "1 Million Christmas cologne deals"),
-            ("/gifts/best-selling-cologne-gifts-black-friday/", "Best-selling cologne gifts for Black Friday"),
+            ("/gifts/cologne-gifts-for-dad/", "Cologne gifts for dad"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
+            ("/gifts/famous-fragrance-gifts-under-100/", "Famous fragrance gifts under $100"),
             ("/gifts/cologne-gifts-for-husband-under-100/", "Cologne gifts for husband under $100"),
             ("/gifts/cologne-gifts-for-boyfriend-under-100/", "Cologne gifts for boyfriend under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
-            ("/black-friday-cologne-deals/", "Black Friday cologne deals"),
             ("/brands/paco-rabanne/", "Paco Rabanne deals"),
-            ("/black-friday/paco-rabanne/", "Paco Rabanne Black Friday deals"),
         ),
     },
     "fs-mm-jazz-club-edt-3-4": {
@@ -5175,15 +5156,11 @@ PROVEN_COPY={
             ("/maison-margiela-replica-jazz-club-deals/", "All Jazz Club deals"),
             ("/best/jazz-club-deal/", "Jazz Club deal"),
             ("/best/afternoon-delight-deal/", "Afternoon Delight deal"),
-            ("/best/cyber-monday-cologne-deal/", "Cyber Monday cologne deal"),
             ("/vs/jazz-club-vs-bubble-bath/", "Jazz Club vs Bubble Bath"),
             ("/best/maison-margiela-replica-scents/", "Best Replica scents"),
-            ("/gifts/replica-christmas-gifts/", "Replica Christmas fragrance deals"),
-            ("/gifts/best-selling-cologne-gifts-black-friday/", "Best-selling cologne gifts for Black Friday"),
-            ("/gifts/black-friday-best-selling-perfume-gifts/", "Black Friday perfume gifts shoppers bought"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/gifts/cologne-gifts-for-boyfriend-under-100/", "Cologne gifts for boyfriend under $100"),
             ("/gifts/best-selling-fragrance-deals-this-week/", "Best-selling fragrance deals this week"),
-            ("/black-friday/maison-margiela/", "Maison Margiela Black Friday deals"),
         ),
     },
     "calvin-klein-free-mens-eau-de-toilette-spray": {
@@ -5195,12 +5172,10 @@ PROVEN_COPY={
         "set_a": "No. CK Free is a woody men's eau de toilette. CK One is the citrus unisex. Both can be in the same price check, and they are different bottles.",
         "links": (
             ("/best/ck-free-deal/", "CK Free deal"),
-            ("/best/cyber-monday-cologne-deal/", "Cyber Monday cologne deal"),
-            ("/gifts/christmas-cologne-gifts-for-dad-under-100/", "Christmas cologne for dad under $100"),
+            ("/gifts/cologne-gifts-for-dad/", "Cologne gifts for dad"),
             ("/best/mens-fragrances-under-100/", "Men's fragrances under $100"),
             ("/vs/ck-defy-vs-ck-free/", "CK Defy vs CK Free"),
-            ("/gifts/calvin-klein-christmas-fragrance-deals/", "Calvin Klein Christmas fragrance deals"),
-            ("/black-friday/calvin-klein/", "Calvin Klein Black Friday deals"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
         ),
     },
     "fs-jpg-ultra-male-edt-4-2": {
@@ -5214,10 +5189,8 @@ PROVEN_COPY={
             ("/best/ultra-male-deal/", "Ultra Male deal"),
             ("/best/le-male-elixir-deal/", "Le Male Elixir deal"),
             ("/best/le-male-le-parfum-deal/", "Le Male Le Parfum deal"),
-            ("/gifts/le-male-christmas-gifts/", "Le Male cologne gifts"),
-            ("/gifts/cyber-monday-famous-fragrance-deals/", "Cyber Monday famous fragrance deals"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
-            ("/black-friday/jean-paul-gaultier/", "Jean Paul Gaultier Black Friday deals"),
         ),
     },
     "the-most-wanted-parfum-cologne": {
@@ -5232,7 +5205,7 @@ PROVEN_COPY={
             ("/best/most-wanted-parfum-deal/", "The Most Wanted Parfum deal"),
             ("/vs/most-wanted-vs-stronger-with-you/", "Most Wanted vs Stronger With You Intensely"),
             ("/vs/eros-flame-vs-the-most-wanted-parfum/", "Eros Flame vs The Most Wanted Parfum"),
-            ("/gifts/christmas-cologne-gifts-for-dad-under-100/", "Christmas cologne for dad under $100"),
+            ("/gifts/cologne-gifts-for-dad/", "Cologne gifts for dad"),
             ("/brands/azzaro/", "Azzaro deals"),
         ),
     },
@@ -5244,7 +5217,6 @@ PROVEN_COPY={
         "set_q": "Is Viva La Juicy on this page?",
         "set_a": "No. This page is Peace Love & Juicy Couture, the 3.4 oz eau de parfum in the price check.",
         "links": (
-            ("/gifts/best-selling-perfume-deals-black-friday/", "Best-selling perfume deals this Black Friday"),
             ("/brands/juicy-couture/", "Juicy Couture deals"),
             ("/women/", "Women's perfume deals"),
         ),
@@ -5258,7 +5230,6 @@ PROVEN_COPY={
         "set_a": "No. The bottle in this price check is 1.0 oz. The page does not invent a price for a larger size.",
         "links": (
             ("/brands/burberry/", "Burberry deals"),
-            ("/black-friday/burberry/", "Burberry Black Friday deals"),
             ("/women/", "Women's perfume deals"),
         ),
     },
@@ -5271,9 +5242,8 @@ PROVEN_COPY={
         "set_a": "No. CK Beauty is a women's eau de parfum. CK Free is a men's eau de toilette. Both can be in the same price check.",
         "links": (
             ("/best/ck-free-deal/", "CK Free deal"),
-            ("/gifts/calvin-klein-christmas-fragrance-deals/", "Calvin Klein Christmas fragrance deals"),
+            ("/gifts/best-fragrance-gifts-under-100/", "Best fragrance gifts under $100"),
             ("/brands/calvin-klein/", "Calvin Klein deals"),
-            ("/black-friday/calvin-klein/", "Calvin Klein Black Friday deals"),
         ),
     },
     "fs-azzaro-most-wanted-parfum-3-4": {
@@ -9075,8 +9045,9 @@ def apply_gift_guide_links():
         _pairs=_gender_holiday_pairs(_g)
         # Phase 2.2: expired seasonal guides leave the hub block. The one kept
         # seasonal link is calvin-klein-christmas-fragrance-deals: audit_nov12_pages
-        # requires a gender page to link it, and this block is that inbound link.
-        _pairs=[(s,t) for s,t in _pairs if not _seasonal_slug(s) or s=="calvin-klein-christmas-fragrance-deals"]
+        # requires at least one gender page to link it. Phase 2.2 fix round:
+        # /men/ alone keeps it; /women/ and /unisex/ drop it.
+        _pairs=[(s,t) for s,t in _pairs if not _seasonal_slug(s) or (s=="calvin-klein-christmas-fragrance-deals" and _g=="men")]
         if len(_pairs)<4:
             raise SystemExit(f"/{_g}/: Holiday gift guides block has {len(_pairs)} guides")
         _extra=((f"{PREFIX}/gifts/", "All holiday gift guides"),)
@@ -11469,43 +11440,10 @@ def _splice_after_link(rel, href, label):
         text=text[:insert_at]+f"<p class='chips'>{anchor}</p>"+text[insert_at:]
     open(path, "w", encoding="utf-8").write(text)
 def link_after_christmas():
-    href="/best/after-christmas-cologne-deals/"
-    label="After-Christmas cologne deals"
-    rels=["men/index.html","women/index.html","best-sellers/index.html",
-          "brands/jean-paul-gaultier/index.html","brands/azzaro/index.html",
-          "brands/carolina-herrera/index.html","brands/lancome/index.html",
-          "brands/montblanc/index.html","brands/paco-rabanne/index.html",
-          "jean-paul-gaultier-le-male-deals/index.html",
-          "azzaro-the-most-wanted-deals/index.html",
-          "carolina-herrera-good-girl-deals/index.html",
-          "lancome-la-vie-est-belle-deals/index.html",
-          "montblanc-legend-deals/index.html",
-          "paco-rabanne-invictus-deals/index.html",
-          "best/after-christmas-perfume-deals/index.html"]
-    # Phase 2.2: no After-Christmas chips on product (fragrance) page tops anymore.
-    seen=set()
-    for rel in rels:
-        if rel in seen: continue
-        seen.add(rel)
-        _splice_after_link(rel, href, label)
-    hub_href="/after-christmas-fragrance-deals/"
-    hub_label="After-Christmas fragrance deals"
-    for rel in ("men/index.html","women/index.html","best-sellers/index.html",
-                "best/after-christmas-cologne-deals/index.html",
-                "best/after-christmas-perfume-deals/index.html"):
-        _splice_after_link(rel, hub_href, hub_label)
-    perfume_href="/best/after-christmas-perfume-deals/"
-    perfume_label="After-Christmas perfume deals"
-    perfume_rels=["women/index.html","best-sellers/index.html",
-                  "best/after-christmas-cologne-deals/index.html",
-                  "lancome-la-vie-est-belle-deals/index.html",
-                  "carolina-herrera-good-girl-deals/index.html"]
-    # Phase 2.2: the perfume chip no longer lands on fragrance pages either.
-    seen=set()
-    for rel in perfume_rels:
-        if rel in seen: continue
-        seen.add(rel)
-        _splice_after_link(rel, perfume_href, perfume_label)
+    # Phase 2.2 fix round: the After-Christmas splices onto hub, brand, money,
+    # and winner-line pages are retired (no audit requires them; the seasonal
+    # pages themselves stay built and in the sitemap). Only the evergreen
+    # vs/bottle cross-links below still splice from this pass.
     vs_links=(
         ("fragrance/prada-paradoxe-perfume/index.html", "/vs/prada-paradoxe-vs-ysl-libre/", "Prada Paradoxe vs YSL Libre"),
         ("fragrance/prada-paradoxe-perfume/index.html", "/vs/prada-paradoxe-vs-la-vie-est-belle/", "Prada Paradoxe vs La Vie Est Belle"),
@@ -11530,7 +11468,6 @@ def link_after_christmas():
     boxing_rels=["men/index.html","women/index.html","best-sellers/index.html",
                  "coupons/index.html","after-christmas-fragrance-deals/index.html"]
     for rel in boxing_rels:
-        _splice_after_link(rel, "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
         _splice_after_link(rel, "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
     nye_href="/new-years-eve-fragrance-deals/"
     nye_label="New Year's Eve fragrance deals"
@@ -12322,7 +12259,6 @@ def write_coupons_page():
 write_christmas_shipping()
 write_coupons_page()
 _splice_after_link("coupons/index.html", "/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
-_splice_after_link("coupons/index.html", "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
 _splice_after_link("coupons/index.html", "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
 def _index_built(path):
     rel=(path or "").strip("/")
