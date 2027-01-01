@@ -901,7 +901,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}nav a[aria-current=page]{text-decoration:underline}
 .nav-scroll{min-width:0;max-width:100%}
 .more-btn{display:inline-block;margin:8px 0 16px;background:#fff;color:#6b2d5c;border:1px solid #e3ddd6;border-radius:10px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
-.more-grid.is-clipped>:nth-child(n+13){display:none}
+.more-grid:not([data-more='24']).is-clipped>:nth-child(n+13){display:none}
 .more-grid[data-more='24'].is-clipped>:nth-child(n+25){display:none}
 .short-video{position:relative;max-width:280px;margin:8px 0 0;background:#1d1b20;border-radius:12px;overflow:hidden}
 .short-video a{display:block;position:relative;color:#fff;text-decoration:none}
@@ -1069,6 +1069,11 @@ SORT_JS="""<script defer>
     var mode=sel.value;
     for(var g=0;g<grids.length;g++){
       var grid=grids[g];
+      if(grid.classList.contains("is-clipped")){
+        grid.classList.remove("is-clipped");
+        var sib=grid.nextElementSibling;
+        if(sib&&sib.classList.contains("more-btn")) sib.remove();
+      }
       var items=Array.prototype.slice.call(grid.children);
       items.sort(function(a,b){
         var ra=rank(a, mode), rb=rank(b, mode);
@@ -3841,7 +3846,7 @@ _home_hero_html=(
     f"<h1>{e(_home_h1)}</h1>"
     "<p class='home-hero-sub'>FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume.</p>"
     f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
-    "<a class='home-hero-cta' href='#today-deals'>Today's deals</a><a class='home-hero-cta home-hero-cta-alt' href='#newsletter'>Price alerts</a>"
+    "<a class='home-hero-cta' href='#today-deals'>See today's deals</a><a class='home-hero-cta home-hero-cta-alt' href='#newsletter'>Price alerts</a>"
     "<ul class='home-trust'>"
     "<li>Checked daily</li>"
     "<li>Authorized retailers only</li>"
@@ -4136,6 +4141,21 @@ def season_links_text():
         cm=f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
     return (cm+f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
             f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>")
+_HUB_INTRO_DROP=("christmas","black-friday","cyber-monday","after-christmas","boxing-day")
+def hub_intro_links_text():
+    """Hub intro links: season_links_text() minus the expired seasonal links.
+
+    Website Fixer Phase 2 review: the under-$100 gift links and Best sellers
+    that Phase 2 dropped from the hub sub lines come back. Christmas, Black
+    Friday, Cyber Monday, After-Christmas and Boxing Day links stay out of
+    the intro; the copies the audits require live elsewhere on the pages.
+    """
+    bits=[]
+    for bit in season_links_text().split(" · "):
+        low=bit.lower()
+        if any(token in low for token in _HUB_INTRO_DROP): continue
+        bits.append(bit)
+    return " · ".join(bits)
 def veterans_banner():
     """Veterans Day has passed. The same bottles still shop Black Friday and Christmas."""
     return ("<div class='box' style='margin:0 0 14px'>"
@@ -4328,7 +4348,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     faq_html="<section class='box'><h2 style='margin-top:0'>FAQ</h2>"+"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in faqs)+"</section>"
     focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs]
     focus_html=("<p>"+" ".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(text)}</a>." for slug, text in focus)+"</p>") if focus else ""
-    sub_links=""
+    _intro_links=hub_intro_links_text()
+    sub_links=(f" {_intro_links}." if _intro_links and (g=="men" or cm_title_on() or holiday_gift_on()) else "")
     if post_christmas_on() and g=="men":
         h1_text="Men's cologne deals"
     elif post_christmas_on() and g=="women":

@@ -69,6 +69,40 @@ def main():
                     fail(f"/men/ visible card store {retailer} is not {store}")
             if shown == 0 and page.locator("#hub-empty").is_hidden():
                 fail("/men/ hid every card without the empty-state message")
+            # Regression case: matches that sit beyond card 24 of a clipped
+            # hub grid must show when a filter is applied. /women/ +
+            # HottPerfume has matches past position 24; the Phase 2 clip
+            # rule once hid them and silenced the empty-state message.
+            page.goto(base + "/women/", wait_until="domcontentloaded")
+            page.wait_for_selector("#hub-filters")
+            grid = page.locator("[data-filter-grid]").first
+            grid_cards = grid.locator("article.card")
+            total = grid_cards.count()
+            if total <= 24:
+                fail(f"/women/ hub grid has {total} cards; the beyond-24 filter case needs more")
+            initial = grid.locator("article.card:visible").count()
+            if initial != 24:
+                fail(f"/women/ showed {initial} hub cards before filtering, expected the 24-card clip")
+            hp_total = 0
+            hp_beyond = 0
+            for i in range(total):
+                key = grid_cards.nth(i).locator(".sort-key")
+                store = key.get_attribute("data-retailer") or grid_cards.nth(i).get_attribute("data-retailer") or ""
+                if store == "HottPerfume":
+                    hp_total += 1
+                    if i >= 24:
+                        hp_beyond += 1
+            if hp_total == 0:
+                fail("/women/ has no HottPerfume cards; the beyond-24 filter case cannot run")
+            if hp_beyond == 0:
+                fail("/women/ has no HottPerfume card beyond position 24; the regression case is vacuous")
+            page.select_option("#hub-retailer", "HottPerfume")
+            page.wait_for_timeout(100)
+            shown_hp = grid.locator("article.card:visible").count()
+            if shown_hp != hp_total:
+                fail(f"/women/ HottPerfume filter showed {shown_hp} of {hp_total} matching cards; matches beyond card 24 stayed clipped")
+            if page.locator("#hub-empty").is_visible():
+                fail("/women/ HottPerfume filter showed the empty-state message despite matches")
             page.goto(base + "/search/?q=Versace", wait_until="domcontentloaded")
             page.wait_for_selector("#search-results")
             visible = page.locator("#search-results article.card:visible")

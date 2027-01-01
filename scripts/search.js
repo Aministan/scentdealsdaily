@@ -118,6 +118,16 @@
       var retailer = (form.querySelector("select[name='retailer']") || {}).value || "";
       var cap = budget ? parseFloat(budget) : 0;
       var shown = 0;
+      if (budget || retailer) {
+        for (var u = 0; u < grids.length; u++) {
+          var ugrid = grids[u];
+          if (ugrid.classList && ugrid.classList.contains("is-clipped")) {
+            ugrid.classList.remove("is-clipped");
+            var sib = ugrid.nextElementSibling;
+            if (sib && sib.classList.contains("more-btn")) sib.remove();
+          }
+        }
+      }
       for (var g = 0; g < grids.length; g++) {
         var cards = grids[g].querySelectorAll("article.card, tbody tr");
         for (var i = 0; i < cards.length; i++) {
