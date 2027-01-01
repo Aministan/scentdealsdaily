@@ -42,6 +42,7 @@ jobs:
       - run: python3 scripts/test_generated_text.py
       - run: python3 -m pip install --disable-pip-version-check playwright && python3 -m playwright install --with-deps chromium
       - run: python3 scripts/test_hub_filters.py
+      - run: python3 scripts/test_shopper_rewalk.py
       - run: python3 scripts/check_links.py
       - run: python3 scripts/indexnow.py || true
         env:
