@@ -927,7 +927,8 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .search-page-form label{font-weight:650}
 .search-page-form input{font-size:16px;height:44px;padding:0 12px;border:1px solid #d9d3cc;border-radius:10px;flex:1;min-width:200px;background:#fff;color:#1d1b20}
 .search-page-form button{height:44px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
-@media(max-width:640px){.nav-scroll{overflow-x:auto}.nav-scroll nav{flex-wrap:nowrap;overflow-x:auto}.frag-top{grid-template-columns:1fr;gap:10px}.frag-media{max-width:230px;padding:12px;margin:0 auto;grid-column:1;grid-row:1}.frag-main{grid-column:1;grid-row:2}.frag-media img,.frag-media picture img{height:200px;width:100%}}"""
+@media(max-width:640px){.nav-scroll{overflow-x:auto}.nav-scroll nav{flex-wrap:nowrap;overflow-x:auto}.frag-top{grid-template-columns:1fr;gap:10px}.frag-media{max-width:230px;padding:12px;margin:0 auto;grid-column:1;grid-row:1}.frag-main{grid-column:1;grid-row:2}.frag-media img,.frag-media picture img{height:200px;width:100%}}
+@media(max-width:480px){#today-deals .home-deal-grid{gap:6px}#today-deals .card{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px;padding:6px}#today-deals .card>*{flex:0 0 100%}#today-deals .card img,#today-deals .card picture,#today-deals .card picture img{height:120px}#today-deals .nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}#today-deals .card>div:has(>.price){order:90;flex:0 1 62px}#today-deals .card .btn{order:91;flex:1 1 auto;min-width:0;width:auto;margin-top:0;font-size:11px;padding:8px 4px}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
@@ -4129,6 +4130,19 @@ def _seasonal_slug(slug):
     """Expired seasonal pages (Website Fixer Phase 2.1): links to them are retired."""
     low=(slug or "").lower()
     return any(t in low for t in _SEASONAL_TOKENS)
+def swy_top_links():
+    """SWY Intensely top links: season_links_text() minus Christmas and Cyber Monday.
+
+    Phase 2.2: the Christmas and Cyber Monday bits are filtered like the hub
+    intros, but the Black Friday and Best sellers bits stay: the page audit
+    for this page requires both of those links above its cards.
+    """
+    bits=[]
+    for bit in season_links_text().split(" · "):
+        low=bit.lower()
+        if "christmas" in low or "cyber-monday" in low: continue
+        bits.append(bit)
+    return " · ".join(bits)
 def hub_intro_links_text():
     """Hub intro links: season_links_text() minus the expired seasonal links.
 
@@ -5040,7 +5054,6 @@ PROVEN_COPY={
             ("/best/acqua-di-gio-deal/", "Acqua di Gio deal"),
             ("/jean-paul-gaultier-le-male-deals/", "All Le Male deals"),
             ("/black-friday/jean-paul-gaultier/", "Jean Paul Gaultier Black Friday deals"),
-            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
         ),
     },
     "fs-lancome-la-vie-est-belle-edp-3-4": {
@@ -5275,7 +5288,6 @@ PROVEN_COPY={
             ("/best/most-wanted-parfum-deal/", "The Most Wanted Parfum deal"),
             ("/fragrance/azzaro-the-most-wanted-parfum-cologne/", "Most Wanted Parfum 1.7 oz"),
             ("/brands/azzaro/", "Azzaro deals"),
-            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
         ),
     },
     "fs-azzaro-most-wanted-intense-edp-3-4": {
@@ -5290,7 +5302,6 @@ PROVEN_COPY={
             ("/best/most-wanted-parfum-deal/", "The Most Wanted Parfum deal"),
             ("/brands/azzaro/", "Azzaro deals"),
             ("/men/", "Men's cologne deals"),
-            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
         ),
     },
     "fs-ch-good-girl-blush-edp-2-7": {
@@ -5319,7 +5330,6 @@ PROVEN_COPY={
             ("/best/black-opium-deal/", "Black Opium deal"),
             ("/brands/yves-saint-laurent/", "Yves Saint Laurent deals"),
             ("/women/", "Women's perfume deals"),
-            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
         ),
     },
     "fs-ysl-black-opium-edp-3-0": {
@@ -5333,7 +5343,6 @@ PROVEN_COPY={
             ("/best/black-opium-deal/", "Black Opium deal"),
             ("/brands/yves-saint-laurent/", "Yves Saint Laurent deals"),
             ("/women/", "Women's perfume deals"),
-            ("/cyber-monday-fragrance-deals/", "Cyber Monday fragrance deals"),
         ),
     },
 }
@@ -6224,7 +6233,7 @@ for d in deals:
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
         top=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1>"
           +deal_top_cta(d)
-          +f"<p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
+          +f"<p class='sub'>Prices checked {e(when_day)}. {swy_top_links()}.</p>"
           +seller_lead(d))
         rest_head=shopper_row+also_line(d)
     elif line or _deal_orders(d)>0:
@@ -8596,6 +8605,7 @@ def guides_featuring_deal(deal):
     found=[]
     for gslug, _title, picks in GIFT_PAGE_PICKS:
         if gift_noindex(gslug): continue
+        if _seasonal_slug(gslug): continue  # Phase 2.2: expired seasonal guides no longer chip product pages; evergreen guides replace them via the fallback below.
         if picks and any(_pick_features_deal(p, deal) for p in picks):
             found.append(gslug)
     return found
@@ -8632,6 +8642,7 @@ def _gender_price_guides(d, by_slug, picks_by):
     for rule in sorted(rules, key=sort_key):
         gslug=rule["slug"]
         if gift_noindex(gslug) or gslug in seen or not picks_by.get(gslug): continue
+        if _seasonal_slug(gslug): continue  # Phase 2.2: fallback guides are evergreen only.
         if not _guide_rule_fits(rule, d): continue
         seen.add(gslug)
         ranked.append((gslug, by_slug[gslug]))
@@ -9062,10 +9073,14 @@ def apply_gift_guide_links():
         _rel=f"{_g}/index.html"
         if not os.path.isfile(f"{OUT}/{_rel}"): continue
         _pairs=_gender_holiday_pairs(_g)
+        # Phase 2.2: expired seasonal guides leave the hub block. The one kept
+        # seasonal link is calvin-klein-christmas-fragrance-deals: audit_nov12_pages
+        # requires a gender page to link it, and this block is that inbound link.
+        _pairs=[(s,t) for s,t in _pairs if not _seasonal_slug(s) or s=="calvin-klein-christmas-fragrance-deals"]
         if len(_pairs)<4:
             raise SystemExit(f"/{_g}/: Holiday gift guides block has {len(_pairs)} guides")
-        _extra=((f"{PREFIX}/gifts/", "All holiday gift guides"), (f"{PREFIX}{BF_HUB_PATH}", "Black Friday hub"))
-        _splice_mark(_rel, GENDER_GIFT_MARK, gift_guide_section("Holiday gift guides", _pairs, extra=_extra))
+        _extra=((f"{PREFIX}/gifts/", "All holiday gift guides"),)
+        _splice_mark(_rel, GENDER_GIFT_MARK, gift_guide_section("Gift guides", _pairs, extra=_extra))
         print(f"/{_g}/ holiday gift guides: {len(_pairs)} guides")
     def gift_related_rail(slug):
         """8 to 12 indexed gift links. Proven and Search Console pages come first."""
@@ -11467,9 +11482,7 @@ def link_after_christmas():
           "montblanc-legend-deals/index.html",
           "paco-rabanne-invictus-deals/index.html",
           "best/after-christmas-perfume-deals/index.html"]
-    for d in deals:
-        if _after_christmas_ok(d) and _after_christmas_match(d):
-            rels.append(f"fragrance/{frag_slug(d)}/index.html")
+    # Phase 2.2: no After-Christmas chips on product (fragrance) page tops anymore.
     seen=set()
     for rel in rels:
         if rel in seen: continue
@@ -11487,10 +11500,7 @@ def link_after_christmas():
                   "best/after-christmas-cologne-deals/index.html",
                   "lancome-la-vie-est-belle-deals/index.html",
                   "carolina-herrera-good-girl-deals/index.html"]
-    for deal_id in _AFTER_CHRISTMAS_PERFUME_IDS:
-        d=BYID.get(deal_id)
-        if d and _after_christmas_ok(d):
-            perfume_rels.append(f"fragrance/{frag_slug(d)}/index.html")
+    # Phase 2.2: the perfume chip no longer lands on fragrance pages either.
     seen=set()
     for rel in perfume_rels:
         if rel in seen: continue
