@@ -754,13 +754,13 @@ def check_today_link(url, label=None):
     return "<p>"+ext_a(plain, e(label), cls="btn", style="max-width:340px", placement="cta")+"</p>"
 CSS="""*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1b20;background:#faf8f5}
 a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px max(16px,calc((100% - 1200px)/2 + 16px))}header a{color:#fff;text-decoration:none}
-.logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:8px}.logo-mark{width:28px;height:28px;display:block;flex:0 0 auto;background-position:center;background-size:contain;background-repeat:no-repeat;border-radius:6px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:8px}.logo-mark{width:28px;height:28px;display:block;flex:0 0 auto;background-position:center;background-size:contain;background-repeat:no-repeat;border-radius:6px}.logo .wm-deals{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column;position:relative}
 [hidden]{display:none!important}
 .hub-empty{margin:8px 0 12px;color:#5f5a66}
-.card img,.card picture,.card picture img{width:100%;height:210px;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
+.card picture{display:block;width:100%;height:210px;box-sizing:border-box;max-width:100%}.card img,.card picture img{width:100%;height:210px;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply;box-sizing:border-box;max-width:100%}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#646069;margin-top:6px}.nm{font-weight:650;margin:2px 0}
 .price{font-size:22px;font-weight:800}.was{color:#646069;text-decoration:line-through;margin-left:6px}.meta{font-size:13px;color:#646069}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:13px;color:#646069;margin:6px 0 8px}
 .unit{font-size:13px;color:#5f5a66}.sort-key{display:none}
@@ -794,7 +794,7 @@ html.from-email .nl-arrival{display:block}
 .home-deals h2{font-size:18px;margin:0 0 8px}
 .home-deal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .home-deals .card{padding:10px}
-.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{width:100%;height:210px;object-fit:contain}
+.home-deals .card img,.home-deals .card picture img{width:100%;height:210px;object-fit:contain}.home-deals .card picture{display:block;width:100%;height:210px;box-sizing:border-box;max-width:100%}
 .home-deals .card .price{font-size:20px}
 .home-deals .card .btn{background:#6b2d5c;color:#fff;font-weight:800;padding:10px 8px}
 .home-deals .card .also,.home-deals .card .unit,.home-deals .card .fresh-note,.home-deals .card .badge.recorded,.home-deals .card .badge.best,.home-deals .card .meta{display:none}
@@ -856,7 +856,7 @@ html.from-email .nl-arrival{display:block}
 .price-history h2{font-size:16px;margin:0 0 6px}.price-history p{margin:4px 0}.spark{display:block;width:100%;max-width:280px;height:36px;margin:2px 0 6px}
 .fs-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:0 0 14px}
 .fs-pick{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px;display:flex;flex-direction:column}
-.fs-pick img,.fs-pick picture,.fs-pick picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply}
+.fs-pick picture{display:block;width:100%;aspect-ratio:1;box-sizing:border-box;max-width:100%}.fs-pick img,.fs-pick picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply;box-sizing:border-box;max-width:100%}
 .fs-pick .pick-name,.fs-pick .pick-price{margin:2px 0}.fs-pick .price{font-size:18px}
 .box{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:16px;margin:18px 0}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
@@ -912,11 +912,11 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .card-media{position:relative;display:block}
 .card-media .badge{position:absolute;top:8px;left:8px;z-index:2}
 @media(max-width:640px){.card img,.card picture,.card picture img{height:180px}.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{height:180px}}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:32px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.bf-banner{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:32px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.bf-banner{white-space:normal;overflow:visible;text-overflow:clip}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}
 .frag-top{display:grid;grid-template-columns:minmax(360px,400px) minmax(0,1fr);gap:20px;align-items:start;margin:6px 0 14px}
-.frag-media{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:8%;grid-column:1;grid-row:1}
+.frag-media{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:8%;grid-column:1;grid-row:1;box-sizing:border-box;max-width:100%}
 .frag-main{grid-column:2;grid-row:1}
-.frag-media img,.frag-media picture,.frag-media picture img{width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply;display:block}
+.frag-media img,.frag-media picture,.frag-media picture img{width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply;display:block;box-sizing:border-box;max-width:100%}
 .frag-main{min-width:0}
 .frag-main h1{margin-top:0}
 .hub-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 0 8px;scrollbar-width:none}
@@ -927,7 +927,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .search-page-form label{font-weight:650}
 .search-page-form input{font-size:16px;height:44px;padding:0 12px;border:1px solid #d9d3cc;border-radius:10px;flex:1;min-width:200px;background:#fff;color:#1d1b20}
 .search-page-form button{height:44px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
-@media(max-width:640px){.nav-scroll{overflow-x:auto}.nav-scroll nav{flex-wrap:nowrap;overflow-x:auto}.frag-top{grid-template-columns:1fr;gap:10px}.frag-media{max-width:230px;padding:12px;grid-column:1;grid-row:1}.frag-main{grid-column:1;grid-row:2}.frag-media img,.frag-media picture img{height:200px;width:100%}}"""
+@media(max-width:640px){.nav-scroll{overflow-x:auto}.nav-scroll nav{flex-wrap:nowrap;overflow-x:auto}.frag-top{grid-template-columns:1fr;gap:10px}.frag-media{max-width:230px;padding:12px;margin:0 auto;grid-column:1;grid-row:1}.frag-main{grid-column:1;grid-row:2}.frag-media img,.frag-media picture img{height:200px;width:100%}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
@@ -1638,7 +1638,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <link rel="icon" type="image/svg+xml" href="{p}/favicon.svg">
 <link rel="apple-touch-icon" href="{p}/apple-touch-icon.png">
 {social}<style>{CSS}</style>{brevo_head}{ld}</head><body>
-<header><a class="logo" href="{p}/"><span class="logo-mark" style="background-image:url('{p}/favicon.svg')" aria-hidden="true"></span>Scent<span>Deals</span>Daily</a>{_header_search()}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
+<header><a class="logo" href="{p}/"><span class="logo-mark" style="background-image:url('{p}/favicon.svg')" aria-hidden="true"></span><span class="wm">Scent<span class="wm-deals">Deals</span>Daily</span></a>{_header_search()}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
@@ -2920,12 +2920,11 @@ def _pick_label(d):
         if full.startswith(prefix): return full[len(prefix):]
     return full
 def proven_picks_html():
-    """Short row: the three bottles shoppers bought, at the prices in deals.json, plus the Black Friday list."""
+    """Short row: the three bottles shoppers bought, at the prices in deals.json."""
     rows=shopper_picks()
     if not rows: return ""
     bits=[f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(_pick_label(d))} ${d['price']:.2f}</a>" for d in rows]
-    bf=f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
-    return "<p class='proven-picks'><b>Proven picks</b> "+" ".join(bits)+" "+bf+"</p>"
+    return "<p class='proven-picks'><b>Proven picks</b> "+" ".join(bits)+"</p>"
 def _reader_favorite_rows(genders=None):
     """Deals ranked by winners.json order count, the reader_favorites_html pool."""
     pool=[]
@@ -3599,10 +3598,6 @@ def homepage_season_chips():
     def add(href, label):
         if len(chips)>=6: return
         chips.append(f"<a href='{PREFIX}{href}'>{e(label)}</a>")
-    if home_nye_links_on():
-        add("/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
-    if home_boxing_after_links_on():
-        add("/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
     if home_boxing_day_links_on():
         add("/boxing-day-fragrance-deals/", "Boxing Day fragrance deals")
     if home_christmas_gift_links_on():
@@ -3736,10 +3731,6 @@ def fs_sale_banner():
         bits=[]
         if home_boxing_day_links_on(now):
             bits.append(f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>")
-        if home_nye_links_on(now):
-            bits.append(f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>")
-        if banner_after_christmas_on(now):
-            bits.append(f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>")
         coupon=_hott_coupon()
         if coupon:
             bits.append(f"HottPerfume code {e(coupon['code'])}: extra 10% off $50+")
@@ -3882,12 +3873,12 @@ for _sell_row in selling_now_rows():
         _home_best_rows.append(_sell_d)
         _home_best_seen.add(_sell_key)
 for _fd in _home_featured_sorted:
-    if len(_home_best_rows)>=6: break
+    if len(_home_best_rows)>=12: break
     _fkey=_fd.get("id") or frag_slug(_fd)
     if _fkey not in _home_best_seen:
         _home_best_rows.append(_fd)
         _home_best_seen.add(_fkey)
-_home_best_rows=_home_best_rows[:6]
+_home_best_rows=_home_best_rows[:12]
 _home_seller_rows=[d for d in _reader_favorite_rows() if (d.get("id") or frag_slug(d)) not in _home_best_seen][:8]
 _home_seller_seen={d.get("id") or frag_slug(d) for d in _home_seller_rows}
 _home_sellers_html=(("<section class='home-deals' id='reader-favorites'><h2>Best sellers</h2><p class='meta'>Based on orders through ScentDealsDaily since Oct 2026.</p><div class='grid home-deal-grid'>"
@@ -3943,16 +3934,7 @@ _home_more=(
     +proven_picks_html()
     +bestchips()
     +"<p class='chips'>"
-    +f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>"
-    +f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>"
     +f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>"
-    +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-her/'>Christmas gifts for her</a>"
-    +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-him/'>Christmas gifts for him</a>"
-    +f"<a href='{PREFIX}/best/after-christmas-cologne-deals/'>After-Christmas cologne deals</a>"
-    +f"<a href='{PREFIX}/best/after-christmas-perfume-deals/'>After-Christmas perfume deals</a>"
-    +f"<a href='{PREFIX}/boxing-day-fragrance-deals/'>Boxing Day fragrance deals</a>"
-    +f"<a href='{PREFIX}/after-christmas-fragrance-deals/'>After-Christmas fragrance deals</a>"
-    +f"<a href='{PREFIX}/new-years-eve-fragrance-deals/'>New Year's Eve fragrance deals</a>"
     +"</p>"
     +proven_deal_links_html()
     +"</details>"
@@ -4142,6 +4124,11 @@ def season_links_text():
     return (cm+f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
             f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>")
 _HUB_INTRO_DROP=("christmas","black-friday","cyber-monday","after-christmas","boxing-day")
+_SEASONAL_TOKENS=("christmas","black-friday","cyber-monday","after-christmas","boxing-day","new-years-eve")
+def _seasonal_slug(slug):
+    """Expired seasonal pages (Website Fixer Phase 2.1): links to them are retired."""
+    low=(slug or "").lower()
+    return any(t in low for t in _SEASONAL_TOKENS)
 def hub_intro_links_text():
     """Hub intro links: season_links_text() minus the expired seasonal links.
 
@@ -4203,7 +4190,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     hub_lead=proven_bottle(ds, g) if g in ("men","women") else None
     hub_picked,_hub_kept=lead_offer_pick(ds, prefer=hub_lead)
     hub_skip=(hub_picked.get("id"),) if isinstance(hub_picked, dict) and hub_picked.get("id") else ()
-    gchip="".join(f"<a href='{PREFIX}/gifts/{gu['slug']}/'>{e(gu.get('chip') or gu['title'])}</a>" for gu in GIFT_GUIDES if any(d["gender"]==g for d in gu["picks"]) and not gift_noindex(gu["slug"]))
+    gchip="".join(f"<a href='{PREFIX}/gifts/{gu['slug']}/'>{e(gu.get('chip') or gu['title'])}</a>" for gu in GIFT_GUIDES if any(d["gender"]==g for d in gu["picks"]) and not gift_noindex(gu["slug"]) and not _seasonal_slug(gu["slug"]))
     lo, mx=rendered_floor(ds)
     lo_p=lo["price"]
     when=f"{upd:%b %-d, %Y}"
@@ -4346,7 +4333,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     ]
     faq_ld={"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}} for q,a in faqs]}
     faq_html="<section class='box'><h2 style='margin-top:0'>FAQ</h2>"+"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in faqs)+"</section>"
-    focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs]
+    focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs and not _seasonal_slug(slug)]
     focus_html=("<p>"+" ".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(text)}</a>." for slug, text in focus)+"</p>") if focus else ""
     _intro_links=hub_intro_links_text()
     sub_links=(f" {_intro_links}." if _intro_links and (g=="men" or cm_title_on() or holiday_gift_on()) else "")
@@ -6269,15 +6256,15 @@ for d in deals:
         _hero=True
         top=(f"<h1>{e(h1_text)}</h1>"
           +deal_top_cta(d)
-          +f"<p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
-          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d), d.get('price')))
+          +f"<p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')}</p>"
+          +price_unit_note(d)+(buy(d['url'],d.get('retailer') or '', frag_slug(d), d.get('price')) if not deal_top_cta(d) else "<p><a href='#price-comparison'>See the price comparison</a></p>"))
         rest_head=bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d)
     body=(f"<div class='frag-top'><div class='frag-main'>"
       +top
       +f"</div><div class='frag-media'>{bottle_photo_html(hosted_photo(d) or PLACEHOLDER_SRC, full, eager=_hero)}</div></div>"
       +rest_head
       +price_tracking_html(d)
-      +f"<div class='box price-shot'><div><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
+      +f"<div class='box price-shot' id='price-comparison'><div><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
       +price_alert_form(d, priced=True)
       +BREVO_FORM
       +(f"<p>{e(full)} is ${d['price']:.2f} at HottPerfume"
@@ -9727,7 +9714,7 @@ def apply_top_holiday_links():
                 raise SystemExit(f"{fp}: new holiday links are not under the lead Buy button")
             rel=os.path.relpath(fp, OUT).replace(os.sep,"/")
             if rel=="index.html":
-                today=[(slug, by[slug]) for slug in _DEC3_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug)]
+                today=[(slug, by[slug]) for slug in _DEC3_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug) and slug not in ("christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him")]
                 # Keep the gift URLs on the homepage for internal links, behind a disclosure so the first screen stays short.
                 use=("<details class='home-more'><summary>Holiday gift guides</summary><p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p></details>") if today else ""
             else:
@@ -10321,20 +10308,13 @@ def apply_bf_brand_gender_rows():
             links.append((href, f"{p['brand']} Black Friday"))
         if len(links)<4:
             raise SystemExit(f"/{gender}/: Black Friday by brand has {len(links)} houses")
-        chips="".join(f"<a href='{PREFIX}{href}'>{e(label)}</a>" for href, label in links)
-        block=f"<section class='box'><h2 style='margin-top:0'>Black Friday by brand</h2><div class='chips'>{chips}</div></section>"
-        text=text.replace(BF_BRAND_ROW_MARK, block, 1)
+        # Website Fixer Phase 2.1: the Black Friday by brand section is retired.
+        # The mark is consumed with an empty block; the brand pages themselves stay live.
+        text=text.replace(BF_BRAND_ROW_MARK, "", 1)
         open(fp, "w", encoding="utf-8").write(text)
-        text=open(fp, encoding="utf-8").read()
-        card_at=text.find('<article class="card">')
-        if text.find("lead-offer")>card_at or text.find("Black Friday by brand")<card_at:
-            raise SystemExit(f"{rel}: Black Friday by brand disturbed the lead Buy or the cards")
         if BF_BRAND_ROW_MARK in text:
             raise SystemExit(f"{rel}: Black Friday brand row mark is still in the page")
-        for href, label in links:
-            if f"<a href='{PREFIX}{href}'>{e(label)}</a>" not in text:
-                raise SystemExit(f"{rel}: missing {label}")
-        print(f"/{gender}/ Black Friday by brand: {len(links)} houses")
+        print(f"/{gender}/ Black Friday by brand: section retired ({len(links)} houses unlinked)")
     linked=0
     for p in indexable:
         brand_fp=f"{OUT}/brands/{p['slug']}/index.html"
@@ -11540,7 +11520,6 @@ def link_after_christmas():
     boxing_rels=["men/index.html","women/index.html","best-sellers/index.html",
                  "coupons/index.html","after-christmas-fragrance-deals/index.html"]
     for rel in boxing_rels:
-        _splice_after_link(rel, boxing_href, boxing_label)
         _splice_after_link(rel, "/after-christmas-fragrance-deals/", "After-Christmas fragrance deals")
         _splice_after_link(rel, "/new-years-eve-fragrance-deals/", "New Year's Eve fragrance deals")
     nye_href="/new-years-eve-fragrance-deals/"
@@ -11552,22 +11531,13 @@ def link_after_christmas():
     bottle_links=(
         ("fragrance/lanc-me-id-le-perfume/index.html", "/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
         ("fragrance/lanc-me-id-le-perfume/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
-        ("fragrance/lanc-me-id-le-perfume/index.html", boxing_href, boxing_label),
         ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", "/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
         ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", "/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
-        ("fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/index.html", boxing_href, boxing_label),
-        ("fragrance/lanc-me-la-vie-est-belle-perfume/index.html", boxing_href, boxing_label),
         ("fragrance/carolina-herrera-good-girl-perfume/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
-        ("fragrance/carolina-herrera-good-girl-perfume/index.html", boxing_href, boxing_label),
         ("fragrance/carolina-herrera-good-girl-perfume-5-1-oz/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
-        ("fragrance/carolina-herrera-good-girl-perfume-5-1-oz/index.html", boxing_href, boxing_label),
         ("fragrance/carolina-herrera-good-girl-blush-perfume/index.html", "/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
-        ("fragrance/carolina-herrera-good-girl-blush-perfume/index.html", boxing_href, boxing_label),
         ("fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/index.html", "/vs/azzaro-most-wanted-vs-versace-eros-flame/", "Most Wanted Parfum vs Eros Flame"),
-        ("fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/index.html", boxing_href, boxing_label),
-        ("fragrance/azzaro-the-most-wanted-parfum-cologne/index.html", boxing_href, boxing_label),
         ("fragrance/versace-eros-flame-cologne/index.html", "/vs/azzaro-most-wanted-vs-versace-eros-flame/", "Most Wanted Parfum vs Eros Flame"),
-        ("fragrance/versace-eros-flame-cologne/index.html", boxing_href, boxing_label),
         ("vs/index.html", "/vs/lancome-idole-vs-la-vie-est-belle/", "Lancôme Idôle vs La Vie Est Belle"),
         ("vs/index.html", "/vs/lancome-idole-vs-good-girl/", "Lancôme Idôle vs Good Girl"),
         ("vs/index.html", "/vs/good-girl-blush-vs-la-vie-est-belle/", "Good Girl Blush vs La Vie Est Belle"),
@@ -11759,10 +11729,9 @@ def apply_money_chips():
             hero_links.insert(0, ("/cyber-monday-fragrance-deals/", "cyber-monday-fragrance-deals/index.html", "Cyber Monday fragrance deals"))
     if home_christmas_gift_links_on():
         hero_links.append(("/gifts/", "gifts/index.html", "Fragrance gifts"))
-    if home_boxing_after_links_on():
-        hero_links.append(("/after-christmas-fragrance-deals/", "after-christmas-fragrance-deals/index.html", "After-Christmas fragrance deals"))
-    if home_nye_links_on():
-        hero_links.append(("/new-years-eve-fragrance-deals/", "new-years-eve-fragrance-deals/index.html", "New Year's Eve fragrance deals"))
+    # Phase 2.1: the After-Christmas and New Year's Eve chips were removed from
+    # homepage_season_chips() (expired seasonal links), so they are no longer
+    # decorated with a from-price here either.
     for href, rel, label in hero_links:
         price=_title_from_price(rel)
         if not price: continue
@@ -12425,7 +12394,7 @@ def fixer_hub_chips():
         for b in blocks:
             links+=re.findall(r"<a href='[^']*'>.*?</a>", b, re.S)
         notes=[a for a in links if "/notes/" in a]
-        moved=[a for a in links if "/notes/" not in a]+notes[4:]
+        moved=[a for a in links if "/notes/" not in a and not _seasonal_slug(a)]+notes[4:]
         for b in blocks:
             region=region.replace(b, "", 1)
         row=("<p class='chips hub-chips'>"
@@ -12434,8 +12403,6 @@ def fixer_hub_chips():
              f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>"
              +"".join(notes[:4])+"</p>")
         text=text[:sub_end]+row+region+text[sort_at:]
-        if g in ("men","women"):
-            moved.append(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>")
         if moved:
             block="<p class='chips hub-moved'>"+"".join(moved)+"</p>"
             faq_at=text.find("<section class='box'><h2 style='margin-top:0'>FAQ</h2>")
@@ -14093,18 +14060,14 @@ def audit_holiday_hub_links():
             raise SystemExit("site banner does not promote Boxing Day deals")
     elif "Boxing Day fragrance deals" in banner_html:
         raise SystemExit("site banner still promotes Boxing Day after Dec 27")
-    if home_nye_links_on() and _promo_now().date()>=datetime.date(2026, 12, 25):
-        if (not has(banner_html, f"{PREFIX}/new-years-eve-fragrance-deals/")
-                or ">New Year's Eve fragrance deals</a>" not in banner_html):
-            raise SystemExit("site banner does not promote New Year's Eve deals")
-    elif "New Year's Eve fragrance deals" in banner_html:
-        raise SystemExit("site banner still promotes New Year's Eve after Jan 2")
-    if banner_after_christmas_on() and _promo_now().date()>=datetime.date(2026, 12, 25):
-        if (not has(banner_html, f"{PREFIX}/after-christmas-fragrance-deals/")
-                or ">After-Christmas fragrance deals</a>" not in banner_html):
-            raise SystemExit("site banner does not promote After-Christmas deals")
-    elif "After-Christmas fragrance deals" in banner_html:
-        raise SystemExit("site banner still promotes After-Christmas after Jan 1")
+    # Phase 2.1: the New Year's Eve and After-Christmas items were removed from
+    # the promo banner for good (expired seasonal links), so the banner must
+    # never promote them again (this replaces the old date-gated must-promote
+    # checks, which contradicted the removal).
+    if "New Year's Eve fragrance deals" in banner_html:
+        raise SystemExit("site banner still promotes New Year's Eve deals")
+    if "After-Christmas fragrance deals" in banner_html:
+        raise SystemExit("site banner still promotes After-Christmas deals")
     coupon=_hott_coupon()
     if coupon and _promo_now().date()>=datetime.date(2026, 12, 25) and (
             home_boxing_day_links_on() or home_nye_links_on() or banner_after_christmas_on()):
