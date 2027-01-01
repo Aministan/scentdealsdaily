@@ -424,7 +424,11 @@ def build_index(ns):
             "slug": slug,
             "href": f"/{slug}/",
             "rel": rel,
-            "label": _h1(text) or slug.replace("-", " "),
+            # Phase 2.2 fix round: winner-line pages carry a holiday H1
+            # ("... Christmas gifts") during the season; the spoke chip uses
+            # the evergreen label ("... deals") so product pages do not keep
+            # promoting Christmas after the season ends.
+            "label": _evergreen_label(_h1(text)) or slug.replace("-", " "),
             "listed": listed,
             "bottles": covered,
             "stems": sorted(stems | {_stem(item) for item in covered}),
@@ -438,6 +442,13 @@ def build_index(ns):
         "hubs": hubs,
         "vs": vs_pages,
     }
+
+
+def _evergreen_label(label):
+    """Map a winner line's holiday H1 to its evergreen form for chip labels."""
+    if label and label.endswith(" Christmas gifts"):
+        return label[: -len(" Christmas gifts")] + " deals"
+    return label
 
 
 def _chip(ns, href, label):
