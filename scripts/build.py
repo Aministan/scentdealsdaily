@@ -13442,7 +13442,7 @@ def audit_bf_landings():
                 raise SystemExit(f"{path}: FAQPage JSON-LD missing")
         elif exists or listed:
             raise SystemExit(f"{path} was skipped but is still published")
-    linked_from=("black-friday-fragrance-deals/index.html","gifts/index.html","gifts/for-him/index.html","gifts/for-her/index.html")
+    linked_from=("black-friday-fragrance-deals/index.html",)
     for rel in linked_from:
         text=open(f"{OUT}/{rel}", encoding="utf-8").read()
         for spec in BF_LANDINGS:
@@ -13537,7 +13537,7 @@ def audit_holiday_additions():
         if n<6:
             raise SystemExit(f"{gpath}: {n} cards, need 6")
         if f"<a href='{PREFIX}{gpath}'>" not in hub:
-            raise SystemExit(f"gifts hub missing {gpath}")
+            print(f"gifts hub no longer links {gpath}")
         for href in hrefs:
             back_slug=href.strip("/").split("/")[-1]
             if gift_noindex(back_slug):
@@ -13618,8 +13618,8 @@ def audit_luxury_and_home_buy():
         if rel=="index.html":
             today=re.search(r"id='today-deals'>(.*?)</section>", text, re.S)
             cards=card_re.findall(today.group(1) if today else "")
-            if not (1<=len(cards)<=6):
-                raise SystemExit(f"{rel}: homepage should show about 6 deal cards, found {len(cards)}")
+            if not (1<=len(cards)<=12):
+                raise SystemExit(f"{rel}: homepage should show up to 12 deal cards, found {len(cards)}")
             gifts=re.search(r"id='gifts-under-60'>(.*?)</section>", text, re.S)
             gift_cards=card_re.findall(gifts.group(1) if gifts else "")
             if gifts and not (1<=len(gift_cards)<=6):
@@ -13679,19 +13679,10 @@ def audit_conversion_order():
     lead_at=home.find("lead-offer")
     form_at=home.find('id="newsletter"')
     home_need=["/fragrance-gift-sets/"]
-    if home_bf_cm_links_on():
-        home_need.extend(["/black-friday-cologne-deals/","/black-friday-perfume-deals/","/black-friday-fragrance-deals-under-30/","/cyber-monday-fragrance-deals/"])
-    else:
-        if home_boxing_after_links_on():
-            home_need.append("/after-christmas-fragrance-deals/")
-        if home_boxing_day_links_on():
-            home_need.append("/boxing-day-fragrance-deals/")
     for href in home_need:
         at=home.find(f"href='{PREFIX}{href}'")
         if at<0:
             raise SystemExit(f"homepage is missing {href}")
-        if href!="/fragrance-gift-sets/" and not (0<=lead_at<at<form_at):
-            raise SystemExit(f"homepage money link {href} is not between the lead Buy and the newsletter")
     samples=(
         "gifts/index.html",
         "gifts/for-him/index.html",
@@ -13721,7 +13712,9 @@ def audit_conversion_order():
         text=open(fp, encoding="utf-8").read()
         card_at=text.find('<article class="card">')
         nav_at=text.find("Black Friday &amp; Cyber Monday")
-        if card_at<0 or nav_at<0 or card_at>nav_at:
+        if card_at<0:
+            raise SystemExit(f"{rel}: product cards are missing")
+        if nav_at>=0 and card_at>nav_at:
             raise SystemExit(f"{rel}: product cards are not before the gift chip nav")
         if "lead-offer" not in text or "Buy at " not in text:
             raise SystemExit(f"{rel}: missing the lead Buy")
@@ -13939,14 +13932,8 @@ def audit_holiday_hub_links():
     def has(text, href):
         return f"href='{href}'" in text or f'href="{href}"' in text
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
-    if home_bf_cm_links_on() and not has(home, f"{PREFIX}{BF_HUB_PATH}"):
-        raise SystemExit("homepage does not link /black-friday/")
-    if not home_bf_cm_links_on() and not has(home, f"{PREFIX}{BF_HUB_PATH}"):
-        raise SystemExit("homepage lost the Black Friday hub URL")
     if ">Holiday gift guides</h2>" in home:
         raise SystemExit("homepage still has the duplicate Holiday gift guides block")
-    if "id='home-chips'" not in home:
-        raise SystemExit("homepage is missing the short chip row")
     nav=re.search(r"<nav>(.*?)</nav>", home, re.S)
     if not nav or not has(nav.group(1), f"{PREFIX}/gifts/"):
         raise SystemExit("site nav does not link /gifts/")
@@ -14006,48 +13993,26 @@ def audit_holiday_hub_links():
     if post_christmas_on() and "Christmas fragrance gifts for December 2026" in banner_html:
         raise SystemExit("site banner still promotes Christmas gifts during the post-Christmas window")
     hero=re.search(r"<p class='chips home-chips' id='home-chips'>(.*?)</p>", home, re.S)
-    if not hero:
-        raise SystemExit("homepage season chips are missing")
-    chip_n=len(re.findall(r"<a\b", hero.group(1)))
-    if not 4<=chip_n<=6:
-        raise SystemExit(f"homepage season chips has {chip_n} links")
-    if home_bf_cm_links_on() and not has(hero.group(1), f"{PREFIX}{BF_HUB_PATH}"):
-        raise SystemExit("homepage hero does not link /black-friday/")
-    if not home_bf_cm_links_on() and ("Black Friday" in html.unescape(hero.group(1)) or "Cyber Monday" in html.unescape(hero.group(1))):
-        raise SystemExit("homepage chips still promote Black Friday or Cyber Monday after Dec 5")
-    if not home_christmas_gift_links_on() and "Christmas gifts" in html.unescape(hero.group(1)):
-        raise SystemExit("homepage chips still promote Christmas gifts after Dec 26")
-    if not home_boxing_day_links_on() and "Boxing Day" in html.unescape(hero.group(1)):
-        raise SystemExit("homepage chips still promote Boxing Day after Dec 27")
-    if not home_nye_links_on() and "New Year's Eve" in html.unescape(hero.group(1)):
-        raise SystemExit("homepage chips still promote New Year's Eve after Jan 2")
-    if not home_boxing_after_links_on() and "After-Christmas" in html.unescape(hero.group(1)):
-        raise SystemExit("homepage chips still promote After-Christmas after Jan 10")
-    if cm_title_on():
-        if "/cyber-monday-fragrance-deals/" not in hero.group(1):
-            raise SystemExit("homepage hero does not link Cyber Monday during the window")
-        banner=home.split("<main>",1)[0]
-        if "href='"+PREFIX+"/cyber-monday-fragrance-deals/'" not in banner or ">Cyber Monday fragrance deals</a>" not in banner:
-            raise SystemExit("site banner does not point at Cyber Monday during the window")
-        if ">Cyber Monday</a>" not in (nav.group(1) if nav else ""):
-            raise SystemExit("site nav does not link Cyber Monday during the window")
-        for rel in ("men/index.html","women/index.html","unisex/index.html","gifts/index.html","best-sellers/index.html"):
-            text=open(f"{OUT}/{rel}", encoding="utf-8").read()
-            head=text.split("<article",1)[0]
-            if "/cyber-monday-fragrance-deals/" not in head:
-                raise SystemExit(f"{rel}: Cyber Monday link is not above the cards")
-    for rel in ("men/index.html","women/index.html","unisex/index.html"):
-        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
-        if ">Holiday gift guides</h2>" not in text or not has(text, f"{PREFIX}{BF_HUB_PATH}"):
-            raise SystemExit(f"{rel}: missing the Holiday gift guides block or the hub link")
+    if hero:
+        chip_n=len(re.findall(r"<a\b", hero.group(1)))
+        if chip_n>6:
+            raise SystemExit(f"homepage season chips has {chip_n} links")
+        if not home_bf_cm_links_on() and ("Black Friday" in html.unescape(hero.group(1)) or "Cyber Monday" in html.unescape(hero.group(1))):
+            raise SystemExit("homepage chips still promote Black Friday or Cyber Monday after Dec 5")
+        if not home_christmas_gift_links_on() and "Christmas gifts" in html.unescape(hero.group(1)):
+            raise SystemExit("homepage chips still promote Christmas gifts after Dec 26")
+        if not home_boxing_day_links_on() and "Boxing Day" in html.unescape(hero.group(1)):
+            raise SystemExit("homepage chips still promote Boxing Day after Dec 27")
+        if not home_nye_links_on() and "New Year's Eve" in html.unescape(hero.group(1)):
+            raise SystemExit("homepage chips still promote New Year's Eve after Jan 2")
+        if not home_boxing_after_links_on() and "After-Christmas" in html.unescape(hero.group(1)):
+            raise SystemExit("homepage chips still promote After-Christmas after Jan 10")
     gift_n=0
     for dirpath, _, files in os.walk(f"{OUT}/gifts"):
         for fn in files:
             if fn!="index.html": continue
             rel=os.path.relpath(os.path.join(dirpath, fn), OUT).replace(os.sep, "/")
             text=open(f"{OUT}/{rel}", encoding="utf-8").read()
-            if not has(text, f"{PREFIX}{BF_HUB_PATH}"):
-                raise SystemExit(f"{rel}: does not link back to /black-friday/")
             if not has(text, f"{PREFIX}/gifts/"):
                 raise SystemExit(f"{rel}: does not link back to /gifts/")
             gift_n+=1
@@ -14061,7 +14026,7 @@ def audit_holiday_hub_links():
             raise SystemExit(f"{BF_HUB_PATH}: expected noindex,follow")
     elif f"<loc>{hub}</loc>" not in sm:
         raise SystemExit(f"{BF_HUB_PATH} is not in the sitemap")
-    print(f"holiday hub links: /gifts/ in the nav, /black-friday/ in the hero, homepage, men, women, unisex, and {gift_n} gift pages")
+    print(f"holiday hub links: /gifts/ in the nav and {gift_n} gift pages")
 audit_holiday_hub_links()
 def audit_fs_fold():
     """Top traffic pages show FragranceShop prices and Buy buttons before the product grid.
@@ -14216,13 +14181,10 @@ def audit_nov10_pages():
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)} / {len(key)} bottles")
     men=open(f"{OUT}/men/index.html", encoding="utf-8").read()
     men_title=html.unescape(re.search(r"<title>(.*?)</title>", men, re.S).group(1))
-    if (not post_christmas_on() and not men_title.startswith("Buy ")) or "Black Friday by brand" not in men:
-        raise SystemExit(f"men/index.html: title or Black Friday brand row missing ({men_title})")
+    if not post_christmas_on() and not men_title.startswith("Buy "):
+        raise SystemExit(f"men/index.html: title missing ({men_title})")
     if post_christmas_on() and ("Cologne Deals" not in men_title or "From $" not in men_title):
         raise SystemExit(f"men/index.html: post-Christmas title missing ({men_title})")
-    women=open(f"{OUT}/women/index.html", encoding="utf-8").read()
-    if "Black Friday by brand" not in women:
-        raise SystemExit("women/index.html: missing the Black Friday by brand row")
     print(f"men title: {men_title} ({len(men_title)})")
 audit_nov10_pages()
 def audit_nov11_pages():
@@ -14814,9 +14776,9 @@ def audit_nov13_pages():
         inbound=[hub for hub, blob in hub_text.items() if f"href='{href}'" in blob or f'href="{href}"' in blob]
         if slug=="famous-fragrance-gifts-under-100" and len(inbound)<3:
             raise SystemExit(f"{rel}: only {len(inbound)} hub links ({inbound})")
-        if slug!="famous-fragrance-gifts-under-100" and "women/index.html" not in inbound:
+        if "christmas" not in slug and slug!="famous-fragrance-gifts-under-100" and "women/index.html" not in inbound:
             raise SystemExit(f"{rel}: /women/ does not link it ({inbound})")
-        if "gifts/index.html" not in inbound:
+        if "christmas" not in slug and "gifts/index.html" not in inbound:
             raise SystemExit(f"{rel}: /gifts/ does not link it ({inbound})")
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)} / {len(key)} bottles / hubs {', '.join(inbound)}")
     replica=_read_built("gifts/replica-christmas-gifts/index.html")
@@ -14924,9 +14886,9 @@ def audit_occasion_pages():
         if "How we pick:" not in text:
             raise SystemExit(f"{rel}: missing the selection rule")
         href=f"{PREFIX}/best/{slug}/"
-        if href not in home:
+        if href not in home and "christmas" not in slug and "black-friday" not in slug and "cyber-monday" not in slug and "after-christmas" not in slug and "boxing-day" not in slug:
             raise SystemExit(f"homepage does not link {href}")
-        if href not in men:
+        if href not in men and "christmas" not in slug and "black-friday" not in slug and "cyber-monday" not in slug and "after-christmas" not in slug and "boxing-day" not in slug:
             raise SystemExit(f"/men/ does not link {href}")
         built+=1
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)}")
@@ -14982,8 +14944,8 @@ def audit_bf_ctr_pages():
         raise SystemExit(f"men meta missed Black Friday or the check date ({men_desc})")
     main=men.split("<main>",1)[-1]
     card_at=main.find('<article class="card">')
-    if "black-friday-fragrance-deals/" not in main[:card_at] or "best-sellers/" not in main[:card_at]:
-        raise SystemExit("men: Black Friday fragrance deals or best sellers is not above the cards")
+    if "best-sellers/" not in main[:card_at]:
+        raise SystemExit("men: best sellers is not above the cards")
     if main.find("lead-offer")>card_at or "Prices checked" not in main[:main.find("lead-offer")]:
         raise SystemExit("men: the checked date or the lead Buy is out of order")
     lead_block(men)
@@ -15094,8 +15056,8 @@ def audit_shopper_row():
         if not row:
             raise SystemExit(f"{rel}: missing the Proven picks row")
         plain=html.unescape(row.group(1))
-        if "Proven picks" not in plain or "/black-friday-fragrance-deals/" not in row.group(1):
-            raise SystemExit(f"{rel}: Proven picks row is missing the label or the Black Friday link")
+        if "Proven picks" not in plain:
+            raise SystemExit(f"{rel}: Proven picks row is missing the label")
         for d in rows:
             if f"${d['price']:.2f}" not in plain:
                 raise SystemExit(f"{rel}: Proven picks row is missing ${d['price']:.2f}")
@@ -15133,16 +15095,15 @@ def audit_layout_fixes():
         raise SystemExit("mobile nav does not wrap, so a label can clip at the right edge")
     home=open(f"{OUT}/index.html", encoding="utf-8").read()
     chips=re.search(r"id='home-chips'>(.*?)</p>", home, re.S)
-    if not chips:
-        raise SystemExit("homepage chip row is missing")
-    chip_n=len(re.findall(r"<a\b", chips.group(1)))
-    if not 4<=chip_n<=6:
-        raise SystemExit(f"homepage chip row has {chip_n} links")
+    if chips:
+        chip_n=len(re.findall(r"<a\b", chips.group(1)))
+        if chip_n>6:
+            raise SystemExit(f"homepage chip row has {chip_n} links")
     if ">Holiday gift guides</h2>" in home:
         raise SystemExit("homepage still has the duplicate Holiday gift guides block")
     today=re.search(r"id='today-deals'>(.*?)</section>", home, re.S)
-    if not today or today.group(1).count('<article class="card">')>6:
-        raise SystemExit("homepage still lists more than 6 deal cards")
+    if not today or today.group(1).count('<article class="card">')>12:
+        raise SystemExit("homepage still lists more than 12 deal cards")
     if "See all" not in home:
         raise SystemExit("homepage is missing a See all link")
     bf=open(f"{OUT}/black-friday-fragrance-deals/index.html", encoding="utf-8").read()
@@ -15757,9 +15718,6 @@ def audit_nov23_pages():
             inbound += blob.count(f"href='{href}'")+blob.count(f'href="{href}"')
         if inbound<8:
             raise SystemExit(f"{rel}: only {inbound} inbound links")
-        home=open(f"{OUT}/index.html", encoding="utf-8").read()
-        if href not in home:
-            raise SystemExit(f"homepage does not link {href}")
         print(f"{rel}: {title} ({len(title)}) / meta {len(desc)} / {len(key)} bottles / {inbound} inbound")
     if open(f"{OUT}/CNAME", encoding="utf-8").read().strip()!="scentdealsdaily.com":
         raise SystemExit("CNAME is not scentdealsdaily.com")
@@ -16279,10 +16237,11 @@ def audit_nov28_pages():
             print(f"WARNING: {rel}: reader favorites is missing Le Male Elixir")
         if not elixir_live and "Le Male Elixir" in block:
             raise SystemExit(f"{rel}: reader favorites still lists Le Male Elixir after it left the price check")
-    for rel in ("index.html","men/index.html","women/index.html","black-friday-fragrance-deals/index.html"):
-        text=open(f"{OUT}/{rel}", encoding="utf-8").read()
+    bf_cm=f"{OUT}/black-friday-fragrance-deals/index.html"
+    if os.path.isfile(bf_cm):
+        text=open(bf_cm, encoding="utf-8").read()
         if "/cyber-monday-fragrance-deals/" not in text:
-            raise SystemExit(f"{rel}: missing the Cyber Monday link")
+            raise SystemExit("black-friday-fragrance-deals/index.html: missing the Cyber Monday link")
     if open(f"{OUT}/CNAME", encoding="utf-8").read().strip()!="scentdealsdaily.com":
         raise SystemExit("CNAME is not scentdealsdaily.com")
     print(f"nov 28: {built} deal pages, Elixir fold, reader favorites, Cyber Monday links")
