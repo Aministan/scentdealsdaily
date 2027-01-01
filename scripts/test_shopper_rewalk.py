@@ -63,14 +63,20 @@ def main():
     h1 = html_lib.unescape(re.search(r"<h1>(.*?)</h1>", gifts).group(1))
     if "Fragrance Gifts: Today's Best Deals" not in title and "Fragrance Gifts: Today's Best Deals" not in h1:
         fail(f"gifts title or H1 is not year-round ({title} / {h1})")
-    for word in ("Christmas", "December 2026", "Holiday fragrance"):
+    year = ""
+    deals_path = os.path.join(ROOT, "data", "deals.json")
+    if os.path.isfile(deals_path):
+        import json
+        year = str(json.load(open(deals_path, encoding="utf-8")).get("updated") or "")[:4]
+    seasonal = ("Christmas", "Holiday fragrance") + ((f"December {year}",) if year else ())
+    for word in seasonal:
         if word in title or word in h1:
             fail(f"gifts title or H1 is still seasonal ({title} / {h1})")
     for rel in ("fragrance-gift-sets/index.html", "gifts/under-50/index.html", "best-sellers/index.html"):
         html = read(rel)
         title = html_lib.unescape(re.search(r"<title>(.*?)</title>", html).group(1))
         h1 = html_lib.unescape(re.search(r"<h1>(.*?)</h1>", html).group(1))
-        for word in ("Christmas", "December 2026", "Black Friday", "Cyber Monday"):
+        for word in ("Christmas", f"December {year}" if year else "December", "Black Friday", "Cyber Monday"):
             if word in title or word in h1:
                 fail(f"{rel}: seasonal title or H1 ({title} / {h1})")
 
