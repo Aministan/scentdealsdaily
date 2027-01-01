@@ -1,697 +1,1212 @@
 {
  "bottles": [
   {
+   "brand": "Abercrombie",
+   "name": "Abercrombie & Fitch Fierce Cologne 3.4 oz",
+   "size": "",
+   "title": "Abercrombie & Fitch Fierce Cologne 3.4 oz",
+   "url": "/fragrance/abercrombie-fitch-fierce-cologne/",
+   "price": 57.95
+  },
+  {
    "brand": "Abercrombie & Fitch",
    "name": "Fierce Cologne",
    "size": "6.7 oz",
    "title": "Abercrombie & Fitch Fierce Cologne 6.7 oz",
-   "url": "/fragrance/abercrombie-fitch-fierce-cologne-6-7-oz/"
+   "url": "/fragrance/abercrombie-fitch-fierce-cologne-6-7-oz/",
+   "price": 57.95
+  },
+  {
+   "brand": "Armaf",
+   "name": "Armaf Club De Nuit Intense Cologne 3.6 oz",
+   "size": "",
+   "title": "Armaf Club De Nuit Intense Cologne 3.6 oz",
+   "url": "/fragrance/club-de-nuit-intense-cologne/",
+   "price": 112.95
   },
   {
    "brand": "Azzaro",
    "name": "Azzaro Cologne",
    "size": "1.7 oz",
    "title": "Azzaro Cologne 1.7 oz",
-   "url": "/fragrance/azzaro-azzaro-cologne/"
+   "url": "/fragrance/azzaro-azzaro-cologne/",
+   "price": 17.95
   },
   {
    "brand": "Azzaro",
    "name": "Chrome Legend Cologne",
    "size": "4.2 oz",
    "title": "Azzaro Chrome Legend Cologne 4.2 oz",
-   "url": "/fragrance/azzaro-chrome-legend-cologne/"
+   "url": "/fragrance/azzaro-chrome-legend-cologne/",
+   "price": 23.95
   },
   {
    "brand": "Azzaro",
    "name": "The Most Wanted Intense Cologne",
    "size": "3.4 oz",
    "title": "Azzaro The Most Wanted Intense Cologne 3.4 oz",
-   "url": "/fragrance/azzaro-the-most-wanted-intense-cologne/"
+   "url": "/fragrance/azzaro-the-most-wanted-intense-cologne/",
+   "price": 68.95
   },
   {
    "brand": "Azzaro",
    "name": "The Most Wanted Parfum Cologne",
    "size": "1.7 oz",
    "title": "Azzaro The Most Wanted Parfum Cologne 1.7 oz",
-   "url": "/fragrance/azzaro-the-most-wanted-parfum-cologne/"
+   "url": "/fragrance/azzaro-the-most-wanted-parfum-cologne/",
+   "price": 56.95
   },
   {
    "brand": "Azzaro",
    "name": "The Most Wanted Parfum Cologne",
    "size": "3.4 oz",
    "title": "Azzaro The Most Wanted Parfum Cologne 3.4 oz",
-   "url": "/fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/"
+   "url": "/fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/",
+   "price": 68.95
   },
   {
    "brand": "Azzaro",
    "name": "Wanted Cologne",
    "size": "3.4 oz",
    "title": "Azzaro Wanted Cologne 3.4 oz",
-   "url": "/fragrance/azzaro-wanted-cologne/"
+   "url": "/fragrance/azzaro-wanted-cologne/",
+   "price": 65.95
+  },
+  {
+   "brand": "Azzaro The Most Wanted Parfum",
+   "name": "Azzaro The Most Wanted Parfum",
+   "size": "3.4 oz",
+   "title": "Lattafa Asad Bourbon \u00b7 Azzaro The Most Wanted Parfum",
+   "url": "/dupe/azzaro-the-most-wanted-parfum-dupe-lattafa-asad-bourbon/",
+   "price": 22.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
   },
   {
    "brand": "Barakkat",
    "name": "Rouge 540 Perfume",
    "size": "3.4 oz",
    "title": "Barakkat Rouge 540 Perfume 3.4 oz",
-   "url": "/fragrance/barakkat-rouge-540-perfume/"
+   "url": "/fragrance/barakkat-rouge-540-perfume/",
+   "price": 14.95
   },
   {
    "brand": "Billie Eilish",
    "name": "Eilish No.2 Perfume",
    "size": "3.4 oz",
    "title": "Billie Eilish No.2 Perfume 3.4 oz",
-   "url": "/fragrance/billie-eilish-eilish-no-2-perfume/"
+   "url": "/fragrance/billie-eilish-eilish-no-2-perfume/",
+   "price": 43.95
   },
   {
    "brand": "Billie Eilish",
    "name": "Eilish Perfume",
    "size": "3.4 oz",
    "title": "Billie Eilish Perfume 3.4 oz",
-   "url": "/fragrance/billie-eilish-eilish-perfume/"
+   "url": "/fragrance/billie-eilish-eilish-perfume/",
+   "price": 68.95
   },
   {
    "brand": "Billie Eilish",
    "name": "Your Turn Perfume",
    "size": "3.4 oz",
    "title": "Billie Eilish Your Turn Perfume 3.4 oz",
-   "url": "/fragrance/billie-eilish-your-turn-perfume/"
+   "url": "/fragrance/billie-eilish-your-turn-perfume/",
+   "price": 39.95
+  },
+  {
+   "brand": "Burberry",
+   "name": "Burberry Goddess 3.3 oz",
+   "size": "",
+   "title": "Burberry Goddess 3.3 oz",
+   "url": "/fragrance/burberry-goddess/",
+   "price": 55.99
   },
   {
    "brand": "Burberry",
    "name": "Hero Cologne",
    "size": "3.4 oz",
    "title": "Burberry Hero Cologne 3.4 oz",
-   "url": "/fragrance/burberry-hero-cologne/"
+   "url": "/fragrance/burberry-hero-cologne/",
+   "price": 99.95
   },
   {
    "brand": "Burberry",
    "name": "London Perfume",
    "size": "1.0 oz",
    "title": "Burberry London Perfume 1.0 oz",
-   "url": "/fragrance/burberry-london-perfume/"
+   "url": "/fragrance/burberry-london-perfume/",
+   "price": 21.95
   },
   {
    "brand": "Burberry",
    "name": "Touch Cologne",
    "size": "3.3 oz",
    "title": "Burberry Touch Cologne 3.3 oz",
-   "url": "/fragrance/burberry-touch-cologne/"
+   "url": "/fragrance/burberry-touch-cologne/",
+   "price": 49.99
   },
   {
    "brand": "Burberry",
    "name": "Touch Perfume",
    "size": "1.7 oz",
    "title": "Burberry Touch Perfume 1.7 oz",
-   "url": "/fragrance/burberry-touch-perfume/"
+   "url": "/fragrance/burberry-touch-perfume/",
+   "price": 27.95
   },
   {
    "brand": "Burberry",
    "name": "Touch Perfume",
    "size": "3.3 oz",
    "title": "Burberry Touch Perfume 3.3 oz",
-   "url": "/fragrance/burberry-touch-perfume-3-3-oz/"
+   "url": "/fragrance/burberry-touch-perfume-3-3-oz/",
+   "price": 59.99
   },
   {
    "brand": "Burberry",
    "name": "Weekend Cologne",
    "size": "1.7 oz",
    "title": "Burberry Weekend Cologne 1.7 oz",
-   "url": "/fragrance/burberry-weekend-cologne/"
+   "url": "/fragrance/burberry-weekend-cologne/",
+   "price": 23.95
   },
   {
    "brand": "Burberry",
    "name": "Weekend Perfume",
    "size": "3.3 oz",
    "title": "Burberry Weekend Perfume 3.3 oz",
-   "url": "/fragrance/burberry-weekend-perfume/"
+   "url": "/fragrance/burberry-weekend-perfume/",
+   "price": 55.99
   },
   {
    "brand": "Bvlgari",
    "name": "Bvlgari Man Wood Neroli Cologne",
    "size": "3.4 oz",
    "title": "Bvlgari Man Wood Neroli Cologne 3.4 oz",
-   "url": "/fragrance/bvlgari-bvlgari-man-wood-neroli-cologne/"
+   "url": "/fragrance/bvlgari-bvlgari-man-wood-neroli-cologne/",
+   "price": 52.95
+  },
+  {
+   "brand": "Calvin",
+   "name": "Calvin Klein Defy Cologne 3.4 oz",
+   "size": "",
+   "title": "Calvin Klein Defy Cologne 3.4 oz",
+   "url": "/fragrance/calvin-klein-defy-spray-cologne/",
+   "price": 51.99
+  },
+  {
+   "brand": "Calvin",
+   "name": "Calvin Klein Eternity 3.3 oz",
+   "size": "",
+   "title": "Calvin Klein Eternity 3.3 oz",
+   "url": "/fragrance/calvin-klein-eternity/",
+   "price": 29.95
+  },
+  {
+   "brand": "Calvin",
+   "name": "Calvin Klein Euphoria Perfume 3.3 oz",
+   "size": "",
+   "title": "Calvin Klein Euphoria Perfume 3.3 oz",
+   "url": "/fragrance/calvin-klein-euphoria-perfume/",
+   "price": 23.95
+  },
+  {
+   "brand": "Calvin",
+   "name": "Calvin Klein Free Cologne 3.4 oz",
+   "size": "",
+   "title": "Calvin Klein Free Cologne 3.4 oz",
+   "url": "/fragrance/calvin-klein-free-cologne/",
+   "price": 51.99
+  },
+  {
+   "brand": "Calvin",
+   "name": "Calvin Klein Obsession Cologne 6.7 oz",
+   "size": "",
+   "title": "Calvin Klein Obsession Cologne 6.7 oz",
+   "url": "/fragrance/obsession-cologne/",
+   "price": 40.99
+  },
+  {
+   "brand": "Calvin",
+   "name": "Calvin Klein Obsession Perfume 3.4 oz",
+   "size": "",
+   "title": "Calvin Klein Obsession Perfume 3.4 oz",
+   "url": "/fragrance/obsession-perfume/",
+   "price": 40.99
   },
   {
    "brand": "Calvin Klein",
    "name": "Beauty Perfume",
    "size": "3.4 oz",
    "title": "Calvin Klein Beauty Perfume 3.4 oz",
-   "url": "/fragrance/calvin-klein-beauty-perfume/"
+   "url": "/fragrance/calvin-klein-beauty-perfume/",
+   "price": 23.95
   },
   {
    "brand": "Calvin Klein",
    "name": "CK Everyone",
    "size": "6.7 oz",
    "title": "Calvin Klein CK Everyone 6.7 oz",
-   "url": "/fragrance/calvin-klein-ck-everyone/"
+   "url": "/fragrance/calvin-klein-ck-everyone/",
+   "price": 56.99
   },
   {
    "brand": "Calvin Klein",
    "name": "CK Everyone Unisex Fragrance",
    "size": "3.3 oz",
    "title": "Calvin Klein CK Everyone Unisex Fragrance 3.3 oz",
-   "url": "/fragrance/calvin-klein-ck-everyone-unisex-fragrance/"
+   "url": "/fragrance/calvin-klein-ck-everyone-unisex-fragrance/",
+   "price": 29.95
   },
   {
    "brand": "Calvin Klein",
    "name": "CK One",
    "size": "1.7 oz",
    "title": "Calvin Klein CK One 1.7 oz",
-   "url": "/fragrance/calvin-klein-ck-one/"
+   "url": "/fragrance/calvin-klein-ck-one/",
+   "price": 24.95
   },
   {
    "brand": "Calvin Klein",
    "name": "CK One",
    "size": "6.7 oz",
    "title": "Calvin Klein CK One 6.7 oz",
-   "url": "/fragrance/calvin-klein-ck-one-6-7-oz/"
+   "url": "/fragrance/calvin-klein-ck-one-6-7-oz/",
+   "price": 49.99
   },
   {
    "brand": "Calvin Klein",
    "name": "Eternity Air Cologne",
    "size": "3.4 oz",
    "title": "Calvin Klein Eternity Air Cologne 3.4 oz",
-   "url": "/fragrance/calvin-klein-eternity-air-cologne/"
+   "url": "/fragrance/calvin-klein-eternity-air-cologne/",
+   "price": 19.95
   },
   {
    "brand": "Calvin Klein",
    "name": "Eternity Air Perfume",
    "size": "3.4 oz",
    "title": "Calvin Klein Eternity Air Perfume 3.4 oz",
-   "url": "/fragrance/calvin-klein-eternity-air-perfume/"
+   "url": "/fragrance/calvin-klein-eternity-air-perfume/",
+   "price": 20.95
   },
   {
    "brand": "Calvin Klein",
    "name": "Eternity Aqua Cologne",
    "size": "3.3 oz",
    "title": "Calvin Klein Eternity Aqua Cologne 3.3 oz",
-   "url": "/fragrance/calvin-klein-eternity-aqua-cologne/"
+   "url": "/fragrance/calvin-klein-eternity-aqua-cologne/",
+   "price": 43.99
   },
   {
    "brand": "Calvin Klein",
    "name": "Eternity Cologne",
    "size": "3.3 oz",
    "title": "Calvin Klein Eternity Cologne 3.3 oz",
-   "url": "/fragrance/calvin-klein-eternity-cologne/"
+   "url": "/fragrance/calvin-klein-eternity-cologne/",
+   "price": 51.99
   },
   {
    "brand": "Calvin Klein",
    "name": "Eternity Perfume",
    "size": "3.4 oz",
    "title": "Calvin Klein Eternity Perfume 3.4 oz",
-   "url": "/fragrance/calvin-klein-eternity-perfume/"
+   "url": "/fragrance/calvin-klein-eternity-perfume/",
+   "price": 29.95
   },
   {
    "brand": "Calvin Klein",
    "name": "Obsession Perfume",
    "size": "3.3 oz",
    "title": "Calvin Klein Obsession Perfume 3.3 oz",
-   "url": "/fragrance/calvin-klein-obsession-perfume/"
+   "url": "/fragrance/calvin-klein-obsession-perfume/",
+   "price": 40.99
   },
   {
    "brand": "Carolina Herrera",
    "name": "Bad Boy Cologne",
    "size": "3.4 oz",
    "title": "Carolina Herrera Bad Boy Cologne 3.4 oz",
-   "url": "/fragrance/carolina-herrera-bad-boy-cologne/"
+   "url": "/fragrance/carolina-herrera-bad-boy-cologne/",
+   "price": 78.95
   },
   {
    "brand": "Carolina Herrera",
    "name": "Good Girl Blush Perfume",
    "size": "2.7 oz",
    "title": "Carolina Herrera Good Girl Blush Perfume 2.7 oz",
-   "url": "/fragrance/carolina-herrera-good-girl-blush-perfume/"
+   "url": "/fragrance/carolina-herrera-good-girl-blush-perfume/",
+   "price": 99.99
   },
   {
    "brand": "Carolina Herrera",
    "name": "Good Girl Perfume",
    "size": "2.7 oz",
    "title": "Carolina Herrera Good Girl Perfume 2.7 oz",
-   "url": "/fragrance/carolina-herrera-good-girl-perfume/"
+   "url": "/fragrance/carolina-herrera-good-girl-perfume/",
+   "price": 89.99
   },
   {
    "brand": "Carolina Herrera",
    "name": "Good Girl Perfume",
    "size": "5.1 oz",
    "title": "Carolina Herrera Good Girl Perfume 5.1 oz",
-   "url": "/fragrance/carolina-herrera-good-girl-perfume-5-1-oz/"
+   "url": "/fragrance/carolina-herrera-good-girl-perfume-5-1-oz/",
+   "price": 118.95
   },
   {
    "brand": "Carolina Herrera",
    "name": "Very Good Girl Perfume",
    "size": "1.7 oz",
    "title": "Carolina Herrera Very Good Girl Perfume 1.7 oz",
-   "url": "/fragrance/carolina-herrera-very-good-girl-perfume/"
+   "url": "/fragrance/carolina-herrera-very-good-girl-perfume/",
+   "price": 81.95
+  },
+  {
+   "brand": "Carolina Herrera Very Good Girl",
+   "name": "Carolina Herrera Very Good Girl",
+   "size": "3.4 oz",
+   "title": "Lattafa Hayaati Florence \u00b7 Carolina Herrera Very Good Girl",
+   "url": "/dupe/carolina-herrera-very-good-girl-dupe-lattafa-hayaati-florence/",
+   "price": 15.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
   },
   {
    "brand": "Clinique",
    "name": "Happy Perfume",
    "size": "1.0 oz",
    "title": "Clinique Happy Perfume 1.0 oz",
-   "url": "/fragrance/clinique-happy-perfume/"
+   "url": "/fragrance/clinique-happy-perfume/",
+   "price": 31.99
   },
   {
    "brand": "Clinique",
    "name": "Happy Perfume",
    "size": "3.4 oz",
    "title": "Clinique Happy Perfume 3.4 oz",
-   "url": "/fragrance/clinique-happy-perfume-3-4-oz/"
+   "url": "/fragrance/clinique-happy-perfume-3-4-oz/",
+   "price": 48.99
   },
   {
    "brand": "Clinique",
    "name": "My Happy Peony Picnic Perfume",
    "size": "3.4 oz",
    "title": "Clinique My Happy Peony Picnic Perfume 3.4 oz",
-   "url": "/fragrance/clinique-my-happy-peony-picnic-perfume/"
+   "url": "/fragrance/clinique-my-happy-peony-picnic-perfume/",
+   "price": 43.95
   },
   {
    "brand": "Coach",
    "name": "Coach Cologne",
    "size": "2.0 oz",
    "title": "Coach Cologne 2.0 oz",
-   "url": "/fragrance/coach-coach-cologne/"
+   "url": "/fragrance/coach-coach-cologne/",
+   "price": 68.95
+  },
+  {
+   "brand": "Creed Absolu Aventus",
+   "name": "Creed Absolu Aventus",
+   "size": "3.4 oz",
+   "title": "Afnan Supremacy Collector's Edition \u00b7 Creed Absolu Aventus",
+   "url": "/dupe/creed-absolu-aventus-dupe-afnan-supremacy-collector-s-edition/",
+   "price": 49.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Creed Aventus",
+   "name": "Creed Aventus",
+   "size": "3.4 oz",
+   "title": "Armaf Club de Nuit Intense Man \u00b7 Creed Aventus",
+   "url": "/dupe/creed-aventus-dupe-armaf-club-de-nuit-intense-man/",
+   "price": 39.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Creed Mill\u00e9sime Imp\u00e9rial",
+   "name": "Creed Mill\u00e9sime Imp\u00e9rial",
+   "size": "3.6 oz",
+   "title": "Armaf Club de Nuit Milestone \u00b7 Creed Mill\u00e9sime Imp\u00e9rial",
+   "url": "/dupe/creed-mill-sime-imp-rial-dupe-armaf-club-de-nuit-milestone/",
+   "price": 26.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Creed Silver Mountain Water",
+   "name": "Creed Silver Mountain Water",
+   "size": "3.6 oz",
+   "title": "Armaf Club de Nuit Sillage \u00b7 Creed Silver Mountain Water",
+   "url": "/dupe/creed-silver-mountain-water-dupe-armaf-club-de-nuit-sillage/",
+   "price": 34.95,
+   "retailer": "Perfumania",
+   "kind": "dupe"
   },
   {
    "brand": "Davidoff",
    "name": "Cool Water Cologne",
    "size": "4.2 oz",
    "title": "Davidoff Cool Water Cologne 4.2 oz",
-   "url": "/fragrance/davidoff-cool-water-cologne/"
+   "url": "/fragrance/davidoff-cool-water-cologne/",
+   "price": 39.99
   },
   {
    "brand": "Davidoff",
    "name": "Cool Water Perfume",
    "size": "3.4 oz",
    "title": "Davidoff Cool Water Perfume 3.4 oz",
-   "url": "/fragrance/davidoff-cool-water-perfume-3-4-oz/"
+   "url": "/fragrance/davidoff-cool-water-perfume-3-4-oz/",
+   "price": 37.99
+  },
+  {
+   "brand": "Dior",
+   "name": "Dior Sauvage Eau de Parfum 3.4 oz: $124.99",
+   "size": "",
+   "title": "Dior Sauvage Eau de Parfum 3.4 oz: $124.99",
+   "url": "/fragrance/dior-sauvage-eau-de-parfum/",
+   "price": 124.99
   },
   {
    "brand": "Dior",
    "name": "Eau Sauvage Cologne",
    "size": "3.4 oz",
    "title": "Dior Eau Sauvage Cologne 3.4 oz",
-   "url": "/fragrance/dior-eau-sauvage-cologne/"
+   "url": "/fragrance/dior-eau-sauvage-cologne/",
+   "price": 104.95
   },
   {
    "brand": "Dior",
    "name": "J'adore Perfume",
    "size": "3.4 oz",
    "title": "Dior J'adore Perfume 3.4 oz",
-   "url": "/fragrance/dior-j-adore-perfume/"
+   "url": "/fragrance/dior-j-adore-perfume/",
+   "price": 119.99
   },
   {
    "brand": "Dior",
    "name": "Sauvage Elixir Cologne",
    "size": "2.0 oz",
    "title": "Dior Sauvage Elixir Cologne 2.0 oz",
-   "url": "/fragrance/dior-sauvage-elixir-cologne/"
+   "url": "/fragrance/dior-sauvage-elixir-cologne/",
+   "price": 129.99
+  },
+  {
+   "brand": "Dior Sauvage Elixir",
+   "name": "Dior Sauvage Elixir",
+   "size": "3.4 oz",
+   "title": "Lattafa Asad \u00b7 Dior Sauvage Elixir",
+   "url": "/dupe/dior-sauvage-elixir-dupe-lattafa-asad/",
+   "price": 39.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Dolce",
+   "name": "Dolce & Gabbana Light Blue Perfume 3.4 oz",
+   "size": "",
+   "title": "Dolce & Gabbana Light Blue Perfume 3.4 oz",
+   "url": "/fragrance/light-blue-perfume/",
+   "price": 49.95
+  },
+  {
+   "brand": "Dolce",
+   "name": "Dolce & Gabbana The One Gold Intense Cologne 1.7 oz",
+   "size": "",
+   "title": "Dolce & Gabbana The One Gold Intense Cologne 1.7 oz",
+   "url": "/fragrance/dolce-gabbana-the-one-gold-intense-cologne/",
+   "price": 57.95
   },
   {
    "brand": "Dolce & Gabbana",
    "name": "Light Blue Perfume",
    "size": "3.3 oz",
    "title": "Dolce & Gabbana Light Blue Perfume 3.3 oz",
-   "url": "/fragrance/dolce-gabbana-light-blue-perfume/"
+   "url": "/fragrance/dolce-gabbana-light-blue-perfume/",
+   "price": 49.95
   },
   {
    "brand": "Dolce & Gabbana",
    "name": "The One Perfume",
    "size": "2.5 oz",
    "title": "Dolce & Gabbana The One Perfume 2.5 oz",
-   "url": "/fragrance/dolce-gabbana-the-one-perfume/"
+   "url": "/fragrance/dolce-gabbana-the-one-perfume/",
+   "price": 57.95
   },
   {
    "brand": "Elizabeth Arden",
    "name": "Green Tea Scent Perfume",
    "size": "3.4 oz",
    "title": "Elizabeth Arden Green Tea Scent Perfume 3.4 oz",
-   "url": "/fragrance/elizabeth-arden-green-tea-scent-perfume/"
+   "url": "/fragrance/elizabeth-arden-green-tea-scent-perfume/",
+   "price": 31.95
+  },
+  {
+   "brand": "Giorgio",
+   "name": "Giorgio Armani Acqua Di Gio 3.4 oz",
+   "size": "",
+   "title": "Giorgio Armani Acqua Di Gio 3.4 oz",
+   "url": "/fragrance/giorgio-armani-acqua-di-gio/",
+   "price": 59.99
+  },
+  {
+   "brand": "Giorgio",
+   "name": "Giorgio Armani My Way Perfume 0.5 oz",
+   "size": "",
+   "title": "Giorgio Armani My Way Perfume 0.5 oz",
+   "url": "/fragrance/giorgio-armani-my-way-perfume/",
+   "price": 59.95
   },
   {
    "brand": "Giorgio Armani",
    "name": "Acqua Di Gio Cologne",
    "size": "3.4 oz",
    "title": "Giorgio Armani Acqua Di Gio Cologne 3.4 oz",
-   "url": "/fragrance/giorgio-armani-acqua-di-gio-cologne/"
+   "url": "/fragrance/giorgio-armani-acqua-di-gio-cologne/",
+   "price": 59.99
   },
   {
    "brand": "Giorgio Armani",
    "name": "Acqua Di Gio Profondo Cologne",
    "size": "3.3 oz",
    "title": "Giorgio Armani Acqua Di Gio Profondo Cologne 3.3 oz",
-   "url": "/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne/"
+   "url": "/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne/",
+   "price": 94.95
   },
   {
    "brand": "Giorgio Armani",
    "name": "Acqua Di Gio Profondo Cologne",
    "size": "6.7 oz",
    "title": "Giorgio Armani Acqua Di Gio Profondo Cologne 6.7 oz",
-   "url": "/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz/"
+   "url": "/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz/",
+   "price": 128.95
   },
   {
    "brand": "Giorgio Armani",
    "name": "Aqua Di Gio Cologne",
    "size": "2.5 oz",
    "title": "Giorgio Armani Aqua Di Gio Cologne 2.5 oz",
-   "url": "/fragrance/giorgio-armani-aqua-di-gio-cologne/"
+   "url": "/fragrance/giorgio-armani-aqua-di-gio-cologne/",
+   "price": 68.95
   },
   {
    "brand": "Giorgio Armani",
    "name": "Code Cologne",
    "size": "4.2 oz",
    "title": "Giorgio Armani Code Cologne 4.2 oz",
-   "url": "/fragrance/giorgio-armani-code-cologne/"
+   "url": "/fragrance/giorgio-armani-code-cologne/",
+   "price": 59.99
   },
   {
    "brand": "Giorgio Armani",
    "name": "Si Passione Perfume",
    "size": "1.0 oz",
    "title": "Giorgio Armani Si Passione Perfume 1.0 oz",
-   "url": "/fragrance/giorgio-armani-si-passione-perfume/"
+   "url": "/fragrance/giorgio-armani-si-passione-perfume/",
+   "price": 59.95
   },
   {
    "brand": "Giorgio Armani",
    "name": "Stronger With You Absolutely Cologne",
    "size": "3.4 oz",
    "title": "Giorgio Armani Stronger With You Absolutely Cologne 3.4 oz",
-   "url": "/fragrance/giorgio-armani-stronger-with-you-absolutely-cologne/"
+   "url": "/fragrance/giorgio-armani-stronger-with-you-absolutely-cologne/",
+   "price": 79.99
   },
   {
    "brand": "Giorgio Armani",
    "name": "Stronger With You Intensely Cologne",
    "size": "1.7 oz",
    "title": "Giorgio Armani Stronger With You Intensely Cologne 1.7 oz",
-   "url": "/fragrance/giorgio-armani-stronger-with-you-intensely-cologne/"
+   "url": "/fragrance/giorgio-armani-stronger-with-you-intensely-cologne/",
+   "price": 86.95
+  },
+  {
+   "brand": "Givenchy L'Interdit",
+   "name": "Givenchy L'Interdit",
+   "size": "3.4 oz",
+   "title": "Lattafa Fakhar Rose \u00b7 Givenchy L'Interdit",
+   "url": "/dupe/givenchy-l-interdit-dupe-lattafa-fakhar-rose/",
+   "price": 39.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
   },
   {
    "brand": "Gucci",
    "name": "Bloom Perfume",
    "size": "3.3 oz",
    "title": "Gucci Bloom Perfume 3.3 oz",
-   "url": "/fragrance/gucci-bloom-perfume/"
+   "url": "/fragrance/gucci-bloom-perfume/",
+   "price": 78.95
   },
   {
    "brand": "Gucci",
    "name": "Flora Gorgeous Jasmine Perfume",
    "size": "3.4 oz",
    "title": "Gucci Flora Gorgeous Jasmine Perfume 3.4 oz",
-   "url": "/fragrance/gucci-flora-gorgeous-jasmine-perfume/"
+   "url": "/fragrance/gucci-flora-gorgeous-jasmine-perfume/",
+   "price": 79.95
+  },
+  {
+   "brand": "Gucci",
+   "name": "Gucci Guilty Essence Cologne 3.0 oz",
+   "size": "",
+   "title": "Gucci Guilty Essence Cologne 3.0 oz",
+   "url": "/fragrance/gucci-guilty-essence-cologne/",
+   "price": 70.95
   },
   {
    "brand": "Gucci",
    "name": "Guilty Pour Femme Perfume",
    "size": "3.0 oz",
    "title": "Gucci Guilty Pour Femme Perfume 3.0 oz",
-   "url": "/fragrance/gucci-guilty-pour-femme-perfume/"
+   "url": "/fragrance/gucci-guilty-pour-femme-perfume/",
+   "price": 70.95
   },
   {
    "brand": "Hugo Boss",
    "name": "Boss Bottled Unlimited Cologne",
    "size": "3.3 oz",
    "title": "Hugo Boss Bottled Unlimited Cologne 3.3 oz",
-   "url": "/fragrance/hugo-boss-boss-bottled-unlimited-cologne/"
+   "url": "/fragrance/hugo-boss-boss-bottled-unlimited-cologne/",
+   "price": 31.95
   },
   {
    "brand": "Hugo Boss",
    "name": "Boss In Motion Cologne",
    "size": "3.0 oz",
    "title": "Hugo Boss In Motion Cologne 3.0 oz",
-   "url": "/fragrance/hugo-boss-boss-in-motion-cologne/"
+   "url": "/fragrance/hugo-boss-boss-in-motion-cologne/",
+   "price": 44.95
   },
   {
    "brand": "Hugo Boss",
    "name": "Bottled No. 6 Cologne",
    "size": "3.4 oz",
    "title": "Hugo Boss Bottled No. 6 Cologne 3.4 oz",
-   "url": "/fragrance/hugo-boss-bottled-no-6-cologne/"
+   "url": "/fragrance/hugo-boss-bottled-no-6-cologne/",
+   "price": 95.95
   },
   {
    "brand": "Hugo Boss",
    "name": "Woman Perfume",
    "size": "3.0 oz",
    "title": "Hugo Boss Woman Perfume 3.0 oz",
-   "url": "/fragrance/hugo-boss-woman-perfume/"
+   "url": "/fragrance/hugo-boss-woman-perfume/",
+   "price": 28.95
+  },
+  {
+   "brand": "Initio Oud for Greatness",
+   "name": "Initio Oud for Greatness",
+   "size": "1.7 oz",
+   "title": "Lattafa Badee Al Oud Oud for Glory \u00b7 Initio Oud for Greatness",
+   "url": "/dupe/initio-oud-for-greatness-dupe-lattafa-badee-al-oud-oud-for-glory/",
+   "price": 19.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Jean",
+   "name": "Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz: $94.99",
+   "size": "",
+   "title": "Jean Paul Gaultier Le Male Le Parfum Cologne 4.2 oz: $94.99",
+   "url": "/fragrance/jean-paul-gaultier-le-male-le-parfum-cologne/",
+   "price": 94.99
   },
   {
    "brand": "Jean Paul Gaultier",
    "name": "Le Beau Cologne",
    "size": "4.2 oz",
    "title": "Jean Paul Gaultier Le Beau Cologne 4.2 oz",
-   "url": "/fragrance/jean-paul-gaultier-le-beau-cologne/"
+   "url": "/fragrance/jean-paul-gaultier-le-beau-cologne/",
+   "price": 75.95
   },
   {
    "brand": "Jean Paul Gaultier",
    "name": "Le Male Elixir Cologne",
    "size": "4.2 oz",
    "title": "Jean Paul Gaultier Le Male Elixir Cologne 4.2 oz",
-   "url": "/fragrance/jean-paul-gaultier-le-male-elixir-cologne/"
+   "url": "/fragrance/jean-paul-gaultier-le-male-elixir-cologne/",
+   "price": 98.95
   },
   {
    "brand": "Jean Paul Gaultier",
    "name": "Ultra Male Cologne",
    "size": "4.2 oz",
    "title": "Jean Paul Gaultier Ultra Male Cologne 4.2 oz",
-   "url": "/fragrance/jean-paul-gaultier-ultra-male-cologne/"
+   "url": "/fragrance/jean-paul-gaultier-ultra-male-cologne/",
+   "price": 75.95
+  },
+  {
+   "brand": "Jean Paul Gaultier Le Male Elixir",
+   "name": "Jean Paul Gaultier Le Male Elixir",
+   "size": "3.4 oz",
+   "title": "Lattafa The Kingdom Cologne \u00b7 Jean Paul Gaultier Le Male Elixir",
+   "url": "/dupe/jean-paul-gaultier-le-male-elixir-dupe-lattafa-the-kingdom-cologne/",
+   "price": 27.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Juicy",
+   "name": "Juicy Couture Viva La Juicy 3.4 oz",
+   "size": "",
+   "title": "Juicy Couture Viva La Juicy 3.4 oz",
+   "url": "/fragrance/juicy-couture-viva-la-juicy/",
+   "price": 20.95
   },
   {
    "brand": "Juicy Couture",
    "name": "Peace Love & Juicy Couture Perfume",
    "size": "3.4 oz",
    "title": "Peace Love & Juicy Couture Perfume 3.4 oz",
-   "url": "/fragrance/juicy-couture-peace-love-juicy-couture-perfume/"
+   "url": "/fragrance/juicy-couture-peace-love-juicy-couture-perfume/",
+   "price": 20.95
+  },
+  {
+   "brand": "Kilian Angels' Share",
+   "name": "Kilian Angels' Share",
+   "size": "3.4 oz",
+   "title": "Lattafa Khamrah \u00b7 Kilian Angels' Share",
+   "url": "/dupe/kilian-angels-share-dupe-lattafa-khamrah/",
+   "price": 25.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Kilian Angels' Share (coffee twist)",
+   "name": "Kilian Angels' Share (coffee twist)",
+   "size": "3.4 oz",
+   "title": "Lattafa Khamrah Qahwa \u00b7 Kilian Angels' Share (coffee twist)",
+   "url": "/dupe/kilian-angels-share-coffee-twist-dupe-lattafa-khamrah-qahwa/",
+   "price": 25.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
   },
   {
    "brand": "Lanc\u00f4me",
    "name": "Id\u00f4le Perfume",
    "size": "3.4 oz",
    "title": "Lanc\u00f4me Id\u00f4le Perfume 3.4 oz",
-   "url": "/fragrance/lanc-me-id-le-perfume/"
+   "url": "/fragrance/lanc-me-id-le-perfume/",
+   "price": 97.95
   },
   {
    "brand": "Lanc\u00f4me",
    "name": "La Vie Est Belle Perfume",
    "size": "1.0 oz",
    "title": "Lanc\u00f4me La Vie Est Belle Perfume 1.0 oz",
-   "url": "/fragrance/lanc-me-la-vie-est-belle-perfume/"
+   "url": "/fragrance/lanc-me-la-vie-est-belle-perfume/",
+   "price": 61.95
   },
   {
    "brand": "Lanc\u00f4me",
    "name": "La Vie Est Belle Perfume",
    "size": "3.4 oz",
    "title": "Lanc\u00f4me La Vie Est Belle Perfume 3.4 oz",
-   "url": "/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/"
+   "url": "/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/",
+   "price": 93.95
   },
   {
    "brand": "Lanc\u00f4me",
    "name": "Poeme Perfume",
    "size": "3.4 oz",
    "title": "Lanc\u00f4me Poeme Perfume 3.4 oz",
-   "url": "/fragrance/lancome-poeme-perfume/"
+   "url": "/fragrance/lancome-poeme-perfume/",
+   "price": 69.99
+  },
+  {
+   "brand": "Lattafa",
+   "name": "Lattafa Khamrah Perfume 3.4 oz",
+   "size": "",
+   "title": "Lattafa Khamrah Perfume 3.4 oz",
+   "url": "/fragrance/lattafa-khamrah-perfume/",
+   "price": 22.95
+  },
+  {
+   "brand": "Lattafa",
+   "name": "Lattafa Yara 3.4 oz",
+   "size": "",
+   "title": "Lattafa Yara 3.4 oz",
+   "url": "/fragrance/lattafa-yara/",
+   "price": 22.95
   },
   {
    "brand": "Lattafa",
    "name": "Yara Perfume",
    "size": "3.4 oz",
    "title": "Lattafa Yara Perfume 3.4 oz",
-   "url": "/fragrance/lattafa-yara-perfume/"
+   "url": "/fragrance/lattafa-yara-perfume/",
+   "price": 22.95
   },
   {
    "brand": "Mackie",
    "name": "Mackie Perfume",
    "size": "3.4 oz",
    "title": "Mackie Perfume 3.4 oz",
-   "url": "/fragrance/mackie-mackie-perfume/"
+   "url": "/fragrance/mackie-mackie-perfume/",
+   "price": 16.95
+  },
+  {
+   "brand": "Maison",
+   "name": "Maison Margiela Replica Bubble Bath 3.4 oz",
+   "size": "",
+   "title": "Maison Margiela Replica Bubble Bath 3.4 oz",
+   "url": "/fragrance/maison-margiela-replica-bubble-bath/",
+   "price": 78.95
   },
   {
    "brand": "Maison Margiela",
    "name": "Replica Afternoon Delight",
    "size": "3.4 oz",
    "title": "Maison Margiela Replica Afternoon Delight 3.4 oz",
-   "url": "/fragrance/maison-margiela-replica-afternoon-delight/"
+   "url": "/fragrance/maison-margiela-replica-afternoon-delight/",
+   "price": 78.95
   },
   {
    "brand": "Maison Margiela",
    "name": "Replica Jazz Club",
    "size": "3.4 oz",
    "title": "Maison Margiela Replica Jazz Club 3.4 oz",
-   "url": "/fragrance/maison-margiela-replica-jazz-club/"
+   "url": "/fragrance/maison-margiela-replica-jazz-club/",
+   "price": 88.95
+  },
+  {
+   "brand": "MFK Baccarat Rouge 540",
+   "name": "MFK Baccarat Rouge 540",
+   "size": "3.4 oz",
+   "title": "Ariana Grande Cloud \u00b7 MFK Baccarat Rouge 540",
+   "url": "/dupe/mfk-baccarat-rouge-540-dupe-ariana-grande-cloud/",
+   "price": 46.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
+  },
+  {
+   "brand": "MFK Baccarat Rouge 540",
+   "name": "MFK Baccarat Rouge 540",
+   "size": "3.4 oz",
+   "title": "Barakkat Rouge 540 \u00b7 MFK Baccarat Rouge 540",
+   "url": "/dupe/mfk-baccarat-rouge-540-dupe-barakkat-rouge-540/",
+   "price": 14.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
+  },
+  {
+   "brand": "MFK Baccarat Rouge 540 Extrait",
+   "name": "MFK Baccarat Rouge 540 Extrait",
+   "size": "3.6 oz",
+   "title": "Armaf Club de Nuit Untold \u00b7 MFK Baccarat Rouge 540 Extrait",
+   "url": "/dupe/mfk-baccarat-rouge-540-extrait-dupe-armaf-club-de-nuit-untold/",
+   "price": 42.95,
+   "retailer": "Perfumania",
+   "kind": "dupe"
   },
   {
    "brand": "Montblanc",
    "name": "Legend Blue Cologne",
    "size": "1.0 oz",
    "title": "Montblanc Legend Blue Cologne 1.0 oz",
-   "url": "/fragrance/montblanc-legend-blue-cologne/"
+   "url": "/fragrance/montblanc-legend-blue-cologne/",
+   "price": 20.95
   },
   {
    "brand": "Montblanc",
    "name": "Legend Cologne",
    "size": "6.7 oz",
    "title": "Montblanc Legend Cologne 6.7 oz",
-   "url": "/fragrance/montblanc-legend-cologne/"
+   "url": "/fragrance/montblanc-legend-cologne/",
+   "price": 52.95
   },
   {
    "brand": "Montblanc",
    "name": "Legend Red",
    "size": "3.3 oz",
    "title": "Montblanc Legend Red 3.3 oz",
-   "url": "/fragrance/montblanc-legend-red/"
+   "url": "/fragrance/montblanc-legend-red/",
+   "price": 51.99
   },
   {
    "brand": "Montblanc",
    "name": "Mont Blanc Legend Spirit Cologne",
    "size": "1.7 oz",
    "title": "Montblanc Legend Spirit Cologne 1.7 oz",
-   "url": "/fragrance/mont-blanc-mont-blanc-legend-spirit-cologne/"
+   "url": "/fragrance/mont-blanc-mont-blanc-legend-spirit-cologne/",
+   "price": 61.95
+  },
+  {
+   "brand": "Montblanc",
+   "name": "Montblanc Explorer 3.3 oz",
+   "size": "",
+   "title": "Montblanc Explorer 3.3 oz",
+   "url": "/fragrance/mont-blanc-explorer/",
+   "price": 61.95
+  },
+  {
+   "brand": "Montblanc",
+   "name": "Montblanc Legend Cologne 6.7 oz",
+   "size": "",
+   "title": "Montblanc Legend Cologne 6.7 oz",
+   "url": "/fragrance/montblanc-legend-cologne-6-7-oz/",
+   "price": 20.95
+  },
+  {
+   "brand": "Mugler Angel Nova",
+   "name": "Mugler Angel Nova",
+   "size": "3.4 oz",
+   "title": "Lattafa Mayar \u00b7 Mugler Angel Nova",
+   "url": "/dupe/mugler-angel-nova-dupe-lattafa-mayar/",
+   "price": 20.95,
+   "retailer": "FragranceShop",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Paco",
+   "name": "Paco Rabanne 1 Million Royal Cologne 3.4 oz",
+   "size": "",
+   "title": "Paco Rabanne 1 Million Royal Cologne 3.4 oz",
+   "url": "/fragrance/paco-rabanne-1-million-royal-cologne/",
+   "price": 116.95
   },
   {
    "brand": "Paco Rabanne",
    "name": "1 Million Lucky Cologne",
    "size": "3.4 oz",
    "title": "Paco Rabanne 1 Million Lucky Cologne 3.4 oz",
-   "url": "/fragrance/paco-rabanne-1-million-lucky-cologne/"
+   "url": "/fragrance/paco-rabanne-1-million-lucky-cologne/",
+   "price": 75.95
   },
   {
    "brand": "Paco Rabanne",
    "name": "1 Million Lucky Cologne",
    "size": "6.7 oz",
    "title": "Paco Rabanne 1 Million Lucky Cologne 6.7 oz",
-   "url": "/fragrance/paco-rabanne-1-million-lucky-cologne-6-7-oz/"
+   "url": "/fragrance/paco-rabanne-1-million-lucky-cologne-6-7-oz/",
+   "price": 116.95
   },
   {
    "brand": "Paco Rabanne",
    "name": "Invictus Cologne",
    "size": "3.4 oz",
    "title": "Paco Rabanne Invictus Cologne 3.4 oz",
-   "url": "/fragrance/paco-rabanne-invictus-cologne/"
+   "url": "/fragrance/paco-rabanne-invictus-cologne/",
+   "price": 54.99
   },
   {
    "brand": "Paco Rabanne",
    "name": "Olympea Perfume",
    "size": "1.7 oz",
    "title": "Paco Rabanne Olympea Perfume 1.7 oz",
-   "url": "/fragrance/paco-rabanne-olympea-perfume/"
+   "url": "/fragrance/paco-rabanne-olympea-perfume/",
+   "price": 59.95
   },
   {
    "brand": "Paco Rabanne",
    "name": "One Million Cologne",
    "size": "6.7 oz",
    "title": "Paco Rabanne One Million Cologne 6.7 oz",
-   "url": "/fragrance/paco-rabanne-one-million-cologne/"
+   "url": "/fragrance/paco-rabanne-one-million-cologne/",
+   "price": 85.95
+  },
+  {
+   "brand": "Paco Rabanne 1 Million",
+   "name": "Paco Rabanne 1 Million",
+   "size": "3.4 oz",
+   "title": "Lattafa Fakhar Extrait \u00b7 Paco Rabanne 1 Million",
+   "url": "/dupe/paco-rabanne-1-million-dupe-lattafa-fakhar-extrait/",
+   "price": 26.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "Parfums de Marly Delina",
+   "name": "Parfums de Marly Delina",
+   "size": "3.4 oz",
+   "title": "Maison Alhambra Delilah \u00b7 Parfums de Marly Delina",
+   "url": "/dupe/parfums-de-marly-delina-dupe-maison-alhambra-delilah/",
+   "price": 25.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
   },
   {
    "brand": "Prada",
    "name": "Luna Rossa Cologne",
    "size": "3.4 oz",
    "title": "Prada Luna Rossa Cologne 3.4 oz",
-   "url": "/fragrance/prada-luna-rossa-cologne/"
+   "url": "/fragrance/prada-luna-rossa-cologne/",
+   "price": 75.95
   },
   {
    "brand": "Prada",
    "name": "Paradoxe Perfume",
    "size": "3.0 oz",
    "title": "Prada Paradoxe Perfume 3.0 oz",
-   "url": "/fragrance/prada-paradoxe-perfume/"
+   "url": "/fragrance/prada-paradoxe-perfume/",
+   "price": 107.95
+  },
+  {
+   "brand": "Prada",
+   "name": "Prada Luna Rossa Ocean Cologne 3.3 oz",
+   "size": "",
+   "title": "Prada Luna Rossa Ocean Cologne 3.3 oz",
+   "url": "/fragrance/prada-luna-rossa-ocean-cologne/",
+   "price": 75.95
+  },
+  {
+   "brand": "Ralph",
+   "name": "Ralph Lauren Romance Perfume 1.0 oz",
+   "size": "",
+   "title": "Ralph Lauren Romance Perfume 1.0 oz",
+   "url": "/fragrance/ralph-lauren-romance-perfume/",
+   "price": 30.95
   },
   {
    "brand": "Tom Ford",
    "name": "Cafe Rose Perfume",
    "size": "3.4 oz",
    "title": "Tom Ford Cafe Rose Perfume 3.4 oz",
-   "url": "/fragrance/tom-ford-cafe-rose-perfume/"
+   "url": "/fragrance/tom-ford-cafe-rose-perfume/",
+   "price": 199.99
   },
   {
    "brand": "Valentino",
    "name": "Donna Born In Roma Perfume",
    "size": "1.7 oz",
    "title": "Valentino Donna Born In Roma Perfume 1.7 oz",
-   "url": "/fragrance/valentino-donna-born-in-roma-perfume/"
+   "url": "/fragrance/valentino-donna-born-in-roma-perfume/",
+   "price": 88.95
   },
   {
    "brand": "Valentino",
    "name": "Uomo Born In Roma Cologne",
    "size": "1.7 oz",
    "title": "Valentino Uomo Born In Roma Cologne 1.7 oz",
-   "url": "/fragrance/valentino-uomo-born-in-roma-cologne/"
+   "url": "/fragrance/valentino-uomo-born-in-roma-cologne/",
+   "price": 79.99
   },
   {
    "brand": "Valentino",
    "name": "Uomo Born In Roma Intense Cologne",
    "size": "3.4 oz",
    "title": "Valentino Uomo Born In Roma Intense Cologne 3.4 oz",
-   "url": "/fragrance/valentino-uomo-born-in-roma-intense-cologne/"
+   "url": "/fragrance/valentino-uomo-born-in-roma-intense-cologne/",
+   "price": 109.99
   },
   {
    "brand": "Versace",
    "name": "Dylan Blue Pour Femme Perfume",
    "size": "3.4 oz",
    "title": "Versace Dylan Blue Pour Femme Perfume 3.4 oz",
-   "url": "/fragrance/versace-dylan-blue-pour-femme-perfume/"
+   "url": "/fragrance/versace-dylan-blue-pour-femme-perfume/",
+   "price": 49.99
   },
   {
    "brand": "Versace",
    "name": "Eros Cologne",
    "size": "1.7 oz",
    "title": "Versace Eros Cologne 1.7 oz",
-   "url": "/fragrance/versace-eros-cologne/"
+   "url": "/fragrance/versace-eros-cologne/",
+   "price": 52.95
   },
   {
    "brand": "Versace",
    "name": "Eros Flame Cologne",
    "size": "3.4 oz",
    "title": "Versace Eros Flame Cologne 3.4 oz",
-   "url": "/fragrance/versace-eros-flame-cologne/"
+   "url": "/fragrance/versace-eros-flame-cologne/",
+   "price": 44.99
+  },
+  {
+   "brand": "Versace",
+   "name": "Versace Dylan Blue Cologne 3.4 oz",
+   "size": "",
+   "title": "Versace Dylan Blue Cologne 3.4 oz",
+   "url": "/fragrance/versace-dylan-blue-cologne/",
+   "price": 49.99
+  },
+  {
+   "brand": "Versace",
+   "name": "Versace Eros Cologne 3.4 oz",
+   "size": "",
+   "title": "Versace Eros Cologne 3.4 oz",
+   "url": "/fragrance/versace-eros-cologne-3-4-oz/",
+   "price": 52.95
   },
   {
    "brand": "Versace",
    "name": "Versace Pour Homme Cologne",
    "size": "1.0 oz",
    "title": "Versace Pour Homme Cologne 1.0 oz",
-   "url": "/fragrance/versace-versace-pour-homme-cologne/"
+   "url": "/fragrance/versace-versace-pour-homme-cologne/",
+   "price": 49.99
   },
   {
    "brand": "Xerjoff",
    "name": "Casamorati Mefisto Cologne",
    "size": "3.4 oz",
    "title": "Xerjoff Casamorati Mefisto Cologne 3.4 oz",
-   "url": "/fragrance/xerjoff-casamorati-mefisto-cologne/"
+   "url": "/fragrance/xerjoff-casamorati-mefisto-cologne/",
+   "price": 229.99
+  },
+  {
+   "brand": "Xerjoff Erba Pura",
+   "name": "Xerjoff Erba Pura",
+   "size": "2.0 oz",
+   "title": "Al Haramain Amber Oud Gold Edition \u00b7 Xerjoff Erba Pura",
+   "url": "/dupe/xerjoff-erba-pura-dupe-al-haramain-amber-oud-gold-edition/",
+   "price": 39.95,
+   "retailer": "Perfumania",
+   "kind": "dupe"
+  },
+  {
+   "brand": "YSL Y Eau de Parfum",
+   "name": "YSL Y Eau de Parfum",
+   "size": "3.4 oz",
+   "title": "Lattafa Fakhar Black \u00b7 YSL Y Eau de Parfum",
+   "url": "/dupe/ysl-y-eau-de-parfum-dupe-lattafa-fakhar-black/",
+   "price": 39.99,
+   "retailer": "Perfumania",
+   "kind": "dupe"
   },
   {
    "brand": "Yves Saint Laurent",
    "name": "Black Opium Perfume",
    "size": "1.6 oz",
    "title": "Yves Saint Laurent Black Opium Perfume 1.6 oz",
-   "url": "/fragrance/yves-saint-laurent-black-opium-perfume/"
+   "url": "/fragrance/yves-saint-laurent-black-opium-perfume/",
+   "price": 79.99
   },
   {
    "brand": "Yves Saint Laurent",
    "name": "Black Opium Perfume",
    "size": "3.0 oz",
    "title": "Yves Saint Laurent Black Opium Perfume 3.0 oz",
-   "url": "/fragrance/yves-saint-laurent-black-opium-perfume-3-0-oz/"
+   "url": "/fragrance/yves-saint-laurent-black-opium-perfume-3-0-oz/",
+   "price": 98.95
   },
   {
    "brand": "Yves Saint Laurent",
    "name": "L'Homme Cologne",
    "size": "3.3 oz",
    "title": "Yves Saint Laurent L'Homme Cologne 3.3 oz",
-   "url": "/fragrance/yves-saint-laurent-l-homme-cologne/"
+   "url": "/fragrance/yves-saint-laurent-l-homme-cologne/",
+   "price": 59.99
   },
   {
    "brand": "Yves Saint Laurent",
    "name": "Libre Perfume",
    "size": "3.0 oz",
    "title": "Yves Saint Laurent Libre Perfume 3.0 oz",
-   "url": "/fragrance/yves-saint-laurent-libre-perfume/"
+   "url": "/fragrance/yves-saint-laurent-libre-perfume/",
+   "price": 99.99
   },
   {
    "brand": "Yves Saint Laurent",
    "name": "Y Intense Cologne",
    "size": "3.3 oz",
    "title": "Yves Saint Laurent Y Intense Cologne 3.3 oz",
-   "url": "/fragrance/yves-saint-laurent-y-intense-cologne/"
+   "url": "/fragrance/yves-saint-laurent-y-intense-cologne/",
+   "price": 112.95
   }
  ]
 }

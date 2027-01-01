@@ -8,7 +8,7 @@ another guide gets a visible breadcrumb trail and one BreadcrumbList JSON-LD
 block. A parent crumb is emitted only when that hub page was built (for example
 /gifts/); a section with no hub is skipped.
 """
-import json, os, html, re, datetime, urllib.parse, shutil, tempfile
+import json, os, html, re, datetime, urllib.parse, urllib.request, shutil, tempfile
 import links
 import merchants
 import stock_state
@@ -312,7 +312,15 @@ def affiliate_url(url, placement="link", product=""):
     if is_hottperfume(url):
         import hottperfume
         click=hottperfume.click_for(url)
-        if click: return click
+        if click:
+            ref=make_sid(placement, product)
+            if "clickref=" in click:
+                click=re.sub(r"([?&])clickref=[^&]*", r"\1clickref="+urllib.parse.quote(ref, safe="-_"), click, count=1)
+            elif "&ued=" in click:
+                click=click.replace("&ued=", "&clickref="+urllib.parse.quote(ref, safe="-_")+"&ued=", 1)
+            else:
+                click=click+"&clickref="+urllib.parse.quote(ref, safe="-_")
+            return click
         return url
     if is_rakuten(url): return url
     if is_fragrancenet(url):
@@ -1248,7 +1256,12 @@ def simpletics_html():
         raise SystemExit("simpletics partial is missing the kit target")
     if "ued=https%3A%2F%2Fsimpletics.com%2F\"" not in block:
         raise SystemExit("simpletics partial is missing the homepage target")
-    return block
+    def _stamp(match):
+        href=match.group(1)
+        if "clickref=" in href: return match.group(0)
+        ref=urllib.parse.quote(make_sid("simpletics"), safe="-_")
+        return 'href="'+href.replace("&amp;ued=", "&amp;clickref="+ref+"&amp;ued=", 1)+'"'
+    return re.sub(r'href="(https://www\.awin1\.com/[^"]+)"', _stamp, block)
 _HP_LINK=re.compile(r"<a\b[^>]*rel=\"nofollow sponsored noopener\"[^>]*>[^<]*HottPerfume[^<]*</a>", re.I)
 _HOTT_COPY_JS=("<script>(function(){document.querySelectorAll('.code-chip').forEach(function(btn){"
     "btn.addEventListener('click',function(){var code=btn.getAttribute('data-code')||'';"
@@ -1771,8 +1784,15 @@ def hosted_photo_slug(slug, remote=""):
     if not host or "macys" in host: return ""
     return rel
 def hosted_photo(d):
-    slug=frag_slug(d) if d.get("brand") and d.get("name") else ""
+    if d.get("brand") and d.get("name"):
+        slug=frag_slug(d)
+    elif d.get("dupe"):
+        slug=slugify_dupe(d)
+    else:
+        slug=""
     return hosted_photo_slug(slug, retailer_image(d))
+def slugify_dupe(d):
+    return slug(f"{d.get('original') or ''} dupe {d.get('dupe') or ''}")
 # Display copies live beside the original jpg. Originals stay byte-for-byte for pins and og:image.
 DISPLAY_EDGES=(176, 440, 800)
 def display_photo(src, edge):
@@ -4641,6 +4661,43 @@ def write_search_index():
             "size": sz(d.get("size") or ""),
             "title": title,
             "url": f"{PREFIX}/fragrance/{slug_s}/",
+            "price": _price_of(d),
+        })
+    # Kept bottle pages with a current price stay searchable, including Dior Sauvage EDP.
+    frag_root=f"{OUT}/fragrance"
+    if os.path.isdir(frag_root):
+        for name in sorted(os.listdir(frag_root)):
+            if name in seen: continue
+            rel=f"{frag_root}/{name}/index.html"
+            if not os.path.isfile(rel): continue
+            text=open(rel, encoding="utf-8").read()
+            if 'content="noindex' in text.split("</head>",1)[0]: continue
+            title_m=re.search(r"<h1>(.*?)</h1>", text, re.S)
+            price_m=re.search(r"\$(\d+\.\d{2})", text)
+            if not title_m or not price_m: continue
+            title=html.unescape(re.sub(r"<[^>]+>","", title_m.group(1))).strip()
+            bottles.append({
+                "brand": title.split(" ",1)[0],
+                "name": title,
+                "size": "",
+                "title": title,
+                "url": f"{PREFIX}/fragrance/{name}/",
+                "price": float(price_m.group(1)),
+            })
+            seen.add(name)
+    for d in D.get("dupes") or []:
+        if not isinstance(d, dict) or not dupe_priced(d): continue
+        dupe_slug=slug(f"{d.get('original') or ''} dupe {d.get('dupe') or ''}")
+        title=f"{d.get('dupe')} · {d.get('original')}"
+        bottles.append({
+            "brand": d.get("original") or "",
+            "name": d.get("original") or "",
+            "size": sz(d.get("size") or ""),
+            "title": title,
+            "url": f"{PREFIX}/dupe/{dupe_slug}/",
+            "price": d.get("price"),
+            "retailer": d.get("retailer") or "",
+            "kind": "dupe",
         })
     bottles.sort(key=lambda row: (row["brand"].lower(), row["name"].lower(), row["size"]))
     open(f"{OUT}/search-index.json","w", encoding="utf-8").write(json.dumps({"bottles": bottles}, indent=1)+"\n")
@@ -4651,20 +4708,39 @@ def write_search_index():
     cards=[]
     for row in bottles:
         deal=by_slug.get((row.get("url") or "").strip("/").split("/")[-1])
-        blob=e(row["title"])
+        blob=e(row.get("title") or "")
+        price=row.get("price")
+        price_attr=f' data-price="{float(price):.2f}"' if isinstance(price, (int, float)) and not isinstance(price, bool) else ""
+        if row.get("kind")=="dupe":
+            store=row.get("retailer") or ""
+            price_html=(f"<div><span class=\"price\">${float(price):.2f}</span>"
+                        +(f" <span class='meta'>at {e(store)}</span>" if store else "")
+                        +"</div>") if isinstance(price, (int, float)) else ""
+            cards.append(
+                f"<article class='card' data-search='{blob}'{price_attr}>"
+                f"<div class='meta'>Similar scent for less</div>"
+                f"<div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div>"
+                f"{price_html}</article>"
+            )
+            continue
         if deal:
             html_card=card(deal)
             if html_card:
-                html_card=html_card.replace('<article class="card">', f'<article class="card" data-search="{blob}">', 1)
+                html_card=html_card.replace('<article class="card">', f'<article class="card" data-search="{blob}"{price_attr}>', 1)
                 cards.append(html_card)
                 continue
-        cards.append(f"<article class='card' data-search='{blob}'><div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div></article>")
+        cards.append(f"<article class='card' data-search='{blob}'{price_attr}><div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div></article>")
     body=(
         "<h1>Search fragrances</h1>"
         "<form class='search-page-form' action='' method='get' role='search'>"
         "<label for='search-page-q'>Bottle or brand</label> "
         "<input id='search-page-q' name='q' type='search'>"
         "<button type='submit'>Search</button></form>"
+        "<p class='chips' id='search-budget'>"
+        "<button type='button' data-budget=''>Any price</button> "
+        "<button type='button' data-budget='50'>Under $50</button> "
+        "<button type='button' data-budget='60'>Under $60</button> "
+        "<button type='button' data-budget='100'>Under $100</button></p>"
         f"<p class='meta' id='search-status'>{len(bottles)} bottles</p>"
         f"<div id='search-results' class='grid search-results'>{''.join(cards)}</div>"
     )
@@ -6569,6 +6645,29 @@ def dupe_deals_html(d):
             f"<p>{e(lead)}</p><div class='grid'>"+"".join(card(x) for x in similar)+"</div></section>")
     print(f"dupe deals: {d.get('dupe')} exact={len(exact)} similar={len(similar)} ({','.join(sorted(reasons)) or 'feed'})")
     return "".join(parts)
+def _dupe_photo_slug(row):
+    return slug(f"{row.get('original') or ''} dupe {row.get('dupe') or ''}")
+def _dupe_photo_url(row):
+    url=retailer_image(row)
+    if url: return url
+    product=row.get("url") if isinstance(row, dict) else ""
+    if not isinstance(product, str) or not product.startswith("https://"): return ""
+    if links.is_tracking_url(product) or links.is_internal_redirect(product): return ""
+    try:
+        req=urllib.request.Request(product, headers={"User-Agent":"ScentDealsDaily/1.0"})
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            final=resp.geturl()
+            if links.is_tracking_url(final) or links.is_internal_redirect(final): return ""
+            text=resp.read(200000).decode("utf-8", "replace")
+    except Exception:
+        return ""
+    found=re.search(r'property=["\']og:image["\'][^>]*content=["\']([^"\']+)', text) or re.search(r'content=["\']([^"\']+)["\'][^>]*property=["\']og:image', text)
+    image=found.group(1) if found else ""
+    if image.startswith("//"): image="https:"+image
+    if not image.startswith("https://") or links.is_tracking_url(image): return ""
+    return image
+_dupe_photo_dir=f"{_media_tmp}/media/products" if _media_tmp else f"{OUT}/media/products"
+product_images.cache(D.get("dupes") or [], _dupe_photo_dir, _dupe_photo_slug, _dupe_photo_url)
 DUPE_PAGES=[]
 for d in D["dupes"]:
     s=slug(f"{d['original']} dupe {d['dupe']}"); use_sid("dupe", s); o=d['original']
@@ -6588,12 +6687,14 @@ for d in D["dupes"]:
     lead=""
     if priced:
         stamp=checked_h(d.get("checked"))
-        lead=(f"<div class='lead-offer'><p class='meta'>Best clone price · Price checked {e(stamp)}</p>"
+        lead=(f"<div class='lead-offer'>{bottle_thumb(d, eager=True)}"
+              f"<p class='meta'>Best clone price · Price checked {e(stamp)}</p>"
               f"<p class='lead-name'><b>{e(d['dupe'])}</b> · {e(d.get('size') or '')}</p>"
               f"<p class='lead-price'><span class='price'>${d['price']:.2f}</span> <span class='meta'>at {e(d.get('retailer') or '')}</span>"
               +(f" <span class='unit'>${unit:.2f}/100ml</span>" if unit else "")
               +"</p>"
               +buy(d['url'], d['retailer'])
+              +ship_note(d)
               +also_line(d)
               +"</div>")
     compare_copy=d.get("compare") or f"{d['dupe']} is listed here as a {label} alternative to {o}. Prices are only the ones already checked."
@@ -6604,7 +6705,27 @@ for d in D["dupes"]:
     clone_link=""
     if clone_deal and _vs_live(clone_deal):
         clone_link=f"<p>Clone bottle in today's deals: <a href='{PREFIX}/fragrance/{frag_slug(clone_deal)}/'>{e(fullname(clone_deal))}</a> · ${clone_deal['price']:.2f}.</p>"
-    body=(f"<h1>Best {e(o)} dupe: {e(d['dupe'])}</h1><p class='sub'>{e(d['notes'])} · {('<b class=price>$%.2f</b> today at %s' % (d['price'],e(d['retailer']))) if priced else 'price not verified yet'}{(' · checked '+e(checked_h(d.get('checked')))) if priced else ''}</p>"
+    sauvage=o=="Dior Sauvage Elixir" and d.get("dupe")=="Lattafa Asad"
+    h1=f"Best {e(o)} dupe: {e(d['dupe'])}"
+    answer=""
+    if sauvage:
+        alts=[x for x in D["dupes"] if isinstance(x, dict) and "sauvage" in (x.get("original") or "").lower() and dupe_priced(x) and row_is_fresh(x)]
+        under=[x for x in alts if isinstance(x.get("price"), (int, float)) and x["price"]<50]
+        h1="Dior Sauvage Alternatives Under $50" if under else "Dior Sauvage Alternatives"
+        pool=under or alts
+        if pool:
+            best=min(pool, key=lambda x: (x["price"], x.get("dupe") or ""))
+            answer=(f"<p>As of {upd:%b %-d, %Y}, the cheapest tracked Dior Sauvage alternative is "
+                    f"{e(best['dupe'])} {e(sz(best.get('size') or ''))} at ${best['price']:.2f} at {e(best.get('retailer') or '')}.</p>")
+        answer+=f"<p>For the real bottle, see <a href='{PREFIX}/cheapest/dior-sauvage/'>the cheapest tracked Dior Sauvage</a>.</p>"
+        if priced:
+            qs=[
+                ("What is the cheapest tracked Dior Sauvage alternative?", f"As of {upd:%b %-d, %Y}, {d['dupe']} {sz(d.get('size') or '')} is ${d['price']:.2f} at {d.get('retailer')}."),
+                ("Is Lattafa Asad under $50?", f"The checked price is ${d['price']:.2f} for {d.get('size')} at {d.get('retailer')}." if d["price"]<50 else f"The checked price is ${d['price']:.2f}, which is not under $50."),
+                ("Where is the real Dior Sauvage priced?", "The cheapest tracked Dior Sauvage prices are on the Dior Sauvage price page."),
+                ("Is Lattafa Asad the same bottle as Dior Sauvage?", f"No. {d['dupe']} is sold under its own name. The listed comparison is {d.get('notes') or 'a community comparison'}."),
+            ]
+    body=(f"<h1>{h1}</h1>{answer}<p class='sub'>{e(d['notes'])} · {('<b class=price>$%.2f</b> today at %s' % (d['price'],e(d['retailer']))) if priced else 'price not verified yet'}{(' · checked '+e(checked_h(d.get('checked')))) if priced else ''}</p>"
       +lead
       +inspiration_html(d)
       +f"<p>{e(compare_copy)}</p>"
@@ -6629,6 +6750,7 @@ for d in D["dupes"]:
       dmeta,body,lds,index=indexed,feed=indexed,robots=None if indexed else "noindex,follow")
     if not indexed:
         print(f"dupe page /dupe/{s}/: noindex,follow ({'no priced clone' if not priced else 'thin pair'})")
+write_search_index()
 def picks(cheap,val,big,lead=None):
     """Quick-pick bullets; merges labels when one bottle wins several, so the list never repeats itself.
 
@@ -7470,6 +7592,13 @@ def check_back_note(sentence):
 GIFT_DISC="<p>Affiliate disclosure: some links on this page earn us a commission if you buy, at no extra cost to you. Prices are the ones we checked at authorized retailers.</p>"
 eligible=[d for d in deals if gift_ok(d)]
 by_off=sorted(eligible, key=lambda d:(-(d.get("pct_off") or 0), d["price"], d["id"]))
+def _gift_budget_key(d):
+    price=_price_of(d)
+    fresh=0 if row_is_fresh(d) and d.get("in_stock") is True else 1
+    under=0 if isinstance(price, (int, float)) and price<60 else 1
+    sold=0 if _deal_orders(d)>0 else 1
+    return (fresh, under, sold, price if isinstance(price, (int, float)) else 9999, d.get("id") or "")
+by_budget=sorted([d for d in eligible if row_is_fresh(d) and d.get("in_stock") is True], key=_gift_budget_key)
 def _filled_guide_link(slug):
     """Anchor for a gift guide this build is keeping. Empty when the page was skipped or noindexed."""
     if gift_noindex(slug): return ""
@@ -7510,7 +7639,7 @@ def fold_offer(lead, intro, listing):
 gift_pages=[
  ("gifts/index.html","","Fragrance Gifts: Today's Best Deals","Fragrance gifts from checked deals",
   "Single bottles on sale now. Largest checked discount first.",
-  by_off[:12],"Fragrance gifts"),
+  by_budget[:12],"Fragrance gifts"),
  ("gifts/for-him/index.html","for-him","Fragrance gifts for him","Men's cologne gifts",
   "Men's colognes from today's checked deals, largest discount first.",
   [d for d in by_off if d["gender"]=="men"][:12],"Fragrance gifts for him"),
@@ -7538,7 +7667,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
                 f"{title}: From {P}",
                 title,
             ])
-            _gift_hub=proven_bottle(deals)
+            _gift_hub=by_budget[0] if by_budget else None
             _gift_lead=f" Lead ${_gift_hub['price']:.2f}." if _gift_hub else ""
             _gift_desc=[]
             if holiday_gift_on():
@@ -7630,7 +7759,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         _her_new=[x for x in _her_new if x]
         if _her_new:
             who_extra+="<p>"+" ".join(_her_new)+".</p>"
-    gift_lead=proven_bottle(deals) if path=="gifts/index.html" else None
+    gift_lead=(by_budget[0] if by_budget else None) if path=="gifts/index.html" else None
     top, rest_html=fold_offer(lead_offer(picks, prefer=gift_lead, gift=True), intro, listing)
     mark=NEW_HOLIDAY_MARK if path=="gifts/index.html" else ""
     form=BREVO_FORM if picks else ""
@@ -15948,6 +16077,8 @@ def audit_nov27_pages():
         if rel=="index.html":
             hero, _info=verified_hero_deal(deals)
             return hero or proven_bottle(deals)
+        if rel=="gifts/index.html":
+            return by_budget[0] if by_budget else None
         return proven_bottle(deals)
     hubs=(
         "index.html",
@@ -16906,6 +17037,23 @@ def audit_disclosure_and_mix():
         print(f"commission mix: eCosmetics lowest includes {eco.get('id')} at ${float(eco['price']):.2f}")
     print(f"buy disclosure: {checked} checked pages, line sits above the first Buy, footer disclosure kept")
 audit_disclosure_and_mix()
+def audit_awin_clickref():
+    """Every Awin deep link carries clickref. String check only; tracking URLs are not requested."""
+    bad=[]
+    href_re=re.compile(r'''href=["']([^"']*awin1\.com[^"']*)["']''', re.I)
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith((".html", ".js")): continue
+            rel=os.path.relpath(os.path.join(dirpath, fn), OUT).replace(os.sep, "/")
+            text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
+            for href in href_re.findall(text):
+                if "clickref=" not in href:
+                    bad.append(rel)
+                    break
+    if bad:
+        raise SystemExit("Awin link missing clickref: "+", ".join(bad[:8]))
+    print("awin clickref: every awin1.com link carries clickref")
+audit_awin_clickref()
 _TRACKED_HREF=re.compile(
     r"anrdoezrs\.net|jdoqocy\.com|tkqlhce\.com|dpbolvw\.net|kqzyfj\.com|emjcd\.com|awin1\.com|linksynergy\.com|click-101905413-",
     re.I,

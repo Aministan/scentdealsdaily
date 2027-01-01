@@ -81,12 +81,18 @@
     var initial = params.get("q") || "";
     if (initial) input.value = initial;
 
+    var budget = "";
+    var chips = document.getElementById("search-budget");
+
     function apply() {
       var query = norm(input.value);
       var items = list.querySelectorAll("[data-search]");
+      var cap = budget ? parseFloat(budget) : 0;
       var shown = 0;
       for (var i = 0; i < items.length; i++) {
         var ok = !query || matches({ title: items[i].getAttribute("data-search") }, query);
+        var price = parseFloat(items[i].getAttribute("data-price") || "");
+        if (cap && !(price > 0 && price < cap)) ok = false;
         items[i].hidden = !ok;
         if (ok) shown += 1;
       }
@@ -94,6 +100,14 @@
       if (status) status.textContent = shown + " bottle" + (shown === 1 ? "" : "s");
     }
 
+    if (chips) {
+      chips.addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-budget]");
+        if (!btn) return;
+        budget = btn.getAttribute("data-budget") || "";
+        apply();
+      });
+    }
     input.addEventListener("input", apply);
     apply();
   }
@@ -118,6 +132,16 @@
       var retailer = (form.querySelector("select[name='retailer']") || {}).value || "";
       var cap = budget ? parseFloat(budget) : 0;
       var shown = 0;
+      if (budget || retailer) {
+        for (var u = 0; u < grids.length; u++) {
+          var ugrid = grids[u];
+          if (ugrid.classList && ugrid.classList.contains("is-clipped")) {
+            ugrid.classList.remove("is-clipped");
+            var sib = ugrid.nextElementSibling;
+            if (sib && sib.classList.contains("more-btn")) sib.remove();
+          }
+        }
+      }
       for (var g = 0; g < grids.length; g++) {
         var cards = grids[g].querySelectorAll("article.card, tbody tr");
         for (var i = 0; i < cards.length; i++) {
