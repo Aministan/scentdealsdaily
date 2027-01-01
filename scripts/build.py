@@ -753,14 +753,14 @@ def check_today_link(url, label=None):
         else: return ""
     return "<p>"+ext_a(plain, e(label), cls="btn", style="max-width:340px", placement="cta")+"</p>"
 CSS="""*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1d1b20;background:#faf8f5}
-a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px 16px}header a{color:#fff;text-decoration:none}
-.logo{font-weight:800;font-size:20px;letter-spacing:-.5px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
+a{color:#6b2d5c}header{background:#1d1b20;color:#fff;padding:14px max(16px,calc((100% - 1200px)/2 + 16px))}header a{color:#fff;text-decoration:none}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.5px;display:inline-flex;align-items:center;gap:8px}.logo-mark{width:28px;height:28px;display:block;flex:0 0 auto;background-position:center;background-size:contain;background-repeat:no-repeat;border-radius:6px}.logo span{color:#e7b75f}nav{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;font-size:14px}
 main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1.2;margin:8px 0}.sub{color:#5f5a66;margin:0 0 16px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .card{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px;display:flex;flex-direction:column;position:relative}
 [hidden]{display:none!important}
 .hub-empty{margin:8px 0 12px;color:#5f5a66}
-.card img,.card picture,.card picture img{width:100%;height:210px;object-fit:contain;background:#fff;padding:8px}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
+.card img,.card picture,.card picture img{width:100%;height:210px;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply}.badge{display:inline-block;background:#c0392b;color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:700}
 .brand{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#646069;margin-top:6px}.nm{font-weight:650;margin:2px 0}
 .price{font-size:22px;font-weight:800}.was{color:#646069;text-decoration:line-through;margin-left:6px}.meta{font-size:13px;color:#646069}.fresh-note{display:block;margin:4px 0;color:#6b2d5c;font-weight:650}.also{font-size:13px;color:#646069;margin:6px 0 8px}
 .unit{font-size:13px;color:#5f5a66}.sort-key{display:none}
@@ -769,7 +769,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .btn{display:block;text-align:center;background:#6b2d5c;color:#fff;border-radius:10px;padding:10px;margin-top:auto;text-decoration:none;font-weight:650}
 .lead-offer{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;margin:0 0 14px;position:static;box-shadow:0 2px 10px rgba(29,27,32,.08)}
 .lead-offer .lead-name,.lead-offer .lead-price{margin:4px 0}.lead-offer .btn{margin-top:8px}
-.lead-offer a#home-buy{max-width:360px;width:100%;background:#6b2d5c;color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;letter-spacing:.01em}
+.lead-offer a#home-buy{width:fit-content;max-width:420px;white-space:nowrap;background:#6b2d5c;color:#fff;font-size:18px;font-weight:800;padding:14px 16px;border-radius:12px;letter-spacing:.01em}
 .deal-top-cta{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px;margin:6px 0 8px}
 .deal-top-cta .deal-top-price{margin:0 0 6px;line-height:1.3}
 .deal-top-cta .price{font-size:22px}
@@ -778,12 +778,13 @@ main{max-width:1200px;margin:0 auto;padding:16px}h1{font-size:26px;line-height:1
 .deal-top-save{font-weight:750;color:#c0392b}
 .nl-arrival{display:none;margin:0 0 6px;font-size:12px;line-height:1.3;color:#5f5a66}
 html.from-email .nl-arrival{display:block}
-.home-hero{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:14px 16px 12px;margin:0 0 12px}
-.home-hero h1{margin:0 0 6px;font-size:28px;line-height:1.15;letter-spacing:-.02em}
-.home-hero-sub{margin:0 0 4px;color:#5f5a66;font-size:15px;line-height:1.35}
-.home-hero .sub{margin:0 0 10px}
-.home-hero-cta{display:inline-block;background:#6b2d5c;color:#fff;border-radius:10px;padding:10px 16px;text-decoration:none;font-weight:700}
-.home-trust{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid #ece7e1;font-size:13px;line-height:1.3;color:#5f5a66}
+.home-hero{background:#1d1b20;color:#fff;border:1px solid #1d1b20;border-radius:14px;padding:20px 20px 16px;margin:0 0 12px}
+.home-hero h1{margin:0 0 6px;font-size:44px;line-height:1.1;letter-spacing:-.02em}
+.home-hero-sub{margin:0 0 4px;color:#d8d2de;font-size:15px;line-height:1.35}
+.home-hero .sub{margin:0 0 10px;color:#b8b1c0}
+.home-hero-cta{display:inline-block;background:#6b2d5c;color:#fff;border-radius:99px;padding:10px 18px;text-decoration:none;font-weight:700}
+.home-hero-cta-alt{background:transparent;border:1.5px solid #e7b75f;color:#e7b75f;margin-left:8px}
+.home-trust{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid #3a3640;font-size:13px;line-height:1.3;color:#b8b1c0}
 .home-trust li{margin:0}
 .home-trust li:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e7b75f;margin:0 6px 1px 0;vertical-align:middle}
 .home-intro{margin:18px 0}
@@ -803,7 +804,7 @@ html.from-email .nl-arrival{display:block}
 .fold-deals>.meta{grid-column:1/-1}
 .fold-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
 .fold-deal .lead-name,.fold-deal .lead-price{margin:2px 0}.fold-deal .price{font-size:20px}.fold-deal .btn{margin-top:6px;padding:8px 10px}
-.bottle-thumb{width:88px;height:88px;object-fit:contain;background:#faf8f5;border-radius:10px;display:block}
+.bottle-thumb{width:88px;height:88px;object-fit:contain;background:#fff;mix-blend-mode:multiply;border-radius:10px;display:block}
 .lead-offer>picture,.fold-deal>picture,.mix-deal>picture{display:block;width:88px;height:88px}
 .lead-offer:has(>.bottle-thumb),.fold-deal:has(>.bottle-thumb),.lead-offer:has(>picture>.bottle-thumb),.fold-deal:has(>picture>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
 .lead-offer:has(>.bottle-thumb)>.meta,.lead-offer:has(>.bottle-thumb)>.btn,.fold-deal:has(>.bottle-thumb)>.btn,.lead-offer:has(>picture>.bottle-thumb)>.meta,.lead-offer:has(>picture>.bottle-thumb)>.btn,.fold-deal:has(>picture>.bottle-thumb)>.btn{grid-column:1/-1}
@@ -825,7 +826,7 @@ html.from-email .nl-arrival{display:block}
 .hub-filters{display:flex;flex-wrap:wrap;gap:10px 16px;margin:0 0 10px}
 .hub-filters fieldset{border:1px solid #ece7e1;border-radius:10px;padding:6px 10px;margin:0}
 .hub-filters legend{font-size:13px;font-weight:650;padding:0 4px}
-.hub-filters label{font-size:13px;margin-right:8px}
+.hub-filters label{font-size:13px;margin-right:8px;white-space:nowrap}
 .hub-filters select{font:inherit;font-size:14px;padding:4px 8px;border:1px solid #e3ddd6;border-radius:8px;background:#fff}
 .promo-callout,.promo-code{background:#fff8ea;border:1px solid #e7b75f;border-radius:12px;padding:8px 12px;margin:0 0 10px}.promo-code{font-weight:650}
 .hp-code{background:#fff8ea;border:1px solid #e7b75f;border-radius:10px;padding:6px 10px;margin:8px 0 0;font-size:13px;line-height:1.35;color:#1d1b20}
@@ -835,17 +836,18 @@ html.from-email .nl-arrival{display:block}
 .top-disclosure{font-size:11px;line-height:1.25;color:#6f6976;margin:0}
 .lead-offer>.top-disclosure,.fold-deal>.top-disclosure,.mix-deal>.top-disclosure,.card>.top-disclosure,.selling-now>.top-disclosure{grid-column:1/-1;margin:2px 0 0}
 .lead-offer>.top-disclosure+a.btn,.fold-deal>.top-disclosure+a.btn,.mix-deal>.top-disclosure+a.btn,.card>.top-disclosure+a.btn,.selling-now>.top-disclosure+a.btn{margin-top:4px}
+.lead-offer>.top-disclosure+a.btn,.deal-top-cta>.top-disclosure+a.btn{margin-top:12px}
 .card-pills{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
 .card-pills .code-chip,.lead-price .code-chip{font-size:12px}
 .mix-deals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
 .mix-deals>.meta{grid-column:1/-1}
-.mix-deal{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px 10px}
+.mix-deal{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px}
 .mix-deal .lead-name,.mix-deal .lead-price{margin:2px 0}.mix-deal .price{font-size:20px}.mix-deal .btn{margin-top:6px;padding:8px 10px}
 .mix-deal:has(>.bottle-thumb),.mix-deal:has(>picture>.bottle-thumb){display:grid;grid-template-columns:88px minmax(0,1fr);column-gap:10px;align-items:center}
 .mix-deal:has(>.bottle-thumb)>.card-pills,.mix-deal:has(>.bottle-thumb)>.btn,.mix-deal:has(>.bottle-thumb)>.hp-code,.mix-deal:has(>picture>.bottle-thumb)>.card-pills,.mix-deal:has(>picture>.bottle-thumb)>.btn,.mix-deal:has(>picture>.bottle-thumb)>.hp-code{grid-column:1/-1}
 .mix-deal:has(>.bottle-thumb)>.bottle-thumb,.mix-deal:has(>picture>.bottle-thumb)>picture{grid-column:1;grid-row:2 / span 2;align-self:center}
 .mix-deal:has(>.bottle-thumb)>.lead-name,.mix-deal:has(>.bottle-thumb)>.lead-price,.mix-deal:has(>picture>.bottle-thumb)>.lead-name,.mix-deal:has(>picture>.bottle-thumb)>.lead-price{grid-column:2;min-width:0}
-@media(max-width:640px){.top-disclosure{margin:0}.mix-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.mix-deal{padding:6px 8px}.mix-deal .btn{padding:8px}}
+@media(max-width:640px){.top-disclosure{margin:0}.mix-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.mix-deal{padding:10px}.mix-deal .btn{padding:8px}}
 .badge.best{background:#1d1b20}
 .badge.recorded{background:#3d3a40;font-weight:650;font-size:12px;line-height:1.3}
 .drops{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:10px 12px;margin:0 0 12px}
@@ -854,7 +856,7 @@ html.from-email .nl-arrival{display:block}
 .price-history h2{font-size:16px;margin:0 0 6px}.price-history p{margin:4px 0}.spark{display:block;width:100%;max-width:280px;height:36px;margin:2px 0 6px}
 .fs-picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:0 0 14px}
 .fs-pick{background:#fff;border:1px solid #ece7e1;border-radius:12px;padding:8px;display:flex;flex-direction:column}
-.fs-pick img,.fs-pick picture,.fs-pick picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
+.fs-pick img,.fs-pick picture,.fs-pick picture img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff;padding:8%;mix-blend-mode:multiply}
 .fs-pick .pick-name,.fs-pick .pick-price{margin:2px 0}.fs-pick .price{font-size:18px}
 .box{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:16px;margin:18px 0}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
@@ -882,7 +884,7 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .hero-save{display:block;margin:4px 0 0;font-weight:750;color:#c0392b;line-height:1.3}
 .home-chips{margin:0 0 12px}
 @media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fold-deals,.mix-deals,.fs-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(min-width:1100px){body{font-size:17px}main,footer{max-width:1200px;padding:20px 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){body{font-size:17px}header{padding-left:max(24px,calc((100% - 1200px)/2 + 24px));padding-right:max(24px,calc((100% - 1200px)/2 + 24px))}main,footer{max-width:1200px;padding:20px 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
 .cheapest-answer{font-size:18px;line-height:1.4;margin:8px 0 10px}
 .price-alert{max-width:420px;margin:10px 0 12px;padding:10px 12px}
@@ -891,7 +893,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .price-alert-lead input[type=number]{width:4.8em;display:inline-block;vertical-align:baseline;padding:6px 8px;margin:0 1px;border:1px solid #d9d3cc;border-radius:8px;font:16px/1.3 inherit;font-weight:700;color:#1d1b20;background:#fff}
 .price-alert-row{display:flex;gap:8px;align-items:stretch}
 .price-alert input[type=email]{flex:1;min-width:0;width:auto;box-sizing:border-box;padding:11px 12px;border:1px solid #d9d3cc;border-radius:10px;font:16px/1.4 inherit;color:#1d1b20;background:#fff}
-.price-alert button{display:inline-block;margin:0;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:11px 14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-width:108px;white-space:nowrap}
+.price-alert button{display:inline-block;margin:0;background:#fff;color:#6b2d5c;border:2px solid #6b2d5c;border-radius:10px;padding:11px 14px;font:inherit;font-size:16px;font-weight:700;cursor:pointer;min-width:108px;white-space:nowrap}
 .price-alert .meta{margin:8px 0 0}
 .price-alert-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
@@ -899,7 +901,8 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}nav a[aria-current=page]{text-decoration:underline}
 .nav-scroll{min-width:0;max-width:100%}
 .more-btn{display:inline-block;margin:8px 0 16px;background:#fff;color:#6b2d5c;border:1px solid #e3ddd6;border-radius:10px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
-.more-grid.is-clipped>:nth-child(n+13){display:none}
+.more-grid:not([data-more='24']).is-clipped>:nth-child(n+13){display:none}
+.more-grid[data-more='24'].is-clipped>:nth-child(n+25){display:none}
 .short-video{position:relative;max-width:280px;margin:8px 0 0;background:#1d1b20;border-radius:12px;overflow:hidden}
 .short-video a{display:block;position:relative;color:#fff;text-decoration:none}
 .short-video img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;background:#1d1b20}
@@ -908,8 +911,23 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .short-video iframe{display:block;width:100%;aspect-ratio:9/16;border:0;background:#000}
 .card-media{position:relative;display:block}
 .card-media .badge{position:absolute;top:8px;left:8px;z-index:2}
-@media(max-width:640px){.card img,.card picture,.card picture img{height:180px}}
-@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:22px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}"""
+@media(max-width:640px){.card img,.card picture,.card picture img{height:180px}.home-deals .card img,.home-deals .card picture,.home-deals .card picture img{height:180px}}
+@media(max-width:640px){header{padding:6px 10px}.logo{font-size:18px;line-height:1.2}.nav-scroll{position:relative;min-width:0}nav{flex-wrap:wrap;overflow:visible;margin-top:1px;gap:6px 12px;font-size:13px;line-height:1.35}nav a{flex:0 0 auto;white-space:nowrap}main{padding:8px 12px}h1{font-size:20px;line-height:1.15;margin:0}.sub{margin:0 0 6px;font-size:13px;line-height:1.3}.crumbs{margin:0 0 2px;font-size:12px}.deal-top-cta{padding:8px;margin:4px 0 8px}.deal-top-cta .btn{padding:12px 10px;font-size:16px}.lead-offer{padding:8px 10px;margin:0 0 8px}.lead-offer .lead-name,.lead-offer .lead-price{margin:2px 0}.lead-offer .btn{margin-top:6px;padding:12px}.lead-offer a#home-buy{padding:14px 12px;font-size:17px}.home-hero{padding:10px 12px;margin:0 0 8px}.home-hero h1{font-size:32px;margin:0 0 4px}.home-hero-sub{font-size:13px}.home-hero-cta{padding:9px 14px}.home-trust{font-size:12px;gap:4px 10px;margin-top:8px;padding-top:6px}.home-deal-grid{gap:8px}.home-deals .card{padding:8px}.home-deals .card .btn{font-size:13px;padding:9px 6px}.fold-deals{grid-template-columns:1fr;gap:6px;margin:0 0 8px}.fold-deal{padding:6px 8px}.fold-deal .btn{padding:8px}table,thead,tbody,tr,td{display:block}thead{display:none}td{border:0;padding:4px 10px}tr{border-bottom:1px solid #eee;padding:8px 0}.price-shot{flex-direction:column;align-items:flex-start}.price-shot>img,.price-shot picture,.price-shot picture img{order:2;width:180px;height:auto}.price-alert{padding:10px 12px}.price-alert button{width:100%}.bf-banner{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.index-table{display:table;min-width:640px}.index-table thead{display:table-header-group}.index-table tbody{display:table-row-group}.index-table tr{display:table-row;border:0;padding:0}.index-table th,.index-table td{display:table-cell;padding:8px;border-bottom:1px solid #eee}}
+.frag-top{display:grid;grid-template-columns:minmax(360px,400px) minmax(0,1fr);gap:20px;align-items:start;margin:6px 0 14px}
+.frag-media{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:8%;grid-column:1;grid-row:1}
+.frag-main{grid-column:2;grid-row:1}
+.frag-media img,.frag-media picture,.frag-media picture img{width:100%;height:auto;object-fit:contain;mix-blend-mode:multiply;display:block}
+.frag-main{min-width:0}
+.frag-main h1{margin-top:0}
+.hub-chips{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 0 8px;scrollbar-width:none}
+.hub-chips::-webkit-scrollbar{display:none}
+.hub-chips a{flex:0 0 auto;margin:0}
+.hub-moved{margin:14px 0}
+.search-page-form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px}
+.search-page-form label{font-weight:650}
+.search-page-form input{font-size:16px;height:44px;padding:0 12px;border:1px solid #d9d3cc;border-radius:10px;flex:1;min-width:200px;background:#fff;color:#1d1b20}
+.search-page-form button{height:44px;background:#6b2d5c;color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+@media(max-width:640px){.nav-scroll{overflow-x:auto}.nav-scroll nav{flex-wrap:nowrap;overflow-x:auto}.frag-top{grid-template-columns:1fr;gap:10px}.frag-media{max-width:230px;padding:12px;grid-column:1;grid-row:1}.frag-main{grid-column:1;grid-row:2}.frag-media img,.frag-media picture img{height:200px;width:100%}}"""
 BREVO_URL="https://dc62f1d4.sibforms.com/serve/MUIFAEr2_FjNas7tKaQpb8Gb1G8G8lAWo4YUlMQLlesHgqoeXDeb81p6QoFTA97ntOQFoJ4oeYqYMvNLQ_abdWQ7yXLxfV3Ip6_yAkBb31h5wt_6nN7ia5t-doG3uLTnPam6d-V-faigM0xHfhmkEvb_KToQHCq2QIwPP4u-dsOd3SyYzJzE8_dUkbPBtLTO2DT2MnTeld3EP66vtQ=="
 # Brevo's embed uses fixed ids, so the full form is included once per page. The footer is a link to the hosted form.
 BREVO_HEAD="""<link rel="stylesheet" href="https://sibforms.com/forms/end-form/build/sib-styles.css" media="print" onload="this.media='all'">
@@ -1051,6 +1069,11 @@ SORT_JS="""<script defer>
     var mode=sel.value;
     for(var g=0;g<grids.length;g++){
       var grid=grids[g];
+      if(grid.classList.contains("is-clipped")){
+        grid.classList.remove("is-clipped");
+        var sib=grid.nextElementSibling;
+        if(sib&&sib.classList.contains("more-btn")) sib.remove();
+      }
       var items=Array.prototype.slice.call(grid.children);
       items.sort(function(a,b){
         var ra=rank(a, mode), rb=rank(b, mode);
@@ -1615,14 +1638,14 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <link rel="icon" type="image/svg+xml" href="{p}/favicon.svg">
 <link rel="apple-touch-icon" href="{p}/apple-touch-icon.png">
 {social}<style>{CSS}</style>{brevo_head}{ld}</head><body>
-<header><a class="logo" href="{p}/">Scent<span>Deals</span>Daily</a>{_header_search()}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
+<header><a class="logo" href="{p}/"><span class="logo-mark" style="background-image:url('{p}/favicon.svg')" aria-hidden="true"></span>Scent<span>Deals</span>Daily</a>{_header_search()}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
 <p>© {upd.year} {NAME} · <a href="https://x.com/ScentDealsDly">Follow daily deals on X</a> · <a href="{p}/about/">About</a> · <a href="{p}/how-we-check-prices/">How we check prices</a> · <a href="{p}/fragrance-price-index/">Fragrance Discount Index</a> · <a href="{p}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/">Store comparison</a> · <a href="{p}/gifts/">Gifts</a> · <a href="{p}/fragrance-gift-sets/">Gift sets</a> · <a href="{p}/gifts/under-50/">Under $50</a> · <a href="{p}/best-sellers/">Best sellers</a> · <a href="{p}/coupons/">Coupons</a> · <a href="{p}/privacy/">Privacy</a> · <a href="{p}/sponsor/">Sponsor</a> · <a href="{p}/llms.txt">llms.txt</a> · <a href="{p}/sitemap.xml">sitemap</a></p>
 <p>{" · ".join(f'<a href="{href}" rel="me">{label}</a>' for label, href in PROFILE_FOOTER)}</p>
 <p>Makeup deals: <a href="https://makeupdealsdaily.com/">MakeupDealsDaily</a></p>
-<p><img src="https://hits.sh/scentdealsdaily.com.svg?label=visitors" alt="visitor count" loading="lazy" width="88" height="20"></p></footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
+</footer>{brevo_js}{sort_js}{MORE_JS}{copy_js}<!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{{"token": "5bfd6f8b561c42e982e52bf2a553ff60"}}'></script><!-- End Cloudflare Web Analytics --></body></html>"""
     fp=f"{OUT}/{path}"; os.makedirs(os.path.dirname(fp),exist_ok=True); open(fp,"w").write(doc)
     if not index: return
     PAGES.append(url)
@@ -1705,7 +1728,7 @@ def also_line(d):
     product=frag_slug(d) if d.get("brand") and d.get("name") else ""
     return "".join(f"<div class='also'>also at {ext_a(a['url'], e(a['retailer']), placement='also', product=product)} · ${float(a['price']):.2f}</div>" for a in rows)
 # Neutral stand-in when the retailer data has no photo. Not a product picture.
-_PLACEHOLDER_SVG='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#f4f1ec"/><rect x="168" y="88" width="64" height="16" rx="3" fill="#d5cfc7"/><path d="M156 110h88v188a30 30 0 0 1-30 30h-28a30 30 0 0 1-30-30V110z" fill="#e6e0d8" stroke="#c8c2ba" stroke-width="3"/><text x="200" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#7a7480">No photo</text></svg>'
+_PLACEHOLDER_SVG='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#f4f1ec"/><rect x="168" y="88" width="64" height="16" rx="3" fill="#d5cfc7"/><path d="M156 110h88v188a30 30 0 0 1-30 30h-28a30 30 0 0 1-30-30V110z" fill="#e6e0d8" stroke="#c8c2ba" stroke-width="3"/><text x="200" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#646069">No photo</text></svg>'
 PLACEHOLDER_SRC="data:image/svg+xml,"+urllib.parse.quote(_PLACEHOLDER_SVG)
 MISSING_PHOTOS=[]
 def retailer_image(d):
@@ -2903,11 +2926,8 @@ def proven_picks_html():
     bits=[f"<a href='{PREFIX}/fragrance/{frag_slug(d)}/'>{e(_pick_label(d))} ${d['price']:.2f}</a>" for d in rows]
     bf=f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
     return "<p class='proven-picks'><b>Proven picks</b> "+" ".join(bits)+" "+bf+"</p>"
-def reader_favorites_html(genders=None, limit=None, see_all=None):
-    """Rank by winners.json order count. No order amounts and no times.
-
-    A SKU that left the price check is skipped. An empty list omits the module.
-    """
+def _reader_favorite_rows(genders=None):
+    """Deals ranked by winners.json order count, the reader_favorites_html pool."""
     pool=[]
     seen=set()
     allowed=set(genders) if genders else None
@@ -2919,8 +2939,15 @@ def reader_favorites_html(genders=None, limit=None, see_all=None):
         if _deal_orders(d)<=0 or d.get("id") in seen: continue
         seen.add(d.get("id"))
         pool.append(d)
-    if not pool: return ""
     pool.sort(key=lambda d:(-_deal_orders(d), d["price"], d.get("id") or ""))
+    return pool
+def reader_favorites_html(genders=None, limit=None, see_all=None):
+    """Rank by winners.json order count. No order amounts and no times.
+
+    A SKU that left the price check is skipped. An empty list omits the module.
+    """
+    pool=_reader_favorite_rows(genders)
+    if not pool: return ""
     if isinstance(limit, int) and limit>0:
         pool=pool[:limit]
     bits=[]
@@ -3819,7 +3846,7 @@ _home_hero_html=(
     f"<h1>{e(_home_h1)}</h1>"
     "<p class='home-hero-sub'>FragranceShop, Perfumania, FragranceNet, eCosmetics, and HottPerfume.</p>"
     f"<p class='sub'>Prices checked {e(_home_when)}. {len(deals)} live deals</p>"
-    "<a class='home-hero-cta' href='#today-deals'>See today's deals</a>"
+    "<a class='home-hero-cta' href='#today-deals'>See today's deals</a><a class='home-hero-cta home-hero-cta-alt' href='#newsletter'>Price alerts</a>"
     "<ul class='home-trust'>"
     "<li>Checked daily</li>"
     "<li>Authorized retailers only</li>"
@@ -3836,12 +3863,42 @@ _home_grid_rows=sorted(
     featured_pool([d for d in deals if price_is_current(d.get("checked"))]),
     key=lambda d:(-((verified_discount(d) or {}).get("pct") or 0), d.get("price") or 0, d.get("id") or ""),
 )[:6]
+_home_featured_sorted=sorted(
+    featured_pool([d for d in deals if price_is_current(d.get("checked"))]),
+    key=lambda d:(-((verified_discount(d) or {}).get("pct") or 0), d.get("price") or 0, d.get("id") or ""),
+)
+_home_best_rows=list(_home_grid_rows)
+_home_best_seen={d.get("id") or frag_slug(d) for d in _home_best_rows}
+_sharp_pool=[d for d in deals if fs_fold_ok(d) and price_is_current(d.get("checked"))]
+for _spec in _SHARPEST_SPECS:
+    _hit=next((d for d in _sharp_pool if _fold_match(d, _spec) and (d.get("id") or frag_slug(d)) not in _home_best_seen), None)
+    if _hit:
+        _home_best_rows.append(_hit)
+        _home_best_seen.add(_hit.get("id") or frag_slug(_hit))
+for _sell_row in selling_now_rows():
+    _sell_d=_sell_row["deal"]
+    _sell_key=_sell_d.get("id") or frag_slug(_sell_d)
+    if _sell_key not in _home_best_seen:
+        _home_best_rows.append(_sell_d)
+        _home_best_seen.add(_sell_key)
+for _fd in _home_featured_sorted:
+    if len(_home_best_rows)>=6: break
+    _fkey=_fd.get("id") or frag_slug(_fd)
+    if _fkey not in _home_best_seen:
+        _home_best_rows.append(_fd)
+        _home_best_seen.add(_fkey)
+_home_best_rows=_home_best_rows[:6]
+_home_seller_rows=[d for d in _reader_favorite_rows() if (d.get("id") or frag_slug(d)) not in _home_best_seen][:8]
+_home_seller_seen={d.get("id") or frag_slug(d) for d in _home_seller_rows}
+_home_sellers_html=(("<section class='home-deals' id='reader-favorites'><h2>Best sellers</h2><p class='meta'>Based on orders through ScentDealsDaily since Oct 2026.</p><div class='grid home-deal-grid'>"
+    +"".join(card(d, compact=True) for d in _home_seller_rows)
+    +"</div><p class='see-all'><a href='"+PREFIX+"/best-sellers/'>See all best sellers</a></p></section>") if _home_seller_rows else "")
 _home_deals_html=(
-    "<section class='home-deals' id='today-deals'><h2>Today's deals</h2><div class='grid home-deal-grid'>"
-    +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_grid_rows))
+    "<section class='home-deals' id='today-deals'><h2>Today's best deals</h2><div class='grid home-deal-grid'>"
+    +"".join(card(d,i<2,compact=True) for i,d in enumerate(_home_best_rows))
     +"</div><p class='see-all'><a href='"+PREFIX+"/men/'>See all men's deals</a> · <a href='"+PREFIX+"/women/'>See all women's deals</a></p></section>"
 )
-def _gifts_under_60_html():
+def _gifts_under_60_html(skip_ids=()):
     """Up to 6 fresh in-stock bottles from $30 to under $60, spread across that range.
 
     Sold bottles from winners.json lead each price band. The price is the lowest checked offer.
@@ -3854,7 +3911,7 @@ def _gifts_under_60_html():
         price=_price_of(d)
         if price is None or price<30 or price>=60: continue
         key=d.get("id") or frag_slug(d)
-        if not key or key in seen: continue
+        if not key or key in seen or key in skip_ids: continue
         seen.add(key)
         rows.append(d)
     def rank(d):
@@ -3878,8 +3935,8 @@ def _gifts_under_60_html():
     if not cards:
         return ""
     return ("<section class='home-deals' id='gifts-under-60'><h2>Gifts under $60</h2>"
-            "<div class='grid home-deal-grid'>"+"".join(cards)+"</div></section>")
-_home_gifts_60=_gifts_under_60_html()
+            "<div class='grid home-deal-grid'>"+"".join(cards)+"</div><p class='see-all'><a href='"+PREFIX+"/gifts/'>See all gifts</a></p></section>")
+_home_gifts_60=_gifts_under_60_html(_home_best_seen|_home_seller_seen)
 _home_more=(
     "<details class='home-more'><summary>More fragrance guides</summary>"
     +occasion_chips()
@@ -3887,7 +3944,6 @@ _home_more=(
     +bestchips()
     +"<p class='chips'>"
     +f"<a href='{PREFIX}/black-friday/'>Black Friday hub</a>"
-    +f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a>"
     +f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>"
     +f"<a href='{PREFIX}/gifts/'>Fragrance gifts</a>"
     +f"<a href='{PREFIX}/gifts/christmas-fragrance-gifts-for-her/'>Christmas gifts for her</a>"
@@ -3910,10 +3966,9 @@ page("index.html",_home_title,
  +"<p class='chips home-chips' id='home-chips'>"+"".join(homepage_season_chips())+"</p>"
  +promo_callout()
  +post_cutoff_note_html()
- +sharpest_deals_html()
  +commission_fold_html(deals, _home_skip)
  +todays_drops_html()
- +selling_now_html()
+ +_home_sellers_html
  +fs_fold_html(deals, (
     {"sku":"FS1191490"}, {"sku":"FS190074"}, "ultra male",
     "le male elixir", "le male le parfum", _LUCKY_PIN,
@@ -3923,7 +3978,6 @@ page("index.html",_home_title,
     {"brand":"lanc","name_is":"la vie est belle perfume","size":"3.4"},
     "afternoon delight", "free cologne"), skip_ids=_home_skip, limit=6, show_checked=False, see_all="/men/")
  +_home_intro
- +("<details class='home-more'><summary>Reader favorites</summary>"+reader_favorites_html(limit=6, see_all="/best-sellers/")+"</details>" if reader_favorites_html(limit=6, see_all="/best-sellers/") else "")
  +(("<details class='home-more'><summary>FragranceShop picks</summary>"+fs_bf_section(limit=6, show_checked=False, see_all="/best-sellers/")+"</details>") if fs_bf_section(limit=6, show_checked=False, see_all="/best-sellers/") else "")
  +MONEY_MARK
  +NEW_HOLIDAY_MARK
@@ -4087,6 +4141,21 @@ def season_links_text():
         cm=f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a> · "
     return (cm+f"<a href='{PREFIX}/black-friday-fragrance-deals/'>Black Friday fragrance deals</a> · "
             f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>")
+_HUB_INTRO_DROP=("christmas","black-friday","cyber-monday","after-christmas","boxing-day")
+def hub_intro_links_text():
+    """Hub intro links: season_links_text() minus the expired seasonal links.
+
+    Website Fixer Phase 2 review: the under-$100 gift links and Best sellers
+    that Phase 2 dropped from the hub sub lines come back. Christmas, Black
+    Friday, Cyber Monday, After-Christmas and Boxing Day links stay out of
+    the intro; the copies the audits require live elsewhere on the pages.
+    """
+    bits=[]
+    for bit in season_links_text().split(" · "):
+        low=bit.lower()
+        if any(token in low for token in _HUB_INTRO_DROP): continue
+        bits.append(bit)
+    return " · ".join(bits)
 def veterans_banner():
     """Veterans Day has passed. The same bottles still shop Black Friday and Christmas."""
     return ("<div class='box' style='margin:0 0 14px'>"
@@ -4107,6 +4176,12 @@ _GENDER_FOCUS={
  "unisex":(("replica-gifts-december-2026","Replica gifts December 2026"),("afternoon-delight-good-girl-gift","Afternoon Delight, Good Girl, and La Vie Est Belle"),("best-selling-fragrance-deals-this-week","Best-selling fragrance deals this week"),("cologne-gifts-for-boyfriend-under-100","Cologne gifts for boyfriend under $100"),("black-friday-best-selling-perfume-gifts","Black Friday perfume gifts shoppers bought"),("best-selling-cologne-gifts-black-friday","Best-selling cologne gifts"),("famous-fragrance-gifts-under-100","Famous fragrance gifts under $100"),("black-friday-unisex-fragrance-deals","Black Friday unisex fragrance deals"),),
 }
 _built_gift_slugs={g["slug"] for g in GIFT_GUIDES if g.get("picks")}
+def _hub_grid_html(ds):
+    """First 24 cards visible; the rest stay in the HTML behind Show more."""
+    inner=''.join(card(d) for d in ds)
+    if inner.count('<article class="card">')>24:
+        return f"<div class='grid more-grid' data-more='24' data-sort-grid data-filter-grid>{inner}</div>"
+    return f"<div class='grid' data-sort-grid data-filter-grid>{inner}</div>"
 for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","Unisex Fragrance")]:
     ds=[d for d in deals if d["gender"]==g and price_is_current(d.get("checked"))]
     if not ds: continue
@@ -4273,7 +4348,8 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
     faq_html="<section class='box'><h2 style='margin-top:0'>FAQ</h2>"+"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q,a in faqs)+"</section>"
     focus=[(slug, text) for slug, text in _GENDER_FOCUS[g] if slug in _built_gift_slugs]
     focus_html=("<p>"+" ".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(text)}</a>." for slug, text in focus)+"</p>") if focus else ""
-    sub_links=(f" {season_links_text()}." if g=="men" or cm_title_on() or holiday_gift_on() else "")
+    _intro_links=hub_intro_links_text()
+    sub_links=(f" {_intro_links}." if _intro_links and (g=="men" or cm_title_on() or holiday_gift_on()) else "")
     if post_christmas_on() and g=="men":
         h1_text="Men's cologne deals"
     elif post_christmas_on() and g=="women":
@@ -4305,7 +4381,7 @@ for g,label in [("men","Men's Cologne"),("women","Women's Perfume"),("unisex","U
       +f"<p>{e(sale.capitalize()+' on sale at authorized retailers. '+button_line+order_line)}</p>"
       +sort_html
       +filter_html
-      +f"<div class='grid'{grid_attr}>{''.join(card(d) for d in ds)}</div>"
+      +_hub_grid_html(ds)
       +(BF_BRAND_ROW_MARK if g in ("men","women") else "")
       +GENDER_GIFT_MARK
       +focus_html+faq_html+BREVO_FORM+bestchips()+(f"<p class='chips'>{gchip}</p>" if gchip else ""),
@@ -6159,11 +6235,11 @@ for d in deals:
         when_row=checked_h(d.get("checked"))
         day=re.match(r"(.+?\d{4})", when_row)
         when_day=day.group(1) if day else f"{upd:%b %-d, %Y}"
-        head=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1>"
+        top=(f"<h1>{e(full)} {e(sz(d['size']))}: ${d['price']:.2f}</h1>"
           +deal_top_cta(d)
-          +price_alert_form(d, priced=True)
           +f"<p class='sub'>Prices checked {e(when_day)}. {season_links_text()}.</p>"
-          +seller_lead(d)+shopper_row+also_line(d))
+          +seller_lead(d))
+        rest_head=shopper_row+also_line(d)
     elif line or _deal_orders(d)>0:
         when_row=checked_h(d.get("checked"))
         # Same figure as seller_lead's Buy button. A sold bottle outside a seller
@@ -6172,11 +6248,11 @@ for d in deals:
         search_h1=_SEARCH_H1.get(d.get("id"))
         if search_h1:
             priced_h1=search_h1.format(P=f"${d['price']:.2f}")
-        head=(f"<h1>{e(priced_h1)}</h1>"
+        top=(f"<h1>{e(priced_h1)}</h1>"
           +deal_top_cta(d)
-          +price_alert_form(d, priced=True)
           +f"<p class='sub'>Prices checked {e(when_row)}.</p>"
-          +seller_lead(d)+bottle_guide_html(s, d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d))
+          +seller_lead(d))
+        rest_head=bottle_guide_html(s, d)+shopper_row+seller_family_links(d)+also_popular(d)+also_line(d)
     else:
         was=own_list_price(d)
         was_html=f" <span class='was'>${was:.2f}</span>" if was is not None else ""
@@ -6191,14 +6267,18 @@ for d in deals:
         search_h1=_SEARCH_H1.get(d.get("id"))
         h1_text=search_h1.format(P=price_html) if search_h1 and price_html else f"{full} {sz(d.get('size') or '')}: {price_html}"
         _hero=True
-        head=(f"<h1>{e(h1_text)}</h1>"
+        top=(f"<h1>{e(h1_text)}</h1>"
           +deal_top_cta(d)
-          +price_alert_form(d, priced=True)
           +f"<p class='sub'>Lowest verified price: <b class='price'>{price_html}</b>{was_html}{off_html}{chip}{_low_html} at {e(d.get('retailer') or '')} · checked {checked_h(d.get('checked'))}</p>"
-          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d), d.get('price'))+bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d))
-    body=(head
+          +price_unit_note(d)+buy(d['url'],d.get('retailer') or '', frag_slug(d), d.get('price')))
+        rest_head=bottle_guide_html(s, d)+christmas_delivery_line(d.get("retailer"))+also_line(d)+also_popular(d)
+    body=(f"<div class='frag-top'><div class='frag-main'>"
+      +top
+      +f"</div><div class='frag-media'>{bottle_photo_html(hosted_photo(d) or PLACEHOLDER_SRC, full, eager=_hero)}</div></div>"
+      +rest_head
       +price_tracking_html(d)
-      +f"<div class='box price-shot' style='display:flex;gap:16px;flex-wrap:wrap'>{bottle_photo_html(hosted_photo(d) or PLACEHOLDER_SRC, full, eager=_hero)}<div style='flex:1;min-width:220px'><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
+      +f"<div class='box price-shot'><div><h2 style='margin-top:0'>Price comparison</h2><table><thead><tr><th>Retailer</th><th>Size</th><th>Price</th><th>Checked</th></tr></thead><tbody>{comprows(d)}</tbody></table><p class=meta>More retailers are added as we verify them. We never list unverified prices.</p></div></div>"
+      +price_alert_form(d, priced=True)
       +BREVO_FORM
       +(f"<p>{e(full)} is ${d['price']:.2f} at HottPerfume"
         +(f". {e(_hp_other['retailer'])} is ${float(_hp_other['price']):.2f} for this size" if _hp_other else "")
@@ -12322,6 +12402,48 @@ def _bottle_copy(rel, text, loc, sm, llms=None, feed=None):
         raise SystemExit(f"{loc} duplicate landing is still listed")
     return True
 apply_people_buying()
+def fixer_hub_chips():
+    """Website Fixer Phase 2: one scrollable chip row above the hub products.
+
+    The seasonal and note link rows that used to sit above the products are
+    collected; up to four note links join the new row (Men, Women, Brands,
+    Under $50) and the remaining guide links move below the product grid.
+    """
+    for g in ("men","women","unisex"):
+        fp=f"{OUT}/{g}/index.html"
+        if not os.path.isfile(fp): continue
+        text=open(fp, encoding="utf-8").read()
+        sub_at=text.find("<p class='sub'>")
+        if sub_at<0: continue
+        sub_end=text.find("</p>", sub_at)+len("</p>")
+        sort_at=text.find("<div class='sortbar'>", sub_end)
+        if sort_at<0: continue
+        region=text[sub_end:sort_at]
+        blocks=re.findall(r"<p class='chips'[^>]*>.*?</p>", region, re.S)
+        if not blocks: continue
+        links=[]
+        for b in blocks:
+            links+=re.findall(r"<a href='[^']*'>.*?</a>", b, re.S)
+        notes=[a for a in links if "/notes/" in a]
+        moved=[a for a in links if "/notes/" not in a]+notes[4:]
+        for b in blocks:
+            region=region.replace(b, "", 1)
+        row=("<p class='chips hub-chips'>"
+             f"<a href='{PREFIX}/men/'>Men</a><a href='{PREFIX}/women/'>Women</a>"
+             f"<a href='{PREFIX}/brands/'>Brands</a><a href='{PREFIX}/gifts/under-50/'>Under $50</a>"
+             f"<a href='{PREFIX}/best-sellers/'>Best sellers</a>"
+             +"".join(notes[:4])+"</p>")
+        text=text[:sub_end]+row+region+text[sort_at:]
+        if g in ("men","women"):
+            moved.append(f"<a href='{PREFIX}/cyber-monday-fragrance-deals/'>Cyber Monday fragrance deals</a>")
+        if moved:
+            block="<p class='chips hub-moved'>"+"".join(moved)+"</p>"
+            faq_at=text.find("<section class='box'><h2 style='margin-top:0'>FAQ</h2>")
+            if faq_at>=0:
+                text=text[:faq_at]+block+text[faq_at:]
+        open(fp, "w", encoding="utf-8").write(text)
+        print(f"hub chips /{g}/: one row up top, {len(moved)} guide links moved below the products")
+fixer_hub_chips()
 def audit_vs_gift_links():
     """Every sitemap /vs/ URL links the gift guides that list either bottle, or the /gifts/ hub."""
     paths=_sitemap_paths()
