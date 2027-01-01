@@ -877,6 +877,7 @@ html.from-email .nl-arrival{display:block}
 .about-photo{border-radius:50%;object-fit:cover;width:160px;height:160px;flex:0 0 auto}
 .proof-box{border:2px solid #e7b75f;background:#fffdf5}
 .disc-line{font-size:13px;color:#646069}
+.about-cta{display:inline-flex;align-items:center;justify-content:center;min-height:44px;background:#6b2d5c;color:#fff;padding:10px 22px;border-radius:10px;text-decoration:none;font-weight:700;font-size:16px}
 @media(max-width:640px){.about-photo{width:120px;height:120px}}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
 .chips a{display:inline-block;margin:3px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e3ddd6;text-decoration:none;font-size:14px}
@@ -4668,6 +4669,8 @@ if _about_best is not None:
                   f"{int(_about_best.get('pct_off') or 0)}% under list.")
 _about_proof=(f"{_about_n} bottles across {len(_about_stores)} authorized stores "
               f"({', '.join(_about_stores)}), checked daily.{_about_today}")
+_about_cta=(f"<p style='margin:14px 0 10px'><a class='about-cta' href='{PREFIX}/#today-deals'>See today's deals</a></p>")
+_about_alert=price_alert_form(_about_best, priced=True) if _about_best is not None else ""
 _about_ld=[
  {"@context": "https://schema.org", "@type": "AboutPage",
   "name": "About ScentDealsDaily: Why a Former Fragrance Vendor Compares Prices",
@@ -4686,10 +4689,13 @@ page("about/index.html", "About ScentDealsDaily: Meet a Former Fragrance Vendor"
 <p>So I opened my own fragrance shop on eBay. The reviews were great and the bottles kept selling, and it taught me what fragrance buyers really care about: authenticity, fast shipping and a fair price. But as a one-person shop I couldn't keep stock up with demand, especially around the holidays.</p>
 <p>ScentDealsDaily is the answer to that. Instead of holding inventory, I compare designer fragrance prices every day across trusted, authorized retailers and show you where each bottle costs the least right now. You buy straight from the store, so you get authentic discount fragrance: the same real bottle, for less. The first holiday season proved the idea, so I went all in on it.</p>
 <div class='box proof-box'><p style='margin:0'>{_about_proof}</p></div>
+{_about_cta}
+{_about_alert}
 <h2>How I check prices</h2>
 <p>Only authorized retailers, never marketplace sellers. I compare the same bottle: same size, same concentration. Every price shows the date it was checked, and I drop stores that don't hold up. <a href='{PREFIX}/how-we-check-prices/'>See exactly how we check prices</a></p>
 <p>I've worked in sales and customer service for years, and I still do. This site is how I put that experience to work for shoppers instead of for a store's margin.</p>
 <p>ScentDealsDaily worked so well that I launched <a href='https://makeupdealsdaily.com/'>MakeupDealsDaily</a>, with a big assist from my wife, who's seriously into makeup. I want to see how far I can take this.</p>
+{_about_cta}
 <p class='disc-line'>How this site makes money: when you buy through our links, the store may pay us a small commission at no extra cost to you. It never changes which store we show as cheapest.</p></div>""",
  _about_ld)
 page("privacy/index.html", fit(["Privacy Policy | ScentDealsDaily", "Privacy at ScentDealsDaily"]),
