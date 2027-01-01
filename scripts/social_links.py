@@ -3,9 +3,15 @@
 
 Pinterest pin destinations, TikTok and YouTube descriptions and bios, X posts,
 and Buffer text all go through publish_url. The page path stays a normal site
-path. Nothing here builds or requests an affiliate click URL.
+path. Nothing here builds or requests an affiliate click URL. An Awin link a
+caller puts in a caption body is stamped with that channel's clickref
+(x-/pin-/yt-/tt-<page slug>), never requested.
 """
 from __future__ import annotations
+
+import re
+
+import links
 
 SITE = "https://scentdealsdaily.com"
 PUBLISH_CHANNELS = ("pinterest", "tiktok", "youtube", "x")
@@ -57,9 +63,23 @@ def publish_url(path, source, campaign=None):
     return base + "?" + "&".join(kept) + frag
 
 
+_CHANNEL_PREFIX = {"x": "x", "pinterest": "pin", "youtube": "yt", "tiktok": "tt"}
+_AWIN_IN_TEXT = re.compile(r"https?://[^\s\"'<>)\]]*awin1\.com[^\s\"'<>)\]]*")
+
+
+def _stamp_awin(body, channel, path):
+    """Awin links in a caption body carry this channel's clickref."""
+    bits = [bit for bit in (path or "").split("/") if bit]
+    slug = bits[-1] if bits else "home"
+    prefix = _CHANNEL_PREFIX[channel]
+    return _AWIN_IN_TEXT.sub(
+        lambda match: links.with_clickref(match.group(0), prefix, slug), body or ""
+    )
+
+
 def buffer_text(channel, body, path, campaign=None):
     """One Buffer post for a single channel. The link matches that channel."""
-    return _with_disclosure(body) + "\n" + publish_url(path, channel, campaign=campaign)
+    return _with_disclosure(_stamp_awin(body, channel, path)) + "\n" + publish_url(path, channel, campaign=campaign)
 
 
 def _coupon_line(retailer):
@@ -82,7 +102,7 @@ def video_caption(channel, title, path, retailer="", campaign=None):
     extra = _coupon_line(retailer)
     if extra:
         body = body + "\n" + extra
-    return _with_disclosure(body) + "\n" + publish_url(path, channel, campaign=campaign)
+    return _with_disclosure(_stamp_awin(body, channel, path)) + "\n" + publish_url(path, channel, campaign=campaign)
 
 
 def pin_caption(title, path, retailer="", campaign=None):
@@ -91,7 +111,7 @@ def pin_caption(title, path, retailer="", campaign=None):
     extra = _coupon_line(retailer)
     if extra:
         body = body + "\n" + extra
-    return _with_disclosure(body) + "\n" + publish_url(path, "pinterest", campaign=campaign)
+    return _with_disclosure(_stamp_awin(body, "pinterest", path)) + "\n" + publish_url(path, "pinterest", campaign=campaign)
 
 
 def bio_link(channel):

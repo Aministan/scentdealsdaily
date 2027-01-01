@@ -312,13 +312,13 @@ def affiliate_url(url, placement="link", product=""):
     if is_hottperfume(url):
         import hottperfume
         click=hottperfume.click_for(url)
-        if click: return click
-        return url
+        if click: return links.with_clickref(click, "site", product)
+        return links.with_clickref(url, "site", product)
     if is_rakuten(url): return url
     if is_fragrancenet(url):
         return RAKUTEN_DEEPLINK+"&murl="+urllib.parse.quote(url, safe="")
     cj = CJ_PM if is_perfumania(url) else CJ_FS if is_fragranceshop(url) else None
-    if not cj: return url
+    if not cj: return links.with_clickref(url, "site", product)
     p=urllib.parse.urlparse(url)
     base=cj+"?sid="+urllib.parse.quote(sid, safe="-_")
     if (p.path or "") in ("","/") and not p.query and not p.fragment: return base
@@ -1249,6 +1249,16 @@ def simpletics_html():
     if "ued=https%3A%2F%2Fsimpletics.com%2F\"" not in block:
         raise SystemExit("simpletics partial is missing the homepage target")
     return block
+_AWIN_HREF_RE=re.compile(r'href="(https://www\.awin1\.com/[^"]*)"')
+def simpletics_block(path):
+    """The shared men's add-on with this page's clickref stamped on its Awin
+    links, so a Simpletics sale reports the page it came from. The partial
+    itself stays the only copy of the links."""
+    slug=(path or "").removesuffix("/index.html").rsplit("/",1)[-1] or "home"
+    def repl(match):
+        raw=match.group(1).replace("&amp;","&")
+        return 'href="'+links.with_clickref(raw, "site", slug).replace("&","&amp;")+'"'
+    return _AWIN_HREF_RE.sub(repl, simpletics_html())
 _HP_LINK=re.compile(r"<a\b[^>]*rel=\"nofollow sponsored noopener\"[^>]*>[^<]*HottPerfume[^<]*</a>", re.I)
 _HOTT_COPY_JS=("<script>(function(){document.querySelectorAll('.code-chip').forEach(function(btn){"
     "btn.addEventListener('click',function(){var code=btn.getAttribute('data-code')||'';"
@@ -1585,7 +1595,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
         refresh_tag=f'<meta http-equiv="refresh" content="0;url={e(refresh)}">'
         refresh_tag+=f'<script>location.replace({json.dumps(str(refresh))} + location.search + location.hash);</script>'
     if simpletics_for(path):
-        body=body+simpletics_html()
+        body=body+simpletics_block(path)
     chosen=image or pin_for_page(path) or DEFAULT_SHARE
     img=share_image(path, chosen)
     if isinstance(chosen, str) and chosen.startswith("/"):
@@ -16203,6 +16213,24 @@ def audit_simpletics():
         raise SystemExit("simpletics block leaked onto "+", ".join(leaked))
     print(f"simpletics: {len(got)} men's pages")
 audit_simpletics()
+_AWIN_URL_RE=re.compile(r"https?://[^\s\"'<>)\]]*awin1\.com[^\s\"'<>)\]]*")
+def audit_awin_clickref():
+    """Every Awin link the build writes carries a clickref, so a sale
+    reports its source even when no JavaScript stamp runs. String check
+    only; the links are never requested."""
+    bad=[]
+    for dirpath, _, files in os.walk(OUT):
+        for fn in files:
+            if not fn.endswith((".html", ".txt", ".xml")): continue
+            rel=os.path.relpath(os.path.join(dirpath, fn), OUT)
+            text=open(os.path.join(dirpath, fn), encoding="utf-8").read()
+            for match in _AWIN_URL_RE.finditer(text):
+                if "clickref=" not in match.group(0):
+                    bad.append(f"{rel}: {match.group(0)[:120]}")
+    if bad:
+        raise SystemExit("Awin links missing clickref:\n"+"\n".join(bad[:10]))
+    print("awin clickref: every generated Awin link carries one")
+audit_awin_clickref()
 def _fold_block(text):
     if "id='fs-deals'" not in text: return ""
     return text.split("id='fs-deals'",1)[1][:12000]

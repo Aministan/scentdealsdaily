@@ -165,6 +165,55 @@ def attach_image_skus(rows):
     return changed
 
 
+CLICKREF_MAX = 50
+
+
+def _slugify(text):
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
+
+
+def _target_slug(url):
+    """Last path segment of the Awin ued target, as a slug."""
+    try:
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(url).query)
+    except Exception:
+        return ""
+    target = (query.get("ued") or [""])[0]
+    if not target:
+        return ""
+    bits = [bit for bit in (urllib.parse.urlparse(target).path or "").split("/") if bit]
+    return _slugify(bits[-1] if bits else "")
+
+
+def with_clickref(url, channel, slug=""):
+    """Awin deeplink carrying clickref=<channel>-<slug>, so a sale reports
+    its source even when no JavaScript stamp runs. An existing clickref is
+    kept as-is. The slug falls back to the deeplink target's last path
+    segment. String edit only; the link is never requested."""
+    if not isinstance(url, str) or not url:
+        return url
+    if not host_is(host_of(url), "awin1.com"):
+        return url
+    base, hashmark, frag = url.partition("#")
+    try:
+        query = urllib.parse.parse_qs(urllib.parse.urlparse(base).query)
+    except Exception:
+        query = {}
+    if (query.get("clickref") or [""])[0]:
+        return url
+    ref = _slugify(channel) + "-" + (_slugify(slug) or _target_slug(base) or "page")
+    ref = ref[:CLICKREF_MAX].strip("-")
+    if "&ued=" in base:
+        stamped = base.replace("&ued=", "&clickref=" + ref + "&ued=", 1)
+    elif "?ued=" in base:
+        stamped = base.replace("?ued=", "?clickref=" + ref + "&ued=", 1)
+    elif "?" in base:
+        stamped = base + "&clickref=" + ref
+    else:
+        stamped = base + "?clickref=" + ref
+    return stamped + (hashmark + frag if hashmark else "")
+
+
 def affiliate_link_ok(url):
     """String-format check for a click URL. Does not request it."""
     if not isinstance(url, str) or not url:
