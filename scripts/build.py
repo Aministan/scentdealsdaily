@@ -13750,8 +13750,8 @@ def audit_luxury_and_home_buy():
             low=f"${lo['price']:.2f}"
             if len(title)>60 or "2026" not in title or "gift" not in title.lower() or f"From {low}" not in title:
                 raise SystemExit(f"{rel}: title is {len(title)} chars or misses 2026, gift, or From {low} ({title})")
-            if not (70<=len(desc)<=160) or "2026" not in desc or "gift" not in desc.lower() or f"from {low}" not in desc:
-                raise SystemExit(f"{rel}: meta is {len(desc)} chars or misses 2026, gift, or from {low}")
+            if not (70<=len(desc)<=160) or str(upd.year) not in desc or "gift" not in desc.lower() or f"from {low}" not in desc:
+                raise SystemExit(f"{rel}: meta is {len(desc)} chars or misses {upd.year}, gift, or from {low}")
             print(f"{rel}: title {len(title)} chars, meta {len(desc)} chars, {len(cards)} cards, lead {low} at {lo['retailer']}")
         else:
             print(f"homepage top deals: lead ${expect['price']:.2f} at {expect['retailer']}, {len(cards)} cards with price, store, and one Buy button")
@@ -13940,7 +13940,7 @@ def audit_nov9_buys():
             if post_christmas_on() and rel in ("men/index.html","women/index.html"):
                 if len(title)>60 or "From $" not in title or "% Off" not in title:
                     raise SystemExit(f"{rel}: title is {len(title)} chars or misses the price hook ({title})")
-            elif len(title)>60 or "2026" not in title or "From $" not in title or "% Off" not in title:
+            elif len(title)>60 or str(upd.year) not in title or "From $" not in title or "% Off" not in title:
                 raise SystemExit(f"{rel}: title is {len(title)} chars or misses the price hook ({title})")
             if not (70<=len(desc)<=155) or "Prices checked" not in desc or "%" not in desc:
                 raise SystemExit(f"{rel}: meta is {len(desc)} chars or misses the check date ({desc})")
@@ -14291,7 +14291,7 @@ def audit_nov11_pages():
         if rel=="women/index.html" and post_christmas_on():
             if "Perfume Deals" not in title or "% Off" not in title:
                 raise SystemExit(f"{rel}: post-Christmas title missing ({title})")
-        elif rel in ("women/index.html","unisex/index.html") and ("% Off" not in title or "2026" not in title):
+        elif rel in ("women/index.html","unisex/index.html") and ("% Off" not in title or str(upd.year) not in title):
             raise SystemExit(f"{rel}: title is missing the month hook ({title})")
         card_at=text.find('<article class="card">')
         sub=re.search(r"<p class='sub'>(.*?)</p>", text, re.S)
