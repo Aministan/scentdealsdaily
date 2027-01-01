@@ -38,6 +38,11 @@ shutil.copyfile(os.path.join(ROOT, "assets", "favicon.ico"), os.path.join(OUT, "
 shutil.copyfile(os.path.join(ROOT, "assets", "favicon.svg"), os.path.join(OUT, "favicon.svg"))
 shutil.copyfile(os.path.join(ROOT, "assets", "apple-touch-icon.png"), os.path.join(OUT, "apple-touch-icon.png"))
 shutil.copyfile(os.path.join(ROOT, "assets", "og-1200x630.png"), os.path.join(OUT, "og-1200x630.png"))
+for _founder_photo in ("amin-peracha-800.jpg", "amin-peracha-400.jpg"):
+    _founder_src=os.path.join(ROOT, "assets", _founder_photo)
+    if os.path.isfile(_founder_src):
+        os.makedirs(os.path.join(OUT, "assets"), exist_ok=True)
+        shutil.copyfile(_founder_src, os.path.join(OUT, "assets", _founder_photo))
 shutil.copyfile(os.path.join(ROOT, "scripts", "search.js"), os.path.join(OUT, "search.js"))
 BASE=os.environ.get("SITE_URL","https://scentdealsdaily.com").rstrip("/")
 _b=urllib.parse.urlsplit(BASE); BASE=urllib.parse.urlunsplit((_b.scheme,_b.netloc.lower(),_b.path,"",""))  # CI passes "Aministan.github.io"; canonicals, sitemap and IndexNow need the lowercase host
@@ -868,6 +873,11 @@ html.from-email .nl-arrival{display:block}
 .fs-pick .pick-name,.fs-pick .pick-price{margin:2px 0}.fs-pick .price{font-size:18px}
 .box{background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:16px;margin:18px 0}
 .byline{font-size:13px;color:#646069;margin:2px 0 10px}
+.about-head{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 6px}
+.about-photo{border-radius:50%;object-fit:cover;width:160px;height:160px;flex:0 0 auto}
+.proof-box{border:2px solid #e7b75f;background:#fffdf5}
+.disc-line{font-size:13px;color:#646069}
+@media(max-width:640px){.about-photo{width:120px;height:120px}}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
 .chips a{display:inline-block;margin:3px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e3ddd6;text-decoration:none;font-size:14px}
 .brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
@@ -4637,17 +4647,51 @@ page("disclosure/index.html",fit(["Affiliate Disclosure: Commissions at No Extra
 <p>Men's cologne gift pages may include a sponsored link to Simpletics, a men's hair-styling kit (sea salt spray, texture powder, and hair clay). That link is labeled Sponsored. It does not change the fragrance prices.</p>
 <p>As an Amazon Associate we may earn from qualifying purchases (once enrolled). Sponsored placements are always labeled "Sponsored".</p>
 <p>"Was" prices are the retailer's own listed compare-at / retail price at the time we checked. Prices and stock change; always confirm at checkout.</p></div>""")
-page("about/index.html", fit(["About ScentDealsDaily: How Prices Are Checked", "About ScentDealsDaily"]),
- fit([
-    "ScentDealsDaily is an independent deal site. We read prices on Perfumania, FragranceShop, FragranceNet, and HottPerfume pages, and from the eCosmetics catalog. Affiliate commissions do not change the price, and we do not invent one.",
-    "Independent deal site. Prices are read on the retailers' own pages. We may earn an affiliate commission and we do not invent a price.",
- ], 160),
- f"""<h1>About ScentDealsDaily</h1>
-<div class='box'><p>ScentDealsDaily is an independent deal site. We are not a fragrance house and we do not sell the bottles ourselves.</p>
-<p>Each price is read on the retailer's own product page at Perfumania, FragranceShop, FragranceNet, or HottPerfume, or from the eCosmetics catalog for a bottle already listed here. If that source does not show a price, we do not invent one, and the bottle is left off the deal list. A HottPerfume catalog older than three days is not shown as a current price.</p>
-<p>Some links are affiliate links. If you buy through one, we may earn a commission at no extra cost to you. That commission does not change the price on the retailer's page, and it does not add a price we did not read there.</p>
-<p>The date on a deal is the last time that price was checked. Stock and prices change. Confirm the amount at checkout.</p>
-<p><a href='{PREFIX}/how-we-check-prices/'>How we check prices</a> names the stores, the daily schedule, the sellers left out, and what the compare-at price means. <a href='{PREFIX}/guides/fragranceshop-vs-fragrancenet-vs-perfumania/'>FragranceShop, FragranceNet, and Perfumania</a> compares the shipping, returns, and authenticity pages those three stores publish.</p></div>""")
+# /about/: founder page. The bottle count, store count and list, and the Today
+# example are computed from the catalog at build time, never hardcoded.
+_about_rows=[d for d in deals if isinstance(d, dict) and isinstance(d.get("price"), (int, float)) and not isinstance(d.get("price"), bool) and price_is_current(d.get("checked"))]
+_about_n=len({frag_slug(d) for d in _about_rows})
+_about_store_set=set()
+for _ad in _about_rows:
+    if _ad.get("retailer"): _about_store_set.add(_ad["retailer"])
+    for _ac in (_ad.get("comps") or []):
+        if isinstance(_ac, dict) and _ac.get("retailer") and price_is_current(_ac.get("checked")):
+            _about_store_set.add(_ac["retailer"])
+_about_store_order=("Perfumania", "FragranceShop", "FragranceNet", "eCosmetics", "HottPerfume")
+_about_stores=[s for s in _about_store_order if s in _about_store_set]+sorted(_about_store_set-set(_about_store_order))
+_about_cands=[d for d in _about_rows if d.get("in_stock") and d.get("retailer")]
+_about_best=min(_about_cands, key=lambda d: (-(d.get("pct_off") or 0), d["price"], d.get("id") or "")) if _about_cands else None
+_about_today=""
+if _about_best is not None:
+    _about_today=(f" Today: {e(fullname(_about_best))} {e(sz(_about_best.get('size') or ''))} is "
+                  f"{money(_about_best['price'])} at {e(_about_best['retailer'])}, "
+                  f"{int(_about_best.get('pct_off') or 0)}% under list.")
+_about_proof=(f"{_about_n} bottles across {len(_about_stores)} authorized stores "
+              f"({', '.join(_about_stores)}), checked daily.{_about_today}")
+_about_ld=[
+ {"@context": "https://schema.org", "@type": "AboutPage",
+  "name": "About ScentDealsDaily: Why a Former Fragrance Vendor Compares Prices",
+  "url": f"{BASE}{PREFIX}/about/"},
+ {"@context": "https://schema.org", "@type": "Person", "name": "Amin Peracha",
+  "jobTitle": "Founder",
+  "worksFor": {"@type": "Organization", "name": NAME, "url": f"{BASE}/"},
+  "image": f"{PREFIX}/assets/amin-peracha-800.jpg",
+  "url": f"{BASE}{PREFIX}/about/"},
+]
+page("about/index.html", "About ScentDealsDaily: Meet a Former Fragrance Vendor",
+ "Amin Peracha, a former Macy's and Dillard's fragrance vendor, explains how ScentDealsDaily compares fragrance prices across authorized stores every day.",
+ f"""<div class='about-head'><img class='about-photo' src='{PREFIX}/assets/amin-peracha-800.jpg' srcset='{PREFIX}/assets/amin-peracha-400.jpg 400w, {PREFIX}/assets/amin-peracha-800.jpg 800w' sizes='(max-width:640px) 120px, 160px' width='160' height='160' alt='Amin Peracha, founder of ScentDealsDaily' loading='eager'><h1>About ScentDealsDaily: Why a Former Fragrance Vendor Compares Prices</h1></div>
+<div class='box'><p>Hi, I'm Amin Peracha. After a couple of years in customer service, I found my way behind the fragrance counter as a fragrance vendor at Macy's and Dillard's.</p>
+<p>That's where it clicked. I can't count how many times a customer picked up a bottle, paid the full $150 without blinking, and walked out happy, while I knew the exact same bottle was about $90 at another authorized store online. It wasn't that they didn't care about money. They wanted to trust what they were buying: a real bottle, from a name they knew, with someone who'd help them. The demand was huge, and most shoppers had no easy way to know what a fair price was.</p>
+<p>So I opened my own fragrance shop on eBay. The reviews were great and the bottles kept selling, and it taught me what fragrance buyers really care about: authenticity, fast shipping and a fair price. But as a one-person shop I couldn't keep stock up with demand, especially around the holidays.</p>
+<p>ScentDealsDaily is the answer to that. Instead of holding inventory, I compare designer fragrance prices every day across trusted, authorized retailers and show you where each bottle costs the least right now. You buy straight from the store, so you get authentic discount fragrance: the same real bottle, for less. The first holiday season proved the idea, so I went all in on it.</p>
+<div class='box proof-box'><p style='margin:0'>{_about_proof}</p></div>
+<h2>How I check prices</h2>
+<p>Only authorized retailers, never marketplace sellers. I compare the same bottle: same size, same concentration. Every price shows the date it was checked, and I drop stores that don't hold up. <a href='{PREFIX}/how-we-check-prices/'>See exactly how we check prices</a></p>
+<p>I've worked in sales and customer service for years, and I still do. This site is how I put that experience to work for shoppers instead of for a store's margin.</p>
+<p>ScentDealsDaily worked so well that I launched <a href='https://makeupdealsdaily.com/'>MakeupDealsDaily</a>, with a big assist from my wife, who's seriously into makeup. I want to see how far I can take this.</p>
+<p class='disc-line'>How this site makes money: when you buy through our links, the store may pay us a small commission at no extra cost to you. It never changes which store we show as cheapest.</p></div>""",
+ _about_ld)
 page("privacy/index.html", fit(["Privacy Policy | ScentDealsDaily", "Privacy at ScentDealsDaily"]),
  fit([
     "Email signup goes to Brevo. Analytics use Cloudflare and Google Analytics 4. Affiliate links may set a cookie at the retailer.",
