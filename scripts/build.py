@@ -1202,8 +1202,8 @@ def image_pixel_size(rel):
     """Pixel size of a local share image. The default card is 1000 by 1500."""
     if rel in _IMG_SIZE: return _IMG_SIZE[rel]
     path=local_media_path(rel)
-    if not path and rel=="/media/og-home-1200x630.png":
-        path=os.path.join(ROOT,"assets","og-1200x630.png")
+    if not path and rel=="/media/og-home-1200x630-v2.png":
+        path=os.path.join(ROOT,"assets","og-home-1200x630-v2.png")
     size=(1000,1500)
     if path:
         try:
@@ -4003,7 +4003,7 @@ page("index.html",_home_title,
  +"<!--sales-push-->"
  +"<section class='box'><h2 style='margin-top:0'>Why trust these deals?</h2><p>We only list authorized or long-established retailers (no anonymous marketplace sellers), re-check every price and stock status daily, and drop expired deals automatically. Want the smell for less? See our <a href='"+PREFIX+"/dupes/'>dupes directory</a>.</p></section>",
  [itemlist([d for d in deals if price_is_current(d.get("checked"))][:20],"Today's designer fragrance deals"),{"@context":"https://schema.org","@type":"WebSite","name":NAME,"url":BASE+PREFIX+"/","publisher":{"@type":"Organization","name":"ScentDealsDaily","url":"https://scentdealsdaily.com/","logo":ORG_LOGO,"sameAs":list(PROFILE_SAME_AS)}}],
- **{**share_kwargs(_home_feature), "image":"/media/og-home-1200x630.png"})
+ **{**share_kwargs(_home_feature), "image":"/media/og-home-1200x630-v2.png", "image_alt":"ScentDealsDaily: compare daily fragrance prices"})
 # confirmation page for the Brevo double opt-in email; not for search
 top=deals[:4]
 use_sid("sub")
@@ -12689,7 +12689,7 @@ if _media_tmp:
     shutil.rmtree(_media_tmp)
     print("copied site/media ->", OUT)
 os.makedirs(f"{OUT}/media",exist_ok=True)
-shutil.copyfile(os.path.join(ROOT,"assets","og-1200x630.png"),f"{OUT}/media/og-home-1200x630.png")
+shutil.copyfile(os.path.join(ROOT,"assets","og-home-1200x630-v2.png"),f"{OUT}/media/og-home-1200x630-v2.png")
 if _MEDIA_BEFORE:
     # Gift pins are rewritten every build. Everything else in site/media stays byte-for-byte.
     changed=[rel for rel,digest in _MEDIA_BEFORE.items() if rel not in _GIFT_PINS_WRITTEN and not re.match(r"products/d\d+/", rel) and (not os.path.isfile(f"{OUT}/media/{rel}") or _sha256_file(f"{OUT}/media/{rel}")!=digest)]
@@ -13403,7 +13403,7 @@ def audit_gift_pins():
             elif rel.startswith(("fragrance/","best/")) or rel in ("index.html","men/index.html","women/index.html","best-sellers/index.html","jean-paul-gaultier-le-male-deals/index.html","carolina-herrera-good-girl-deals/index.html","lancome-la-vie-est-belle-deals/index.html","maison-margiela-replica-jazz-club-deals/index.html","maison-margiela-replica-afternoon-delight-deals/index.html","azzaro-the-most-wanted-deals/index.html","paco-rabanne-1-million-lucky-deals/index.html","versace-dylan-blue-pour-femme-deals/index.html","montblanc-legend-deals/index.html","paco-rabanne-invictus-deals/index.html","valentino-born-in-roma-deals/index.html","yves-saint-laurent-black-opium-deals/index.html","giorgio-armani-acqua-di-gio-deals/index.html","versace-eros-deals/index.html","hugo-boss-bottled-deals/index.html","giorgio-armani-stronger-with-you-deals/index.html","notes/vanilla/index.html","notes/lavender/index.html","notes/cardamom/index.html","notes/mint/index.html"):
                 path=urllib.parse.urlparse(og).path
                 product_jpg=path.startswith("/media/products/") and path.endswith(".jpg")
-                if not product_jpg and not og.endswith(DEFAULT_SHARE) and not (rel=="index.html" and path=="/media/og-home-1200x630.png"):
+                if not product_jpg and not og.endswith(DEFAULT_SHARE) and not (rel=="index.html" and path=="/media/og-home-1200x630-v2.png"):
                     bad.append(f"{rel}: share image is not a product jpg or the default ({og})")
             elif not og.endswith(DEFAULT_SHARE):
                 bad.append(f"{rel}: non-gift og:image changed ({og})")
