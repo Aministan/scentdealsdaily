@@ -879,6 +879,7 @@ html.from-email .nl-arrival{display:block}
 .home-hero-cta-alt{background:transparent;border:1.5px solid #e7b75f;color:#e7b75f;margin-left:8px}
 .home-trust{display:flex;flex-wrap:wrap;gap:6px 14px;list-style:none;margin:10px 0 0;padding:8px 0 0;border-top:1px solid #3a3640;font-size:13px;line-height:1.3;color:#b8b1c0}
 .home-trust li{margin:0}
+.home-trust a{color:#e7b75f;text-decoration:none}.home-trust a:hover{text-decoration:underline}
 .home-trust li:before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:#e7b75f;margin:0 6px 1px 0;vertical-align:middle}
 .home-intro{margin:18px 0}
 .home-intro>summary{cursor:pointer;font-weight:650}
@@ -961,6 +962,8 @@ html.from-email .nl-arrival{display:block}
 @media(max-width:640px){.about-photo{width:120px;height:120px}}
 table{width:100%;border-collapse:collapse;background:#fff}th,td{text-align:left;padding:10px;border-bottom:1px solid #eee;vertical-align:top}
 .chips a{display:inline-block;margin:3px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e3ddd6;text-decoration:none;font-size:14px}
+#search-budget button{font:inherit;font-size:14px;margin:3px;padding:4px 10px;border-radius:99px;background:#fff;border:1px solid #e3ddd6;color:#1d1b20;cursor:pointer}
+#search-budget button[aria-pressed="true"]{background:#6b2d5c;border-color:#6b2d5c;color:#fff}
 .brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
 .brand-tile{display:flex;flex-direction:column;gap:2px;background:#fff;border:1px solid #ece7e1;border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}
 .brand-tile .price{font-size:20px}
@@ -985,6 +988,7 @@ footer{max-width:1200px;margin:20px auto;padding:16px;font-size:13px;color:#6f69
 .home-chips{margin:0 0 12px}
 @media(min-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.fold-deals,.mix-deals,.fs-picks{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){body{font-size:17px}header{padding-left:max(24px,calc((100% - 1200px)/2 + 24px));padding-right:max(24px,calc((100% - 1200px)/2 + 24px))}main,footer{max-width:1200px;padding:20px 24px}.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1024px){header{display:flex;align-items:center;gap:24px}header .logo{order:1;flex:0 0 auto}header .nav-scroll{order:2;flex:1 1 auto;min-width:0}header nav{margin-top:0;justify-content:center}header .site-search{order:3;flex:0 0 auto;margin:0;flex-wrap:nowrap}}
 .nl{margin:18px 0}.nl-foot{margin:0 0 12px}
 .cheapest-answer{font-size:18px;line-height:1.4;margin:8px 0 10px}
 .price-alert{max-width:420px;margin:10px 0 12px;padding:10px 12px}
@@ -998,7 +1002,7 @@ main:has(#price-alert) .lead-offer{position:static;top:auto}
 .price-alert-hp{position:absolute;left:-9999px;height:0;width:0;opacity:0}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(max-width:420px){.price-alert-row{flex-direction:column}.price-alert button{width:100%}}
-.crumbs{font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .35em;color:#b5aeb8}.crumbs [aria-current=page]{color:#5f5a66}nav a[aria-current=page]{text-decoration:underline}
+.crumbs{display:flex;align-items:center;flex-wrap:nowrap;font-size:13px;color:#6f6976;margin:0 0 8px}.crumbs a{text-decoration:none;flex:0 0 auto;min-height:0;padding:0}.crumbs a:hover{text-decoration:underline}.crumbs .sep{margin:0 .25em;font-size:11px;color:#b5aeb8;flex:0 0 auto}.crumbs [aria-current=page]{color:#5f5a66;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}nav a[aria-current=page]{text-decoration:underline}
 .nav-scroll{min-width:0;max-width:100%}
 .more-btn{display:inline-block;margin:8px 0 16px;background:#fff;color:#6b2d5c;border:1px solid #e3ddd6;border-radius:10px;padding:8px 14px;font:inherit;font-weight:650;cursor:pointer}
 .more-grid:not([data-more='24']).is-clipped>:nth-child(n+13){display:none}
@@ -1671,7 +1675,7 @@ def _header_search():
     """Header search. The form submits to /search/ so it still works without JavaScript."""
     return (f"<form class='site-search' id='site-search' role='search' action='{PREFIX}/search/' method='get'>"
             "<label class='visually-hidden' for='site-search-q'>Search fragrances</label>"
-            "<input id='site-search-q' name='q' type='search' placeholder='Search bottles' autocomplete='off'>"
+            "<input id='site-search-q' name='q' type='search' placeholder='Search' autocomplete='off'>"
             "<button type='submit'>Search</button>"
             "<div id='site-search-results' class='site-search-results' hidden></div>"
             "</form>")
@@ -1716,6 +1720,9 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
     canon_url=canonical or url
     ld="".join(f'<script type="application/ld+json">{json.dumps(j,ensure_ascii=False,separators=(",", ":"))}</script>' for j in (jsonld or []))
     p=PREFIX
+    # The search page carries its own search form in the body; the header
+    # form is omitted there so the page does not render two search forms.
+    header_search="" if path=="search/index.html" else _header_search()
     has_form='id="sib-form"' in body
     brevo_head=BREVO_HEAD if has_form else ""
     brevo_js=BREVO_JS if has_form else ""
@@ -1783,7 +1790,7 @@ def page(path,title,desc,body,jsonld=None,index=True,image=None,feed=True,canoni
 <link rel="icon" type="image/svg+xml" href="{p}/favicon.svg">
 <link rel="apple-touch-icon" href="{p}/apple-touch-icon.png">
 {social}<style>{CSS}</style>{brevo_head}{ld}</head><body>
-<header><a class="logo" href="{p}/"><span class="logo-mark" style="background-image:url('{p}/favicon.svg')" aria-hidden="true"></span><span class="wm">Scent<span class="wm-deals">Deals</span>Daily</span></a>{_header_search()}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
+<header><a class="logo" href="{p}/"><span class="logo-mark" style="background-image:url('{p}/favicon.svg')" aria-hidden="true"></span><span class="wm">Scent<span class="wm-deals">Deals</span>Daily</span></a>{header_search}<div class="nav-scroll"><nav>{_site_nav(path)}</nav></div></header>{fs_sale_banner()}
 <main>{("" if "class='promo-code'" in body else promo_code_banner()) if _show_code_banner(path) else ""}{body}</main><footer>{NL_FOOT}<p>We may earn a commission when you buy through our links, at no extra cost to you. Affiliate links go to Perfumania, FragranceShop, FragranceNet, eCosmetics, and HottPerfume. Men's gift pages may also include a sponsored Simpletics link.</p>
 <p><b>Affiliate disclosure:</b> some links may earn us a commission at no cost to you. <a href="{p}/disclosure/">Details</a>.
 We list only authorized or long-established retailers, never gray-market marketplaces. Prices change fast; each deal shows when we last checked it. Not affiliated with any brand.</p>
@@ -5105,10 +5112,10 @@ def write_search_index():
         "<input id='search-page-q' name='q' type='search'>"
         "<button type='submit'>Search</button></form>"
         "<p class='chips' id='search-budget'>"
-        "<button type='button' data-budget=''>Any price</button> "
-        "<button type='button' data-budget='50'>Under $50</button> "
-        "<button type='button' data-budget='60'>Under $60</button> "
-        "<button type='button' data-budget='100'>Under $100</button></p>"
+        "<button type='button' data-budget='' aria-pressed='true'>Any price</button> "
+        "<button type='button' data-budget='50' aria-pressed='false'>Under $50</button> "
+        "<button type='button' data-budget='60' aria-pressed='false'>Under $60</button> "
+        "<button type='button' data-budget='100' aria-pressed='false'>Under $100</button></p>"
         f"<p class='meta' id='search-status'>{len(bottles)} bottles</p>"
         f"<div id='search-results' class='grid search-results'>{''.join(cards)}</div>"
     )
