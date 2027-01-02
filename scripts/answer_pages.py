@@ -824,7 +824,8 @@ def write_upgraded(ns, info):
     desc = cheapest_pages._desc(ns, f"{answer} Compare current tracked store prices.")
     body = (
         f"<h1>{e(h1)}</h1>"
-        f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
+        + f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
+        + cheapest_pages._byline(ns)
         + _table_html(ns, rows)
         + _history_block(ns, info)
         + _how_we_check(ns)
@@ -989,8 +990,9 @@ def write_value(ns):
     faqs = _value_faqs(ns, rows, answer)
     body = (
         f"<h1>{e(h1)}</h1>"
-        f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
-        "<h2>Price per ml by fragrance</h2>"
+        + f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
+        + cheapest_pages._byline(ns)
+        + "<h2>Price per ml by fragrance</h2>"
         "<table><thead><tr><th>Fragrance</th><th>50ml $/ml</th><th>100ml $/ml</th><th>Saving %</th></tr></thead>"
         f"<tbody>{''.join(body_rows)}</tbody></table>"
         + _table_html(ns, offer_rows)
@@ -1082,8 +1084,9 @@ def write_gifts(ns):
     faqs = _gift_faqs(ns, sets, answer)
     body = (
         f"<h1>{e(h1)}</h1>"
-        f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
-        "<h2>Tracked gift sets</h2>"
+        + f"<p class='cheapest-answer'><b>{e(answer)}</b></p>"
+        + cheapest_pages._byline(ns)
+        + "<h2>Tracked gift sets</h2>"
         "<table><thead><tr><th>Set</th><th>Contents/size</th><th>Store</th><th>Price</th><th>Checked date</th></tr></thead>"
         f"<tbody>{''.join(body_rows)}</tbody></table>"
         + _table_html(ns, offer_rows)
