@@ -1,0 +1,19 @@
+{
+  "windows": [
+    {
+      "name": "valentines",
+      "start": "2027-01-01",
+      "end": "2027-02-14",
+      "picks": "FragranceShop Valentine's picks",
+      "guides": "Valentine's gift guides",
+      "sets": "Valentine's gift sets",
+      "gifts": "Valentine's Day gifts"
+    }
+  ],
+  "neutral": {
+    "picks": "FragranceShop picks",
+    "guides": "Gift guides",
+    "sets": "Gift sets",
+    "gifts": "Gifts"
+  }
+}

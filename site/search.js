@@ -98,6 +98,25 @@
       }
       var status = document.getElementById("search-status");
       if (status) status.textContent = shown + " bottle" + (shown === 1 ? "" : "s");
+      var preferDupes = !!budget;
+      if (!preferDupes && query) {
+        var cheapest = null;
+        for (var j = 0; j < items.length; j++) {
+          if (items[j].hidden || items[j].getAttribute("data-kind") === "dupe") continue;
+          var p = parseFloat(items[j].getAttribute("data-price") || "");
+          if (p > 0 && (cheapest === null || p < cheapest)) cheapest = p;
+        }
+        if (cheapest !== null && cheapest > 80) preferDupes = true;
+      }
+      if (preferDupes) {
+        var cards = Array.prototype.slice.call(items);
+        cards.sort(function (a, b) {
+          var ad = a.getAttribute("data-kind") === "dupe" ? 0 : 1;
+          var bd = b.getAttribute("data-kind") === "dupe" ? 0 : 1;
+          return ad - bd;
+        });
+        for (var k = 0; k < cards.length; k++) list.appendChild(cards[k]);
+      }
     }
 
     if (chips) {
@@ -120,6 +139,34 @@
   function cardStore(card) {
     var key = card.querySelector(".sort-key") || card;
     return key.getAttribute("data-retailer") || card.getAttribute("data-retailer") || "";
+  }
+
+  function giftFilters() {
+    var chips = document.getElementById("gift-filters");
+    if (!chips) return;
+    var who = "";
+    var budget = "";
+    function apply() {
+      var cap = budget ? parseFloat(budget) : 0;
+      var cards = document.querySelectorAll("article.card");
+      for (var i = 0; i < cards.length; i++) {
+        var card = cards[i];
+        var price = cardPrice(card);
+        var ok = true;
+        var key = card.querySelector(".sort-key");
+        var cardWho = (key && key.getAttribute("data-who")) || card.getAttribute("data-who") || "";
+        if (who && cardWho !== who) ok = false;
+        if (cap && !(price > 0 && price < cap)) ok = false;
+        card.hidden = !ok;
+      }
+    }
+    chips.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button");
+      if (!btn) return;
+      if (btn.hasAttribute("data-who")) who = btn.getAttribute("data-who") || "";
+      if (btn.hasAttribute("data-budget")) budget = budget === btn.getAttribute("data-budget") ? "" : (btn.getAttribute("data-budget") || "");
+      apply();
+    });
   }
 
   function hubFilters() {
@@ -166,5 +213,6 @@
     headerSearch();
     searchPage();
     hubFilters();
+    giftFilters();
   });
 })();

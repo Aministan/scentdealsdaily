@@ -32,17 +32,15 @@ jobs:
           PATH_PREFIX: ""
       # Mutates a copy of deals.json, rebuilds, then restores and rebuilds.
       # A normal build is about a minute, so this stays inside the deploy.
-      - run: python3 scripts/test_build_data_churn.py
+      - run: python3 -m pip install --disable-pip-version-check playwright && python3 -m playwright install --with-deps chromium
+      - run: |
+          for test in scripts/test_*.py; do
+            echo "== $test =="
+            python3 "$test"
+          done
         env:
           SITE_URL: https://scentdealsdaily.com
           PATH_PREFIX: ""
-      - run: python3 scripts/test_channel_pages.py
-      - run: python3 scripts/test_deal_top_cta.py
-      - run: python3 scripts/test_site_search.py
-      - run: python3 scripts/test_generated_text.py
-      - run: python3 -m pip install --disable-pip-version-check playwright && python3 -m playwright install --with-deps chromium
-      - run: python3 scripts/test_hub_filters.py
-      - run: python3 scripts/test_shopper_rewalk.py
       - run: python3 scripts/check_links.py
       - run: python3 scripts/indexnow.py || true
         env:
