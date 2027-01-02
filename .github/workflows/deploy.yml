@@ -35,6 +35,11 @@ jobs:
       - run: python3 -m pip install --disable-pip-version-check playwright && python3 -m playwright install --with-deps chromium
       - run: |
           for test in scripts/test_*.py; do
+            # Video layout tests import the renderer, which needs numpy.
+            # Deploys stay on the site tests and do not install video deps.
+            case "$test" in
+              scripts/test_v2_videos.py) echo "== skip $test (video renderer) =="; continue ;;
+            esac
             echo "== $test =="
             python3 "$test"
           done
