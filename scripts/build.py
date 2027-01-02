@@ -133,11 +133,41 @@ def sitemap_urls():
     omit={f"{BASE}{PREFIX}{path}" for path in UTILITY_SITEMAP_OMIT}
     return [u for u in PAGES if u not in omit]
 def write_sitemap():
+    """lastmod changes only when the page's main content hash changes."""
+    import hashlib
     slug_dates, fallback=index_hygiene.sitemap_lastmods(globals())
+    hash_path=os.path.join(ROOT, "data", "sitemap_hashes.json")
+    try:
+        stored=json.load(open(hash_path, encoding="utf-8"))
+    except (OSError, ValueError):
+        stored={}
+    if not isinstance(stored, dict): stored={}
+    today=str(D.get("updated") or "")[:10]
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", today):
+        today=fallback
     bits=[]
+    changed=False
     for u in sitemap_urls():
+        path=u.split(BASE+PREFIX, 1)[-1] or "/"
+        rel="index.html" if path=="/" else path.strip("/")+"/index.html"
+        built=os.path.join(OUT, rel)
         day=index_hygiene.lastmod_for(globals(), u, slug_dates, fallback)
+        if os.path.isfile(built):
+            text=open(built, encoding="utf-8").read()
+            main=text.split("<main>",1)[-1].split("</main>",1)[0] if "<main>" in text else text
+            main=re.sub(r"Prices checked [^<.]*(?:\d{1,2}:\d{2} [AP]M ET)?", "Prices checked", main)
+            main=re.sub(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z", "", main)
+            digest=hashlib.sha256(main.encode("utf-8")).hexdigest()
+            prev=stored.get(u) if isinstance(stored.get(u), dict) else {}
+            if prev.get("hash")==digest and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(prev.get("lastmod") or "")):
+                day=prev["lastmod"]
+            else:
+                day=today
+                stored[u]={"hash": digest, "lastmod": day}
+                changed=True
         bits.append(f"<url><loc>{u}</loc><lastmod>{day}</lastmod></url>")
+    if changed:
+        open(hash_path, "w", encoding="utf-8").write(json.dumps(stored, indent=1, sort_keys=True)+"\n")
     open(f"{OUT}/sitemap.xml","w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+"".join(bits)+"</urlset>\n")
 # One page per intent (Dec 21, 2026 lab): these gift guides stay live at 200
 # so existing links keep working, but they canonicalize to the page that owns
@@ -313,7 +343,7 @@ def affiliate_url(url, placement="link", product=""):
         import hottperfume
         click=hottperfume.click_for(url)
         if click:
-            ref=make_sid(placement, product)
+            ref="nojs-"+make_sid(placement, product)
             if "clickref=" in click:
                 click=re.sub(r"([?&])clickref=[^&]*", r"\1clickref="+urllib.parse.quote(ref, safe="-_"), click, count=1)
             elif "&ued=" in click:
@@ -697,6 +727,56 @@ def own_pct(d):
     price=d.get("price") if isinstance(d, dict) else None
     if was is None or isinstance(price, bool) or not isinstance(price, (int, float)) or price<=0: return 0
     return int(round((1-(float(price)/was))*100))
+_HOTT_DEFAULT={}
+def _hott_multi_urls():
+    """Product URLs that the HottPerfume catalog lists at more than one size."""
+    path=os.path.join(ROOT, "data", "hottperfume.json")
+    try:
+        rows=json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if isinstance(rows, dict):
+        rows=rows.get("products") or rows.get("rows") or []
+    sizes={}
+    for row in rows:
+        if not isinstance(row, dict): continue
+        url=(row.get("product_url") or "").split("?")[0].rstrip("/")
+        size=sz(row.get("size") or "")
+        if url and size:
+            sizes.setdefault(url, set()).add(size)
+    return {url: found for url, found in sizes.items() if len(found)>1}
+_HOTT_MULTI=None
+def hott_select_note(row):
+    """HottPerfume size URLs do not select a variant. Say which size to pick when the default price differs."""
+    global _HOTT_MULTI
+    if not isinstance(row, dict) or row.get("retailer")!="HottPerfume":
+        return ""
+    url=(row.get("url") or "").split("?")[0].rstrip("/")
+    if _HOTT_MULTI is None:
+        _HOTT_MULTI=_hott_multi_urls()
+    if url not in _HOTT_MULTI:
+        return ""
+    size=sz(row.get("size") or "")
+    if not size:
+        return ""
+    if url not in _HOTT_DEFAULT:
+        price=None
+        try:
+            req=urllib.request.Request(url, headers={"User-Agent":"ScentDealsDaily/1.0"})
+            html_text=urllib.request.urlopen(req, timeout=20).read().decode("utf-8","replace")
+            found=re.search(r'data-product-price-without-tax[^>]*>\s*\$([0-9]+\.[0-9]{2})', html_text)
+            if found: price=float(found.group(1))
+        except Exception:
+            price=None
+        _HOTT_DEFAULT[url]=price
+    default=_HOTT_DEFAULT[url]
+    try:
+        ours=float(row.get("price"))
+    except (TypeError, ValueError):
+        return ""
+    if default is not None and abs(default-ours)<0.009:
+        return ""
+    return f"<p class='meta hott-size'>select {e(size)}</p>"
 def buy_label(retailer, price, arrow=False):
     """Card and fold buttons name that offer's store and price."""
     bit=""
@@ -1274,7 +1354,7 @@ def simpletics_html():
     def _stamp(match):
         href=match.group(1)
         if "clickref=" in href: return match.group(0)
-        ref=urllib.parse.quote(make_sid("simpletics"), safe="-_")
+        ref=urllib.parse.quote("nojs-"+make_sid("simpletics"), safe="-_")
         return 'href="'+href.replace("&amp;ued=", "&amp;clickref="+ref+"&amp;ued=", 1)+'"'
     return re.sub(r'href="(https://www\.awin1\.com/[^"]+)"', _stamp, block)
 _HP_LINK=re.compile(r"<a\b[^>]*rel=\"nofollow sponsored noopener\"[^>]*>[^<]*HottPerfume[^<]*</a>", re.I)
@@ -1449,6 +1529,10 @@ def _annotate_hott_coupon(html):
         return prices[-1]+1e-9>=min_order
     def also_repl(m):
         block=m.group(0)
+        before=m.string[:m.start()]
+        # Cards keep the code note on the card's own HottPerfume buy button only.
+        if before.rfind("<article")>before.rfind("</article>"):
+            return block
         if not _HP_LINK.search(block): return block
         if not _meets_min(block):
             return block
@@ -1504,11 +1588,32 @@ def _ensure_hott_deal_callout(html):
         return html
     if not _body_lists_hott_deal(html):
         return html
-    if not any(_hott_price_meets_min(price) for price in _hott_offer_prices(html)):
+    prices=_hott_offer_prices(html)
+    if prices and not any(_hott_price_meets_min(price) for price in prices):
         return html
     lead=re.search(r"<div class=['\"]lead-offer['\"]>.*?</div>", html, flags=re.S)
-    if lead:
+    if lead and "HottPerfume" in lead.group(0):
         return html[:lead.end()]+note+html[lead.end():]
+    # Mix buttons skip the annotator. Put the note on the HottPerfume offer, not on another store's lead.
+    hott=None
+    for match in _HP_LINK.finditer(html):
+        if "Buy at HottPerfume" not in match.group(0):
+            continue
+        prices=[float(p) for p in re.findall(r"\$(\d+\.\d{2})", match.group(0))]
+        if prices and not _hott_price_meets_min(prices[-1]):
+            continue
+        hott=match
+        break
+    if hott:
+        return html[:hott.end()]+note+html[hott.end():]
+    # Hub cards keep the chip off a FragranceShop card. One page note still covers a qualifying HottPerfume price.
+    grid=html.find("<div class='grid'")
+    if grid<0:
+        grid=html.find('<div class="grid"')
+    if grid>=0:
+        return html[:grid]+note+html[grid:]
+    if lead:
+        return html
     table=html.find("<table")
     if table>=0:
         return html[:table]+note+html[table:]
@@ -1754,7 +1859,11 @@ def also_line(d):
         return (confirmed, float(a["price"]), a.get("retailer") or "")
     rows.sort(key=rank)
     product=frag_slug(d) if d.get("brand") and d.get("name") else ""
-    return "".join(f"<div class='also'>also at {ext_a(a['url'], e(a['retailer']), placement='also', product=product)} · ${float(a['price']):.2f}</div>" for a in rows)
+    bits=[]
+    for a in rows:
+        note=hott_select_note(dict(a, size=a.get("size") or d.get("size") or ""))
+        bits.append(f"<div class='also'>also at {ext_a(a['url'], e(a['retailer']), placement='also', product=product)} · ${float(a['price']):.2f}{note}</div>")
+    return "".join(bits)
 # Neutral stand-in when the retailer data has no photo. Not a product picture.
 _PLACEHOLDER_SVG='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400"><rect width="400" height="400" fill="#f4f1ec"/><rect x="168" y="88" width="64" height="16" rx="3" fill="#d5cfc7"/><path d="M156 110h88v188a30 30 0 0 1-30 30h-28a30 30 0 0 1-30-30V110z" fill="#e6e0d8" stroke="#c8c2ba" stroke-width="3"/><text x="200" y="358" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#646069">No photo</text></svg>'
 PLACEHOLDER_SRC="data:image/svg+xml,"+urllib.parse.quote(_PLACEHOLDER_SVG)
@@ -1918,7 +2027,7 @@ def card(d,eager=False,compact=False):
 {unknown_note_html(d) or freshness_note_html(d.get('checked'))}
 {also_line(d)}
 {ship_note(d)}
-{ext_a(d['url'], buy_label(store, price), cls="btn", placement="grid", product=frag_slug(d))}</article>"""
+{ext_a(d['url'], buy_label(store, price), cls="btn", placement="grid", product=frag_slug(d))}{hott_select_note(d)}</article>"""
 def conc_name(t):
     """Concentration label from the stored type. Only the values we already record."""
     low=(t or "").strip().lower()
@@ -3587,7 +3696,7 @@ def holiday_gift_on(now=None):
     """
     now=now or _promo_now()
     start=datetime.datetime(2026, 12, 2, 0, 0, 0, tzinfo=ET)
-    end=datetime.datetime(2027, 1, 6, 23, 59, 59, tzinfo=ET)
+    end=datetime.datetime(2027, 1, 1, 23, 59, 59, tzinfo=ET)
     return start<=now<=end
 def post_christmas_on(now=None):
     """Post-Christmas hub wording: Dec 25, 2026 through Jan 1, 2027, Eastern Time.
@@ -3607,6 +3716,21 @@ def home_bf_cm_links_on(now=None):
     """Black Friday and Cyber Monday homepage chips stay through Dec 5, 2026."""
     now=now or _promo_now()
     return now.date()<=datetime.date(2026, 12, 5)
+def season_copy(now=None):
+    """Date-driven seasonal labels. Valentine's Day through Feb 14, then neutral gifts."""
+    now=now or _promo_now()
+    day=now.date().isoformat()
+    path=os.path.join(ROOT, "data", "season.json")
+    try:
+        cfg=json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg={}
+    for window in cfg.get("windows") or []:
+        if str(window.get("start") or "")<=day<=str(window.get("end") or ""):
+            return window
+    return cfg.get("neutral") or {"picks":"FragranceShop picks","guides":"Gift guides","sets":"Gift sets","gifts":"Gifts"}
+def valentine_on(now=None):
+    return season_copy(now).get("name")=="valentines"
 def home_christmas_gift_links_on(now=None):
     """Christmas gift chips stay through Dec 26, 2026."""
     now=now or _promo_now()
@@ -3771,7 +3895,9 @@ def fs_sale_banner():
             bits.append(f"HottPerfume code {e(coupon['code'])}: extra 10% off $50+")
         if bits:
             return "<p class='bf-banner'>"+" · ".join(bits)+"</p>"
-    if holiday_gift_on():
+    if valentine_on():
+        return f"<p class='bf-banner'><a href='{PREFIX}/gifts/'>{e(season_copy().get('gifts') or 'Gifts')}</a></p>"
+    if holiday_gift_on() and not post_christmas_on():
         return f"<p class='bf-banner'><a href='{PREFIX}/gifts/'>Christmas fragrance gifts for December 2026</a></p>"
     if now>datetime.datetime(2026, 12, 1, 23, 59, 59, tzinfo=ET): return ""
     if cm_title_on():
@@ -3819,7 +3945,7 @@ def fs_bf_section(limit=12, show_checked=True, see_all=None):
             +ext_a(d["url"], buy_label(d["retailer"], d["price"]), cls="btn", placement="grid", product=frag_slug(d))
             +ship_note(d)
             +"</article>")
-    _pick_h="FragranceShop Christmas picks" if holiday_gift_on() else "FragranceShop Black Friday picks"
+    _pick_h=season_copy().get("picks") or "FragranceShop picks"
     checked=(f" Price checked {e(upd_h)}." if show_checked else "")
     more=(f"<p class='see-all'><a href='{PREFIX}{see_all}'>See all FragranceShop picks</a></p>" if see_all else "")
     return (f"<section class='fs-bf-picks' id='fs-bf-picks'><h2>{_pick_h}</h2>"
@@ -4672,6 +4798,154 @@ page("privacy/index.html", fit(["Privacy Policy | ScentDealsDaily", "Privacy at 
 <p>A buy button leaves this site for a retailer. That retailer, and the affiliate network in front of it, may set a cookie so a purchase can be credited. Those cookies are theirs. We do not sell personal information.</p>
 <p>Questions: <a href="mailto:hello@scentdealsdaily.com">hello@scentdealsdaily.com</a>.</p></div>""")
 open(f"{OUT}/style.css","w").write(CSS)
+def search_image(slug_s, row):
+    """Site-hosted product image for a search row. Same file the bottle or dupe page uses."""
+    slug_s=(slug_s or "").strip().strip("/")
+    remote=""
+    if isinstance(row, dict):
+        remote=retailer_image(row)
+        if not remote and row.get("retailer")=="HottPerfume":
+            remote=_hott_image(row.get("url"), row.get("size"))
+    src=hosted_photo_slug(slug_s, remote)
+    if not remote:
+        remote=_hott_image_for_slug(slug_s)
+        src=hosted_photo_slug(slug_s, remote) or src
+    roots=[]
+    if _media_tmp: roots.append(f"{_media_tmp}/media/products")
+    roots.append(f"{OUT}/media/products")
+    dest_root=roots[0]
+    dest=os.path.join(dest_root, f"{slug_s}.jpg")
+    have=any(os.path.isfile(os.path.join(root, f"{slug_s}.jpg")) and os.path.getsize(os.path.join(root, f"{slug_s}.jpg"))>0 for root in roots)
+    if remote and not have:
+        if not links.is_tracking_url(remote) and not links.is_internal_redirect(remote):
+            try:
+                req=urllib.request.Request(remote, headers={"User-Agent":"ScentDealsDaily/1.0"})
+                blob=urllib.request.urlopen(req, timeout=20).read()
+                if blob:
+                    os.makedirs(dest_root, exist_ok=True)
+                    open(dest, "wb").write(blob)
+                    have=True
+            except Exception:
+                pass
+    if have:
+        return f"/media/products/{slug_s}.jpg"
+    if src and (os.path.isfile(f"{OUT}{src}") or (_media_tmp and os.path.isfile(f"{_media_tmp}{src}"))):
+        return src
+    page_rel=f"{OUT}/fragrance/{slug_s}/index.html"
+    if not os.path.isfile(page_rel):
+        page_rel=f"{OUT}/dupe/{slug_s}/index.html"
+    if os.path.isfile(page_rel):
+        found=re.search(r"/media/products/[a-z0-9./_-]+\.(?:jpg|webp)", open(page_rel, encoding="utf-8").read())
+        if found:
+            path=found.group(0).replace("/d176/", "/").replace("/d800/", "/").replace("/d440/", "/")
+            jpg=re.sub(r"\.webp$", ".jpg", path)
+            if os.path.isfile(f"{OUT}{jpg}") or (_media_tmp and os.path.isfile(f"{_media_tmp}{jpg}")):
+                return jpg
+            return path
+    if src:
+        jpg=re.sub(r"\.webp$", ".jpg", src)
+        if os.path.isfile(f"{OUT}{jpg}") or (_media_tmp and os.path.isfile(f"{_media_tmp}{jpg}")):
+            return jpg
+    sibling=_sibling_photo(slug_s)
+    if sibling:
+        return sibling
+    remote=remote or _merchant_page_image(slug_s)
+    if remote and not links.is_tracking_url(remote):
+        dest_root=f"{_media_tmp}/media/products" if _media_tmp else f"{OUT}/media/products"
+        dest=os.path.join(dest_root, f"{slug_s}.jpg")
+        try:
+            req=urllib.request.Request(remote, headers={"User-Agent":"ScentDealsDaily/1.0"})
+            blob=urllib.request.urlopen(req, timeout=20).read()
+            if blob:
+                os.makedirs(dest_root, exist_ok=True)
+                open(dest, "wb").write(blob)
+                return f"/media/products/{slug_s}.jpg"
+        except Exception:
+            pass
+    return src or ""
+def _sibling_photo(slug_s):
+    roots=[]
+    if _media_tmp: roots.append(f"{_media_tmp}/media/products")
+    roots.append(f"{OUT}/media/products")
+    for root in roots:
+        if not os.path.isdir(root): continue
+        for fn in sorted(os.listdir(root)):
+            if fn.endswith(".jpg") and (fn.startswith(slug_s+"-") or slug_s.startswith(fn[:-4]+"-")):
+                return f"/media/products/{fn}"
+    return ""
+def _merchant_page_image(slug_s):
+    path=os.path.join(ROOT, "data", "published_fragrances.json")
+    try:
+        doc=json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    url=""
+    for spec in doc.get("pages") or []:
+        if spec.get("slug")==slug_s:
+            url=spec.get("url") or ""
+            break
+    if not url.startswith("https://") or links.is_tracking_url(url):
+        return ""
+    host=(urllib.parse.urlparse(url).hostname or "").lower()
+    if not any(host==h or host.endswith("."+h) for h in ("fragrancenet.com","fragranceshop.com","hottperfume.com")):
+        return ""
+    try:
+        req=urllib.request.Request(url, headers={"User-Agent":"ScentDealsDaily/1.0"})
+        html_text=urllib.request.urlopen(req, timeout=20).read().decode("utf-8","replace")
+    except Exception:
+        return ""
+    found=re.search(r'property="og:image" content="([^"]+)"', html_text) or re.search(r'content="([^"]+)" property="og:image"', html_text)
+    image=found.group(1) if found else ""
+    if image.startswith("https://") and not links.is_tracking_url(image):
+        return image
+    return ""
+def _hott_image_for_slug(slug_s):
+    """HottPerfume catalog image for a kept bottle slug, when the page has no deal photo."""
+    path=os.path.join(ROOT, "data", "published_fragrances.json")
+    try:
+        doc=json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    for spec in doc.get("pages") or []:
+        if spec.get("slug")==slug_s:
+            found=_hott_image(spec.get("url"), spec.get("size"))
+            if found: return found
+    # Kept pages can store a FragranceShop URL. Match the catalog title to the slug.
+    path=os.path.join(ROOT, "data", "hottperfume.json")
+    try:
+        doc=json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    rows=doc.get("products") if isinstance(doc, dict) else doc
+    want=slug_s.replace("-", " ")
+    for row in rows or []:
+        if not isinstance(row, dict): continue
+        title=re.sub(r"[^a-z0-9]+", " ", (row.get("title") or "").lower()).strip()
+        tokens=[t for t in want.split() if t not in {"cologne","perfume","eau","de","toilette","parfum","oz"} and not t.isdigit()]
+        if tokens and all(t in title for t in tokens):
+            image=row.get("image_url") or ""
+            if image: return image
+    return ""
+def _hott_image(url, size):
+    path=os.path.join(ROOT, "data", "hottperfume.json")
+    try:
+        rows=json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    want=(url or "").split("?")[0].rstrip("/")
+    size_s=sz(size or "")
+    fallback=""
+    if isinstance(rows, dict):
+        rows=rows.get("products") or []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict): continue
+        if (row.get("product_url") or "").split("?")[0].rstrip("/")!=want: continue
+        image=row.get("image_url") or ""
+        if size_s and sz(row.get("size") or "")==size_s and image:
+            return image
+        if image and not fallback:
+            fallback=image
+    return fallback
 def write_search_index():
     """Static bottle index for header search. Names, brands, and page URLs only."""
     bottles=[]
@@ -4690,6 +4964,7 @@ def write_search_index():
             "title": title,
             "url": f"{PREFIX}/fragrance/{slug_s}/",
             "price": _price_of(d),
+            "image": search_image(slug_s, d),
         })
     # Kept bottle pages with a current price stay searchable, including Dior Sauvage EDP.
     frag_root=f"{OUT}/fragrance"
@@ -4711,6 +4986,7 @@ def write_search_index():
                 "title": title,
                 "url": f"{PREFIX}/fragrance/{name}/",
                 "price": float(price_m.group(1)),
+                "image": search_image(name, None),
             })
             seen.add(name)
     for d in D.get("dupes") or []:
@@ -4726,7 +5002,9 @@ def write_search_index():
             "price": d.get("price"),
             "retailer": d.get("retailer") or "",
             "kind": "dupe",
+            "image": search_image(dupe_slug, d),
         })
+    bottles=[row for row in bottles if str(row.get("image") or "").startswith("/media/products/")]
     bottles.sort(key=lambda row: (row["brand"].lower(), row["name"].lower(), row["size"]))
     open(f"{OUT}/search-index.json","w", encoding="utf-8").write(json.dumps({"bottles": bottles}, indent=1)+"\n")
     by_slug={}
@@ -4744,9 +5022,11 @@ def write_search_index():
             price_html=(f"<div><span class=\"price\">${float(price):.2f}</span>"
                         +(f" <span class='meta'>at {e(store)}</span>" if store else "")
                         +"</div>") if isinstance(price, (int, float)) else ""
+            img=row.get("image") or ""
+            pic=(f"<img class='bottle-thumb' loading='lazy' decoding='async' src='{e(img)}' alt='{e(row.get('title') or '')}' width='88' height='88'>" if img else "")
             cards.append(
-                f"<article class='card' data-search='{blob}'{price_attr}>"
-                f"<div class='meta'>Similar scent for less</div>"
+                f"<article class='card' data-search='{blob}'{price_attr} data-kind='dupe'>"
+                f"{pic}<div class='meta'>Similar scent for less</div>"
                 f"<div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div>"
                 f"{price_html}</article>"
             )
@@ -4757,7 +5037,9 @@ def write_search_index():
                 html_card=html_card.replace('<article class="card">', f'<article class="card" data-search="{blob}"{price_attr}>', 1)
                 cards.append(html_card)
                 continue
-        cards.append(f"<article class='card' data-search='{blob}'{price_attr}><div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div></article>")
+        img=row.get("image") or ""
+        pic=(f"<img class='bottle-thumb' loading='lazy' decoding='async' src='{e(img)}' alt='{e(row.get('title') or '')}' width='88' height='88'>" if img else "")
+        cards.append(f"<article class='card' data-search='{blob}'{price_attr}>{pic}<div class='nm'><a href='{e(row['url'])}'>{e(row['title'])}</a></div></article>")
     body=(
         "<h1>Search fragrances</h1>"
         "<form class='search-page-form' action='' method='get' role='search'>"
@@ -5699,7 +5981,7 @@ def deal_top_cta(d):
     btn=ext_a(url, label, cls="btn", placement="cta", product=product)
     return (f"<div class='deal-top-cta' id='deal-top-cta'>{nl}"
             f"<p class='deal-top-price'><span class='price'>${price:.2f}</span>{off_html}{save_html}"
-            f" <span class='meta deal-top-store'>{e(store)}</span></p>{btn}{ship_note(d)}</div><!--deal-top-cta-end-->")
+            f" <span class='meta deal-top-store'>{e(store)}</span></p>{btn}{hott_select_note(d)}{ship_note(d)}</div><!--deal-top-cta-end-->")
 def seller_lead(d):
     """Sticky price and Buy button. The date is this bottle's checked time."""
     size=sz(d.get("size") or "")
@@ -7260,7 +7542,7 @@ def _write_vs_hub():
     body=(f"<h1>Fragrance vs Fragrance</h1><p class='sub'>{len(rows)} priced comparisons · checked {e(upd_h)}</p>"
         +(_hott_note_html() if hott_vs else "")
         +("<ul>"+"".join(rows)+"</ul>" if rows else "<p>No pair has two checked prices today.</p>")
-        +f"<p><a href='{PREFIX}/gifts/'>Holiday gift guides</a></p>")
+        +f"<p><a href='{PREFIX}/gifts/'>{e(season_copy().get('guides') or 'Gift guides')}</a></p>")
     faqs=[("Where do these comparison prices come from?",
            f"Each price is the one in today's price check. Checked {upd_h}. A bottle with no price is left off this list.")]
     page("vs/index.html", title, desc, body, [faqld(faqs)], index=indexed, feed=indexed, robots=None if indexed else "noindex,follow")
@@ -7371,14 +7653,15 @@ def gift_card(d, notes=None):
     badge="" if "badge" in pills else (f'<div><span class="badge">-{own_pct(d)}%</span></div>' if own_pct(d) else "")
     label=""
     note=(f"<div class=meta>{e(notes[d['id']])}</div>" if d.get("id") in notes else "")
-    return f"""<article class="card"><span class='sort-key' hidden data-price="{d['price']:.2f}" data-retailer="{e(d.get('retailer') or '')}"></span>{pills}<div class="card-media">{card_img(d)}
+    who={"men":"him","women":"her"}.get(d.get("gender"), "")
+    return f"""<article class="card"><span class='sort-key' hidden data-price="{d['price']:.2f}" data-retailer="{e(d.get('retailer') or '')}" data-who="{who}"></span>{pills}<div class="card-media">{card_img(d)}
 {badge}</div><div class="brand">{brand_link(d)}</div><div class="nm">{title}{size_bit}</div>
 <div class="meta">{e(gift_detail(d))}</div>{note}
 <div><span class="price">${d['price']:.2f}</span>{was}</div>
 {unit_price_html(d)}
 {label}<div class="meta">at {e(d['retailer'])} · checked {checked_h(d.get('checked'))}</div>{unknown_note_html(d)}
 {also_line(d)}
-{ext_a(d['url'], buy_label(d['retailer'], d.get('price')), cls="btn", placement="grid", product=frag_slug(d) if d.get("brand") and d.get("name") else "")}</article>"""
+{ext_a(d['url'], buy_label(d['retailer'], d.get('price')), cls="btn", placement="grid", product=frag_slug(d) if d.get("brand") and d.get("name") else "")}{hott_select_note(d)}</article>"""
 def gift_table(ds, notes=None, more=False):
     notes=notes or {}
     if not ds: return ""
@@ -7592,6 +7875,22 @@ def _gift_budget_key(d):
     sold=0 if _deal_orders(d)>0 else 1
     return (fresh, under, sold, price if isinstance(price, (int, float)) else 9999, d.get("id") or "")
 by_budget=sorted([d for d in eligible if row_is_fresh(d) and d.get("in_stock") is True], key=_gift_budget_key)
+def gift_hub_mix(rows, n=12):
+    """Budget bottles for her and for him, alternating. Gift sets stay off this lead list."""
+    her=[d for d in rows if d.get("gender")=="women" and not is_gift_set(d)]
+    him=[d for d in rows if d.get("gender")=="men" and not is_gift_set(d)]
+    out=[]
+    i=j=0
+    while len(out)<n and (i<len(her) or j<len(him)):
+        if i<len(her):
+            out.append(her[i]); i+=1
+        if len(out)>=n: break
+        if j<len(him):
+            out.append(him[j]); j+=1
+    if rows and rows[0] not in out:
+        out=[rows[0]]+[d for d in out if d is not rows[0]]
+        out=out[:n]
+    return out or list(rows)[:n]
 def _filled_guide_link(slug):
     """Anchor for a gift guide this build is keeping. Empty when the page was skipped or noindexed."""
     if gift_noindex(slug): return ""
@@ -7632,7 +7931,7 @@ def fold_offer(lead, intro, listing):
 gift_pages=[
  ("gifts/index.html","","Fragrance Gifts: Today's Best Deals","Fragrance gifts from checked deals",
   "Single bottles on sale now. Largest checked discount first.",
-  by_budget[:12],"Fragrance gifts"),
+  gift_hub_mix(by_budget),"Fragrance gifts"),
  ("gifts/for-him/index.html","for-him","Fragrance gifts for him","Men's cologne gifts",
   "Men's colognes from today's checked deals, largest discount first.",
   [d for d in by_off if d["gender"]=="men"][:12],"Fragrance gifts for him"),
@@ -7660,7 +7959,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
                 f"{title}: From {P}",
                 title,
             ])
-            _gift_hub=by_budget[0] if by_budget else None
+            _gift_hub=picks[0] if picks else (by_budget[0] if by_budget else None)
             _gift_lead=f" Lead ${_gift_hub['price']:.2f}." if _gift_hub else ""
             _gift_desc=[]
             if holiday_gift_on():
@@ -7752,7 +8051,7 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
         _her_new=[x for x in _her_new if x]
         if _her_new:
             who_extra+="<p>"+" ".join(_her_new)+".</p>"
-    gift_lead=(by_budget[0] if by_budget else None) if path=="gifts/index.html" else None
+    gift_lead=(picks[0] if picks else None) if path=="gifts/index.html" else None
     top, rest_html=fold_offer(lead_offer(picks, prefer=gift_lead, gift=True), intro, listing)
     mark=NEW_HOLIDAY_MARK if path=="gifts/index.html" else ""
     form=BREVO_FORM if picks else ""
@@ -7762,7 +8061,15 @@ for path,sid_slug,title,short,intro,picks,list_name in gift_pages:
     _index=not gift_noindex(sid_slug)
     page(path, titles,
       desc,
-      f"<h1>{e(title)}</h1><p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.{_hub_sale}</p>{top}{mark}{gift_nav()}{rest_html}{hub_extra}{who_extra}{top_mark}{GIFT_DISC}{form}{bot_mark}<p class='meta'>Each name links to that bottle's price comparison. We do not list testers, decants, or Amazon.</p>",
+      f"<h1>{e(title)}</h1>"
+      +(("<p class='chips' id='gift-filters'>"
+         "<button type='button' data-who=''>All gifts</button> "
+         "<button type='button' data-who='her'>For her</button> "
+         "<button type='button' data-who='him'>For him</button> "
+         "<button type='button' data-budget='30'>Under $30</button> "
+         "<button type='button' data-budget='50'>Under $50</button> "
+         "<button type='button' data-budget='60'>Under $60</button></p>") if path=="gifts/index.html" else "")
+      +f"<p class='sub'>Prices checked {e(f'{upd:%b %-d, %Y}')}.{_hub_sale}</p>{top}{mark}{gift_nav()}{rest_html}{hub_extra}{who_extra}{top_mark}{GIFT_DISC}{form}{bot_mark}<p class='meta'>Each name links to that bottle's price comparison. We do not list testers, decants, or Amazon.</p>",
       ld, image=image, feed=bool(picks), index=_index, robots=None if _index else "noindex,follow")
     extra=short.lower()
     KW+=[title.lower(), extra if "fragrance" in extra else f"fragrance {extra}"]
@@ -9845,7 +10152,7 @@ def apply_top_holiday_links():
             if rel=="index.html":
                 today=[(slug, by[slug]) for slug in _DEC3_GIFTS+_NOV23_GIFTS+("christmas-cologne-gifts-for-dad-under-100","perfume-gifts-for-wife-under-100","cologne-gifts-for-husband-under-100","cologne-gifts-for-boyfriend-under-100","best-selling-fragrance-deals-this-week","paco-rabanne-christmas-gifts","1-million-christmas-cologne-deals","best-selling-cologne-gifts-black-friday","black-friday-best-selling-perfume-gifts") if slug in by and not gift_noindex(slug) and slug not in ("christmas-fragrance-gifts-for-her","christmas-fragrance-gifts-for-him")]
                 # Keep the gift URLs on the homepage for internal links, behind a disclosure so the first screen stays short.
-                use=("<details class='home-more'><summary>Holiday gift guides</summary><p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p></details>") if today else ""
+                use=("<details class='home-more'><summary>"+e(season_copy().get("guides") or "Gift guides")+"</summary><p class='chips'>"+"".join(f"<a href='{PREFIX}/gifts/{slug}/'>{e(title)}</a>" for slug, title in today)+"</p></details>") if today else ""
             else:
                 use=block
             open(fp, "w", encoding="utf-8").write(text.replace(NEW_HOLIDAY_MARK, use, 1))
@@ -14722,6 +15029,28 @@ def audit_seller_pages():
         if got!=ids:
             raise SystemExit(f"seller pages: {line} built {sorted(got)} but today's deals are {sorted(ids)}")
     print(f"seller pages: {len(SELLER_PAGES)} Buy titles, lead price above the cards")
+def _move_alert_under_cta():
+    """Price alert sits directly under the deal-top Buy button."""
+    root=os.path.join(OUT, "fragrance")
+    if not os.path.isdir(root): return
+    for name in os.listdir(root):
+        path=os.path.join(root, name, "index.html")
+        if not os.path.isfile(path): continue
+        text=open(path, encoding="utf-8").read()
+        marker="<!--deal-top-cta-end-->"
+        at=text.find(marker)
+        start=text.find('<section class="box price-alert"')
+        if at<0 or start<0: continue
+        end=text.find("</section>", start)
+        if end<0: continue
+        end+=len("</section>")
+        block=text[start:end]
+        if text[at+len(marker):].startswith(block): continue
+        text=text[:start]+text[end:]
+        at=text.find(marker)+len(marker)
+        text=text[:at]+block+text[at:]
+        open(path, "w", encoding="utf-8").write(text)
+_move_alert_under_cta()
 audit_seller_pages()
 def audit_nov12_pages():
     """Holiday buying pages for the bottles that have sold, plus their lines. Not reprints of an older guide."""
@@ -15116,8 +15445,11 @@ def audit_bf_ctr_pages():
     elif holiday_gift_on():
         if "Christmas" not in men_desc or "December" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
             raise SystemExit(f"men meta missed Christmas, December, or the check date ({men_desc})")
-    elif "Black Friday 2026" not in men_desc or "Prices checked" not in men_desc or when not in men_desc:
-        raise SystemExit(f"men meta missed Black Friday or the check date ({men_desc})")
+    elif valentine_on():
+        if "Prices checked" not in men_desc or when not in men_desc:
+            raise SystemExit(f"men meta missed the check date ({men_desc})")
+    elif "Prices checked" not in men_desc or when not in men_desc:
+        raise SystemExit(f"men meta missed the check date ({men_desc})")
     main=men.split("<main>",1)[-1]
     card_at=main.find('<article class="card">')
     if "best-sellers/" not in main[:card_at]:
@@ -15537,10 +15869,16 @@ def audit_nov21_pages():
     if not (cm_title_on(cm_title_day) and cm_title_on(cm_title_noon) and cm_title_on(cm_title_edge) and not cm_title_on(cm_title_before) and not cm_title_on(after)):
         raise SystemExit("Cyber Monday title window is not Nov 29 through Dec 1 ET")
     xmas_on=datetime.datetime(2026, 12, 2, 0, 0, tzinfo=ET)
-    xmas_edge=datetime.datetime(2027, 1, 6, 23, 59, 59, tzinfo=ET)
-    xmas_after=datetime.datetime(2027, 1, 7, 0, 0, tzinfo=ET)
+    xmas_edge=datetime.datetime(2027, 1, 1, 23, 59, 59, tzinfo=ET)
+    xmas_after=datetime.datetime(2027, 1, 2, 0, 0, tzinfo=ET)
     if not (holiday_gift_on(xmas_on) and holiday_gift_on(xmas_edge) and not holiday_gift_on(edge) and not holiday_gift_on(xmas_after)):
-        raise SystemExit("Christmas wording window is not Dec 2, 2026 through Jan 6, 2027 ET")
+        raise SystemExit("Christmas wording window is not Dec 2, 2026 through Jan 1, 2027 ET")
+    val_on=datetime.datetime(2027, 1, 1, 12, 0, tzinfo=ET)
+    val_edge=datetime.datetime(2027, 2, 14, 23, 59, 59, tzinfo=ET)
+    val_after=datetime.datetime(2027, 2, 15, 0, 0, tzinfo=ET)
+    val_before=datetime.datetime(2026, 12, 31, 23, 59, 59, tzinfo=ET)
+    if not (valentine_on(val_on) and valentine_on(val_edge) and not valentine_on(val_after) and not valentine_on(val_before)):
+        raise SystemExit("Valentine's wording window is not Jan 1 through Feb 14, 2027 ET")
     pc_before=datetime.datetime(2026, 12, 24, 23, 59, 59, tzinfo=ET)
     pc_on=datetime.datetime(2026, 12, 25, 0, 0, tzinfo=ET)
     pc_morning=datetime.datetime(2026, 12, 25, 8, 0, tzinfo=ET)
@@ -16040,7 +16378,8 @@ def audit_nov27_pages():
             hero, _info=verified_hero_deal(deals)
             return hero or proven_bottle(deals)
         if rel=="gifts/index.html":
-            return by_budget[0] if by_budget else None
+            mixed=gift_hub_mix(by_budget)
+            return mixed[0] if mixed else (by_budget[0] if by_budget else None)
         return proven_bottle(deals)
     hubs=(
         "index.html",
@@ -16087,6 +16426,9 @@ def audit_nov27_pages():
                 raise SystemExit(f"{rel}: title missed Christmas or December 2026 ({len(title)}) {title}")
             if ("Christmas" not in desc and "December" not in desc) or "2026" not in desc or not (70<=len(desc)<=160):
                 raise SystemExit(f"{rel}: meta missed Christmas or December 2026 ({len(desc)}) {desc}")
+        elif valentine_on() or not bf_week_on():
+            if len(title)>60 or not (70<=len(desc)<=160) or "Prices checked" not in desc:
+                raise SystemExit(f"{rel}: title or meta missed the checked date ({len(title)}) {title} / {desc}")
         else:
             _hub_hook="Black Friday" if rel=="black-friday-fragrance-deals/index.html" else ("Cyber Monday" if cm_title_on() else "Black Friday")
             if _hub_hook not in title or "2026" not in title or len(title)>60:
@@ -17358,3 +17700,46 @@ import subprocess, sys
 _validator=subprocess.run([sys.executable, os.path.join(ROOT, "scripts", "validate_jsonld.py")])
 if _validator.returncode!=0:
     raise SystemExit("JSON-LD validation failed")
+def _season_visible(text):
+    """Rewrite visible seasonal labels. Leave hrefs and page URLs alone."""
+    copy=season_copy()
+    sets=copy.get("sets") or "Gift sets"
+    guides=copy.get("guides") or "Gift guides"
+    gifts=copy.get("gifts") or "Gifts"
+    parts=re.split(r"(href=(?:\"[^\"]*\"|'[^']*'))", text)
+    out=[]
+    for i, part in enumerate(parts):
+        if i%2==1:
+            out.append(part)
+            continue
+        part=part.replace("FragranceShop Christmas picks", copy.get("picks") or "FragranceShop picks")
+        part=part.replace("Holiday gift guides", guides)
+        part=part.replace("Holiday gift sets", sets)
+        part=part.replace("Holiday gifts", gifts)
+        if valentine_on():
+            part=part.replace("Christmas", "Valentine's Day")
+            part=part.replace("christmas", "valentine")
+            part=part.replace("December 2026", "Valentine's Day 2027")
+            part=part.replace("Holiday", "Valentine's Day")
+            part=part.replace("holiday", "Valentine's Day")
+        else:
+            part=part.replace("Christmas", "Gift")
+            part=part.replace("Holiday", "Gift")
+        out.append(part)
+    return "".join(out)
+def apply_season_copy():
+    for rel in ("index.html", "gifts/index.html"):
+        path=os.path.join(OUT, rel)
+        if not os.path.isfile(path): continue
+        text=open(path, encoding="utf-8").read()
+        open(path, "w", encoding="utf-8").write(_season_visible(text))
+    frag=os.path.join(OUT, "fragrance")
+    if os.path.isdir(frag):
+        for name in os.listdir(frag):
+            path=os.path.join(frag, name, "index.html")
+            if not os.path.isfile(path): continue
+            text=open(path, encoding="utf-8").read()
+            if "December 2026" not in text: continue
+            open(path, "w", encoding="utf-8").write(_season_visible(text))
+apply_season_copy()
+write_sitemap()

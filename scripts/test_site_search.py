@@ -60,6 +60,14 @@ def main():
     search_html = search.lower()
     if "bright crystal" in search_html:
         fail("search page still lists Versace Bright Crystal")
+    missing = [row.get("url") for row in bottles if not str(row.get("image") or "").startswith("/media/products/")]
+    if missing:
+        fail("search entries missing a site-hosted image: " + ", ".join(str(u) for u in missing[:8]))
+    for row in bottles:
+        image = str(row.get("image") or "")
+        path = os.path.join(SITE, image.lstrip("/"))
+        if not os.path.isfile(path):
+            fail(f"search image is not on disk: {image}")
     print(f"site search: {len(bottles)} bottles, header form, hub filters")
     return 0
 

@@ -7,9 +7,9 @@
       "page": "https://scentdealsdaily.com/fragrance/abercrombie-fitch-fierce-cologne-6-7-oz/",
       "price": 57.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "60f59a336ce9e0d27e090c197672e70ba0e22a701bc27cc643d693886a44cd27"
+      "hash": "6c10d2f6605a0b49a25071954c7818408efb04827263e4a20842cb8a48773367"
     },
     "azzaro-azzaro-cologne": {
       "x": "/media/social/azzaro-azzaro-cologne-x.png",
@@ -17,17 +17,17 @@
       "page": "https://scentdealsdaily.com/fragrance/azzaro-azzaro-cologne/",
       "price": 17.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 25.95,
         "date": "2026-12-09",
-        "label": "FragranceShop, Dec 9",
+        "label": "FragranceShop, Dec 9, 2026",
         "pct": 30,
         "badge": true
       },
-      "hash": "84e15ffd7d8b18d2d502bb3332cd2f631717764312ab211de279fe0a971dc17f"
+      "hash": "f8603b8a31f7ddf24bd2a58d6a6b666fcb3f15cb0b6d953acee674021d65b1c3"
     },
     "azzaro-chrome-legend-cologne": {
       "x": "/media/social/azzaro-chrome-legend-cologne-x.png",
@@ -35,7 +35,7 @@
       "page": "https://scentdealsdaily.com/fragrance/azzaro-chrome-legend-cologne/",
       "price": 23.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -43,7 +43,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "47035dbd1bd565255059036f5679267230ccdd97a3f280b973bd25f2096e94d5"
+      "hash": "839cc14ecaf2d22d48d5dd22244cfbaf289bc243577d7cab07126f1bbbab8cb5"
     },
     "azzaro-the-most-wanted-intense-cologne": {
       "x": "/media/social/azzaro-the-most-wanted-intense-cologne-x.png",
@@ -51,9 +51,9 @@
       "page": "https://scentdealsdaily.com/fragrance/azzaro-the-most-wanted-intense-cologne/",
       "price": 68.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "bb4db119f470a451958aa5b030204674495f524b2ecc53e55642a0d2d47a2415"
+      "hash": "8fc7f71a34632739f1fd3f050ce59611a9ade83e4b754e43ff37ee5c032f0511"
     },
     "azzaro-the-most-wanted-parfum-cologne": {
       "x": "/media/social/azzaro-the-most-wanted-parfum-cologne-x.png",
@@ -61,7 +61,7 @@
       "page": "https://scentdealsdaily.com/fragrance/azzaro-the-most-wanted-parfum-cologne/",
       "price": 56.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -69,7 +69,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "12e75ab38e17fc06c0d16d84fcc8b884b580c3d6c97bb5be15a6d58ff0c05b2a"
+      "hash": "69380f2ea45c20b0c5159a422484718ade1f647e37dcb8d903d3dc55e440ff28"
     },
     "azzaro-the-most-wanted-parfum-cologne-3-4-oz": {
       "x": "/media/social/azzaro-the-most-wanted-parfum-cologne-3-4-oz-x.png",
@@ -77,7 +77,7 @@
       "page": "https://scentdealsdaily.com/fragrance/azzaro-the-most-wanted-parfum-cologne-3-4-oz/",
       "price": 68.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -85,7 +85,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "dbbc946ce0e6b074590e4db8d9f27d2773ca56bb76af5c6eeff6607f0afd57d3"
+      "hash": "21ad9e7dbc33dab4babf9107a255ac54c2c773a9a3339e45a8bf37e4acebecc7"
     },
     "azzaro-wanted-cologne": {
       "x": "/media/social/azzaro-wanted-cologne-x.png",
@@ -93,7 +93,7 @@
       "page": "https://scentdealsdaily.com/fragrance/azzaro-wanted-cologne/",
       "price": 65.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -101,7 +101,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "c5bec824c2e0e4a7e915c26d3d680d51ec6ba4f7cea8ab33af2382d721478b34"
+      "hash": "ccd7f7489efa110bdc8b5aeedb775aa95535bf113e7939cb4057cd5b1d5f648a"
     },
     "barakkat-rouge-540-perfume": {
       "x": "/media/social/barakkat-rouge-540-perfume-x.png",
@@ -109,17 +109,17 @@
       "page": "https://scentdealsdaily.com/fragrance/barakkat-rouge-540-perfume/",
       "price": 14.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 15.95,
         "date": "2026-12-10",
-        "label": "FragranceShop, Dec 10",
+        "label": "FragranceShop, Dec 10, 2026",
         "pct": 6,
         "badge": false
       },
-      "hash": "15ca49738959e69af21e0f1ea1d5e92e87ba331d2e5843d401c33c1663b9d96a"
+      "hash": "bfa3021527b0342aa0a027f1649a35b00ae1cce330bbb791c2bb4cf4e9e107a1"
     },
     "billie-eilish-eilish-no-2-perfume": {
       "x": "/media/social/billie-eilish-eilish-no-2-perfume-x.png",
@@ -127,7 +127,7 @@
       "page": "https://scentdealsdaily.com/fragrance/billie-eilish-eilish-no-2-perfume/",
       "price": 43.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -135,7 +135,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "34569d8485766a47a2b9425b7cdbfa9eb104392b816075cb4585192bf237a53e"
+      "hash": "1865a8a526cb3377aafc3f9c51434bf69ae1788a574bb5eb5b7a41e3d200dbf2"
     },
     "billie-eilish-eilish-perfume": {
       "x": "/media/social/billie-eilish-eilish-perfume-x.png",
@@ -143,9 +143,9 @@
       "page": "https://scentdealsdaily.com/fragrance/billie-eilish-eilish-perfume/",
       "price": 68.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "94d67d494392fe619b18941a85455a6a8f4e006e62fcc1a9ab2dd9cdc3257849"
+      "hash": "d4d258c3a7986a6eeb4c85a4cf629a4751272981539df2f84d4507bf69f1a870"
     },
     "billie-eilish-your-turn-perfume": {
       "x": "/media/social/billie-eilish-your-turn-perfume-x.png",
@@ -153,17 +153,17 @@
       "page": "https://scentdealsdaily.com/fragrance/billie-eilish-your-turn-perfume/",
       "price": 39.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 40.95,
         "date": "2026-12-03",
-        "label": "FragranceShop, Dec 3",
+        "label": "FragranceShop, Dec 3, 2026",
         "pct": 2,
         "badge": false
       },
-      "hash": "746c2a9ae6895bb4d0ca2d8b2e2df1b3bbe570e5f1ef48e5af5f313b655facf4"
+      "hash": "51da12e82a666813eac093747e4d7bf878392992f627224fea43bc5c348cfc4e"
     },
     "burberry-hero-cologne": {
       "x": "/media/social/burberry-hero-cologne-x.png",
@@ -171,9 +171,9 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-hero-cologne/",
       "price": 99.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "967dc9d0f15a7d2fd71de0edb8182e635b54098b10ecee04426a5e9071d409c5"
+      "hash": "ce32ce06636856e01b30ea8b24a6c83e4ef2d259c986b7b3c69ed33f3d59acf3"
     },
     "burberry-london-perfume": {
       "x": "/media/social/burberry-london-perfume-x.png",
@@ -181,7 +181,7 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-london-perfume/",
       "price": 21.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -189,7 +189,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "69ddd5570a5560255d156fe400d85b3d327fb5f675e256983a9e6ae3f0b97ad5"
+      "hash": "1cec83d1f5cc162b9eff4aa4a940618045c1b8f7b4abfc6ba68193c5e41696ea"
     },
     "burberry-touch-cologne": {
       "x": "/media/social/burberry-touch-cologne-x.png",
@@ -197,7 +197,7 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-touch-cologne/",
       "price": 49.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -205,7 +205,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "44cbab487ab13e27b8ee889b04fe93666d99eab1ab17287c2acc87e880a2565f"
+      "hash": "3887c5b14c8f9cbcc2e58660e74581ad30b36d5c6b6913ec83aeb9a687d39351"
     },
     "burberry-touch-perfume": {
       "x": "/media/social/burberry-touch-perfume-x.png",
@@ -213,7 +213,7 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-touch-perfume/",
       "price": 27.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -221,7 +221,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "6e7c63473c7096b56ae05c9fa16085100b5a6eb9d5e93c6241a7449ba0aa7fa9"
+      "hash": "1360cbcf856112f7762ad2c78fa4d82a63dde8b00b7a0e0780731a8af0533a42"
     },
     "burberry-touch-perfume-3-3-oz": {
       "x": "/media/social/burberry-touch-perfume-3-3-oz-x.png",
@@ -229,9 +229,9 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-touch-perfume-3-3-oz/",
       "price": 59.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "96c1b8684330d88794a10cfad3e11aa905f423a5d465e81515940775416e35e3"
+      "hash": "834953c782873c39d3fe1de07407253c033e6fe32fc07c4e432fc1d7191be0b5"
     },
     "burberry-weekend-cologne": {
       "x": "/media/social/burberry-weekend-cologne-x.png",
@@ -239,17 +239,17 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-weekend-cologne/",
       "price": 23.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 29.95,
         "date": "2026-12-07",
-        "label": "FragranceShop, Dec 7",
+        "label": "FragranceShop, Dec 7, 2026",
         "pct": 20,
         "badge": true
       },
-      "hash": "96eb4f9e5f5a6d6bd90c56c1243ef1ea06b30acbd8fbe1eaf1c8b6c776c2c826"
+      "hash": "67bbf3b31c4e9beef654525791578b5c556b7616b3881172efb6d14e2dff7fbe"
     },
     "burberry-weekend-perfume": {
       "x": "/media/social/burberry-weekend-perfume-x.png",
@@ -257,7 +257,7 @@
       "page": "https://scentdealsdaily.com/fragrance/burberry-weekend-perfume/",
       "price": 55.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -265,7 +265,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "f0e27fb527d64463d32b79f880c0dbfc851429121d043b1928b5626820157c57"
+      "hash": "c1bc9bf3ffcf918b7a763fe91d24a070b3e50e91a70dd5c93399a2378292d231"
     },
     "bvlgari-bvlgari-man-wood-neroli-cologne": {
       "x": "/media/social/bvlgari-bvlgari-man-wood-neroli-cologne-x.png",
@@ -273,7 +273,7 @@
       "page": "https://scentdealsdaily.com/fragrance/bvlgari-bvlgari-man-wood-neroli-cologne/",
       "price": 52.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -281,7 +281,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "337c0cd0b8a9e0501db8492c001a1c7dad942509fa5655cd81b1b6f224570236"
+      "hash": "813bf9d10f9f5c91d50224d7b6a161c007a50f1a994a21edaa38c8a650b75ad4"
     },
     "calvin-klein-beauty-perfume": {
       "x": "/media/social/calvin-klein-beauty-perfume-x.png",
@@ -289,7 +289,7 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-beauty-perfume/",
       "price": 23.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -297,7 +297,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "e5d0af0f1cb8efe98f2e28d62accb537fe3129b70cedb65e2976b85ad4933667"
+      "hash": "6a797b042317dabd50eefa1ccedb5ea9b385aa4003e8440692939c6878d63d8c"
     },
     "calvin-klein-ck-everyone": {
       "x": "/media/social/calvin-klein-ck-everyone-x.png",
@@ -305,9 +305,9 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-ck-everyone/",
       "price": 56.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "807b87abbc566e1f0076029684d63c6f5a75197c2ac9dff5df5b518ddcc02b1f"
+      "hash": "e0066b35da5c7bdb5b311951e44ae96b2c4730c5b4e03a30b7df4b604fb611e5"
     },
     "calvin-klein-ck-everyone-unisex-fragrance": {
       "x": "/media/social/calvin-klein-ck-everyone-unisex-fragrance-x.png",
@@ -315,7 +315,7 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-ck-everyone-unisex-fragrance/",
       "price": 29.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -323,7 +323,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "b2f3aa08a9c098eb5d4192185bd0220b07eeea7fb1aa981ed84455c4facfd613"
+      "hash": "f7cc437cbd0c1772128b100358f35cfcdc4e6bb1e66e5dc5fd73474e78467d55"
     },
     "calvin-klein-ck-one": {
       "x": "/media/social/calvin-klein-ck-one-x.png",
@@ -331,7 +331,7 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-ck-one/",
       "price": 24.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -339,7 +339,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "4ffd2500d5710af16abc81d04249e45ced50488870a612de421f203eb0a318f2"
+      "hash": "f23a4dcea565c88a559ce25e8470ecb8090960cddc91e9b6d5231a7bf09785eb"
     },
     "calvin-klein-ck-one-6-7-oz": {
       "x": "/media/social/calvin-klein-ck-one-6-7-oz-x.png",
@@ -347,7 +347,7 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-ck-one-6-7-oz/",
       "price": 49.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -355,7 +355,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "7daa82b54046f55532a90fff3822da57f96239d7b1bf43de550ebf494a42d9eb"
+      "hash": "f999a9d6f698ebff4d6e797932cdb9d93f82381ba4bddcf6cd82d1c10724e396"
     },
     "calvin-klein-eternity-air-cologne": {
       "x": "/media/social/calvin-klein-eternity-air-cologne-x.png",
@@ -363,17 +363,17 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-eternity-air-cologne/",
       "price": 19.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 23.95,
         "date": "2026-12-10",
-        "label": "FragranceShop, Dec 10",
+        "label": "FragranceShop, Dec 10, 2026",
         "pct": 16,
         "badge": true
       },
-      "hash": "8a2b17cb0f81b54a67706f44232453ef407569d9b719a9313394fd3707e7d6c7"
+      "hash": "0bb29894564f491fef454a8a0923977386e04314f8e3f3dcaf1d6d8cd4a1f9df"
     },
     "calvin-klein-eternity-air-perfume": {
       "x": "/media/social/calvin-klein-eternity-air-perfume-x.png",
@@ -381,17 +381,17 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-eternity-air-perfume/",
       "price": 20.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 21.95,
         "date": "2026-12-30",
-        "label": "FragranceShop, Dec 30",
+        "label": "FragranceShop, Dec 30, 2026",
         "pct": 4,
         "badge": false
       },
-      "hash": "03abbf71b518a6211e2e9bff64d5399a89b3a1e805a45b84410a58b22e28fdbf"
+      "hash": "efbd4167e1457faa9abbcdf7d8571a939b36e710a2c2d93f9018b73022265d8e"
     },
     "calvin-klein-eternity-aqua-cologne": {
       "x": "/media/social/calvin-klein-eternity-aqua-cologne-x.png",
@@ -399,9 +399,9 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-eternity-aqua-cologne/",
       "price": 43.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "b67cc36e61792f1250b12b8f19047b105a370f58f8886c126c77a593f111cc0f"
+      "hash": "f7271da3d350c3003cdeebfa7632700f331ff941271711ac69fcfe1abca85dfc"
     },
     "calvin-klein-eternity-cologne": {
       "x": "/media/social/calvin-klein-eternity-cologne-x.png",
@@ -409,9 +409,9 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-eternity-cologne/",
       "price": 51.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "0ec160af82feba855ab412290a20f22ecb71ec120d58ba844395476a44019af8"
+      "hash": "60195ee9c5d50249d1688e18da2b94ba536eea20171d3ad7ee0e3684593bd2c9"
     },
     "calvin-klein-eternity-perfume": {
       "x": "/media/social/calvin-klein-eternity-perfume-x.png",
@@ -419,7 +419,7 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-eternity-perfume/",
       "price": 29.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -427,7 +427,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "d650ab939df6e6be506e3aafa7dbdfdae93e8c158362de00cee2f1439de6e41d"
+      "hash": "187da272a4ce85ec0a77749c6339fcfdfb760de97f9718eea4c269ff58cf9252"
     },
     "calvin-klein-obsession-perfume": {
       "x": "/media/social/calvin-klein-obsession-perfume-x.png",
@@ -435,9 +435,9 @@
       "page": "https://scentdealsdaily.com/fragrance/calvin-klein-obsession-perfume/",
       "price": 40.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "77cb1c57dacf3b2185045424bb82d021c3a2c258bf1d823f4c87ad8b1e5f3c0a"
+      "hash": "6baba3c913f3ecae3755c6343deb94e611735d349e3fce8ad0651c1f48c0041d"
     },
     "carolina-herrera-bad-boy-cologne": {
       "x": "/media/social/carolina-herrera-bad-boy-cologne-x.png",
@@ -445,7 +445,7 @@
       "page": "https://scentdealsdaily.com/fragrance/carolina-herrera-bad-boy-cologne/",
       "price": 78.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -453,7 +453,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "09525cf3a7840ce825d71a0233b1897d899354663f903f0bacee562c5371aad6"
+      "hash": "e98fa07e2ed8bfff42b4492ebe33f093e4f7e1ee0b7021b36962529a58df8ce7"
     },
     "carolina-herrera-good-girl-blush-perfume": {
       "x": "/media/social/carolina-herrera-good-girl-blush-perfume-x.png",
@@ -461,7 +461,7 @@
       "page": "https://scentdealsdaily.com/fragrance/carolina-herrera-good-girl-blush-perfume/",
       "price": 99.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -469,7 +469,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "698e2c458f053a218fbd7bacc2917803a0f912a792afc1e1b38ec42a16192538"
+      "hash": "6e4414379baee88c6e01ef008fb5a88f098fec2c7cc5678158cfbe905d504f8a"
     },
     "carolina-herrera-good-girl-perfume": {
       "x": "/media/social/carolina-herrera-good-girl-perfume-x.png",
@@ -477,7 +477,7 @@
       "page": "https://scentdealsdaily.com/fragrance/carolina-herrera-good-girl-perfume/",
       "price": 89.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -485,7 +485,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "6c354bccc17b47d36cb863287a7ede72a959eb87f134a53bc502199449d66df6"
+      "hash": "16943c313a5cfaf97c50c8172e023c15ae4656b665b21352add25c32f6160196"
     },
     "carolina-herrera-good-girl-perfume-5-1-oz": {
       "x": "/media/social/carolina-herrera-good-girl-perfume-5-1-oz-x.png",
@@ -493,17 +493,17 @@
       "page": "https://scentdealsdaily.com/fragrance/carolina-herrera-good-girl-perfume-5-1-oz/",
       "price": 118.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 120.95,
         "date": "2026-12-03",
-        "label": "FragranceShop, Dec 3",
+        "label": "FragranceShop, Dec 3, 2026",
         "pct": 1,
         "badge": false
       },
-      "hash": "c4b823485f3a8f47e1ffdd23398027e10b7d504b59462d4d1fe08c4c9726af26"
+      "hash": "92d206a70fb3325215b30c0c129082f0207553f18f9868faab53312781d05408"
     },
     "carolina-herrera-very-good-girl-perfume": {
       "x": "/media/social/carolina-herrera-very-good-girl-perfume-x.png",
@@ -511,9 +511,9 @@
       "page": "https://scentdealsdaily.com/fragrance/carolina-herrera-very-good-girl-perfume/",
       "price": 81.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "6cc1f140cb2d31cee7e11c7dd682deaf6bffb7cdd81cc58a8b127a4a276353e8"
+      "hash": "027cf5addee75145a538c7bbcddddda9c270b7891ecd59da5efce2205c4fd240"
     },
     "clinique-happy-perfume": {
       "x": "/media/social/clinique-happy-perfume-x.png",
@@ -521,7 +521,7 @@
       "page": "https://scentdealsdaily.com/fragrance/clinique-happy-perfume/",
       "price": 31.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -529,7 +529,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "d3cb3b8d4188658c0655fad991f02136185edbf1a1b8b422cfc3d6c7052be427"
+      "hash": "211e7dc8af442334eef5cb42b02e42d36d6887352bc900e568cd86e279498786"
     },
     "clinique-happy-perfume-3-4-oz": {
       "x": "/media/social/clinique-happy-perfume-3-4-oz-x.png",
@@ -537,7 +537,7 @@
       "page": "https://scentdealsdaily.com/fragrance/clinique-happy-perfume-3-4-oz/",
       "price": 48.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -545,7 +545,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "62cf839991fd2bd4eff12ae33dfb4bfb7762afd08cc77bab958fcbcff37cca87"
+      "hash": "a3ada049a611329371476373f448374b643d72a9043937faba4e5449971de65f"
     },
     "clinique-my-happy-peony-picnic-perfume": {
       "x": "/media/social/clinique-my-happy-peony-picnic-perfume-x.png",
@@ -553,9 +553,9 @@
       "page": "https://scentdealsdaily.com/fragrance/clinique-my-happy-peony-picnic-perfume/",
       "price": 43.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "3f7b70e07174bc750163fe9dcd8f596db1d524b95d3cdc2fee9a692817a8ed39"
+      "hash": "a61d9d4337c07f64820869bf25050a3e0c1d14378b3165e3ef33bb596d8fc05f"
     },
     "coach-coach-cologne": {
       "x": "/media/social/coach-coach-cologne-x.png",
@@ -563,9 +563,9 @@
       "page": "https://scentdealsdaily.com/fragrance/coach-coach-cologne/",
       "price": 68.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "aff18a1d79ef6f2fa2b1cae12ea953347fc2bb5e40c49f986dce84569323ffdf"
+      "hash": "6d21d1ca09c8aea6a23098091d33a401467b1238b2a0ccafbba90edb8afe69d1"
     },
     "davidoff-cool-water-cologne": {
       "x": "/media/social/davidoff-cool-water-cologne-x.png",
@@ -573,9 +573,9 @@
       "page": "https://scentdealsdaily.com/fragrance/davidoff-cool-water-cologne/",
       "price": 39.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": null,
-      "hash": "d8707a85d87a7e5580be2ad4bf03b6fe9c5f3afb59022621072835d15ad3f574"
+      "hash": "59b063f4efdc5096189b9974485fb851b6e247ab2a69931a65e39219e557361e"
     },
     "davidoff-cool-water-perfume-3-4-oz": {
       "x": "/media/social/davidoff-cool-water-perfume-3-4-oz-x.png",
@@ -583,7 +583,7 @@
       "page": "https://scentdealsdaily.com/fragrance/davidoff-cool-water-perfume-3-4-oz/",
       "price": 37.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -591,7 +591,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "3223d1ccde897c928364ac8fbf9a23e5b65e4523938fa4452893a205a8f422c4"
+      "hash": "0e7e7347596176e1467e9406ef0442ad00a2800caaac339fad9e25c77cc5ffbd"
     },
     "dior-eau-sauvage-cologne": {
       "x": "/media/social/dior-eau-sauvage-cologne-x.png",
@@ -599,9 +599,9 @@
       "page": "https://scentdealsdaily.com/fragrance/dior-eau-sauvage-cologne/",
       "price": 104.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "07f1d2c3efb95396094fa7449ded323025ac0f5916178fab111c31827c7eddb8"
+      "hash": "b88cb1a55b423baa34cd9b454240202ae9a4429fa8e3b41bd7080529350bdbc6"
     },
     "dior-j-adore-perfume": {
       "x": "/media/social/dior-j-adore-perfume-x.png",
@@ -609,7 +609,7 @@
       "page": "https://scentdealsdaily.com/fragrance/dior-j-adore-perfume/",
       "price": 119.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -617,7 +617,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "399dffc3e053d1940735fccee03c8b004e2c9831244b42a0180ffc31a1442aca"
+      "hash": "79ac6f03acb9aedef26873f1bbb805ee5ece3ab3aeed3446d50fcf0c812c4712"
     },
     "dior-sauvage-elixir-cologne": {
       "x": "/media/social/dior-sauvage-elixir-cologne-x.png",
@@ -625,7 +625,7 @@
       "page": "https://scentdealsdaily.com/fragrance/dior-sauvage-elixir-cologne/",
       "price": 129.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -633,7 +633,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "08453ec933f037079e6ce6e3689dcc86bf04839444ac183aebeabf52774ca2cc"
+      "hash": "f4adce1ce13ea5fc42f46e1e0a8eaeee20db7266f7c2107fb7e212fa7f2225ab"
     },
     "dolce-gabbana-light-blue-perfume": {
       "x": "/media/social/dolce-gabbana-light-blue-perfume-x.png",
@@ -641,7 +641,7 @@
       "page": "https://scentdealsdaily.com/fragrance/dolce-gabbana-light-blue-perfume/",
       "price": 49.95,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -649,7 +649,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "a01213806dcd534c5558e0ee73117d1929b1e61072db878aef18705d661ace15"
+      "hash": "d36cf6c8920477591655675dfcf879b1ae1ad730d704cf7eef98b95a65c5e76b"
     },
     "dolce-gabbana-the-one-perfume": {
       "x": "/media/social/dolce-gabbana-the-one-perfume-x.png",
@@ -657,7 +657,7 @@
       "page": "https://scentdealsdaily.com/fragrance/dolce-gabbana-the-one-perfume/",
       "price": 57.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -665,7 +665,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "fb50dc9e6d38d8b28cc69b7e5aad016cdaafd37d8f8afe34f9020df736a10e59"
+      "hash": "325d4bc0d37c219bde1beeabc9e5676b2631afa17257e219a19a9b239057ab36"
     },
     "elizabeth-arden-green-tea-scent-perfume": {
       "x": "/media/social/elizabeth-arden-green-tea-scent-perfume-x.png",
@@ -673,9 +673,9 @@
       "page": "https://scentdealsdaily.com/fragrance/elizabeth-arden-green-tea-scent-perfume/",
       "price": 31.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "e19ae0a41ba82e311d2a3932548f93595714bcaafeb45131fe5503eb6acf056d"
+      "hash": "309a83bd29dbbc935f02e144180bd04cedf425b7a26c33ede2a31b96d81ce391"
     },
     "giorgio-armani-acqua-di-gio-cologne": {
       "x": "/media/social/giorgio-armani-acqua-di-gio-cologne-x.png",
@@ -683,7 +683,7 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-cologne/",
       "price": 59.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -691,7 +691,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "74b9f0e9e10995a2cbdb7fbe101eee6d53fdb2c32063965e8146ec0c604a492a"
+      "hash": "86fbbf84be6e29d0db3a8db878744c57d25bf81ff2edd8f53af8f8299e825156"
     },
     "giorgio-armani-acqua-di-gio-profondo-cologne": {
       "x": "/media/social/giorgio-armani-acqua-di-gio-profondo-cologne-x.png",
@@ -699,17 +699,17 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne/",
       "price": 94.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 95.95,
         "date": "2026-12-30",
-        "label": "FragranceShop, Dec 30",
+        "label": "FragranceShop, Dec 30, 2026",
         "pct": 1,
         "badge": false
       },
-      "hash": "12312a978774f24e2eae7401ec3c356f80abac7e74b636fcf555bc2fb6fd00a1"
+      "hash": "1bf9c45632f7102e7fbb1a144f28394eeec7fd608741d3db475a64cf59ca3909"
     },
     "giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz": {
       "x": "/media/social/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz-x.png",
@@ -717,9 +717,9 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-acqua-di-gio-profondo-cologne-6-7-oz/",
       "price": 128.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "15eb5915ade0a884d7bfbde381ef3e3836f88eeb28cf15cbb0a1525c716cfb7e"
+      "hash": "8a035f0f24fd613748b2987d6f2c160d1bd2f995fdd266f9c7de498b41d93237"
     },
     "giorgio-armani-aqua-di-gio-cologne": {
       "x": "/media/social/giorgio-armani-aqua-di-gio-cologne-x.png",
@@ -727,9 +727,9 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-aqua-di-gio-cologne/",
       "price": 68.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "e5c40ecff501f5fab61fb6f754dcad1f013e1f67e045e3e8a526d0ce6f83eb43"
+      "hash": "f825380e8a168e915bb9e72b2a006371292913f0046da896a5830520e5a60618"
     },
     "giorgio-armani-code-cologne": {
       "x": "/media/social/giorgio-armani-code-cologne-x.png",
@@ -737,7 +737,7 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-code-cologne/",
       "price": 59.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -745,7 +745,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "6ef6997422987c179a27a5f31a935a9f8116adac9cf33e85471d3d77572d21ef"
+      "hash": "8221c960f646401e4e359fcadda27282646757ee850556d82b1238f88f1d079e"
     },
     "giorgio-armani-si-passione-perfume": {
       "x": "/media/social/giorgio-armani-si-passione-perfume-x.png",
@@ -753,9 +753,9 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-si-passione-perfume/",
       "price": 59.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "dc75fcc94089a1f908886674f6d196f001a01a67b9ec34196ea7162f5692d051"
+      "hash": "8ab4f2b88ae5f42c192ba4cf1d40ec2642e4954c37e89eaf5e71e0a9fb55c730"
     },
     "giorgio-armani-stronger-with-you-absolutely-cologne": {
       "x": "/media/social/giorgio-armani-stronger-with-you-absolutely-cologne-x.png",
@@ -763,7 +763,7 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-stronger-with-you-absolutely-cologne/",
       "price": 79.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -771,7 +771,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "e3bed4016381b88aae0ad74b58a1d9433bbd49ad2b9b8a8d5345f18a28e4cdce"
+      "hash": "198415759608b4815c9933b251a3f055e9dd587a480746f2029c3309cd1126ef"
     },
     "giorgio-armani-stronger-with-you-intensely-cologne": {
       "x": "/media/social/giorgio-armani-stronger-with-you-intensely-cologne-x.png",
@@ -779,9 +779,9 @@
       "page": "https://scentdealsdaily.com/fragrance/giorgio-armani-stronger-with-you-intensely-cologne/",
       "price": 86.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "1b078ed78ce3e4894058633b89e90c8731417e63fb08ab678e80b5800f90f661"
+      "hash": "95ba0328c67d3c35064fc4fef2664eda669599384ab7bb9952b30561799abd52"
     },
     "gucci-bloom-perfume": {
       "x": "/media/social/gucci-bloom-perfume-x.png",
@@ -789,7 +789,7 @@
       "page": "https://scentdealsdaily.com/fragrance/gucci-bloom-perfume/",
       "price": 78.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -797,7 +797,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "c94a845b22a70e95f22a3215d79fd4cde2a51ec7233d4e7c3b0db392829c539e"
+      "hash": "ce36a530b1ba404883b0d054434406cb706cfc99d8450f67100014df20730471"
     },
     "gucci-flora-gorgeous-jasmine-perfume": {
       "x": "/media/social/gucci-flora-gorgeous-jasmine-perfume-x.png",
@@ -805,17 +805,17 @@
       "page": "https://scentdealsdaily.com/fragrance/gucci-flora-gorgeous-jasmine-perfume/",
       "price": 79.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 80.95,
         "date": "2026-12-17",
-        "label": "FragranceShop, Dec 17",
+        "label": "FragranceShop, Dec 17, 2026",
         "pct": 1,
         "badge": false
       },
-      "hash": "476808c53051da4c67cfbd61bdf3eb3b3958dd73632f65abf3db99a0acf218b9"
+      "hash": "d7af540610164ed87d6b88845ff744185f3a666f0fc160a1a24825e3cb8038ea"
     },
     "gucci-guilty-pour-femme-perfume": {
       "x": "/media/social/gucci-guilty-pour-femme-perfume-x.png",
@@ -823,9 +823,9 @@
       "page": "https://scentdealsdaily.com/fragrance/gucci-guilty-pour-femme-perfume/",
       "price": 70.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "b02efeff75fa35f40ddc84587ac1c99e07ce3569f42639f5d3eb7cd0a37993cd"
+      "hash": "775120d018037f0e9934327a06b6282c995984d7907a21bdd1381feb2a544a1f"
     },
     "hugo-boss-boss-bottled-unlimited-cologne": {
       "x": "/media/social/hugo-boss-boss-bottled-unlimited-cologne-x.png",
@@ -833,7 +833,7 @@
       "page": "https://scentdealsdaily.com/fragrance/hugo-boss-boss-bottled-unlimited-cologne/",
       "price": 31.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -841,7 +841,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "edae8627b81081c5aa59badc202aaffac7c8e0be85d90c476f8b6a5a4334f9d8"
+      "hash": "b7be03a7fcbfc188c75e7806796c4f5b25e44874cb4750afeee14a6324365bc1"
     },
     "hugo-boss-boss-in-motion-cologne": {
       "x": "/media/social/hugo-boss-boss-in-motion-cologne-x.png",
@@ -849,9 +849,9 @@
       "page": "https://scentdealsdaily.com/fragrance/hugo-boss-boss-in-motion-cologne/",
       "price": 44.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "408b89314c7a9516078fc8f5d0799546a7cab52b1d750af75f0a4fac03d1e6ab"
+      "hash": "b7d8b8bb64df321b1f76ea1b232f44c9b38f19c9d2f612ca61437194d48bdc1a"
     },
     "hugo-boss-bottled-no-6-cologne": {
       "x": "/media/social/hugo-boss-bottled-no-6-cologne-x.png",
@@ -859,9 +859,9 @@
       "page": "https://scentdealsdaily.com/fragrance/hugo-boss-bottled-no-6-cologne/",
       "price": 95.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "90af0f3ecbf6c784ccaeb05256ab5f97ccf545e16d6baa2a036b8ddc7222408a"
+      "hash": "45a7fd53d0305cb4055f82f877ac570a255c6a6196c600d14c0a33fde77b528e"
     },
     "hugo-boss-woman-perfume": {
       "x": "/media/social/hugo-boss-woman-perfume-x.png",
@@ -869,7 +869,7 @@
       "page": "https://scentdealsdaily.com/fragrance/hugo-boss-woman-perfume/",
       "price": 28.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -877,7 +877,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "b51e924114a7fab43a8c54c3b6b75f14324fd01e25c289de3724bdbd2f834d07"
+      "hash": "6f344603037cebaba516406f43171916c4ddf3c92a22f15141ee6ed96c994353"
     },
     "jean-paul-gaultier-le-beau-cologne": {
       "x": "/media/social/jean-paul-gaultier-le-beau-cologne-x.png",
@@ -885,17 +885,17 @@
       "page": "https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-beau-cologne/",
       "price": 75.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 77.95,
         "date": "2026-12-10",
-        "label": "FragranceShop, Dec 10",
+        "label": "FragranceShop, Dec 10, 2026",
         "pct": 2,
         "badge": false
       },
-      "hash": "f1dbbbe115a8fc59a797ff7c50f1411ebd944194872b9e998526bac567117291"
+      "hash": "cfeb18e30b02fdcaa572d4134361e9d479a0b26dbd0aa37af1c50cb3f132ecee"
     },
     "jean-paul-gaultier-le-male-elixir-cologne": {
       "x": "/media/social/jean-paul-gaultier-le-male-elixir-cologne-x.png",
@@ -903,17 +903,17 @@
       "page": "https://scentdealsdaily.com/fragrance/jean-paul-gaultier-le-male-elixir-cologne/",
       "price": 98.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 100.95,
         "date": "2026-12-24",
-        "label": "FragranceShop, Dec 24",
+        "label": "FragranceShop, Dec 24, 2026",
         "pct": 1,
         "badge": false
       },
-      "hash": "b956e90366ec32fe660e74c32b8e10320c366b126180d1ac5fff8845b9e37fd5"
+      "hash": "6f1b7cc7e5d7f7d8815afab89f25b19767daca60e68ed22d77a9b2f16f6f5933"
     },
     "jean-paul-gaultier-ultra-male-cologne": {
       "x": "/media/social/jean-paul-gaultier-ultra-male-cologne-x.png",
@@ -921,17 +921,17 @@
       "page": "https://scentdealsdaily.com/fragrance/jean-paul-gaultier-ultra-male-cologne/",
       "price": 75.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 77.95,
         "date": "2026-12-03",
-        "label": "FragranceShop, Dec 3",
+        "label": "FragranceShop, Dec 3, 2026",
         "pct": 2,
         "badge": false
       },
-      "hash": "cd013b554787c1ff7b54061fd931798cb836d2a45473bd2f88515c1fd5c66954"
+      "hash": "f6f5431a16c56da310f4a30137815d6fa89761a43c8804c4a5c73749f3f9b2e5"
     },
     "juicy-couture-peace-love-juicy-couture-perfume": {
       "x": "/media/social/juicy-couture-peace-love-juicy-couture-perfume-x.png",
@@ -939,7 +939,7 @@
       "page": "https://scentdealsdaily.com/fragrance/juicy-couture-peace-love-juicy-couture-perfume/",
       "price": 20.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -947,7 +947,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "add7211b4cfeb868d233899954f540c5c3af2ea570a4a83ae7166f330566b5d3"
+      "hash": "015859bce00c58ff638427464d9c0a07f929ac13f60699e0cf3e8df9dddf762f"
     },
     "lanc-me-id-le-perfume": {
       "x": "/media/social/lanc-me-id-le-perfume-x.png",
@@ -955,9 +955,9 @@
       "page": "https://scentdealsdaily.com/fragrance/lanc-me-id-le-perfume/",
       "price": 97.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "68eee2a4deae1f0c0957d2cdc0237114bf6fb3cb6d1ee3a881bce3733e3cbb44"
+      "hash": "21305efb58dcb15f4ceab33541cdc952456166f68358a2b44fcefab74a18590f"
     },
     "lanc-me-la-vie-est-belle-perfume": {
       "x": "/media/social/lanc-me-la-vie-est-belle-perfume-x.png",
@@ -965,7 +965,7 @@
       "page": "https://scentdealsdaily.com/fragrance/lanc-me-la-vie-est-belle-perfume/",
       "price": 61.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -973,7 +973,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "07c9e46487df073dca485653ed6ccc8dd87c0c593673a7966deaa6ce70850ad9"
+      "hash": "3416e1b7c6e17481f63ea1e5a134f91bbd5b0d4a621152ee6ba677cb43b14b7b"
     },
     "lanc-me-la-vie-est-belle-perfume-3-4-oz": {
       "x": "/media/social/lanc-me-la-vie-est-belle-perfume-3-4-oz-x.png",
@@ -981,9 +981,9 @@
       "page": "https://scentdealsdaily.com/fragrance/lanc-me-la-vie-est-belle-perfume-3-4-oz/",
       "price": 93.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "cb5963453a210e939d1c2956acad22dfb574584643378d3bd285168bc8d280ac"
+      "hash": "ee51bf974b40c7a34516fa23bc691373e13542a61fc186929aeaf909a1be034b"
     },
     "lancome-poeme-perfume": {
       "x": "/media/social/lancome-poeme-perfume-x.png",
@@ -991,7 +991,7 @@
       "page": "https://scentdealsdaily.com/fragrance/lancome-poeme-perfume/",
       "price": 69.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -999,7 +999,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "a01264f78817590f364cb557b59de9e2b84e19ee9768db3e13af71f96ed6b9b6"
+      "hash": "31604d698e4f2de47eae42562a47e2b19ff38764d640cff27fd7e237e9ea5e15"
     },
     "lattafa-yara-perfume": {
       "x": "/media/social/lattafa-yara-perfume-x.png",
@@ -1007,9 +1007,9 @@
       "page": "https://scentdealsdaily.com/fragrance/lattafa-yara-perfume/",
       "price": 22.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "81f479c7d8a4e704e222b262337bb848e6247bb8ed8523ebad16c2d539edf48a"
+      "hash": "f2a65c9d84275a2127e7eee9de7226db139295d84f50202ceb4ad70ecc359fc3"
     },
     "mackie-mackie-perfume": {
       "x": "/media/social/mackie-mackie-perfume-x.png",
@@ -1017,9 +1017,9 @@
       "page": "https://scentdealsdaily.com/fragrance/mackie-mackie-perfume/",
       "price": 16.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "4ab50b8be67cffe691f5a52d91ee68d2416397cb62a24826f1ea694269377423"
+      "hash": "1bb1231f6111bb6e8419968e2cf8e1127314131eac696f08c4aac09ec92d9ae3"
     },
     "maison-margiela-replica-afternoon-delight": {
       "x": "/media/social/maison-margiela-replica-afternoon-delight-x.png",
@@ -1027,9 +1027,9 @@
       "page": "https://scentdealsdaily.com/fragrance/maison-margiela-replica-afternoon-delight/",
       "price": 78.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "dc0450f4a028ba2538a5330c53dfb27da0633af9265aa90bf656d0df9abe4845"
+      "hash": "9612559bf5feffcfbb829cebb694c1ab20b13354042c0387f15a7cf78b292e07"
     },
     "maison-margiela-replica-jazz-club": {
       "x": "/media/social/maison-margiela-replica-jazz-club-x.png",
@@ -1037,9 +1037,9 @@
       "page": "https://scentdealsdaily.com/fragrance/maison-margiela-replica-jazz-club/",
       "price": 88.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "ed0e2a2c5da55359a261380ccf1d5294cd7d6c31048bda213a5613a8fdaeb6c3"
+      "hash": "26944d3849406288de2b20a264524a06c138b3a46c4de842e52bedb1998781cb"
     },
     "mont-blanc-mont-blanc-legend-spirit-cologne": {
       "x": "/media/social/mont-blanc-mont-blanc-legend-spirit-cologne-x.png",
@@ -1047,9 +1047,9 @@
       "page": "https://scentdealsdaily.com/fragrance/mont-blanc-mont-blanc-legend-spirit-cologne/",
       "price": 61.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "0c43e5763fac4ff99a45f4c1c99c382d7f3964781239d035d229a0dcd731822d"
+      "hash": "90bf12a90aeae2025c0f453aac897b4196bb9ee89f0824b6b893d48cca881011"
     },
     "montblanc-legend-blue-cologne": {
       "x": "/media/social/montblanc-legend-blue-cologne-x.png",
@@ -1057,17 +1057,17 @@
       "page": "https://scentdealsdaily.com/fragrance/montblanc-legend-blue-cologne/",
       "price": 20.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 23.95,
         "date": "2026-12-03",
-        "label": "FragranceShop, Dec 3",
+        "label": "FragranceShop, Dec 3, 2026",
         "pct": 12,
         "badge": true
       },
-      "hash": "34cb45c639b436a5f94b3d242ca9b0c646046351372eda011c69c5f0e2d0b365"
+      "hash": "0cd563b882149c0c48ee1d30e644dd0cd7aa69afec21ccbf0387e1478eba9e75"
     },
     "montblanc-legend-cologne": {
       "x": "/media/social/montblanc-legend-cologne-x.png",
@@ -1075,17 +1075,17 @@
       "page": "https://scentdealsdaily.com/fragrance/montblanc-legend-cologne/",
       "price": 52.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 54.95,
         "date": "2026-12-10",
-        "label": "FragranceShop, Dec 10",
+        "label": "FragranceShop, Dec 10, 2026",
         "pct": 3,
         "badge": false
       },
-      "hash": "9e8b56328776602963f3c36e97668550804ea81f339ab31d56334390438efaec"
+      "hash": "227ee6a634ace6a6d792e2e38517878a88f2d285878e2b1c007fb8f32e09ce6c"
     },
     "montblanc-legend-red": {
       "x": "/media/social/montblanc-legend-red-x.png",
@@ -1093,9 +1093,9 @@
       "page": "https://scentdealsdaily.com/fragrance/montblanc-legend-red/",
       "price": 51.99,
       "store": "FragranceNet",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "968cfee6fbbf98b977bd8958f39cf84c2b86a1fdb2ab43c309cffa3048ffd9b4"
+      "hash": "bb1a39882bc294a62762461d88897ce3531ed9c4ec83370e2349331bdef39934"
     },
     "paco-rabanne-1-million-lucky-cologne": {
       "x": "/media/social/paco-rabanne-1-million-lucky-cologne-x.png",
@@ -1103,7 +1103,7 @@
       "page": "https://scentdealsdaily.com/fragrance/paco-rabanne-1-million-lucky-cologne/",
       "price": 75.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -1111,7 +1111,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "90b44cc6c8c3d81bcd337752301555131e33b0257e8639986185dab3f3fa495e"
+      "hash": "589faae3cd91d58ab20b8c278881605f5bc9fbf291e614ef98051f3e166680df"
     },
     "paco-rabanne-1-million-lucky-cologne-6-7-oz": {
       "x": "/media/social/paco-rabanne-1-million-lucky-cologne-6-7-oz-x.png",
@@ -1119,17 +1119,17 @@
       "page": "https://scentdealsdaily.com/fragrance/paco-rabanne-1-million-lucky-cologne-6-7-oz/",
       "price": 116.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 122.95,
         "date": "2026-12-30",
-        "label": "FragranceShop, Dec 30",
+        "label": "FragranceShop, Dec 30, 2026",
         "pct": 4,
         "badge": false
       },
-      "hash": "ffa18da65bc38417c9941a8b1abe1974f48b3aabd39da5812e5a5cd671823a9c"
+      "hash": "a650eb2e6049517916f333ecd23b72a4ed46f8adaf7594b3791dc94fe399da10"
     },
     "paco-rabanne-invictus-cologne": {
       "x": "/media/social/paco-rabanne-invictus-cologne-x.png",
@@ -1137,7 +1137,7 @@
       "page": "https://scentdealsdaily.com/fragrance/paco-rabanne-invictus-cologne/",
       "price": 54.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -1145,7 +1145,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "ff7229acd9b94e22d2f529bcd7c7278048cec7f57157d99930da16f4fa663260"
+      "hash": "5c7f9f89ccec9c8236d4fbd156612c6af4f66d7d33d412d86e3f2778db51af56"
     },
     "paco-rabanne-olympea-perfume": {
       "x": "/media/social/paco-rabanne-olympea-perfume-x.png",
@@ -1153,9 +1153,9 @@
       "page": "https://scentdealsdaily.com/fragrance/paco-rabanne-olympea-perfume/",
       "price": 59.95,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "d1cd761de0d4d55a8b867cbc59e63a3ebd8a8a640b6296f1dc0acc89df851814"
+      "hash": "162c90c03c6c8ecd1b17e60819b83916b28af1299bbafff50aa2a20a0ebbcc2e"
     },
     "paco-rabanne-one-million-cologne": {
       "x": "/media/social/paco-rabanne-one-million-cologne-x.png",
@@ -1163,9 +1163,9 @@
       "page": "https://scentdealsdaily.com/fragrance/paco-rabanne-one-million-cologne/",
       "price": 85.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "20449b8c175b596dd798a96e716e9d722b1c718b99490b155bfdd5aafd7bc339"
+      "hash": "b907662dedaeccdcdee9d8c083d9d893f12e4f72ffdc441cdc70d715d221fd25"
     },
     "prada-luna-rossa-cologne": {
       "x": "/media/social/prada-luna-rossa-cologne-x.png",
@@ -1173,7 +1173,7 @@
       "page": "https://scentdealsdaily.com/fragrance/prada-luna-rossa-cologne/",
       "price": 75.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "HottPerfume",
@@ -1181,7 +1181,7 @@
         "label": "HottPerfume",
         "badge": false
       },
-      "hash": "6caf6b179cf6889f1b9075f16a8fa53e72a857fcd0afcd0774cdfaa2dbe2c1fe"
+      "hash": "de44e3f8b336880df047063aeb34a3a7fb0c00bc0eaa7ce72bcc5072eb6cfbcc"
     },
     "prada-paradoxe-perfume": {
       "x": "/media/social/prada-paradoxe-perfume-x.png",
@@ -1189,9 +1189,9 @@
       "page": "https://scentdealsdaily.com/fragrance/prada-paradoxe-perfume/",
       "price": 107.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "23c0d5ba2701c0961fe91edae453ea1aae6bef2ea279b960e9bf11d19c2ff2bf"
+      "hash": "2de21376fdd7256f4bfb556197b43dcb4f79d78f244e1b1d26fee01e81b776fe"
     },
     "tom-ford-cafe-rose-perfume": {
       "x": "/media/social/tom-ford-cafe-rose-perfume-x.png",
@@ -1199,9 +1199,9 @@
       "page": "https://scentdealsdaily.com/fragrance/tom-ford-cafe-rose-perfume/",
       "price": 199.99,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "58f5da6d9c445a127cb2a5ffc1432aac3aea4cd81ab230e5bc3787b303092eb0"
+      "hash": "0762fb019ef62784de3c9de25859c4596855c046a66e74590b01f0cd153bfe84"
     },
     "valentino-donna-born-in-roma-perfume": {
       "x": "/media/social/valentino-donna-born-in-roma-perfume-x.png",
@@ -1209,17 +1209,17 @@
       "page": "https://scentdealsdaily.com/fragrance/valentino-donna-born-in-roma-perfume/",
       "price": 88.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 94.95,
         "date": "2026-12-10",
-        "label": "FragranceShop, Dec 10",
+        "label": "FragranceShop, Dec 10, 2026",
         "pct": 6,
         "badge": false
       },
-      "hash": "362f681ff5d49fe10db9c5d50f3122cfb5b6f9bfb8dd1c1fad2dc39618d3995f"
+      "hash": "d1810de5a98ded22dbda28ba8b82969cbc75cd636b8e9606ec01d50034eea36f"
     },
     "valentino-uomo-born-in-roma-cologne": {
       "x": "/media/social/valentino-uomo-born-in-roma-cologne-x.png",
@@ -1227,7 +1227,7 @@
       "page": "https://scentdealsdaily.com/fragrance/valentino-uomo-born-in-roma-cologne/",
       "price": 79.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -1235,7 +1235,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "fc25fbda02bff56d1335f9db9593c122e22cbbd4c7fc2104cb273308d90fb971"
+      "hash": "0de5fdab3a8740bc750eb4b30fe6282e9d71e934a4c757274b3dc81b1697c1e4"
     },
     "valentino-uomo-born-in-roma-intense-cologne": {
       "x": "/media/social/valentino-uomo-born-in-roma-intense-cologne-x.png",
@@ -1243,7 +1243,7 @@
       "page": "https://scentdealsdaily.com/fragrance/valentino-uomo-born-in-roma-intense-cologne/",
       "price": 109.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -1251,7 +1251,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "a2e1d9021c972a4ed86238dddf65a806ef224985a3a69813300151dfb886f84f"
+      "hash": "b42925a392a11f23f8526d14687eac73c9309e62087ea9f7f205f6005e3b95a8"
     },
     "versace-dylan-blue-pour-femme-perfume": {
       "x": "/media/social/versace-dylan-blue-pour-femme-perfume-x.png",
@@ -1259,7 +1259,7 @@
       "page": "https://scentdealsdaily.com/fragrance/versace-dylan-blue-pour-femme-perfume/",
       "price": 49.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -1267,7 +1267,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "2afd7422b69615cf341461e12514a05f9f984cee289cc1d039014e4c7b7463cd"
+      "hash": "740d0b4d371633364c1f49366228206f5a6d8017bd3d7e520b0baaf1a9aca6c8"
     },
     "versace-eros-cologne": {
       "x": "/media/social/versace-eros-cologne-x.png",
@@ -1275,7 +1275,7 @@
       "page": "https://scentdealsdaily.com/fragrance/versace-eros-cologne/",
       "price": 52.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceNet",
@@ -1283,7 +1283,7 @@
         "label": "FragranceNet",
         "badge": false
       },
-      "hash": "45317d9b6c82601c11834a882ad542b0c6747620b7c321c50f4828bdc1ea99bb"
+      "hash": "b10d3568c67e92ac67fe2ffeef4336f04b3ba1aa1148005e3d127f5a09e40149"
     },
     "versace-eros-flame-cologne": {
       "x": "/media/social/versace-eros-flame-cologne-x.png",
@@ -1291,7 +1291,7 @@
       "page": "https://scentdealsdaily.com/fragrance/versace-eros-flame-cologne/",
       "price": 44.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "Perfumania",
@@ -1299,7 +1299,7 @@
         "label": "Perfumania",
         "badge": false
       },
-      "hash": "10434ac02123ccec7ee693320d5d13b4a9eadec60083ad9f6487c6dec912d97c"
+      "hash": "85d228e9f3736ad516668d908ce32706f4c8e4c3684c3228ff1e2bab3e9e4f07"
     },
     "versace-versace-pour-homme-cologne": {
       "x": "/media/social/versace-versace-pour-homme-cologne-x.png",
@@ -1307,9 +1307,9 @@
       "page": "https://scentdealsdaily.com/fragrance/versace-versace-pour-homme-cologne/",
       "price": 49.99,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "5699bf284f61ff0635b291ebcc4838c00b3bcd536e30d1e84784f3f7bbc9a7d6"
+      "hash": "c0f105df3d126b92b41bc8d41e19fc18fa62157a5330b881aadc57ec2b1a7204"
     },
     "xerjoff-casamorati-mefisto-cologne": {
       "x": "/media/social/xerjoff-casamorati-mefisto-cologne-x.png",
@@ -1317,9 +1317,9 @@
       "page": "https://scentdealsdaily.com/fragrance/xerjoff-casamorati-mefisto-cologne/",
       "price": 229.99,
       "store": "Perfumania",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "6cf21d997eecec37caaec90ed15c034eed7faba5042354adcac056ace5b82867"
+      "hash": "4daf87149efc1f4556d68a6082a1565be698b4bf5a5c2210be5cc18e33d39bd1"
     },
     "yves-saint-laurent-black-opium-perfume": {
       "x": "/media/social/yves-saint-laurent-black-opium-perfume-x.png",
@@ -1327,7 +1327,7 @@
       "page": "https://scentdealsdaily.com/fragrance/yves-saint-laurent-black-opium-perfume/",
       "price": 79.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -1335,7 +1335,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "40284ef1793a585398271c107f6321451e9a86287f7bf08f86bf1eed7885f0ed"
+      "hash": "4c8f3004aef3fdb6288a281d5325f8595d8eed815f763c5be8167e896d755d3a"
     },
     "yves-saint-laurent-black-opium-perfume-3-0-oz": {
       "x": "/media/social/yves-saint-laurent-black-opium-perfume-3-0-oz-x.png",
@@ -1343,17 +1343,17 @@
       "page": "https://scentdealsdaily.com/fragrance/yves-saint-laurent-black-opium-perfume-3-0-oz/",
       "price": 98.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": {
         "kind": "was",
         "store": "FragranceShop",
         "price": 102.95,
         "date": "2026-12-24",
-        "label": "FragranceShop, Dec 24",
+        "label": "FragranceShop, Dec 24, 2026",
         "pct": 3,
         "badge": false
       },
-      "hash": "63eda08beba13a4957206047e7a8a4959c0d0e386120cee89afe2482a5d28cac"
+      "hash": "0de1028a6a256a03c4f9e83f320cecc9d5bd784d8fa9d221af843426b7d8a37b"
     },
     "yves-saint-laurent-l-homme-cologne": {
       "x": "/media/social/yves-saint-laurent-l-homme-cologne-x.png",
@@ -1361,7 +1361,7 @@
       "page": "https://scentdealsdaily.com/fragrance/yves-saint-laurent-l-homme-cologne/",
       "price": 59.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -1369,7 +1369,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "0b300a45af39404f933049fe896984e5e95a67a5daa7b15ef6e78e2f1e9feb28"
+      "hash": "292c13c4f60df2700bca787b5863417f4e7c25364b2e43c8ab046e364fedebde"
     },
     "yves-saint-laurent-libre-perfume": {
       "x": "/media/social/yves-saint-laurent-libre-perfume-x.png",
@@ -1377,7 +1377,7 @@
       "page": "https://scentdealsdaily.com/fragrance/yves-saint-laurent-libre-perfume/",
       "price": 99.99,
       "store": "HottPerfume",
-      "checked": "2026-12-31T18:57:55Z",
+      "checked": "2027-01-01T19:05:49Z",
       "comparison": {
         "kind": "elsewhere",
         "store": "FragranceShop",
@@ -1385,7 +1385,7 @@
         "label": "FragranceShop",
         "badge": false
       },
-      "hash": "76d545a6dce1763051fe6db683d5255f3c0bbbcdbe8b9b3da660a2937433a09a"
+      "hash": "12eb6a7dd2c5c04f8b4181e301df613eb93478fb305600455e6e4d7723b9bcd8"
     },
     "yves-saint-laurent-y-intense-cologne": {
       "x": "/media/social/yves-saint-laurent-y-intense-cologne-x.png",
@@ -1393,9 +1393,9 @@
       "page": "https://scentdealsdaily.com/fragrance/yves-saint-laurent-y-intense-cologne/",
       "price": 112.95,
       "store": "FragranceShop",
-      "checked": "2026-12-31T18:43:30Z",
+      "checked": "2027-01-01T18:51:15Z",
       "comparison": null,
-      "hash": "f506808e1f4c6145ebed0a844a23245a3d241f68852ae61125206d04203d1347"
+      "hash": "43df4643868d21aa263c0fb29a621900992df7635ba9f39748f6c8328f5038b2"
     }
   }
 }

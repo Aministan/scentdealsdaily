@@ -955,6 +955,7 @@ def generate(deals, photo_dir, out_dir, history=None, feed_updated=None, now=Non
         prev = previous.get(slug) if isinstance(previous.get(slug), dict) else {}
         reuse = (
             prev.get("hash") == digest
+            and prev.get("checked") == checked
             and x_path.is_file() and pin_path.is_file()
             and x_path.stat().st_size > 0 and pin_path.stat().st_size > 0
         )
@@ -964,14 +965,21 @@ def generate(deals, photo_dir, out_dir, history=None, feed_updated=None, now=Non
             try:
                 product = load_product_image(photo)
                 for fmt, dest in (("x", x_path), ("pin", pin_path)):
-                    render(render_args(fmt, slug, title, size, offer["price"], offer["retailer"],
-                                       checked, dest, comparison, photo), product=product.copy())
+                    try:
+                        render(render_args(fmt, slug, title, size, offer["price"], offer["retailer"],
+                                           checked, dest, comparison, photo), product=product.copy())
+                    except ValueError as exc:
+                        if "Overlapping text" not in str(exc):
+                            raise
+                        render(render_args(fmt, slug, title, size, offer["price"], offer["retailer"],
+                                           checked, dest, None, photo), product=product.copy())
             except (ValueError, OSError) as exc:
                 print(f"social graphic skip {slug}: {exc}")
                 skipped += 1
-                for dest in (x_path, pin_path):
-                    if dest.is_file():
-                        dest.unlink()
+                if not (x_path.is_file() and pin_path.is_file()):
+                    for dest in (x_path, pin_path):
+                        if dest.is_file():
+                            dest.unlink()
                 continue
             rendered += 1
             print(f"social graphic {slug}: ${offer['price']:.2f} at {offer['retailer']}")
